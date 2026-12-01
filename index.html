@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>여가 | 여행가자 — 차 vs KTX·고속버스·비행기 비용·시간 비교</title>
-<meta name="description" content="여가 — 이번 여행, 내 차로 갈까 KTX·고속버스·비행기로 갈까? 지도에서 출발지·도착지를 검색하면 기름값·톨비와 열차·버스·항공 요금을 인원·왕복 조건에 맞춰 총비용과 소요시간으로 한 번에 비교합니다.">
+<title>여가 | 여행가자 — 내 차·택시·버스·지하철 vs KTX 비용·시간 비교</title>
+<meta name="description" content="여가 — 이번 여행, 내 차로 갈까 대중교통으로 갈까? 지도에서 출발지·도착지를 검색하면 거리에 따라 가까운 곳은 택시·시내버스·지하철, 먼 곳은 KTX·고속버스·비행기까지 총비용과 소요시간을 인원·왕복 조건에 맞춰 한 번에 비교합니다.">
 <meta name="theme-color" content="#FFC93C">
 <meta property="og:type" content="website">
 <meta property="og:title" content="여가 | 여행가자 — 이동 비용 비교">
-<meta property="og:description" content="출발지·도착지만 고르면 내 차·KTX·고속버스·비행기의 총비용과 소요시간을 같은 조건에서 비교합니다.">
+<meta property="og:description" content="출발지·도착지만 고르면 가까운 곳은 택시·시내버스·지하철, 먼 곳은 KTX·고속버스·비행기까지 총비용과 소요시간을 같은 조건에서 비교합니다.">
 <meta property="og:url" content="https://bnm1347-hue.github.io/car-cost-calculator/">
 <meta property="og:site_name" content="여가">
 <link rel="canonical" href="https://bnm1347-hue.github.io/car-cost-calculator/">
@@ -1512,7 +1512,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
         </div>
         <div class="seg small grade" id="segTaxiNight" data-k="trip.taxiNight" data-type="bool" role="group" aria-label="심야 할증">
           <button type="button" data-val="0" class="is-on" aria-pressed="true">주간</button>
-          <button type="button" data-val="1" aria-pressed="false">심야 할중</button>
+          <button type="button" data-val="1" aria-pressed="false">심야 할증</button>
         </div>
         <div class="seg small grade" style="margin-top:6px" id="segTaxiRegion" data-k="trip.taxiRegion" role="group" aria-label="택시 요금 지역">
           <button type="button" data-val="auto" class="is-on" aria-pressed="true">자동</button>
@@ -3171,7 +3171,6 @@ function calcTrip(input) {
       var tile = MODE_TILE[o.key] || MODE_TILE.car;
       var extra = '';
       if (o.key === 'taxi' && o.taxis > 1) { extra = ' · 택시 ' + o.taxis + '대'; }
-      if (o.key === 'taxi' && o.taxis === 1) { extra = ' · 1대'; }
       if (o.key === 'cbus' && o.transfer) { extra = ' · 환승 1회 예상'; }
       var meta = (trip.round ? '왕복' : '편도') + (o.paxN && o.paxMix ? ' · ' + o.paxN + '명' : '') + extra + ' · ' + timeText(o.time);
       var fold = (i >= FOLD_KEEP) ? ' is-fold' : '';
@@ -3234,6 +3233,7 @@ function calcTrip(input) {
 
   /* ---------- 뭐 타고 갈까? 4개 선택 + 상세 패널 ---------- */
   function setTxt(id, v) { var e = $(id); if (e) { e.textContent = v; } }
+  function setHtml(id, v) { var e = $(id); if (e) { e.innerHTML = v; } }
   function setLocalVal(id, v) {
     var e = $(id);
     if (!e) { return; }
@@ -3336,7 +3336,7 @@ function calcTrip(input) {
       setTxt('pdTaxiUnit', comma(tx.distCost) + '원');
       setTxt('pdTaxiNightSub', tx.night ? ('심야 ' + tReg.nightFrom + ' +' + Math.round(tx.nightRate * 100) + '%') : ('주간 · 심야 ' + tReg.nightFrom + ' +' + Math.round(tReg.nightLow * 100) + '%'));
       setTxt('pdTaxiNight', tx.night ? '+' + Math.round(tx.nightRate * 100) + '%' : '0원');
-      setTxt('pdTaxiCarsSub', TAXI_SEATS + '인 1대' + (tx.taxis > 1 ? ' → ' + trip.people + '인' : ''));
+      setTxt('pdTaxiCarsSub', '정원 ' + TAXI_SEATS + '명');
       setTxt('pdTaxiCars', tx.taxis + '대');
       setTxt('pdTaxiTime', timeText(tx.time));
       setTxt('pdTaxiPer', '1인 ' + manText1(tx.perPerson));
@@ -3363,7 +3363,7 @@ function calcTrip(input) {
       setTxt('hCbus', S.trip.cbusFix > 0
         ? '직접 넣은 요금으로 계산 중이에요. 0을 넣으면 지역 기본요금으로 돌아갑니다.'
         : '지역 기본요금이에요. 고치면 그 값으로 계산합니다.');
-      setTxt('tipCbus', '<b>교통카드 · 성인 기준</b> ' + cb.regionName + ' 기본요금을 쓰고 있어요. 청소년 ' +
+      setHtml('tipCbus', '<b>교통카드 · 성인 기준</b> ' + cb.regionName + ' 기본요금을 쓰고 있어요. 청소년 ' +
         (bReg.youth ? comma(bReg.youth) + '원' : '무료') + ' · 어린이 ' + (bReg.child ? comma(bReg.child) + '원' : '무료') +
         '이에요. 시간은 평균 19km/h로만 계산해 <b>정류장 정차·환승 대기 시간은 뺐고</b>, 8km가 넘으면 환승 1회를 예상값으로 보여 줍니다. 요금은 1회 승차 기준이라 환승 요금은 따로 붙지 않아요.');
     }
@@ -3384,7 +3384,7 @@ function calcTrip(input) {
       setTxt('hSub', S.trip.subFix > 0
         ? '직접 넣은 운임으로 계산 중이에요. 0을 넣으면 거리로 다시 계산합니다.'
         : '거리로 계산한 운임이에요. 고치면 그 값으로 계산합니다.');
-      setTxt('tipSub', '<b>교통카드 · 성인 기준</b> ' + sb.zoneName + ' 운임을 쓰고 있어요. 청소년 ' +
+      setHtml('tipSub', '<b>교통카드 · 성인 기준</b> ' + sb.zoneName + ' 운임을 쓰고 있어요. 청소년 ' +
         (sb.sYouth ? comma(sb.sYouth) + '원' : '무료') + ' · 어린이 ' + (sb.sChild ? comma(sb.sChild) + '원' : '무료') +
         '(65세 이상 무임)이에요. 시간은 표정속도 34km/h에 대기 4분을 더했고 <b>역까지 걷는 시간·환승 도보는 넣지 않았어요</b>.');
     }
