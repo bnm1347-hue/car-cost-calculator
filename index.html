@@ -124,19 +124,14 @@ main{display:block;padding-top:12px}
 /* ---------- 지도 화면 (탭1) ---------- */
 .tabpane-map{padding-top:0}
 .mapscreen{
-  position:relative;height:min(42svh,340px);min-height:260px;
+  position:relative;height:min(48svh,380px);min-height:300px;
   margin:0 -16px 4px;background:#F3F5F7;overflow:visible;
   touch-action:pan-y;
 }
-/* 검색 카드가 지도보다 높아도 잘리지 않게 — 지도 알갱이만 둥근 테두리로 잘라 낸다 */
-.mapbox-full{border:0;border-radius:inherit;height:100%;background:#F3F5F7;overflow:hidden}
-/* 검색창을 펼친 채 입력하는 동안에는 지도 높이를 조금 늘려 카드·추천 목록이 들어오게 */
-@media (max-width:759px){
-  .mapscreen.is-route{height:min(48svh,380px);min-height:300px}
-  .mapcard{right:58px}
-}
+/* 지도 알갱이만 둥근 테두리로 잘라 낸다 */
+.mapbox-full{border:0;border-radius:0 0 22px 22px;height:100%;background:#F3F5F7;overflow:hidden}
 .mapscreen.pan-on{touch-action:auto}
-.mapscreen .mapcard,.mapscreen .mapctl,.mapscreen .gocheap{touch-action:pan-y}
+.mapscreen .mapctl,.mapscreen .gocheap{touch-action:pan-y}
 @media (min-width:760px){
   .mapscreen{height:min(62svh,520px);max-height:520px;margin:0 0 4px;border-radius:26px}
 }
@@ -145,12 +140,12 @@ main{display:block;padding-top:12px}
 .mapbox-full #nmap{position:absolute;inset:0;height:100%;display:block;background:#F3F5F7}
 #nmap{width:100%;height:238px;background:#F3F5F7}
 #kmap[hidden],#nmap[hidden]{display:none}
+/* 출발·도착 입력 카드 — 지도 아래, 자주 가는 길 위 */
 .mapcard{
-  position:absolute;left:12px;right:12px;top:12px;z-index:30;
-  background:#fff;border-radius:22px;padding:10px;
-  box-shadow:0 20px 44px -26px rgba(17,24,39,.6), 0 1px 0 rgba(255,255,255,.8) inset;
+  position:relative;z-index:1;
+  background:#fff;border:1px solid #EEF0F3;border-radius:20px;padding:12px;
+  box-shadow:0 16px 36px -30px rgba(17,24,39,.55);
 }
-@media (min-width:760px){.mapcard{left:16px;right:16px;top:16px;max-width:520px}}
 .msearch{display:flex;gap:8px;align-items:center}
 .bigsearch{
   flex:1 1 auto;display:flex;align-items:center;gap:9px;min-width:0;
@@ -444,6 +439,19 @@ main{display:block;padding-top:12px}
 }
 .pax-i input::-webkit-outer-spin-button,.pax-i input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .pax-i input:focus{border-color:#FFB703;background:#fff;box-shadow:0 0 0 3px rgba(255,183,3,.2)}
+.pax-cap{font-style:normal;font-weight:700;color:#B45309;margin-left:4px;letter-spacing:0}
+.pax-pick{position:relative}
+.pax-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;min-height:36px;
+  border:1px solid #EEF0F3;background:#F7F8FA;border-radius:10px;padding:0 8px;
+  font-family:inherit;font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.02em;cursor:pointer;
+}
+.pax-btn::after{content:"";width:6px;height:6px;border-right:1.6px solid #9CA3AF;border-bottom:1.6px solid #9CA3AF;transform:rotate(45deg) translateY(-1px);flex:0 0 auto}
+.pax-btn[aria-expanded="true"]{border-color:var(--accent-line);background:#fff}
+.pax-btn[aria-expanded="true"]::after{transform:rotate(-135deg) translateY(1px)}
+.pax-list{left:0;right:auto;min-width:100%;max-height:200px;z-index:60}
+.sortopt[hidden]{display:none}
+.sortopt[disabled]{opacity:.38}
 
 /* detail list */
 .sc-list{margin-top:5px;display:grid;gap:1px}
@@ -686,6 +694,16 @@ details .dbody{padding-top:10px}
 .pd-line.total > b{font-size:15.5px;color:#B4450A;letter-spacing:-.4px}
 .tip{font-size:11.5px;color:var(--ink2);line-height:1.55;background:#F3F5F7;border:1px solid #EEF0F3;border-radius:11px;padding:9px 11px;margin-top:8px}
 .tip b{color:#B45309;font-weight:800}
+/* KTX·SRT 주요 정보 요약 — 금액·입력칸 위 */
+.railsum{margin:0 0 10px;border:1px solid #EEF0F3;border-left:3px solid var(--accent-strong);border-radius:12px;background:#fff;padding:9px 12px}
+.railsum .rs-row{display:grid;grid-template-columns:62px minmax(0,1fr);gap:9px;align-items:baseline;padding:4px 0;border-bottom:1px dashed #F1F3F5}
+.railsum .rs-row:last-child{border-bottom:0}
+.railsum dt{font-size:11.5px;font-weight:800;color:var(--ink3);letter-spacing:-.01em}
+.railsum dd{margin:0;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.railsum .rs-note dd{font-size:11.5px;font-weight:600;color:var(--ink2)}
+/* 수단별 주의 — 작은 회색 글씨 */
+.cau{margin-top:9px;font-size:11px;line-height:1.6;color:#9CA3AF;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+.cau b{font-weight:800;color:#6B7280}
 .maplink.wide{display:block;text-align:center;margin-top:11px;padding:11px 12px;font-size:12.5px}
 
 /* misc */
@@ -942,8 +960,22 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .book-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
 .book-t{display:block;font-size:15px;line-height:1.32;font-weight:800;color:#111827;letter-spacing:-.02em}
 .book-d{display:block;font-size:12px;line-height:1.42;font-weight:600;color:#6B7280}
+.book-d2{margin-top:2px;font-size:10.5px;color:#9CA3AF}
 .book-chev{display:flex;align-items:center;color:#C7CCD3}
 .book-chev svg{width:15px;height:15px}
+/* 오른쪽 — 앱 / 웹 두 버튼 */
+.bookacts{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding-left:4px}
+.bookbtn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  width:44px;height:44px;min-width:44px;border:1px solid #E7EAEE;border-radius:12px;background:#FCFCFD;
+  font-family:inherit;font-size:11px;font-weight:800;line-height:1;color:#4B5563;letter-spacing:-.02em;
+  text-decoration:none;cursor:pointer;padding:0;
+}
+.bookbtn svg{width:16px;height:16px}
+.bookbtn span{display:block;font-size:11px;font-weight:800}
+.bookbtn:active{background:#F1F3F5}
+.bookbtn.is-app{color:#B45309;background:var(--accent-bg);border-color:var(--accent-line)}
+.bookbtn.is-web{color:#4B5563}
 .bookweb{
   flex:0 0 auto;align-self:center;margin-left:6px;
   display:flex;align-items:center;justify-content:center;
@@ -1054,6 +1086,21 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
           <button class="mbtn" id="btnMapPan" type="button" aria-label="지도 움직이기" title="지도 움직이기" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.6v16.8M3.6 12h16.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9.6 6 12 3.6 14.4 6M9.6 18 12 20.4 14.4 18M6 9.6 3.6 12 6 14.4M18 9.6 20.4 12 18 14.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
 
+        <button class="gocheap" id="btnGoCompare" type="button">
+          <span class="gocheap-ic" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M13 3L5 14h5l-1 7 8-11h-5l1-7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </span>
+          <span>가장 저렴한 방법</span>
+          <b id="goCheapAmt">-</b>
+        </button>
+      </section>
+
+      <div class="under">
+        <div class="mapfoot">
+          <p class="mapstat" id="mapStat">지도에서 출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
+          <span class="dbadge" id="distBadge" hidden></span>
+        </div>
+
         <div class="mapcard" id="mapCard">
           <div class="msearch">
             <button class="bigsearch" id="bigSearch" type="button" aria-expanded="false" aria-controls="mRoute">
@@ -1133,21 +1180,6 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
                       </div>
             </div>
           </div>
-        </div>
-
-        <button class="gocheap" id="btnGoCompare" type="button">
-          <span class="gocheap-ic" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M13 3L5 14h5l-1 7 8-11h-5l1-7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-          </span>
-          <span>가장 저렴한 방법</span>
-          <b id="goCheapAmt">-</b>
-        </button>
-      </section>
-
-      <div class="under">
-        <div class="mapfoot">
-          <p class="mapstat" id="mapStat">지도에서 출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
-          <span class="dbadge" id="distBadge" hidden></span>
         </div>
 
         <section class="appcard savedblock" aria-labelledby="savedTitle">
@@ -1486,6 +1518,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
           </div>
         </div>
         <a class="maplink wide" id="kakaoRoute2" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 열기 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <p class="cau"><b>평균값 기준</b>이에요. 유가·연비·통행료는 실제와 다를 수 있어요. 정체가 심하면 기름값과 시간이 더 들어요.</p>
       </div>
 
       <div class="mode-panel" id="panel_ev" role="tabpanel" hidden>
@@ -1517,11 +1550,18 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
             <button class="linkbtn" id="btnEvTollAuto" type="button" hidden>거리 기준으로 자동 계산</button>
           </div>
         </div>
-        <p class="tip"><b>기본값은 국내 평균 근사치</b> 전비 4.3km/kWh(전기 승용 공시 평균), 급속 326원/kWh(2026년 8월 공공 급속 50~100kW), 급속 1회 25분·300km 기준이에요. 차종과 충전기마다 달라서 직접 고쳐 보세요.</p>
+        <p class="tip"><b>기본값은 국내 평균 근사치</b> 전비 4.3km/kWh(전기 승용 공시 평균), 급속 326원/kWh(2026년 8월 공공 급속 50~100kW), 급속 1회 25분·300km 기준이에요.</p>
         <a class="maplink wide" id="kakaoRouteEv" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 열기 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <p class="cau"><b>평균값 기준</b>이에요. 충전 단가·전비는 계절과 충전 방식에 따라 크게 달라지고, 급속 충전은 더 비쌀 수 있어요.</p>
       </div>
 
       <div class="mode-panel" id="panel_ktx" role="tabpanel" hidden>
+        <dl class="railsum" id="sumKtx" aria-label="KTX 주요 정보">
+          <div class="rs-row"><dt>구간</dt><dd id="sumKtxRoute">-</dd></div>
+          <div class="rs-row"><dt>소요 시간</dt><dd id="sumKtxTime">-</dd></div>
+          <div class="rs-row"><dt>요금 기준</dt><dd id="sumKtxBasis">-</dd></div>
+          <div class="rs-row rs-note"><dt>실제 요금</dt><dd>출발역·시각에 따라 달라요. 코레일에서 조회한 금액으로 고칠 수 있어요.</dd></div>
+        </dl>
         <div class="pd">
           <div class="pd-line"><span>1인 편도 요금</span><em id="pdKtxGrade">일반실</em><b id="pdKtxFare">-</b></div>
           <div class="pd-line"><span>× 승객 × 왕복</span><em id="pdKtxMul">-</em><b id="pdKtxTotal">-</b></div>
@@ -1534,12 +1574,32 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
           <button type="button" data-val="special" aria-pressed="false">특실</button>
         </div>
         <div class="pax" id="paxKtx">
-          <span class="pax-k">누구랑 가나요</span>
+          <span class="pax-k">누구랑 가나요 <em class="pax-cap">최대 5명</em></span>
           <div class="pax-row">
-            <label class="pax-i"><span>어른</span><input id="paxKtxAdult" type="number" inputmode="numeric" min="0" max="9" step="1" value="2" data-pax="ktx.adult"></label>
-            <label class="pax-i"><span>청소년</span><input id="paxKtxYouth" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="ktx.youth"></label>
-            <label class="pax-i"><span>경로</span><input id="paxKtxSenior" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="ktx.senior"></label>
-            <label class="pax-i"><span>어린이</span><input id="paxKtxChild" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="ktx.child"></label>
+            <div class="pax-i"><span>어른</span>
+              <div class="pickwrap pax-pick">
+                <button class="pax-btn" id="btnPaxKtxAdult" type="button" data-pax-btn="ktx.adult" aria-haspopup="listbox" aria-expanded="false" aria-controls="paxListKtxAdult" aria-label="어른 수">1명</button>
+                <div class="sortlist picklist pax-list" id="paxListKtxAdult" role="listbox" aria-label="어른 수" data-pax-list="ktx.adult" hidden><button class="sortopt" type="button" role="option" data-pax-val="1" aria-selected="false">1명</button><button class="sortopt" type="button" role="option" data-pax-val="2" aria-selected="false">2명</button><button class="sortopt" type="button" role="option" data-pax-val="3" aria-selected="false">3명</button><button class="sortopt" type="button" role="option" data-pax-val="4" aria-selected="false">4명</button><button class="sortopt" type="button" role="option" data-pax-val="5" aria-selected="false">5명</button><button class="sortopt" type="button" role="option" data-pax-val="6" aria-selected="false" hidden>6명</button><button class="sortopt" type="button" role="option" data-pax-val="7" aria-selected="false" hidden>7명</button><button class="sortopt" type="button" role="option" data-pax-val="8" aria-selected="false" hidden>8명</button><button class="sortopt" type="button" role="option" data-pax-val="9" aria-selected="false" hidden>9명</button></div>
+              </div>
+            </div>
+            <div class="pax-i"><span>청소년</span>
+              <div class="pickwrap pax-pick">
+                <button class="pax-btn" id="btnPaxKtxYouth" type="button" data-pax-btn="ktx.youth" aria-haspopup="listbox" aria-expanded="false" aria-controls="paxListKtxYouth" aria-label="청소년 수">0명</button>
+                <div class="sortlist picklist pax-list" id="paxListKtxYouth" role="listbox" aria-label="청소년 수" data-pax-list="ktx.youth" hidden><button class="sortopt" type="button" role="option" data-pax-val="0" aria-selected="false">0명</button><button class="sortopt" type="button" role="option" data-pax-val="1" aria-selected="false">1명</button><button class="sortopt" type="button" role="option" data-pax-val="2" aria-selected="false">2명</button><button class="sortopt" type="button" role="option" data-pax-val="3" aria-selected="false">3명</button><button class="sortopt" type="button" role="option" data-pax-val="4" aria-selected="false">4명</button><button class="sortopt" type="button" role="option" data-pax-val="5" aria-selected="false">5명</button></div>
+              </div>
+            </div>
+            <div class="pax-i"><span>경로</span>
+              <div class="pickwrap pax-pick">
+                <button class="pax-btn" id="btnPaxKtxSenior" type="button" data-pax-btn="ktx.senior" aria-haspopup="listbox" aria-expanded="false" aria-controls="paxListKtxSenior" aria-label="경로 수">0명</button>
+                <div class="sortlist picklist pax-list" id="paxListKtxSenior" role="listbox" aria-label="경로 수" data-pax-list="ktx.senior" hidden><button class="sortopt" type="button" role="option" data-pax-val="0" aria-selected="false">0명</button><button class="sortopt" type="button" role="option" data-pax-val="1" aria-selected="false">1명</button><button class="sortopt" type="button" role="option" data-pax-val="2" aria-selected="false">2명</button><button class="sortopt" type="button" role="option" data-pax-val="3" aria-selected="false">3명</button><button class="sortopt" type="button" role="option" data-pax-val="4" aria-selected="false">4명</button><button class="sortopt" type="button" role="option" data-pax-val="5" aria-selected="false">5명</button></div>
+              </div>
+            </div>
+            <div class="pax-i"><span>어린이</span>
+              <div class="pickwrap pax-pick">
+                <button class="pax-btn" id="btnPaxKtxChild" type="button" data-pax-btn="ktx.child" aria-haspopup="listbox" aria-expanded="false" aria-controls="paxListKtxChild" aria-label="어린이 수">0명</button>
+                <div class="sortlist picklist pax-list" id="paxListKtxChild" role="listbox" aria-label="어린이 수" data-pax-list="ktx.child" hidden><button class="sortopt" type="button" role="option" data-pax-val="0" aria-selected="false">0명</button><button class="sortopt" type="button" role="option" data-pax-val="1" aria-selected="false">1명</button><button class="sortopt" type="button" role="option" data-pax-val="2" aria-selected="false">2명</button><button class="sortopt" type="button" role="option" data-pax-val="3" aria-selected="false">3명</button><button class="sortopt" type="button" role="option" data-pax-val="4" aria-selected="false">4명</button><button class="sortopt" type="button" role="option" data-pax-val="5" aria-selected="false">5명</button></div>
+              </div>
+            </div>
           </div>
         </div>
         <div class="fields" style="margin-top:9px">
@@ -1548,10 +1608,18 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
             <div class="iw"><input id="tKtx" type="number" inputmode="numeric" min="0" max="400000" step="100" value="54400" data-k="trip.kx.normal"><span class="unit">원</span></div>
           </div>
         </div>
-        <p class="tip"><b>KTX 팁</b> 주말·명절엔 매진이 빨라요. 역까지 가는 시간과 대기 50분을 넣었어요. 실제 KTX는 일반실·특실 2단계라 우등실·특실 배율은 평균 기준 근사치이고, 요금은 직접 고칠 수 있어요.</p>
+        <p class="tip"><b>KTX 팁</b> 주말·명절엔 매진이 빨라요. 역까지 가는 시간과 대기 50분을 넣었고, 실제 KTX는 일반실·특실 2단계예요.</p>
+        <p class="cau"><b>평균값 기준</b>이에요. 우등실·특실 배율과 할인은 평균값이라 실제 발권 금액과 다를 수 있어요.</p>
       </div>
 
       <div class="mode-panel" id="panel_srt" role="tabpanel" hidden>
+        <dl class="railsum" id="sumSrt" aria-label="SRT 주요 정보">
+          <div class="rs-row"><dt>구간</dt><dd id="sumSrtRoute">-</dd></div>
+          <div class="rs-row"><dt>소요 시간</dt><dd id="sumSrtTime">-</dd></div>
+          <div class="rs-row"><dt>요금 기준</dt><dd id="sumSrtBasis">-</dd></div>
+          <div class="rs-row rs-note"><dt>실제 요금</dt><dd>출발역·시각에 따라 달라요. 코레일에서 조회한 금액으로 고칠 수 있어요.</dd></div>
+          <div class="rs-row rs-note"><dt>출발역</dt><dd>수서·동탄 출발만 운행해요. 수서역까지 가는 시간·비용은 별도예요.</dd></div>
+        </dl>
         <div class="pd">
           <div class="pd-line"><span>1인 편도 요금</span><em id="pdSrtGrade">일반실</em><b id="pdSrtFare">-</b></div>
           <div class="pd-line"><span>× 승객 × 왕복</span><em id="pdSrtMul">-</em><b id="pdSrtTotal">-</b></div>
@@ -1563,12 +1631,32 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
           <button type="button" data-val="special" aria-pressed="false">특실</button>
         </div>
         <div class="pax" id="paxSrt">
-          <span class="pax-k">누구랑 가나요</span>
+          <span class="pax-k">누구랑 가나요 <em class="pax-cap">최대 5명</em></span>
           <div class="pax-row">
-            <label class="pax-i"><span>어른</span><input id="paxSrtAdult" type="number" inputmode="numeric" min="0" max="9" step="1" value="2" data-pax="srt.adult"></label>
-            <label class="pax-i"><span>청소년</span><input id="paxSrtYouth" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="srt.youth"></label>
-            <label class="pax-i"><span>경로</span><input id="paxSrtSenior" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="srt.senior"></label>
-            <label class="pax-i"><span>어린이</span><input id="paxSrtChild" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="srt.child"></label>
+            <div class="pax-i"><span>어른</span>
+              <div class="pickwrap pax-pick">
+                <button class="pax-btn" id="btnPaxSrtAdult" type="button" data-pax-btn="srt.adult" aria-haspopup="listbox" aria-expanded="false" aria-controls="paxListSrtAdult" aria-label="어른 수">1명</button>
+                <div class="sortlist picklist pax-list" id="paxListSrtAdult" role="listbox" aria-label="어른 수" data-pax-list="srt.adult" hidden><button class="sortopt" type="button" role="option" data-pax-val="1" aria-selected="false">1명</button><button class="sortopt" type="button" role="option" data-pax-val="2" aria-selected="false">2명</button><button class="sortopt" type="button" role="option" data-pax-val="3" aria-selected="false">3명</button><button class="sortopt" type="button" role="option" data-pax-val="4" aria-selected="false">4명</button><button class="sortopt" type="button" role="option" data-pax-val="5" aria-selected="false">5명</button><button class="sortopt" type="button" role="option" data-pax-val="6" aria-selected="false" hidden>6명</button><button class="sortopt" type="button" role="option" data-pax-val="7" aria-selected="false" hidden>7명</button><button class="sortopt" type="button" role="option" data-pax-val="8" aria-selected="false" hidden>8명</button><button class="sortopt" type="button" role="option" data-pax-val="9" aria-selected="false" hidden>9명</button></div>
+              </div>
+            </div>
+            <div class="pax-i"><span>청소년</span>
+              <div class="pickwrap pax-pick">
+                <button class="pax-btn" id="btnPaxSrtYouth" type="button" data-pax-btn="srt.youth" aria-haspopup="listbox" aria-expanded="false" aria-controls="paxListSrtYouth" aria-label="청소년 수">0명</button>
+                <div class="sortlist picklist pax-list" id="paxListSrtYouth" role="listbox" aria-label="청소년 수" data-pax-list="srt.youth" hidden><button class="sortopt" type="button" role="option" data-pax-val="0" aria-selected="false">0명</button><button class="sortopt" type="button" role="option" data-pax-val="1" aria-selected="false">1명</button><button class="sortopt" type="button" role="option" data-pax-val="2" aria-selected="false">2명</button><button class="sortopt" type="button" role="option" data-pax-val="3" aria-selected="false">3명</button><button class="sortopt" type="button" role="option" data-pax-val="4" aria-selected="false">4명</button><button class="sortopt" type="button" role="option" data-pax-val="5" aria-selected="false">5명</button></div>
+              </div>
+            </div>
+            <div class="pax-i"><span>경로</span>
+              <div class="pickwrap pax-pick">
+                <button class="pax-btn" id="btnPaxSrtSenior" type="button" data-pax-btn="srt.senior" aria-haspopup="listbox" aria-expanded="false" aria-controls="paxListSrtSenior" aria-label="경로 수">0명</button>
+                <div class="sortlist picklist pax-list" id="paxListSrtSenior" role="listbox" aria-label="경로 수" data-pax-list="srt.senior" hidden><button class="sortopt" type="button" role="option" data-pax-val="0" aria-selected="false">0명</button><button class="sortopt" type="button" role="option" data-pax-val="1" aria-selected="false">1명</button><button class="sortopt" type="button" role="option" data-pax-val="2" aria-selected="false">2명</button><button class="sortopt" type="button" role="option" data-pax-val="3" aria-selected="false">3명</button><button class="sortopt" type="button" role="option" data-pax-val="4" aria-selected="false">4명</button><button class="sortopt" type="button" role="option" data-pax-val="5" aria-selected="false">5명</button></div>
+              </div>
+            </div>
+            <div class="pax-i"><span>어린이</span>
+              <div class="pickwrap pax-pick">
+                <button class="pax-btn" id="btnPaxSrtChild" type="button" data-pax-btn="srt.child" aria-haspopup="listbox" aria-expanded="false" aria-controls="paxListSrtChild" aria-label="어린이 수">0명</button>
+                <div class="sortlist picklist pax-list" id="paxListSrtChild" role="listbox" aria-label="어린이 수" data-pax-list="srt.child" hidden><button class="sortopt" type="button" role="option" data-pax-val="0" aria-selected="false">0명</button><button class="sortopt" type="button" role="option" data-pax-val="1" aria-selected="false">1명</button><button class="sortopt" type="button" role="option" data-pax-val="2" aria-selected="false">2명</button><button class="sortopt" type="button" role="option" data-pax-val="3" aria-selected="false">3명</button><button class="sortopt" type="button" role="option" data-pax-val="4" aria-selected="false">4명</button><button class="sortopt" type="button" role="option" data-pax-val="5" aria-selected="false">5명</button></div>
+              </div>
+            </div>
           </div>
         </div>
         <div class="fields" style="margin-top:9px">
@@ -1577,7 +1665,8 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
             <div class="iw"><input id="tSrt" type="number" inputmode="numeric" min="0" max="400000" step="100" value="52900" data-k="trip.sx.normal"><span class="unit">원</span></div>
           </div>
         </div>
-        <p class="tip"><b>SRT (수서 출발)</b> 수서·동탄에서 떠나는 노선만 있어요. 수서역까지 가는 접근 시간·비용은 따로예요. 2026년 9월 1일부터 SRT는 KTX로 통합돼 열차 이름은 KTX-산천, 예매는 코레일+에서 해요. 요금은 2026-09-01 통합운임표 수서 출발 일반실(수서→부산 52,900원) 기준이고 직접 고칠 수 있어요.</p>
+        <p class="tip"><b>SRT (수서 출발)</b> 2026년 9월 1일부터 SRT는 KTX로 통합돼 열차 이름은 KTX-산천, 예매는 코레일+에서 해요. 요금은 2026-09-01 통합운임표 수서 출발 일반실(수서→부산 52,900원) 기준이에요.</p>
+        <p class="cau"><b>평균값 기준</b>이에요. 우등실·특실 배율과 할인은 평균값이라 실제 발권 금액과 다를 수 있어요.</p>
       </div>
 
       <div class="mode-panel" id="panel_bus" role="tabpanel" hidden>
@@ -1593,12 +1682,32 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
           <button type="button" data-val="special" aria-pressed="false">프리미엄</button>
         </div>
         <div class="pax" id="paxBus">
-          <span class="pax-k">누구랑 가나요</span>
+          <span class="pax-k">누구랑 가나요 <em class="pax-cap">최대 5명</em></span>
           <div class="pax-row">
-            <label class="pax-i"><span>어른</span><input id="paxBusAdult" type="number" inputmode="numeric" min="0" max="9" step="1" value="2" data-pax="bus.adult"></label>
-            <label class="pax-i"><span>청소년</span><input id="paxBusYouth" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="bus.youth"></label>
-            <label class="pax-i"><span>경로</span><input id="paxBusSenior" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="bus.senior"></label>
-            <label class="pax-i"><span>어린이</span><input id="paxBusChild" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="bus.child"></label>
+            <div class="pax-i"><span>어른</span>
+              <div class="pickwrap pax-pick">
+                <button class="pax-btn" id="btnPaxBusAdult" type="button" data-pax-btn="bus.adult" aria-haspopup="listbox" aria-expanded="false" aria-controls="paxListBusAdult" aria-label="어른 수">1명</button>
+                <div class="sortlist picklist pax-list" id="paxListBusAdult" role="listbox" aria-label="어른 수" data-pax-list="bus.adult" hidden><button class="sortopt" type="button" role="option" data-pax-val="1" aria-selected="false">1명</button><button class="sortopt" type="button" role="option" data-pax-val="2" aria-selected="false">2명</button><button class="sortopt" type="button" role="option" data-pax-val="3" aria-selected="false">3명</button><button class="sortopt" type="button" role="option" data-pax-val="4" aria-selected="false">4명</button><button class="sortopt" type="button" role="option" data-pax-val="5" aria-selected="false">5명</button><button class="sortopt" type="button" role="option" data-pax-val="6" aria-selected="false" hidden>6명</button><button class="sortopt" type="button" role="option" data-pax-val="7" aria-selected="false" hidden>7명</button><button class="sortopt" type="button" role="option" data-pax-val="8" aria-selected="false" hidden>8명</button><button class="sortopt" type="button" role="option" data-pax-val="9" aria-selected="false" hidden>9명</button></div>
+              </div>
+            </div>
+            <div class="pax-i"><span>청소년</span>
+              <div class="pickwrap pax-pick">
+                <button class="pax-btn" id="btnPaxBusYouth" type="button" data-pax-btn="bus.youth" aria-haspopup="listbox" aria-expanded="false" aria-controls="paxListBusYouth" aria-label="청소년 수">0명</button>
+                <div class="sortlist picklist pax-list" id="paxListBusYouth" role="listbox" aria-label="청소년 수" data-pax-list="bus.youth" hidden><button class="sortopt" type="button" role="option" data-pax-val="0" aria-selected="false">0명</button><button class="sortopt" type="button" role="option" data-pax-val="1" aria-selected="false">1명</button><button class="sortopt" type="button" role="option" data-pax-val="2" aria-selected="false">2명</button><button class="sortopt" type="button" role="option" data-pax-val="3" aria-selected="false">3명</button><button class="sortopt" type="button" role="option" data-pax-val="4" aria-selected="false">4명</button><button class="sortopt" type="button" role="option" data-pax-val="5" aria-selected="false">5명</button></div>
+              </div>
+            </div>
+            <div class="pax-i"><span>경로</span>
+              <div class="pickwrap pax-pick">
+                <button class="pax-btn" id="btnPaxBusSenior" type="button" data-pax-btn="bus.senior" aria-haspopup="listbox" aria-expanded="false" aria-controls="paxListBusSenior" aria-label="경로 수">0명</button>
+                <div class="sortlist picklist pax-list" id="paxListBusSenior" role="listbox" aria-label="경로 수" data-pax-list="bus.senior" hidden><button class="sortopt" type="button" role="option" data-pax-val="0" aria-selected="false">0명</button><button class="sortopt" type="button" role="option" data-pax-val="1" aria-selected="false">1명</button><button class="sortopt" type="button" role="option" data-pax-val="2" aria-selected="false">2명</button><button class="sortopt" type="button" role="option" data-pax-val="3" aria-selected="false">3명</button><button class="sortopt" type="button" role="option" data-pax-val="4" aria-selected="false">4명</button><button class="sortopt" type="button" role="option" data-pax-val="5" aria-selected="false">5명</button></div>
+              </div>
+            </div>
+            <div class="pax-i"><span>어린이</span>
+              <div class="pickwrap pax-pick">
+                <button class="pax-btn" id="btnPaxBusChild" type="button" data-pax-btn="bus.child" aria-haspopup="listbox" aria-expanded="false" aria-controls="paxListBusChild" aria-label="어린이 수">0명</button>
+                <div class="sortlist picklist pax-list" id="paxListBusChild" role="listbox" aria-label="어린이 수" data-pax-list="bus.child" hidden><button class="sortopt" type="button" role="option" data-pax-val="0" aria-selected="false">0명</button><button class="sortopt" type="button" role="option" data-pax-val="1" aria-selected="false">1명</button><button class="sortopt" type="button" role="option" data-pax-val="2" aria-selected="false">2명</button><button class="sortopt" type="button" role="option" data-pax-val="3" aria-selected="false">3명</button><button class="sortopt" type="button" role="option" data-pax-val="4" aria-selected="false">4명</button><button class="sortopt" type="button" role="option" data-pax-val="5" aria-selected="false">5명</button></div>
+              </div>
+            </div>
           </div>
         </div>
         <div class="fields" style="margin-top:9px">
@@ -1607,7 +1716,8 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
             <div class="iw"><input id="tBus" type="number" inputmode="numeric" min="0" max="400000" step="100" value="43300" data-k="trip.bx.normal"><span class="unit">원</span></div>
           </div>
         </div>
-        <p class="tip"><b>고속버스 팁</b> 회사·노선마다 우등·프리미엄 요금이 달라서 평균 배율로 잡았어요. 터미널이 시내에 있어 접근 시간을 짧게 잡았습니다.</p>
+        <p class="tip"><b>고속버스 팁</b> 터미널이 시내에 있어 접근 시간을 짧게 잡았습니다.</p>
+        <p class="cau"><b>평균값 기준</b>이에요. 등급(일반·우등·프리미엄)과 출발 터미널·시간대에 따라 요금이 달라져요.</p>
       </div>
 
       <div class="mode-panel" id="panel_air" role="tabpanel" hidden>
@@ -1623,10 +1733,20 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
           <button type="button" data-val="special" aria-pressed="false">퍼스트</button>
         </div>
         <div class="pax" id="paxAir">
-          <span class="pax-k">누구랑 가나요</span>
+          <span class="pax-k">누구랑 가나요 <em class="pax-cap">최대 5명</em></span>
           <div class="pax-row" style="grid-template-columns:1fr 1fr">
-            <label class="pax-i"><span>어른</span><input id="paxAirAdult" type="number" inputmode="numeric" min="0" max="9" step="1" value="2" data-pax="air.adult"></label>
-            <label class="pax-i"><span>어린이</span><input id="paxAirChild" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="air.child"></label>
+            <div class="pax-i"><span>어른</span>
+              <div class="pickwrap pax-pick">
+                <button class="pax-btn" id="btnPaxAirAdult" type="button" data-pax-btn="air.adult" aria-haspopup="listbox" aria-expanded="false" aria-controls="paxListAirAdult" aria-label="어른 수">1명</button>
+                <div class="sortlist picklist pax-list" id="paxListAirAdult" role="listbox" aria-label="어른 수" data-pax-list="air.adult" hidden><button class="sortopt" type="button" role="option" data-pax-val="1" aria-selected="false">1명</button><button class="sortopt" type="button" role="option" data-pax-val="2" aria-selected="false">2명</button><button class="sortopt" type="button" role="option" data-pax-val="3" aria-selected="false">3명</button><button class="sortopt" type="button" role="option" data-pax-val="4" aria-selected="false">4명</button><button class="sortopt" type="button" role="option" data-pax-val="5" aria-selected="false">5명</button><button class="sortopt" type="button" role="option" data-pax-val="6" aria-selected="false" hidden>6명</button><button class="sortopt" type="button" role="option" data-pax-val="7" aria-selected="false" hidden>7명</button><button class="sortopt" type="button" role="option" data-pax-val="8" aria-selected="false" hidden>8명</button><button class="sortopt" type="button" role="option" data-pax-val="9" aria-selected="false" hidden>9명</button></div>
+              </div>
+            </div>
+            <div class="pax-i"><span>어린이</span>
+              <div class="pickwrap pax-pick">
+                <button class="pax-btn" id="btnPaxAirChild" type="button" data-pax-btn="air.child" aria-haspopup="listbox" aria-expanded="false" aria-controls="paxListAirChild" aria-label="어린이 수">0명</button>
+                <div class="sortlist picklist pax-list" id="paxListAirChild" role="listbox" aria-label="어린이 수" data-pax-list="air.child" hidden><button class="sortopt" type="button" role="option" data-pax-val="0" aria-selected="false">0명</button><button class="sortopt" type="button" role="option" data-pax-val="1" aria-selected="false">1명</button><button class="sortopt" type="button" role="option" data-pax-val="2" aria-selected="false">2명</button><button class="sortopt" type="button" role="option" data-pax-val="3" aria-selected="false">3명</button><button class="sortopt" type="button" role="option" data-pax-val="4" aria-selected="false">4명</button><button class="sortopt" type="button" role="option" data-pax-val="5" aria-selected="false">5명</button></div>
+              </div>
+            </div>
           </div>
         </div>
         <div class="fields" style="margin-top:9px">
@@ -1636,7 +1756,8 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
           </div>
         </div>
         <p class="tip" id="hAir">항공편이 거의 없는 구간은 0원으로 두면 비교에서 빠져요.</p>
-        <p class="tip"><b>비행기 팁</b> 국내선은 이코노미만 있는 노선이 많아요. 비즈니스·퍼스트는 평균 배율 근사치라 실제 노선에 없을 수 있습니다.</p>
+        <p class="tip"><b>비행기 팁</b> 국내선은 이코노미만 있는 노선이 많아요. 비즈니스·퍼스트는 평균 배율로 잡아 실제 노선에 없을 수 있습니다.</p>
+        <p class="cau"><b>평균값 기준</b>이에요. 항공사·운임 등급·예약 시점에 따라 크게 달라지고, 수하물 요금은 빠져 있어요.</p>
       </div>
 
       <div class="mode-panel" id="panel_taxi" role="tabpanel" hidden>
@@ -1664,7 +1785,8 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
             <p class="hint" id="hTaxi">거리로 계산한 값이에요. 고치면 그 값으로 계산합니다.</p>
           </div>
         </div>
-        <p class="tip" id="tipTaxi"><b>중형택시 · 4명이 1대</b> 부산 4,800원(2km)·132m마다 100원·33초당 100원, 서울 4,800원(1.6km)·131m마다 100원·30초당 100원(2023년 인상 요금)이에요. 심야는 부산 23~04시 20%(00~02시 30%), 서울 22~04시 20%(23~02시 40%)로 시간대마다 다른데, 계산은 낮은 쪽인 <b>+20%</b>로 잡았습니다. 5명부터는 택시 2대로 계산하고, 호출료·통행료·시계외 할증은 빼고 순수 미터 요금만 넣었어요. <b>시외로 나가는 장거리는 시외할증(부산 30%·서울 20%)과 고속도로 통행료가 따로 붙을 수 있어요.</b></p>
+        <p class="tip" id="tipTaxi"><b>중형택시 · 4명이 1대</b> 부산 4,800원(2km)·132m마다 100원·33초당 100원, 서울 4,800원(1.6km)·131m마다 100원·30초당 100원(2023년 인상 요금)이에요. 심야는 부산 23~04시 20%(00~02시 30%), 서울 22~04시 20%(23~02시 40%)로 시간대마다 다른데, 계산은 낮은 쪽인 <b>+20%</b>로 잡았습니다. 5명부터는 택시 2대로 계산하고, 호출료·통행료·시계외 할증은 빼고 순수 미터 요금만 넣었어요.</p>
+        <p class="cau"><b>평균값 기준</b>이에요. 지역·시간대·심야 할증·정체에 따라 달라지고, 시외 구간은 시외할증(부산 30%·서울 20%)·통행료가 따로 붙어요.</p>
       </div>
 
       <div class="mode-panel" id="panel_cbus" role="tabpanel" hidden>
@@ -1690,7 +1812,8 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
             <p class="hint" id="hCbus">지역 기본요금이에요. 고치면 그 값으로 계산합니다.</p>
           </div>
         </div>
-        <p class="tip" id="tipCbus"><b>교통카드 · 성인 기준</b> 부산 일반버스 1,550원(청소년 800원·어린이 무료), 서울 간선·지선 1,500원(청소년 900원·어린이 550원), 대구 1,500원(850·400), 대전 1,500원(750·350), 광주 1,250원(800·400)이에요. 시간은 평균 19km/h로만 계산해 <b>정류장 정차·환승 대기 시간은 뺐고</b>, 8km가 넘으면 환승 1회를 예상값으로 보여 줍니다. 요금은 1회 승차 기준이라 환승 요금은 따로 붙지 않아요.</p>
+        <p class="tip" id="tipCbus"><b>교통카드 · 성인 기준</b> 부산 일반버스 1,550원(청소년 800원·어린이 무료), 서울 간선·지선 1,500원(청소년 900원·어린이 550원), 대구 1,500원(850·400), 대전 1,500원(750·350), 광주 1,250원(800·400)이에요. 8km가 넘으면 환승 1회를 예상값으로 보여 주고, 요금은 1회 승차 기준이라 환승 요금은 따로 붙지 않아요.</p>
+        <p class="cau"><b>평균값 기준</b>이에요. 정류장 정차·환승 대기 시간은 빠져 있고, 요금은 교통카드 성인 기준이에요.</p>
       </div>
 
       <div class="mode-panel" id="panel_sub" role="tabpanel" hidden>
@@ -1716,7 +1839,8 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
             <p class="hint" id="hSub">거리로 계산한 운임이에요. 고치면 그 값으로 계산합니다.</p>
           </div>
         </div>
-        <p class="tip" id="tipSub"><b>교통카드 · 성인 기준</b> 수도권 전철 1,550원(10km까지, 이후 5km마다 100원·50km 넘으면 8km마다 100원), 부산 도시철도 1,600원(10km까지)·1,800원(10km 초과), 대구 1,500원, 대전 1,550·1,650원, 광주 1,250원(전 구간 같은 값)이에요. 시간은 표정속도 34km/h에 대기 4분을 더했고 <b>역까지 걷는 시간·환승 도보는 넣지 않았어요</b>. 출발·도착이 도시철도 권역이 아니면 카드를 비활성으로 보여 드려요.</p>
+        <p class="tip" id="tipSub"><b>교통카드 · 성인 기준</b> 수도권 전철 1,550원(10km까지, 이후 5km마다 100원·50km 넘으면 8km마다 100원), 부산 도시철도 1,600원(10km까지)·1,800원(10km 초과), 대구 1,500원, 대전 1,550·1,650원, 광주 1,250원(전 구간 같은 값)이에요. 출발·도착이 도시철도 권역이 아니면 카드를 비활성으로 보여 드려요.</p>
+        <p class="cau"><b>평균값 기준</b>이에요. 역까지 걷는 시간과 환승 도보는 빠져 있고, 요금은 교통카드 성인 기준이에요.</p>
       </div>
     </section>
     </div>
@@ -1733,7 +1857,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
       </div>
       <div class="book-list" id="bookList"></div>
       <p class="book-empty" id="bookEmpty" hidden>이 구간엔 해당 항목이 없어요</p>
-      <p class="book-note">카드를 누르면 앱으로 열려요. 앱이 없으면 설치 화면(앱스토어·플레이스토어)으로 넘어가고, 설치를 원치 않으면 오른쪽 「웹」을 눌러 주세요. 출발·도착을 정하면 지도 앱 링크에 좌표가 채워지고, 날짜·좌석·인원은 각 앱에서 골라 주세요.</p>
+      <p class="book-note">카드를 누르면 앱이 열려요. 앱이 설치돼 있지 않으면 앱스토어 화면으로 넘어가고, 웹으로 보려면 오른쪽 「웹」을 눌러 주세요. 출발·도착을 정하면 지도 앱 링크에 좌표가 채워지고, 날짜·좌석·인원은 각 앱에서 골라 주세요.</p>
     </div>
   </div>
 
@@ -1753,6 +1877,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
         <li><b>승객 구성 할인</b> — KTX 어린이 50%·경로 30%(평일, 주말·공휴일 미적용)·청소년 20%(청소년 드림 10~30% 중간값), 고속버스 청소년·경로 20%·어린이 50%, 항공 어린이 25%를 근사 적용했습니다. 할인은 운임에만 적용되고 등급 요금에는 붙지 않으며, 실제 발권 조건과 다를 수 있어요.</li>
         <li><b>내 차·전기차 비용</b> — 기름값(전비)과 통행료만 넣었습니다. <b>주차비·감가상각·보험·정비·차량 구입비·통행료 할인(경차·전기차)은 제외</b>한 순수 이동비입니다.</li>
         <li><b>예상 이동시간</b> — 고속도로 평균 90km/h, KTX 175km/h + 역 접근·대기 50분, 버스 95km/h + 10분, 항공 200분 + 순항 같은 단순 가정값입니다. 휴게·정체·환승·대기시간에 따라 실제와 달라져요.</li>
+        <li><b>수단별 편차</b> — 모든 금액은 국내 <b>평균값</b> 기준이라 확정 견적이 아니에요. 내 차(유가·연비·정체), 전기차(계절·충전 방식), 택시(지역·심야·시외할증), 시내버스·지하철(교통카드 성인 기준·대기 시간 제외), KTX·SRT(출발역·시각·등급), 고속버스(등급·터미널·시간대), 항공(항공사·운임 등급·예약 시점)에 따라 달라집니다.</li>
         <li><b>결과는 참고용 추정치</b>입니다. 실제 결제 금액과 다를 수 있으니 최종 금액은 코레일·버스 예매처·항공사에서 확인하세요.</li>
         <li><b>손익분기 문장</b> — 차(내 차·전기차 중 싼 쪽) 총액을 가장 저렴한 대중교통 1인당 요금과 비교해 몇 명부터 유리한지 계산한 값입니다.</li>
         <li><b>근거리·장거리</b> — 편도 <b>40km 이내</b>이거나 차로 <b>1시간 안</b>에 닿는 구간은 <b>근거리</b>로 보고 내 차·전기차·택시·시내버스·지하철을 비교합니다(지도에서 실측 주행시간을 받으면 그 시간을 씁니다). 그보다 멀면 장거리로 보아 내 차·전기차·<b>택시</b>·KTX·SRT·고속버스·국내선 항공을 비교합니다. 근거리는 고속도로를 쓰지 않는 것으로 보아 <b>통행료를 0원</b>으로 두고(화면에서 고치면 그 값이 우선), 장거리는 전 구간 고속도로 가정(km당 46.5원)을 그대로 씁니다.</li>
@@ -2263,6 +2388,8 @@ function calcTrip(input) {
     srt: '<rect x="5.6" y="3.3" width="12.8" height="12.8" rx="3.6" stroke="currentColor" stroke-width="1.7"/><path d="M5.6 11.6h12.8" stroke="currentColor" stroke-width="1.7"/><circle cx="8.9" cy="14" r=".95" fill="currentColor"/><circle cx="15.1" cy="14" r=".95" fill="currentColor"/><path d="M8.7 16.1 7.3 20M15.3 16.1l1.4 3.9M7.3 20h9.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
     chev: '<path d="M9.5 5.6 16 12l-6.5 6.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     web: '<path d="M13.6 5.4h5v5M18.6 5.4 11 13M17 13.8v3.6a1.8 1.8 0 0 1-1.8 1.8H6.4a1.8 1.8 0 0 1-1.8-1.8V8.6a1.8 1.8 0 0 1 1.8-1.8h3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    app: '<rect x="6.3" y="3.2" width="11.4" height="17.6" rx="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M10.3 17.5h3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+    globe: '<circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.7"/><path d="M3.6 12h16.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12 3.6c2.3 2.3 3.5 5.2 3.5 8.4s-1.2 6.1-3.5 8.4c-2.3-2.3-3.5-5.2-3.5-8.4S9.7 5.9 12 3.6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
     pin: '<path d="M12 20.6c3.4-3.2 5.3-5.9 5.3-8.4a5.3 5.3 0 0 0-10.6 0c0 2.5 1.9 5.2 5.3 8.4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="11.7" r="1.9" stroke="currentColor" stroke-width="1.8"/>',
     edit: '<path d="M15.6 5.2l3.2 3.2M5.6 18.4l.8-3.4 8.2-8.2a1.6 1.6 0 0 1 2.3 0l1.1 1.1a1.6 1.6 0 0 1 0 2.3l-8.2 8.2-3.4.8z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
   };
@@ -2583,6 +2710,7 @@ function calcTrip(input) {
   }
 
   /* ---------- 승객 구성 ---------- */
+  var PAX_MAX = 5;
   function paxRows(mode) { return PAX_ROWS[mode] || PAX_ROWS.ktx; }
 
   function paxText(mode) {
@@ -2605,38 +2733,153 @@ function calcTrip(input) {
   function syncPaxAdults(n) {
     var modes = ['ktx', 'srt', 'bus', 'air'];
     for (var i = 0; i < modes.length; i++) {
-      if (!S.trip.pax[modes[i]]) { S.trip.pax[modes[i]] = {}; }
-      if (S.trip.paxAuto[modes[i]] !== false) { S.trip.pax[modes[i]].adult = n; }
+      var m = modes[i];
+      if (!S.trip.pax[m]) { S.trip.pax[m] = {}; }
+      if (S.trip.paxAuto[m] === false) { continue; }
+      /* 다른 칸(청소년·경로·어린이)과 합쳐 5명을 넘지 않게 — 인원이 6명 이상이면 그 수까지 */
+      var others = paxTotal(m) - Math.max(0, Math.round(toNum(S.trip.pax[m].adult, 0)));
+      var room = Math.max(1, Math.max(PAX_MAX, n) - others);
+      S.trip.pax[m].adult = Math.min(n, room);
     }
   }
 
+  function paxLabel(key) {
+    var rows = PAX_ROWS.ktx;
+    for (var i = 0; i < rows.length; i++) { if (rows[i].k === key) { return rows[i].n; } }
+    return key;
+  }
+
+  /* 승객 칸 — 누르면 1~5(청소년·경로·어린이는 0~5) 목록이 내려온다 */
+  function paxCap(mode) { return Math.max(PAX_MAX, paxTotal(mode)); }
+
+  function paxListOf(btnKey) {
+    var lists = document.querySelectorAll('[data-pax-list]');
+    for (var i = 0; i < lists.length; i++) {
+      if (String(lists[i].getAttribute('data-pax-list')) === String(btnKey)) { return lists[i]; }
+    }
+    return null;
+  }
+
+  function paxBtnOf(btnKey) {
+    var btns = document.querySelectorAll('[data-pax-btn]');
+    for (var i = 0; i < btns.length; i++) {
+      if (String(btns[i].getAttribute('data-pax-btn')) === String(btnKey)) { return btns[i]; }
+    }
+    return null;
+  }
+
+  function paxClose() {
+    var lists = document.querySelectorAll('[data-pax-list]');
+    for (var i = 0; i < lists.length; i++) {
+      lists[i].hidden = true;
+      var b = paxBtnOf(lists[i].getAttribute('data-pax-list'));
+      if (b) { b.setAttribute('aria-expanded', 'false'); }
+    }
+  }
+
+  function paxToggle(btn) {
+    var key = btn.getAttribute('data-pax-btn');
+    var list = paxListOf(key);
+    var wasOpen = list ? !list.hidden : false;
+    paxClose();
+    if (list && !wasOpen) {
+      list.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+    }
+    return !wasOpen;
+  }
+
+  function setPax(mode, key, v) {
+    if (!S.trip.pax[mode]) { S.trip.pax[mode] = {}; }
+    var cur = Math.max(0, Math.round(toNum(S.trip.pax[mode][key], 0)));
+    var val = Math.max(0, Math.round(toNum(v, 0)));
+    /* 합계가 5명(인원이 더 많으면 그 수)을 넘는 값은 받지 않는다 */
+    if (paxTotal(mode) - cur + val > paxCap(mode)) { return cur; }
+    S.trip.pax[mode][key] = val;
+    if (key === 'adult') {
+      S.trip.paxAuto[mode] = false;
+      S.trip.people = clampNum(Math.max(1, val), 1, PEOPLE_MAX);
+      syncPaxAdults(S.trip.people);
+    }
+    paxClose();
+    writeInputs();
+    render();
+    pushUrl();
+    return val;
+  }
+
   function syncPaxInputs() {
-    var els = document.querySelectorAll('[data-pax]');
-    for (var i = 0; i < els.length; i++) {
-      var p = String(els[i].getAttribute('data-pax')).split('.');
-      var v = (S.trip.pax[p[0]] || {})[p[1]];
-      if (v === undefined) { continue; }
-      if (els[i].value !== String(v)) { els[i].value = String(v); }
+    var btns = document.querySelectorAll('[data-pax-btn]');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i], p = String(b.getAttribute('data-pax-btn')).split('.');
+      var mode = p[0], key = p[1];
+      var cur = Math.max(0, Math.round(toNum((S.trip.pax[mode] || {})[key], 0)));
+      if (b.textContent !== cur + '명') { b.textContent = cur + '명'; }
+      b.setAttribute('aria-label', paxLabel(key) + ' ' + cur + '명');
+      var list = paxListOf(mode + '.' + key);
+      if (!list) { continue; }
+      var cap = paxCap(mode), other = paxTotal(mode) - cur;
+      var opts = list.querySelectorAll('[data-pax-val]');
+      for (var j = 0; j < opts.length; j++) {
+        var o = opts[j];
+        var v = toNum(o.getAttribute('data-pax-val'), 0);
+        var on = (v === cur);
+        o.className = 'sortopt' + (on ? ' is-on' : '');
+        o.setAttribute('aria-selected', on ? 'true' : 'false');
+        /* 5명 목록이 기본 — 인원이 6명 이상일 때만 그 수까지 어른 칸에 보인다 */
+        var hide = (v > PAX_MAX) && !(key === 'adult' && v <= S.trip.people);
+        o.hidden = hide;
+        if (hide) { o.setAttribute('hidden', ''); } else { o.removeAttribute('hidden'); }
+        var over = (other + v) > cap;
+        o.disabled = over;
+        if (over) { o.setAttribute('disabled', ''); } else { o.removeAttribute('disabled'); }
+      }
     }
   }
 
   function bindPax() {
-    var els = document.querySelectorAll('[data-pax]');
-    for (var i = 0; i < els.length; i++) {
-      (function (el) {
-        el.addEventListener('input', function () {
-          var p = String(el.getAttribute('data-pax')).split('.');
-          var mode = p[0], key = p[1];
-          var v = parseInt(el.value, 10);
-          if (!isFinite(v) || v < 0) { v = 0; }
-          if (v > 9) { v = 9; }
-          if (!S.trip.pax[mode]) { S.trip.pax[mode] = {}; }
-          S.trip.pax[mode][key] = v;
-          if (key === 'adult') { S.trip.paxAuto[mode] = false; }
-          render();
-          pushUrl();
+    var boxes = document.querySelectorAll('.pax');
+    for (var i = 0; i < boxes.length; i++) {
+      (function (box) {
+        box.addEventListener('click', function (ev) {
+          var node = ev.target, opt = null, btn = null;
+          while (node && node !== box) {
+            if (node.getAttribute) {
+              if (!opt && node.getAttribute('data-pax-val') !== null) { opt = node; }
+              if (!btn && node.getAttribute('data-pax-btn')) { btn = node; }
+            }
+            node = node.parentNode;
+          }
+          if (opt) {
+            var list = opt.parentNode;
+            var key = (list && list.getAttribute) ? list.getAttribute('data-pax-list') : '';
+            if (key && !opt.disabled) {
+              if (ev.preventDefault) { ev.preventDefault(); }
+              var pair = String(key).split('.');
+              setPax(pair[0], pair[1], opt.getAttribute('data-pax-val'));
+            }
+            return;
+          }
+          if (btn) {
+            if (ev.preventDefault) { ev.preventDefault(); }
+            paxToggle(btn);   /* 한 번에 하나만 열린다 */
+          }
         });
-      })(els[i]);
+      })(boxes[i]);
+    }
+    /* 바깥을 누르거나 Esc를 누르면 닫기만 한다 */
+    if (document.addEventListener) {
+      document.addEventListener('click', function (ev) {
+        var node = ev.target, inside = false;
+        while (node) {
+          for (var j = 0; j < boxes.length; j++) { if (node === boxes[j]) { inside = true; } }
+          node = node.parentNode;
+        }
+        if (!inside) { paxClose(); }
+      });
+      document.addEventListener('keydown', function (ev) {
+        if (ev && ev.key === 'Escape') { paxClose(); }
+      });
     }
   }
 
@@ -3049,14 +3292,14 @@ function calcTrip(input) {
     return 'nmap://route/car?' + p.join('&');
   }
 
-  /* 티맵 앱 딥링크 — 공식 문서 없음(커뮤니티 검증 형식). 좌표가 없으면 앱만 연다 */
+  /* 티맵 앱 딥링크 — 이름과 좌표만 넣는다(확실치 않은 파라미터는 뺐다). 좌표가 없으면 앱만 연다 */
   function tmapAppUrl(t) {
     if (!t || !isNum(t.lat) || !isNum(t.lng)) { return 'tmap://'; }
     var name = encodeURIComponent(t.name || '도착지');
     if (/iPhone|iPad|iPod/i.test(uaText())) {
       return 'tmap://route?rGoName=' + name + '&rGoX=' + t.lng.toFixed(6) + '&rGoY=' + t.lat.toFixed(6);
     }
-    return 'tmap://route?referrer=com.skt.Tmap&goalname=' + name +
+    return 'tmap://route?goalname=' + name +
       '&goalx=' + t.lng.toFixed(6) + '&goaly=' + t.lat.toFixed(6);
   }
 
@@ -3064,8 +3307,8 @@ function calcTrip(input) {
   var RAIL_HINT = [
     {w:['부산'], station:'부산역', terminal:'부산종합버스터미널'},
     {w:['대구'], station:'동대구역', terminal:'동대구복합환승센터'},
-    {w:['서울역','용산','중구'], station:'서울역', terminal:'서울경부고속버스터미널'},
     {w:['강남','서초'], station:'수서역', terminal:'서울경부고속버스터미널'},
+    {w:['서울','용산','중구'], station:'서울역', terminal:'서울경부고속버스터미널'},
     {w:['대전','유성'], station:'대전역', terminal:'대전복합터미널'},
     {w:['광주'], station:'광주송정역', terminal:'광주종합버스터미널'},
     {w:['강릉'], station:'강릉역', terminal:'강릉고속버스터미널'},
@@ -3112,7 +3355,7 @@ function calcTrip(input) {
       { key: 'kakaotaxi', sym: 'taxi', bg: '#F3D14C', fg: '#3E2A0B', tab: 'route',
         t: '카카오 T 택시',
         d: t ? '도착지 "' + t.name + '" · 앱에서 출발지·도착지를 확인하고 호출' : '택시 호출 앱으로 이동',
-        web: isMobileApp() ? (storeUrl('kakaotaxi') || 'https://www.kakaomobility.com/') : 'https://www.kakaomobility.com/', deep: '' },
+        web: 'https://www.kakaomobility.com/', deep: '' },
       { key: 'kakao', sym: 'kakao', bg: '#F3D14C', fg: '#3E2A0B', tab: 'route',
         t: '카카오맵 길찾기',
         d: kUrl ? route + (near ? ' · 좌표로 길찾기 (대중교통은 앱에서)' : ' · 좌표로 바로 길찾기') : '출발·도착을 정하면 좌표까지 채워서 열려요',
@@ -3166,50 +3409,82 @@ function calcTrip(input) {
     var html = '';
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
-      var deep = isMobileApp() ? r.deep : '';
+      var hasApp = !!r.deep;
+      var deep = (isMobileApp() && hasApp) ? r.deep : '';
       var store = deep ? storeUrl(r.key) : '';
       var primary = deep || r.web;
       var linkAttr = deep
         ? ' data-deep="' + escHtml(deep) + '" data-web="' + escHtml(r.web) + '" data-store="' + escHtml(store) + '"'
         : ' target="_blank" rel="noopener"';
+      /* 앱 딥링크가 확인되지 않은 항목은 사이트로만 열린다 */
+      var appNote = hasApp ? '' : '<span class="book-d book-d2">앱 링크가 확인되지 않아 사이트로 열려요</span>';
+      /* 오른쪽 — 앱(딥링크) / 웹(공식 사이트) 두 버튼 */
+      var acts = '';
+      if (deep) {
+        acts += '<button class="bookbtn is-app" type="button" data-deep="' + escHtml(deep) +
+          '" data-web="' + escHtml(r.web) + '" data-store="' + escHtml(store) +
+          '" aria-label="' + escHtml(r.t) + ' 앱으로 열기">' + ico('app') + '<span>앱</span></button>';
+      }
+      acts += '<a class="bookbtn is-web" href="' + escHtml(r.web) +
+        '" target="_blank" rel="noopener" aria-label="' + escHtml(r.t) + ' 사이트로 열기">' + ico('globe') + '<span>웹</span></a>';
       html += '<div class="bookcard">' +
         '<a class="bookmain" href="' + escHtml(primary) + '"' + linkAttr + '>' +
           '<span class="tile book-ic" style="--tile-bg:' + r.bg + ';--tile-fg:' + r.fg + '" aria-hidden="true">' + ico(r.sym) + '</span>' +
           '<span class="book-tx"><span class="book-t">' + escHtml(r.t) + '</span>' +
-          '<span class="book-d">' + escHtml(r.d) + '</span></span>' +
+          '<span class="book-d">' + escHtml(r.d) + '</span>' + appNote + '</span>' +
           (deep ? '' : '<span class="book-chev" aria-hidden="true">' + ico('web') + '</span>') +
         '</a>' +
-        (deep ? '<a class="bookweb" href="' + escHtml(r.web) + '" target="_blank" rel="noopener" aria-label="' + escHtml(r.t) + ' 웹으로 열기">웹</a>' : '') +
+        '<span class="bookacts">' + acts + '</span>' +
         '</div>';
     }
     box.innerHTML = html;
   }
 
-  /* 카드를 누르면 앱 스킴 → (앱이 없으면) 스토어 → 웹 순서로 넘긴다.
-     앱이 열리면 페이지가 hidden이 되므로 스토어로 넘어가지 않는다. */
+  /* 카드를 누르면 앱 스킴을 먼저 부른다 — 웹으로는 자동으로 보내지 않는다.
+     앱이 열리면 페이지가 hidden/blur 되므로 그때는 아무것도 하지 않고,
+     끝내 안 열렸을 때만 앱스토어로 안내한다. 웹은 「웹」 칩으로만 연다. */
   var BOOK_AWAY = false;
-  function markBookAway() {
-    if (document.hidden || document.visibilityState === 'hidden') { BOOK_AWAY = true; }
+  var BOOK_TIMER = null;
+  function markBookAway() { BOOK_AWAY = true; }
+  function openDeepLink(app, store, web) {
+    BOOK_AWAY = false;
+    /* iOS Safari는 사용자 제스처 안에서 동기로 호출해야 앱을 연다 */
+    window.location.href = app;
+    if (BOOK_TIMER && typeof clearTimeout === 'function') { clearTimeout(BOOK_TIMER); }
+    BOOK_TIMER = null;
+    /* 앱이 안 열렸을 때만 — 앱스토어 → (그래도 안 되면) 사이트 순서로 조용히 넘어간다 */
+    var next = store || web;
+    if (!next) { return; }
+    BOOK_TIMER = setTimeout(function () {
+      BOOK_TIMER = null;
+      if (BOOK_AWAY || document.hidden || document.visibilityState === 'hidden') { return; }
+      window.location.href = next;
+      if (!store || !web) { return; }
+      BOOK_TIMER = setTimeout(function () {
+        BOOK_TIMER = null;
+        if (BOOK_AWAY || document.hidden || document.visibilityState === 'hidden') { return; }
+        window.location.href = web;
+      }, 1500);
+    }, 1500);
   }
   function bindBookLinks() {
     var box = $('bookList');
     if (!box || !box.addEventListener) { return; }
-    if (document.addEventListener) { document.addEventListener('visibilitychange', markBookAway); }
+    if (document.addEventListener) {
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden || document.visibilityState === 'hidden') { markBookAway(); }
+      });
+      document.addEventListener('blur', markBookAway);
+      document.addEventListener('pagehide', markBookAway);
+    }
     box.addEventListener('click', function (ev) {
       var el = ev.target;
       while (el && el !== box && !(el.getAttribute && el.getAttribute('data-deep'))) { el = el.parentNode; }
       if (!el || el === box) { return; }
-      var deep = el.getAttribute('data-deep');
-      if (!deep) { return; }
+      var app = el.getAttribute('data-deep');
+      if (!app) { return; }
       if (ev.preventDefault) { ev.preventDefault(); }
-      var web = el.getAttribute('data-web') || '';
-      var store = el.getAttribute('data-store') || '';
-      BOOK_AWAY = false;
-      window.location.href = deep;
-      setTimeout(function () {
-        if (BOOK_AWAY || document.hidden || document.visibilityState === 'hidden') { return; }
-        window.location.href = store || web;
-      }, 900);
+      openDeepLink(app, el.getAttribute('data-store') || '', el.getAttribute('data-web') || '');
     });
   }
 
@@ -3307,6 +3582,40 @@ function calcTrip(input) {
         BAR_OPEN = !BAR_OPEN;
         render();
       });
+      /* 비교 목록의 줄을 누르면 그 수단 상세를 연다 (KTX·SRT는 주요 정보 요약도 함께) */
+      bars.addEventListener('click', function (ev) {
+        var k = pickModeOf(ev.target, bars);
+        if (!k) { return; }
+        pickMode(k);
+      });
+      bars.addEventListener('keydown', function (ev) {
+        if (!ev || (ev.key !== 'Enter' && ev.key !== ' ')) { return; }
+        var k = pickModeOf(ev.target, bars);
+        if (!k) { return; }
+        if (ev.preventDefault) { ev.preventDefault(); }
+        pickMode(k);
+      });
+    }
+  }
+
+  /* 비교 목록 줄의 수단 키 (없으면 '') */
+  function pickModeOf(node, box) {
+    var t = node;
+    while (t && t !== box) {
+      if (t.getAttribute && t.getAttribute('data-pick')) { return t.getAttribute('data-pick'); }
+      t = t.parentNode;
+    }
+    return '';
+  }
+
+  /* 그 수단 카드·상세를 연다 — 목록이 화면 위로 넘어가지 않게 카드를 보여 준다 */
+  function pickMode(k) {
+    if (!k) { return; }
+    MODE.sel = k;
+    render();
+    var card = $('mc_' + k);
+    if (card && card.scrollIntoView) {
+      try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { card.scrollIntoView(); }
     }
   }
 
@@ -3643,7 +3952,8 @@ function calcTrip(input) {
       if (o.key === 'cbus' && o.transfer) { extra = ' · 환승 1회 예상'; }
       var meta = (trip.round ? '왕복' : '편도') + (o.paxN && o.paxMix ? ' · ' + o.paxN + '명' : '') + extra + ' · ' + timeText(o.time);
       var fold = (i >= FOLD_KEEP) ? ' is-fold' : '';
-      html += '<div class="trow' + fold + ' mode-' + o.key + (o.isCheapest ? ' is-best' : '') + (o.isFastest && !o.isCheapest ? ' is-fast' : '') + '">' +
+      html += '<div class="trow' + fold + ' mode-' + o.key + (o.isCheapest ? ' is-best' : '') + (o.isFastest && !o.isCheapest ? ' is-fast' : '') + '"' +
+        ' data-pick="' + o.key + '" role="button" tabindex="0" aria-label="' + escHtml(o.name) + ' 상세 보기">' +
         '<div class="tr-main">' +
         '<span class="tr-ic" style="--tile-bg:' + tile.bg + ';--tile-fg:' + tile.fg + '" aria-hidden="true">' + ico(o.key) + '</span>' +
         '<div class="tr-body">' +
@@ -3699,6 +4009,36 @@ function calcTrip(input) {
     syncTollUI();
     syncGoCheap();
     renderBooking();
+  }
+
+  /* ---------- KTX·SRT 주요 정보 요약 (상세 패널 맨 위, 비교 목록에서도 같은 블록) ---------- */
+  function railStationOf(place) {
+    var h = railHint(place);
+    if (h && h.station) { return h.station; }
+    return place ? String(place.name || place.addr || '') : '';
+  }
+  function railSummaryOf(mode, o) {
+    var fromSt = railStationOf(placeOf('from')), toSt = railStationOf(placeOf('to'));
+    var route;
+    if (mode === 'srt') {
+      route = toSt ? ('수서역 → ' + toSt) : '도착역을 정하면 역 이름이 나와요';
+    } else {
+      route = (fromSt && toSt) ? (fromSt + ' → ' + toSt) : '출발·도착을 정하면 역 이름이 나와요';
+    }
+    return {
+      route: route,
+      time: o ? ('약 ' + timeText(o.time)) : '-',
+      basis: gradeName(mode) + ' · 2026.9.1 통합운임 평균값 · 1인 편도'
+    };
+  }
+  function renderRailSummary(ktx, srt) {
+    var k = railSummaryOf('ktx', ktx), s = railSummaryOf('srt', srt);
+    setTxt('sumKtxRoute', k.route);
+    setTxt('sumKtxTime', k.time);
+    setTxt('sumKtxBasis', k.basis);
+    setTxt('sumSrtRoute', s.route);
+    setTxt('sumSrtTime', s.time);
+    setTxt('sumSrtBasis', s.basis);
   }
 
   /* ---------- 뭐 타고 갈까? 4개 선택 + 상세 패널 ---------- */
@@ -3795,6 +4135,8 @@ function calcTrip(input) {
       setTxt('pd' + r.pre + 'PerL', (trip.round ? '왕복' : '편도') + ' 기준');
       setTxt('pd' + r.pre + 'Time', timeText(map[r.k].time));
     }
+    /* KTX·SRT는 상세 맨 위에 구간·소요 시간·요금 기준 요약을 보여 준다 (비교 목록에서 눌러도 같은 패널) */
+    renderRailSummary(map.ktx, map.srt);
 
     /* ---------- 택시 · 시내버스 · 지하철 상세 ---------- */
     var tx = map.taxi;
@@ -3836,7 +4178,7 @@ function calcTrip(input) {
         : '지역 기본요금이에요. 고치면 그 값으로 계산합니다.');
       setHtml('tipCbus', '<b>교통카드 · 성인 기준</b> ' + cb.regionName + ' 기본요금을 쓰고 있어요. 청소년 ' +
         (bReg.youth ? comma(bReg.youth) + '원' : '무료') + ' · 어린이 ' + (bReg.child ? comma(bReg.child) + '원' : '무료') +
-        '이에요. 시간은 평균 19km/h로만 계산해 <b>정류장 정차·환승 대기 시간은 뺐고</b>, 8km가 넘으면 환승 1회를 예상값으로 보여 줍니다. 요금은 1회 승차 기준이라 환승 요금은 따로 붙지 않아요.');
+        '이에요. 8km가 넘으면 환승 1회를 예상값으로 보여 주고, 요금은 1회 승차 기준이라 환승 요금은 따로 붙지 않아요.');
     }
 
     var sb = map.sub;
@@ -3857,7 +4199,7 @@ function calcTrip(input) {
         : '거리로 계산한 운임이에요. 고치면 그 값으로 계산합니다.');
       setHtml('tipSub', '<b>교통카드 · 성인 기준</b> ' + sb.zoneName + ' 운임을 쓰고 있어요. 청소년 ' +
         (sb.sYouth ? comma(sb.sYouth) + '원' : '무료') + ' · 어린이 ' + (sb.sChild ? comma(sb.sChild) + '원' : '무료') +
-        '(65세 이상 무임)이에요. 시간은 표정속도 34km/h에 대기 4분을 더했고 <b>역까지 걷는 시간·환승 도보는 넣지 않았어요</b>.');
+        '(65세 이상 무임)이에요.');
     }
   }
 
