@@ -113,6 +113,13 @@ main{display:block;padding-top:12px}
 .tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tabpane[hidden]{display:none}
 
+.linkbtn{
+  margin-top:6px;border:1px solid #F3E1BF;background:#FFF6E4;color:#8A4B00;
+  font-size:11.5px;font-weight:800;padding:6px 10px;border-radius:999px;cursor:pointer;
+}
+.linkbtn[hidden]{display:none}
+.linkbtn:active{transform:scale(.98)}
+
 /* ---------- 지도 화면 (탭1) ---------- */
 .tabpane-map{padding-top:0}
 .mapscreen{
@@ -426,9 +433,19 @@ details .dbody{padding-top:10px}
 .site-foot{padding-top:26px;padding-bottom:10px;color:var(--ink3);font-size:11.5px;line-height:1.6}
 .site-foot h3{font-size:12.5px;color:var(--ink2);margin-bottom:6px;font-weight:800}
 .foot-card{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
-.foot-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.foot-h h3{margin-bottom:0}
-.foot-h .ghost-btn{font-size:11px;padding:6px 9px;border-radius:9px}
+.basis-card{padding:0;overflow:hidden}
+.basis-head{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  border:0;background:transparent;padding:16px 14px;cursor:pointer;text-align:left;
+}
+.basis-title{font-size:14px;font-weight:800;color:#3B2A16;letter-spacing:-.02em}
+.basis-chev{color:#A89F94;font-size:15px;font-weight:800;transition:transform .25s ease}
+.basis-card.is-open .basis-chev{transform:rotate(180deg)}
+.basis-body{max-height:0;opacity:0;overflow:hidden;transition:max-height .28s ease,opacity .2s ease;padding:0 14px}
+.basis-card.is-open .basis-body{max-height:1600px;opacity:1;padding-bottom:14px}
+.basis-reset{font-size:11.5px;padding:8px 11px;border-radius:10px;margin-top:2px}
+.foot-card ul.basis{display:grid;gap:8px;margin-top:10px;font-size:12px;line-height:1.65;color:#7A7268}
+.foot-card ul.basis b{color:#3B2A16;font-weight:800}
 .foot-card ul{display:grid;gap:5px;margin-top:6px}
 .foot-card li{position:relative;padding-left:11px}
 .foot-card li::before{content:"·";position:absolute;left:2px;top:-1px;color:var(--ink3)}
@@ -963,7 +980,8 @@ details .dbody{padding-top:10px}
           <div class="field full">
             <label for="tToll">톨비 (편도)</label>
             <div class="iw"><input id="tToll" type="number" inputmode="numeric" min="0" max="200000" step="100" value="18600" data-k="trip.toll"><span class="unit">원</span></div>
-            <p class="hint" id="hTollSub">내 차 비용은 <b>기름값 + 톨비</b>로만 계산해요.</p>
+            <p class="hint" id="hTollSub">고속도로 전 구간 이용 기준 자동 계산</p>
+            <button class="linkbtn" id="btnTollAuto" type="button" hidden>거리 기준으로 자동 계산</button>
           </div>
         </div>
         <a class="maplink wide" id="kakaoRoute2" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 열기 ↗</a>
@@ -994,7 +1012,8 @@ details .dbody{padding-top:10px}
           <div class="field full">
             <label for="tEvToll">톨비 (편도)</label>
             <div class="iw"><input id="tEvToll" type="number" inputmode="numeric" min="0" max="200000" step="100" value="18600" data-k="trip.evToll"><span class="unit">원</span></div>
-            <p class="hint" id="hEv">전기차도 1종 승용 톨비를 냅니다.</p>
+            <p class="hint" id="hEv">내 차와 같은 기준 · 고속도로 전 구간 이용</p>
+            <button class="linkbtn" id="btnEvTollAuto" type="button" hidden>거리 기준으로 자동 계산</button>
           </div>
         </div>
         <p class="tip"><b>기본값은 국내 평균 근사치</b> 전비 4.3km/kWh(전기 승용 공시 평균), 급속 326원/kWh(2026년 8월 공공 급속 50~100kW), 급속 1회 25분·300km 기준이에요. 차종과 충전기마다 달라서 직접 고쳐 보세요.</p>
@@ -1095,24 +1114,27 @@ details .dbody{padding-top:10px}
   </div>
 
   <div class="wrap site-foot">
-    <div class="foot-card">
-      <div class="foot-h">
-        <h3>여가 — 계산 기준</h3>
-        <button class="ghost-btn" id="btnResetDefaults" type="button">차 기본값 되돌리기</button>
-      </div>
-      <ul>
-        <li>휘발유 1,854원/L · 경유 1,841원/L — 오피넷 전국 주유소 평균 판매가 (2026년 12월 1일)</li>
-        <li>승용차 평균 연비 10.4km/L — 한국에너지공단 공시 복합연비 평균(2020년 이후 휘발유 승용 1,552건 평균 10.43km/L, 2026년 8월 집계)</li>
-        <li>전기차 평균 전비 4.3km/kWh — 공시 전기 승용 평균(4.32km/kWh, 2026년 10월 2일 집계)</li>
-        <li>충전 단가 완속 295 · 급속(50~100kW) 326 · 초급속 393원/kWh — 2026년 8월 1일부터 적용되는 공공 충전요금</li>
-        <li>톨비: 한국도로공사 1종(승용) 공시 요금 기준 km당 약 46원. 2026년 6월 기준 서울→부산 18,600원, 대전 8,200원, 광주 15,200원, 강릉 10,700원</li>
-        <li>KTX: 2026년 9월 KTX·SRT 통합운임(일반실 어른). 서울→부산 54,400원, 대전 21,600원, 강릉 27,600원, 광주 42,000원</li>
-        <li>고속버스: 2026년 10월 운임 상한 9% 인상 반영한 요금 근사치 (서울→부산 43,300원)</li>
-        <li>항공: 김포–김해 등 국내선 평균 운임 70,000원 가정</li>
-        <li>승객 할인: KTX 어린이 50%·경로 30%(평일)·청소년 20%(드림 10~30% 중간값), 버스 청소년·경로 20%·어린이 50%, 항공 어린이 25% — 할인은 운임에만 적용되고 등급 요금에는 붙지 않아요. 모두 평균 근사치입니다</li>
-        <li>기본값은 어디까지나 국내 평균이라, 내 차·충전기·할인 조건에 맞게 화면에서 직접 고쳐 쓰세요. 고친 값은 이 브라우저에 저장되고, 위 버튼으로 되돌릴 수 있어요</li>
-        <li>지도 거리: 실제 도로 경로를 찾으면 그 거리를(‘실측’), 못 찾으면 출발지·도착지 직선거리에 도로 보정계수 1.28을 곱한 근사치를 씁니다. 요금·시간은 그 거리 기준으로 다시 계산됩니다</li>
+    <div class="foot-card basis-card" id="basisCard">
+      <button class="basis-head" id="basisToggle" type="button" aria-expanded="false" aria-controls="basisBody">
+        <span class="basis-title">여가 계산 기준 · 유의사항</span>
+        <span class="basis-chev" id="basisChev" aria-hidden="true">⌄</span>
+      </button>
+      <div class="basis-body" id="basisBody">
+      <ul class="basis">
+        <li><b>거리</b> — 출발지·도착지 직선거리에 도로 보정계수 1.28을 곱한 근사치입니다. 산간·우회 구간은 실제보다 짧게 나올 수 있어요. 실제 도로 경로를 받아오면 그 거리를 쓰고 화면에 <b>실측</b>으로 표시합니다(공개 경로 서비스 OSRM, 좌표만 전송).</li>
+        <li><b>통행료(톨비)</b> — 출발지에서 도착지까지 <b>전 구간 고속도로를 이용한다고 가정</b>하고, 승용차 1종 기준 km당 <b>46.5원</b>을 거리에 곱해 자동 계산합니다(2026년 6월 공시 요금 4개 구간 기준 근사: 서울→부산 400km 18,600원). 왕복이면 ×2. 화면에서 직접 고칠 수 있고, 고친 뒤 「거리 기준으로 자동 계산」으로 되돌릴 수 있어요.</li>
+        <li><b>유가·연비</b> — 2026년 12월 1일 오피넷 전국 평균 휘발유 1,854원/L·경유 1,841원/L, 승용차 평균 연비 10.4km/L(한국에너지공단 공시 복합연비 평균 10.43, 2020년 이후 휘발유 승용 1,552건)를 기본값으로 씁니다. 모두 직접 수정할 수 있어요.</li>
+        <li><b>전기차</b> — 평균 전비 4.3km/kWh(공시 전기 승용 평균 4.32)와 2026년 8월 1일부터 적용되는 공공 충전요금(완속 295 · 급속 326 · 초급속 393원/kWh)을 기본값으로 씁니다. 계절·충전기·요금제·회원 여부에 따라 달라지고, 충전 시간은 만충 출발에 300km마다 급속 25분으로 단순 가정했어요.</li>
+        <li><b>대중교통 요금</b> — KTX 2026년 9월 통합운임 일반실, 고속버스 2026년 10월 운임 상한 인상 반영, 국내선 항공 평균 70,000원을 기준으로 합니다. <b>좌석 등급 배율</b>(우등실 1.4·특실 1.6 / 우등 1.5·프리미엄 1.8 / 비즈니스 2.8·퍼스트 4.5)은 평균적 배율을 적용한 근사치라 실제 노선·시간대·조기예매·할인에 따라 달라집니다.</li>
+        <li><b>승객 구성 할인</b> — KTX 어린이 50%·경로 30%(평일, 주말·공휴일 미적용)·청소년 20%(청소년 드림 10~30% 중간값), 고속버스 청소년·경로 20%·어린이 50%, 항공 어린이 25%를 근사 적용했습니다. 할인은 운임에만 적용되고 등급 요금에는 붙지 않으며, 실제 발권 조건과 다를 수 있어요.</li>
+        <li><b>내 차·전기차 비용</b> — 기름값(전비)과 통행료만 넣었습니다. <b>주차비·감가상각·보험·정비·차량 구입비·통행료 할인(경차·전기차)은 제외</b>한 순수 이동비입니다.</li>
+        <li><b>예상 이동시간</b> — 고속도로 평균 90km/h, KTX 175km/h + 역 접근·대기 50분, 버스 95km/h + 10분, 항공 200분 + 순항 같은 단순 가정값입니다. 휴게·정체·환승·대기시간에 따라 실제와 달라져요.</li>
+        <li><b>결과는 참고용 추정치</b>입니다. 실제 결제 금액과 다를 수 있으니 최종 금액은 코레일·버스 예매처·항공사에서 확인하세요.</li>
+        <li><b>손익분기 문장</b> — 차(내 차·전기차 중 싼 쪽) 총액을 가장 저렴한 대중교통 1인당 요금과 비교해 몇 명부터 유리한지 계산한 값입니다.</li>
+        <li>기본값은 국내 평균이라 내 차·충전기·할인 조건과 맞지 않을 수 있어요. 고친 값은 이 브라우저에 저장되고 아래 버튼으로 되돌릴 수 있습니다.</li>
       </ul>
+      <button class="ghost-btn basis-reset" id="btnResetDefaults" type="button">차 기본값 되돌리기</button>
+      </div>
     </div>
     <div class="disc">
       <b>참고용 시뮬레이션입니다.</b> 열차·버스·항공 요금과 톨비는 시점, 구간, 할인 상품에 따라 크게 달라집니다. 실제 예매 전에는 코레일·버스 예매처·항공사에서 요금을 확인하세요. 주소 검색은 카카오맵, 도로 거리 조회는 공개 경로 서비스(OSRM)로 위치 좌표만 보내며, 입력값은 우리 서버에 저장되지 않고 지금 쓰는 브라우저 안에서만 계산됩니다.
@@ -1198,7 +1220,7 @@ function paxSum(mode, pax, people) {
 /* 직선거리 → 도로거리 보정계수 (한국 간선도로 평균) */
 var ROAD_FACTOR = 1.28;
 /* 1종 승용 톨비 평균 — 서울→부산 400km 18,600원 수준 (km당 46원) */
-var TOLL_PER_KM = 46;
+var TOLL_PER_KM = 46.5;
 /* 전기차 기본값 (근사치) — 전비 5.0km/kWh, 충전 350원/kWh, 급속 1회 25분·300km */
 var EV_RANGE_KM = 300;
 var EV_CHARGE_MIN = 25;
@@ -1268,7 +1290,7 @@ function roadKmFromStraight(km) {
 function tripFareEstimate(km) {
   var k = clampNum(toNum(km, 200), 5, 1200);
   return {
-    toll: Math.round(k * TOLL_PER_KM / 1000) * 1000,
+    toll: Math.round(k * TOLL_PER_KM / 100) * 100,
     ktx: Math.round((1000 + k * 140) / 100) * 100,
     bus: Math.round((6000 + k * 75) / 100) * 100,
     air: k >= 300 ? Math.round((45000 + k * 60) / 1000) * 1000 : 0
@@ -1382,8 +1404,8 @@ function calcTrip(input) {
     trip: {
       preset: 'busan_seoul', km: 400, people: 2, round: true,
       eff: 10.4, unit: 1854, fuel: 'gasoline',
-      toll: 18600, ktx: 54400, bus: 43300, air: 70000,
-      evEff: 4.3, evUnit: 326, evSpeed: 'fast', evToll: 18600,
+      toll: 18600, tollAuto: true, ktx: 54400, bus: 43300, air: 70000,
+      evEff: 4.3, evUnit: 326, evSpeed: 'fast', evToll: 18600, evTollAuto: true,
       gKtx: 'normal', gBus: 'normal', gAir: 'normal',
       kx: gradeFares('ktx', 54400), bx: gradeFares('bus', 43300), ax: gradeFares('air', 70000),
       pax: {
@@ -1462,6 +1484,45 @@ function calcTrip(input) {
       evEff: S.trip.evEff, evUnit: S.trip.evUnit, evToll: S.trip.evToll,
       pax: S.trip.pax
     };
+  }
+
+  /* ---------- 통행료 (거리 자동 / 직접 입력) ---------- */
+  function syncTollUI() {
+    var auto = S.trip.tollAuto !== false;
+    var evAuto = S.trip.evTollAuto !== false;
+    var ha = $('btnTollAuto');
+    if (ha) { ha.hidden = auto; }
+    var he = $('btnEvTollAuto');
+    if (he) { he.hidden = evAuto; }
+    var h = $('hTollSub');
+    if (h) {
+      h.innerHTML = auto
+        ? '고속도로 전 구간 이용 기준 자동 계산 · ' + comma(S.trip.km) + 'km × km당 ' + TOLL_PER_KM + '원 → <b>' + comma(S.trip.toll) + '원</b>'
+        : '직접 입력한 톨비예요. 거리로 계산하려면 아래 버튼';
+    }
+    var hv = $('hEv');
+    if (hv) {
+      hv.innerHTML = evAuto
+        ? '내 차와 같은 기준 · 고속도로 전 구간 이용 (편도 ' + comma(S.trip.evToll) + '원)'
+        : '직접 입력한 톨비예요. 위 버튼으로 자동 계산';
+    }
+  }
+
+  function tollAutoOn(which) {
+    var est = tripFareEstimate(S.trip.km);
+    if (which === 'ev') { S.trip.evTollAuto = true; S.trip.evToll = est.toll; }
+    else { S.trip.tollAuto = true; S.trip.toll = est.toll; }
+    writeInputs();
+    render();
+    pushUrl();
+    toast('거리 기준으로 다시 계산했어요');
+  }
+
+  function bindToll() {
+    var a = $('btnTollAuto');
+    if (a) { a.addEventListener('click', function () { tollAutoOn('car'); }); }
+    var b = $('btnEvTollAuto');
+    if (b) { b.addEventListener('click', function () { tollAutoOn('ev'); }); }
   }
 
   /* ---------- 승객 구성 ---------- */
@@ -1564,9 +1625,16 @@ function calcTrip(input) {
   /* 거리·요금 일괄 반영 (등급별 요금까지 다시 채운다) */
   function applyFares(km, ktx, bus, air, toll) {
     var est = tripFareEstimate(km);
-    S.trip.toll = toNum(toll, est.toll);
+    /* 통행료: 기본은 거리 × 단가 자동. 화면에서 직접 고친 값이 있으면 그대로 둔다 */
+    var gaveToll = (toll !== undefined && toll !== null);
+    if (gaveToll && Math.abs(toNum(toll, est.toll) - est.toll) > 1) {
+      S.trip.toll = toNum(toll, est.toll);
+      S.trip.tollAuto = false;
+    } else if (S.trip.tollAuto !== false) {
+      S.trip.toll = est.toll;
+    }
     S.trip.ktx = toNum(ktx, est.ktx); S.trip.bus = toNum(bus, est.bus); S.trip.air = toNum(air, est.air);
-    S.trip.evToll = S.trip.toll;
+    if (S.trip.evTollAuto !== false) { S.trip.evToll = est.toll; }
     S.trip.kx = gradeFares('ktx', S.trip.ktx);
     S.trip.bx = gradeFares('bus', S.trip.bus);
     S.trip.ax = gradeFares('air', S.trip.air);
@@ -1635,6 +1703,8 @@ function calcTrip(input) {
           setPath(path, v);
           /* 차량·충전 값은 브라우저에 저장해 두고 다음에 그대로 쓴다 */
           if (/^trip\.(eff|unit|evEff|evUnit)$/.test(path)) { saveTune(); }
+          if (path === 'trip.toll') { S.trip.tollAuto = false; syncTollUI(); }
+          if (path === 'trip.evToll') { S.trip.evTollAuto = false; syncTollUI(); }
           /* 일반 등급 요금을 고치면 대표 요금(공유·저장용)도 같이 맞춘다 */
           if (path === 'trip.kx.normal') { S.trip.ktx = v; }
           if (path === 'trip.bx.normal') { S.trip.bus = v; }
@@ -1712,6 +1782,16 @@ function calcTrip(input) {
     if (typeof window !== 'undefined' && window.scrollTo) {
       try { window.scrollTo(0, 0); } catch (e) {}
     }
+  }
+
+  function bindBasis() {
+    var card = $('basisCard'), btn = $('basisToggle');
+    if (!card || !btn) { return; }
+    btn.addEventListener('click', function () {
+      var on = !(' ' + card.className + ' ').match(/ is-open /);
+      card.className = 'foot-card basis-card' + (on ? ' is-open' : '');
+      btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    });
   }
 
   function bindTabs() {
@@ -1963,6 +2043,7 @@ function calcTrip(input) {
     renderTrip(trip);
     renderChoose(trip);
     syncRouteUI();
+    syncTollUI();
   }
 
   /* ---------- 뭐 타고 갈까? 4개 선택 + 상세 패널 ---------- */
@@ -3251,6 +3332,8 @@ function calcTrip(input) {
     bindTabs();
     bindChips();
     bindMapCtl();
+    bindToll();
+    bindBasis();
     syncPresetGeo();
     restoreSavedGeo();
     renderSaved();
