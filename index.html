@@ -125,22 +125,28 @@ main{display:block;padding-top:12px}
 .tabpane-map{padding-top:0}
 .mapscreen{
   position:relative;height:min(42svh,340px);min-height:260px;
-  margin:0 -16px 4px;background:#F3F5F7;overflow:hidden;
+  margin:0 -16px 4px;background:#F3F5F7;overflow:visible;
   touch-action:pan-y;
+}
+/* 검색 카드가 지도보다 높아도 잘리지 않게 — 지도 알갱이만 둥근 테두리로 잘라 낸다 */
+.mapbox-full{border:0;border-radius:inherit;height:100%;background:#F3F5F7;overflow:hidden}
+/* 검색창을 펼친 채 입력하는 동안에는 지도 높이를 조금 늘려 카드·추천 목록이 들어오게 */
+@media (max-width:759px){
+  .mapscreen.is-route{height:min(48svh,380px);min-height:300px}
+  .mapcard{right:58px}
 }
 .mapscreen.pan-on{touch-action:auto}
 .mapscreen .mapcard,.mapscreen .mapctl,.mapscreen .gocheap{touch-action:pan-y}
 @media (min-width:760px){
   .mapscreen{height:min(62svh,520px);max-height:520px;margin:0 0 4px;border-radius:26px}
 }
-.mapbox-full{border:0;border-radius:0;height:100%;background:#F3F5F7}
 .mapbox-full #kmap{height:100%;display:block}
 /* 네이버 지도는 카카오 지도 위에 겹쳐 둔다 — 고를 때만 보인다 */
 .mapbox-full #nmap{position:absolute;inset:0;height:100%;display:block;background:#F3F5F7}
 #nmap{width:100%;height:238px;background:#F3F5F7}
 #kmap[hidden],#nmap[hidden]{display:none}
 .mapcard{
-  position:absolute;left:12px;right:12px;top:12px;z-index:22;
+  position:absolute;left:12px;right:12px;top:12px;z-index:30;
   background:#fff;border-radius:22px;padding:10px;
   box-shadow:0 20px 44px -26px rgba(17,24,39,.6), 0 1px 0 rgba(255,255,255,.8) inset;
 }
@@ -195,11 +201,13 @@ main{display:block;padding-top:12px}
 .mapcard .routebox{background:transparent;border:0;box-shadow:none;padding:0}
 .mapcard .rrow .iw input{background:#F7F8FA}
 .mapctl{
-  position:absolute;right:12px;bottom:150px;z-index:20;
-  display:flex;flex-direction:column;gap:8px;
+  position:absolute;right:10px;bottom:14px;z-index:32;
+  display:flex;flex-direction:column;gap:7px;
+  pointer-events:auto;
 }
+.mapctl .mbtn{touch-action:manipulation;pointer-events:auto}
 .mbtn{
-  width:42px;height:42px;border:1px solid rgba(240,230,215,.95);
+  width:40px;height:40px;border:1px solid rgba(240,230,215,.95);
   background:rgba(255,255,255,.96);color:#4B5563;border-radius:14px;
   font-size:17px;font-weight:800;line-height:1;cursor:pointer;
   display:flex;align-items:center;justify-content:center;
@@ -209,7 +217,7 @@ main{display:block;padding-top:12px}
 .mbtn svg{width:17px;height:17px}
 .mbtn.is-on{background:#111827;border-color:#111827;color:#fff}
 .gocheap{
-  position:absolute;left:50%;transform:translateX(-50%);bottom:16px;z-index:21;
+  position:absolute;left:50%;transform:translateX(-50%);bottom:16px;z-index:31;
   display:flex;align-items:center;gap:7px;border:0;
   background:linear-gradient(135deg,#111827,#4A2A08);color:#FFEFD2;
   font-size:13.5px;font-weight:800;letter-spacing:-.01em;
@@ -562,11 +570,13 @@ details .dbody{padding-top:10px}
 .ap-save:active,.ap-cancel:active{transform:scale(.99)}
 .addroute.is-open{background:#F3F5F7;border-color:#FFB703;border-style:solid;color:#B45309}
 .ac{
-  position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:35;display:none;
+  position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;display:none;
   background:#fff;border:1px solid var(--line);border-radius:13px;padding:5px;
-  box-shadow:0 22px 46px -24px rgba(17,24,39,.38);
-  max-height:266px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  box-shadow:0 22px 46px -24px rgba(17,24,39,.38), 0 10px 24px -18px rgba(17,24,39,.35);
+  max-height:266px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
 }
+/* 검색 카드(.mapcard)가 만든 쌓임 문맥 밖에서도 지도·버튼 위에 보이게 */
+.mapscreen .mapcard .ac.is-on{z-index:60}
 .ac.is-on{display:block}
 .ac li{display:flex;flex-direction:column;gap:2px;padding:8px 9px;border-radius:9px;cursor:pointer}
 .ac li:hover,.ac li.is-cur{background:#F3F5F7}
@@ -2935,6 +2945,7 @@ function calcTrip(input) {
     ROUTE_OPEN = !!v;
     var box = $('mRoute');
     if (box) { box.hidden = !ROUTE_OPEN; }
+    applyPanMode();
     syncRouteUI();
   }
 
@@ -3030,7 +3041,7 @@ function calcTrip(input) {
      「지도 움직이기」를 켜면 그때만 지도를 끌어 옮길 수 있다. 두 지도 모두 같게. */
   function applyPanMode() {
     var box = document.querySelector('.mapscreen');
-    if (box) { box.className = 'mapscreen' + (MAP_PAN ? ' pan-on' : ''); }
+    if (box) { box.className = 'mapscreen' + (MAP_PAN ? ' pan-on' : '') + (ROUTE_OPEN ? ' is-route' : ''); }
     var btn = $('btnMapPan');
     if (btn) {
       btn.className = 'mbtn' + (MAP_PAN ? ' is-on' : '');
@@ -3523,6 +3534,8 @@ function calcTrip(input) {
   var AC = { from: [], via: [], to: [] };
   var AC_CUR = { from: -1, via: -1, to: -1 };
   var AC_TIMER = { from: null, via: null, to: null };
+  /* 지금 열려 있는 추천 목록 (from/via/to) — 키보드가 올라오면 높이를 다시 맞춘다 */
+  var AC_OPEN_W = '';
 
   function escHtml(s) {
     return String(s === null || s === undefined ? '' : s)
@@ -3585,15 +3598,33 @@ function calcTrip(input) {
     if (!box) { return; }
     box.innerHTML = '<li class="ac-empty">' + escHtml(msg) + '</li>';
     box.className = 'ac is-on';
+    AC_OPEN_W = w;
+    fitAc(w);
     if (inp) { inp.setAttribute('aria-expanded', 'true'); }
   }
 
   function closeAc(w) {
     var box = acBox(w), inp = geoInput(w);
-    if (box) { box.className = 'ac'; box.innerHTML = ''; }
+    if (box) { box.className = 'ac'; box.innerHTML = ''; box.style.maxHeight = ''; }
     AC[w] = []; AC_CUR[w] = -1;
+    if (AC_OPEN_W === w) { AC_OPEN_W = ''; }
     if (inp) { inp.setAttribute('aria-expanded', 'false'); }
   }
+
+  /* 추천 목록이 키보드·화면 밖으로 나가지 않게 지금 보이는 높이에 맞춘다 */
+  function fitAcBox(box, inp) {
+    if (!box || !inp || typeof inp.getBoundingClientRect !== 'function') { return; }
+    var vv = (typeof window !== 'undefined' && window.visualViewport) ? window.visualViewport : null;
+    var vh = vv ? vv.height : ((typeof window !== 'undefined' && window.innerHeight) ? window.innerHeight : 0);
+    var top = vv ? vv.offsetTop : 0;
+    var r = inp.getBoundingClientRect();
+    if (!vh || !r || !r.bottom) { return; }
+    var room = (vh + top) - r.bottom - 16;
+    var h = Math.max(132, Math.min(266, room));
+    box.style.maxHeight = Math.round(h) + 'px';
+  }
+
+  function fitAc(w) { fitAcBox(acBox(w), geoInput(w)); }
 
   function searchWhich(w, q, cb) {
     var items = [], seen = {}, pending = 2;
@@ -3653,6 +3684,8 @@ function calcTrip(input) {
         '</li>';
     }
     if (box) { box.innerHTML = html; box.className = 'ac is-on'; }
+    AC_OPEN_W = w;
+    fitAc(w);
     if (inp) { inp.setAttribute('aria-expanded', 'true'); }
   }
 
@@ -4555,6 +4588,7 @@ function calcTrip(input) {
     if (!box) { return; }
     box.innerHTML = '<li class="ac-empty">' + escHtml(msg) + '</li>';
     box.className = 'ac is-on';
+    fitAcBox(box, inp);
     if (inp) { inp.setAttribute('aria-expanded', 'true'); }
   }
 
@@ -4570,6 +4604,7 @@ function calcTrip(input) {
         '</li>';
     }
     if (box) { box.innerHTML = html; box.className = 'ac is-on'; }
+    fitAcBox(box, inp);
     if (inp) { inp.setAttribute('aria-expanded', 'true'); }
   }
 
@@ -4985,6 +5020,12 @@ function calcTrip(input) {
     bindLocalFares();
     mountIcons();
     bindBookLinks();
+    /* 키보드가 올라와 화면이 줄면 열린 추천 목록 높이를 다시 맞춘다 */
+    if (typeof window !== 'undefined' && window.visualViewport && window.visualViewport.addEventListener) {
+      var refit = function () { if (AC_OPEN_W) { fitAc(AC_OPEN_W); } };
+      window.visualViewport.addEventListener('resize', refit);
+      window.visualViewport.addEventListener('scroll', refit);
+    }
     syncPresetGeo();
     restoreSavedGeo();
     renderSaved();
