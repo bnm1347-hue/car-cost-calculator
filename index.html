@@ -786,7 +786,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .mc-price{display:block;font-size:17px;font-weight:800;color:#111827;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mcard.is-on .mc-price{color:#C2410C}
 .mc-per{display:block;font-size:11px;font-weight:600;color:#9CA3AF;white-space:nowrap}
-.mc-badges{grid-column:2 / 4;display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+.mc-badges{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;margin-left:1px}
 .mc-badges:empty{display:none}
 .mc-badges .tbadge{display:inline-block}
 
@@ -1159,62 +1159,57 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
         <button class="mcard is-on" type="button" id="mc_car" data-mode="car" role="tab" aria-selected="true" aria-controls="panel_car">
           <span class="m-ic" data-ico="car" style="--tile-bg:#F4EFE9;--tile-fg:#8A6A45" aria-hidden="true"></span>
           <span class="mc-body">
-            <span class="mc-title">내 차<span class="mc-state" id="mstate_car">휘발유</span></span>
+            <span class="mc-title">내 차<span class="mc-state" id="mstate_car">휘발유</span><span class="mc-badges" id="mbadge_car"></span></span>
             <span class="mc-desc" id="mdesc_car">기름값 + 통행료</span>
           </span>
           <span class="mc-right">
             <span class="mc-price" id="mcost_car">-</span>
             <span class="mc-per" id="mper_car">1인 -</span>
           </span>
-          <span class="mc-badges" id="mbadge_car"></span>
         </button>
         <button class="mcard" type="button" id="mc_ev" data-mode="ev" role="tab" aria-selected="false" aria-controls="panel_ev">
           <span class="m-ic" data-ico="ev" style="--tile-bg:#E7F4EF;--tile-fg:#17876A" aria-hidden="true"></span>
           <span class="mc-body">
-            <span class="mc-title">전기차<span class="mc-state" id="mstate_ev">급속</span></span>
+            <span class="mc-title">전기차<span class="mc-state" id="mstate_ev">급속</span><span class="mc-badges" id="mbadge_ev"></span></span>
             <span class="mc-desc" id="mdesc_ev">충전 요금 + 통행료</span>
           </span>
           <span class="mc-right">
             <span class="mc-price" id="mcost_ev">-</span>
             <span class="mc-per" id="mper_ev">1인 -</span>
           </span>
-          <span class="mc-badges" id="mbadge_ev"></span>
         </button>
         <button class="mcard" type="button" id="mc_ktx" data-mode="ktx" role="tab" aria-selected="false" aria-controls="panel_ktx">
           <span class="m-ic" data-ico="ktx" style="--tile-bg:#EAEEF7;--tile-fg:#2F4A7C" aria-hidden="true"></span>
           <span class="mc-body">
-            <span class="mc-title">KTX<span class="mc-state" id="mstate_ktx">일반실</span></span>
+            <span class="mc-title">KTX<span class="mc-state" id="mstate_ktx">일반실</span><span class="mc-badges" id="mbadge_ktx"></span></span>
             <span class="mc-desc" id="mdesc_ktx">열차 요금 × 승객</span>
           </span>
           <span class="mc-right">
             <span class="mc-price" id="mcost_ktx">-</span>
             <span class="mc-per" id="mper_ktx">1인 -</span>
           </span>
-          <span class="mc-badges" id="mbadge_ktx"></span>
         </button>
         <button class="mcard" type="button" id="mc_bus" data-mode="bus" role="tab" aria-selected="false" aria-controls="panel_bus">
           <span class="m-ic" data-ico="bus" style="--tile-bg:#FBEDF0;--tile-fg:#C4586F" aria-hidden="true"></span>
           <span class="mc-body">
-            <span class="mc-title">고속버스<span class="mc-state" id="mstate_bus">일반</span></span>
+            <span class="mc-title">고속버스<span class="mc-state" id="mstate_bus">일반</span><span class="mc-badges" id="mbadge_bus"></span></span>
             <span class="mc-desc" id="mdesc_bus">버스 요금 × 승객</span>
           </span>
           <span class="mc-right">
             <span class="mc-price" id="mcost_bus">-</span>
             <span class="mc-per" id="mper_bus">1인 -</span>
           </span>
-          <span class="mc-badges" id="mbadge_bus"></span>
         </button>
         <button class="mcard" type="button" id="mc_air" data-mode="air" role="tab" aria-selected="false" aria-controls="panel_air">
           <span class="m-ic" data-ico="air" style="--tile-bg:#EFEDF9;--tile-fg:#6E5EC4" aria-hidden="true"></span>
           <span class="mc-body">
-            <span class="mc-title">국내선 항공<span class="mc-state" id="mstate_air">이코노미</span></span>
+            <span class="mc-title">국내선 항공<span class="mc-state" id="mstate_air">이코노미</span><span class="mc-badges" id="mbadge_air"></span></span>
             <span class="mc-desc" id="mdesc_air">항공 요금 × 승객</span>
           </span>
           <span class="mc-right">
             <span class="mc-price" id="mcost_air">-</span>
             <span class="mc-per" id="mper_air">1인 -</span>
           </span>
-          <span class="mc-badges" id="mbadge_air"></span>
         </button>
       </div>
 
