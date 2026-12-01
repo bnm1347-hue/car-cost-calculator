@@ -46,7 +46,7 @@ body{
   font-size:15px;
   line-height:1.55;
   -webkit-font-smoothing:antialiased;
-  padding-bottom:calc(24px + env(safe-area-inset-bottom));
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));
 }
 h1,h2,h3,p,ul{margin:0}
 ul{padding:0;list-style:none}
@@ -84,7 +84,32 @@ a{color:var(--brand);text-decoration:none}
 .ghost-btn:active{transform:scale(.97)}
 
 /* ---------- main ---------- */
-main{display:block;padding-top:14px}
+main{display:block;padding-top:12px}
+
+/* ---------- 하단 고정 탭 (앱처럼 엄지존) ---------- */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  display:flex;gap:5px;max-width:1080px;margin:0 auto;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(255,251,243,.95);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);
+  backdrop-filter:saturate(170%) blur(14px);
+  border-top:1px solid var(--line);
+  box-shadow:0 -12px 30px -24px rgba(120,70,20,.5);
+}
+.tab{
+  flex:1 1 0;min-width:0;border:1px solid transparent;background:transparent;color:#8A6A45;
+  font-size:12px;font-weight:800;letter-spacing:-.3px;padding:10px 4px;border-radius:12px;
+  cursor:pointer;transition:.15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.tab:hover{background:#FFF4E1;color:#7A3E00}
+.tab:active{transform:scale(.985)}
+.tab.is-on{
+  border-color:rgba(255,183,3,.7);color:#2A1704;
+  background:linear-gradient(120deg,#FFD43B,#FFA200);
+  box-shadow:0 10px 20px -14px rgba(255,120,0,.95);
+}
+.tabpane[hidden]{display:none}
 .lede{font-size:13px;color:var(--ink2);padding:0 2px 12px;line-height:1.5}
 .lede b{color:var(--ink)}
 
@@ -129,6 +154,12 @@ main{display:block;padding-top:14px}
 }
 .hchip span{display:block;font-size:10.5px;color:rgba(70,40,10,.66);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hchip b{display:block;font-size:15px;font-weight:800;letter-spacing:-.3px;color:#2A1704;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-be{
+  position:relative;margin-top:11px;font-size:11.5px;font-weight:800;line-height:1.45;
+  color:#5B3608;background:rgba(255,255,255,.55);border:1px solid rgba(140,80,0,.14);
+  border-radius:11px;padding:7px 10px;
+}
+.hero-be:empty{display:none}
 
 /* ---------- layout ---------- */
 .layout{display:grid;gap:12px}
@@ -215,7 +246,8 @@ main{display:block;padding-top:14px}
 .seg.mode button:not(.is-on):hover{background:rgba(255,255,255,.7);color:var(--ink)}
 
 /* ---------- trip ---------- */
-.trip-presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(139px,1fr));gap:7px}
+.trip-presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(139px,1fr));gap:7px;margin-top:8px}
+.trip-presets:empty{display:none}
 .trip-bars{display:grid;gap:9px}
 .trow{
   border:1px solid var(--line);border-radius:13px;padding:11px 12px;background:#fff;
@@ -236,6 +268,7 @@ main{display:block;padding-top:14px}
 .tr-foot{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--ink3);font-weight:600}
 .tr-foot b{color:var(--ink2);font-weight:700}
 .mode-car i.bar-fill{background:linear-gradient(90deg,#D3A97B,#8B5E34)}
+.mode-ev i.bar-fill{background:linear-gradient(90deg,#A7EFD8,#0E9F6E)}
 .mode-ktx i.bar-fill{background:linear-gradient(90deg,#FFD43B,#FF8500)}
 .mode-bus i.bar-fill{background:linear-gradient(90deg,#FFB3C7,#FF4D8D)}
 .mode-air i.bar-fill{background:linear-gradient(90deg,#DDD6FE,#8B5CF6)}
@@ -245,6 +278,19 @@ main{display:block;padding-top:14px}
 }
 .trip-sum b{color:var(--ink)}
 .trip-sum .k{display:block;font-size:10.5px;font-weight:800;color:var(--ink3);letter-spacing:.3px;margin-bottom:3px}
+
+.pax{margin-top:9px}
+.pax-k{display:block;font-size:10.5px;font-weight:800;color:var(--ink3);letter-spacing:.3px;margin-bottom:5px}
+.pax-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pax-i{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pax-i span{font-size:10px;font-weight:700;color:var(--ink3);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pax-i input{
+  width:100%;min-width:0;text-align:center;border:1px solid #F0E1C9;background:#FFF8EC;
+  border-radius:10px;padding:7px 2px;font-size:13px;font-weight:800;color:var(--ink);
+  outline:none;-moz-appearance:textfield;
+}
+.pax-i input::-webkit-outer-spin-button,.pax-i input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pax-i input:focus{border-color:#FFB703;background:#fff;box-shadow:0 0 0 3px rgba(255,183,3,.2)}
 
 /* detail list */
 .sc-list{margin-top:5px;display:grid;gap:1px}
@@ -266,6 +312,9 @@ details .dbody{padding-top:10px}
 .site-foot{padding-top:26px;padding-bottom:10px;color:var(--ink3);font-size:11.5px;line-height:1.6}
 .site-foot h3{font-size:12.5px;color:var(--ink2);margin-bottom:6px;font-weight:800}
 .foot-card{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.foot-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.foot-h h3{margin-bottom:0}
+.foot-h .ghost-btn{font-size:11px;padding:6px 9px;border-radius:9px}
 .foot-card ul{display:grid;gap:5px;margin-top:6px}
 .foot-card li{position:relative;padding-left:11px}
 .foot-card li::before{content:"·";position:absolute;left:2px;top:-1px;color:var(--ink3)}
@@ -273,7 +322,7 @@ details .dbody{padding-top:10px}
 
 /* toast */
 .toast{
-  position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+  position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
   background:rgba(42,23,4,.95);color:#FFE9BE;font-size:12.5px;font-weight:700;
   padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.22s;z-index:60;
   box-shadow:0 14px 30px -12px rgba(120,60,0,.65);white-space:nowrap;max-width:90vw;
@@ -292,43 +341,70 @@ details .dbody{padding-top:10px}
 }
 .gwrap .gclear.is-on{display:block}
 .gwrap .gclear:hover{background:#F0E2CB;color:var(--ink)}
-/* ---------- 티맵식 세로 스택 구간 입력 ---------- */
+/* ---------- 구간 입력 (여가 톤: 크림 카드 + 골드/코랄 점) ---------- */
 .routebox{
-  background:#fff;border:1px solid rgba(150,85,0,.14);border-radius:16px;
-  padding:7px 7px 7px 6px;box-shadow:0 10px 24px -20px rgba(120,60,0,.8);
+  background:#FFFCF6;border:1px solid #F1E4D0;border-radius:18px;
+  padding:12px 13px 13px;box-shadow:0 14px 30px -26px rgba(120,60,0,.7);
 }
-.rrow{display:flex;align-items:flex-start;gap:6px}
-.rrow + .rrow,.addstop-wrap + .rrow{margin-top:2px}
-.rdot{
-  flex:0 0 auto;width:22px;height:22px;margin-top:10px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
-  font-size:10px;font-weight:800;color:#fff;letter-spacing:-.4px;
+.rrow{display:block}
+.rrow + .rrow,.addstop-wrap + .rrow{margin-top:9px}
+.rlab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 1px 5px}
+.rlab-k{
+  display:flex;align-items:center;gap:6px;
+  font-size:10.5px;font-weight:800;letter-spacing:.35px;color:#A4937F;
 }
-.rdot.from{background:#12A150}
-.rdot.via{background:#FF8500}
-.rdot.to{background:#E5342B}
-.rfield{flex:1 1 auto;min-width:0}
+.rdot{width:6px;height:6px;border-radius:50%;flex:0 0 auto}
+.rdot.from{background:#FFB703;box-shadow:0 0 0 3px rgba(255,183,3,.16)}
+.rdot.via{background:#FF4D8D;box-shadow:0 0 0 3px rgba(255,77,141,.13)}
+.rdot.to{background:#C2410C;box-shadow:0 0 0 3px rgba(194,65,12,.12)}
+.rfield{min-width:0}
 .rrow .iw{gap:0}
 .rrow .iw input{
-  border:0;background:#FBF7F0;padding:10px 34px 10px 11px;font-size:14px;border-radius:10px;
+  border:1px solid #F0E1C9;background:#FFF8EC;padding:11px 36px 11px 12px;
+  font-size:14.5px;border-radius:12px;font-weight:700;letter-spacing:-.2px;
 }
-.rrow .iw input:focus{background:#fff;box-shadow:0 0 0 3px rgba(255,133,0,.16)}
-.rrow .hint{margin-top:3px;padding-left:3px;font-size:10.5px}
-.rside{
-  flex:0 0 auto;width:30px;height:30px;margin-top:6px;border-radius:50%;
-  border:1px solid rgba(150,85,0,.18);background:#FFF6E4;color:#9A5B12;
-  font-size:14px;font-weight:800;line-height:1;cursor:pointer;
+.rrow .iw input::placeholder{font-weight:600;color:#C3B29A}
+.rrow .iw input:focus{background:#fff;border-color:#FFB703;box-shadow:0 0 0 3px rgba(255,183,3,.2)}
+.rrow .hint{margin-top:4px;padding-left:2px;font-size:10.5px}
+.rmini{
+  flex:0 0 auto;border:1px solid #F3E1BF;background:#FFF5E2;color:#9A5B12;
+  font-size:10.5px;font-weight:800;letter-spacing:-.1px;line-height:1;
+  padding:4px 8px;border-radius:999px;cursor:pointer;transition:.15s;
 }
-.rside:hover{background:#FFE9C4;border-color:#FFB703;color:#7A3E00}
-.rside.del{background:#FFF0F0;border-color:#FFD3D3;color:#C0392B}
-.rside.del:hover{background:#FFE0E0;border-color:#FF8A80}
-.addstop-wrap{padding-left:28px;padding-right:34px}
+.rmini:hover{background:#FFE9C4;border-color:#FFB703;color:#7A3E00}
+.rmini:active{transform:scale(.97)}
+.rmini.del{border-color:#F7D9D2;background:#FFF1EE;color:#B4450A}
+.rmini.del:hover{background:#FFE4DC;border-color:#FFB199;color:#8F3305}
+.addstop-wrap{margin-top:7px}
 .addstop{
-  width:100%;border:1px dashed #E8D3B4;background:#FFFAF0;color:#9A5B12;
-  font-size:11.5px;font-weight:800;padding:6px 8px;border-radius:9px;cursor:pointer;transition:.15s;
+  border:1px dashed #EBD5B0;background:#FFFBF2;color:#9A5B12;
+  font-size:11px;font-weight:800;padding:6px 11px;border-radius:999px;cursor:pointer;transition:.15s;
 }
-.addstop:hover{background:#FFF6E4;border-color:#FFB703;color:#7A3E00}
+.addstop:hover{background:#FFF4E1;border-color:#FFB703;color:#7A3E00}
 .addstop[hidden],.rrow[hidden],.addstop-wrap[hidden]{display:none}
+
+/* 자주 가는 길 추가 — 버튼 아래 인라인 패널 */
+.addpanel{
+  margin-top:8px;background:#FFFCF6;border:1px solid #F1E4D0;border-radius:16px;
+  padding:12px 13px 13px;box-shadow:0 14px 30px -26px rgba(120,60,0,.7);
+}
+.addpanel[hidden]{display:none}
+.ap-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.ap-k{font-size:11.5px;font-weight:800;color:#8A4B00;letter-spacing:-.1px}
+.ap-sub{font-size:10.5px;font-weight:600;color:#A4937F}
+.ap-seg{margin-bottom:10px}
+.ap-km{margin-top:9px}
+.ap-foot{display:flex;gap:7px;margin-top:11px}
+.ap-foot button{flex:1 1 0;border-radius:11px;padding:10px 8px;font-size:12.5px;font-weight:800;cursor:pointer;transition:.15s}
+.ap-cancel{border:1px solid #EEDFC8;background:#FFFDF8;color:#7A6650}
+.ap-cancel:hover{background:#FFF6E4;border-color:#FFD9A8;color:#7A3E00}
+.ap-save{
+  border:0;background:linear-gradient(120deg,#FFD43B,#FFA200);color:#2A1704;
+  box-shadow:0 10px 20px -14px rgba(255,120,0,.95);
+}
+.ap-save:hover{filter:brightness(1.04)}
+.ap-save:active,.ap-cancel:active{transform:scale(.99)}
+.addroute.is-open{background:#FFF4E1;border-color:#FFB703;border-style:solid;color:#7A3E00}
 .ac{
   position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:35;display:none;
   background:#fff;border:1px solid var(--line);border-radius:13px;padding:5px;
@@ -354,6 +430,13 @@ details .dbody{padding-top:10px}
 .mapfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
 .mapstat{font-size:11px;color:var(--ink3);font-weight:600;line-height:1.45;flex:1 1 130px;min-width:0}
 .mapstat b{color:var(--ink2);font-weight:800}
+.dbadge{
+  flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.2px;color:#8A4B00;
+  background:rgba(255,255,255,.62);border:1px solid rgba(140,80,0,.16);border-radius:999px;
+  padding:2px 7px;white-space:nowrap;
+}
+.dbadge[hidden]{display:none}
+.mapmain .dbadge{color:#7A3E00;background:rgba(255,255,255,.7)}
 .maplink{flex:0 0 auto;font-size:11.5px;font-weight:800;color:#2A1704;background:linear-gradient(120deg,#FFD43B,#FFA200);border-radius:9px;padding:7px 11px;white-space:nowrap;box-shadow:0 8px 16px -12px rgba(255,120,0,.9)}
 .maplink:hover{filter:brightness(1.04)}
 .maplink[hidden]{display:none}
@@ -409,8 +492,8 @@ details .dbody{padding-top:10px}
 @media (min-width:620px){.mm-quick{grid-template-columns:1fr 1fr}}
 
 /* ---------- 뭐 타고 갈까? 4개 선택 ---------- */
-.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:11px}
-@media (min-width:700px){.mode-grid{grid-template-columns:repeat(4,1fr)}}
+.mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:11px}
+@media (min-width:760px){.mode-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .mcard{
   display:flex;flex-direction:column;align-items:center;gap:1px;
   border:1px solid var(--line);background:#FFFDF8;border-radius:14px;
@@ -475,6 +558,7 @@ details .dbody{padding-top:10px}
   <h1 class="sr">여가 — 여행가자, 내 차 vs KTX·고속버스·비행기 비용·시간 비교 계산기</h1>
   <div class="wrap">
 
+    <div class="tabpane" id="paneRoute" role="tabpanel" aria-labelledby="tabRoute">
     <section class="mapmain" aria-labelledby="mmTitle">
       <div class="mm-head">
         <div class="mm-title">
@@ -486,16 +570,18 @@ details .dbody{padding-top:10px}
 
         <div class="routebox">
           <div class="rrow">
-            <span class="rdot from" aria-hidden="true">출</span>
+            <div class="rlab">
+              <label class="rlab-k" for="geoFrom"><i class="rdot from" aria-hidden="true"></i>출발</label>
+              <button class="rmini" id="btnSwap" type="button" aria-label="출발지와 도착지 바꾸기" title="출발지 ↔ 도착지">↕ 바꾸기</button>
+            </div>
             <div class="rfield">
               <div class="iw gwrap">
-                <input id="geoFrom" type="text" autocomplete="off" spellcheck="false" placeholder="출발지 (예: 부산 사하구)" aria-autocomplete="list" aria-expanded="false" aria-controls="acFrom">
+                <input id="geoFrom" type="text" autocomplete="off" spellcheck="false" placeholder="예: 부산 사하구" aria-autocomplete="list" aria-expanded="false" aria-controls="acFrom">
                 <button class="gclear" id="clrFrom" type="button" aria-label="출발지 지우기">✕</button>
                 <ul class="ac" id="acFrom" role="listbox" aria-label="출발지 검색 결과"></ul>
               </div>
               <p class="hint" id="hFrom" hidden>동·구 이름이나 장소를 검색하세요</p>
             </div>
-            <button class="rside" id="btnSwap" type="button" aria-label="출발지와 도착지 바꾸기" title="출발지 ↔ 도착지">↕</button>
           </div>
 
           <div class="addstop-wrap" id="addStopWrap">
@@ -503,23 +589,27 @@ details .dbody{padding-top:10px}
           </div>
 
           <div class="rrow" id="stopRow" hidden>
-            <span class="rdot via" aria-hidden="true">경</span>
+            <div class="rlab">
+              <label class="rlab-k" for="geoVia"><i class="rdot via" aria-hidden="true"></i>경유</label>
+              <button class="rmini del" id="btnDelStop" type="button" aria-label="경유지 삭제" title="경유지 삭제">− 삭제</button>
+            </div>
             <div class="rfield">
               <div class="iw gwrap">
-                <input id="geoVia" type="text" autocomplete="off" spellcheck="false" placeholder="경유지 (예: 대전 유성구)" aria-autocomplete="list" aria-expanded="false" aria-controls="acVia">
+                <input id="geoVia" type="text" autocomplete="off" spellcheck="false" placeholder="예: 대전 유성구" aria-autocomplete="list" aria-expanded="false" aria-controls="acVia">
                 <button class="gclear" id="clrVia" type="button" aria-label="경유지 지우기">✕</button>
                 <ul class="ac" id="acVia" role="listbox" aria-label="경유지 검색 결과"></ul>
               </div>
               <p class="hint" id="hVia" hidden>경유지를 검색하세요</p>
             </div>
-            <button class="rside del" id="btnDelStop" type="button" aria-label="경유지 삭제" title="경유지 삭제">−</button>
           </div>
 
           <div class="rrow">
-            <span class="rdot to" aria-hidden="true">도</span>
+            <div class="rlab">
+              <label class="rlab-k" for="geoTo"><i class="rdot to" aria-hidden="true"></i>도착</label>
+            </div>
             <div class="rfield">
               <div class="iw gwrap">
-                <input id="geoTo" type="text" autocomplete="off" spellcheck="false" placeholder="도착지 (예: 서울 강남구)" aria-autocomplete="list" aria-expanded="false" aria-controls="acTo">
+                <input id="geoTo" type="text" autocomplete="off" spellcheck="false" placeholder="예: 서울 강남구" aria-autocomplete="list" aria-expanded="false" aria-controls="acTo">
                 <button class="gclear" id="clrTo" type="button" aria-label="도착지 지우기">✕</button>
                 <ul class="ac" id="acTo" role="listbox" aria-label="도착지 검색 결과"></ul>
               </div>
@@ -532,18 +622,74 @@ details .dbody{padding-top:10px}
           <div class="mapfail" id="mapFail">지도를 불러오지 못했어요. 아래 <b>편도 거리</b>를 직접 넣어도 똑같이 계산됩니다.</div>
         </div>
         <div class="mapfoot">
-          <p class="mapstat" id="mapStat">지도에서 출발지·도착지를 찍거나 검색하면 거리와 요금이 자동으로 채워져요.</p>
+          <p class="mapstat" id="mapStat">지도에서 출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
+          <span class="dbadge" id="distBadge" hidden></span>
         </div>
 
-        <div class="ghd">빠른 구간</div>
-        <div class="trip-presets" id="tripPresets">
-          <button class="pbtn is-on" type="button" data-tp="busan_seoul"><b>부산 ↔ 서울</b><span>400km</span></button>
-          <button class="pbtn" type="button" data-tp="busan_daejeon"><b>부산 ↔ 대전</b><span>260km</span></button>
-          <button class="pbtn" type="button" data-tp="seoul_gangneung"><b>서울 ↔ 강릉</b><span>240km</span></button>
-          <button class="pbtn" type="button" data-tp="seoul_gwangju"><b>서울 ↔ 광주</b><span>320km</span></button>
-          <button class="pbtn" type="button" data-tp="custom"><b>직접 입력</b><span>거리로 계산</span></button>
+        <div class="trip-presets" id="tripPresets"></div>
+        <button class="addroute" id="btnAddRoute" type="button" aria-expanded="false" aria-controls="addRoutePanel">+ 자주 가는 길 추가</button>
+        <div class="addpanel" id="addRoutePanel" hidden>
+          <div class="ap-head">
+            <span class="ap-k">새 자주 가는 길</span>
+            <span class="ap-sub" id="apSub">출발·도착을 새로 골라 담아요</span>
+          </div>
+          <div class="seg small ap-seg" id="segArMode" role="group" aria-label="입력 방식">
+            <button type="button" data-armode="search" class="is-on" aria-pressed="true">주소로 찾기</button>
+            <button type="button" data-armode="manual" aria-pressed="false">직접 입력</button>
+          </div>
+          <div class="rrow">
+            <div class="rlab">
+              <label class="rlab-k" for="arFrom"><i class="rdot from" aria-hidden="true"></i>출발</label>
+            </div>
+            <div class="rfield">
+              <div class="iw gwrap">
+                <input id="arFrom" type="text" autocomplete="off" spellcheck="false" placeholder="예: 부산 사하구" aria-autocomplete="list" aria-expanded="false" aria-controls="acArFrom">
+                <button class="gclear" id="clrArFrom" type="button" aria-label="출발지 지우기">✕</button>
+                <ul class="ac" id="acArFrom" role="listbox" aria-label="출발지 검색 결과"></ul>
+              </div>
+              <p class="hint" id="hArFrom" hidden></p>
+            </div>
+          </div>
+          <div class="addstop-wrap" id="arStopWrap">
+            <button class="addstop" id="btnArAddStop" type="button">+ 경유지</button>
+          </div>
+          <div class="rrow" id="arStopRow" hidden>
+            <div class="rlab">
+              <label class="rlab-k" for="arVia"><i class="rdot via" aria-hidden="true"></i>경유</label>
+              <button class="rmini del" id="btnArDelStop" type="button" aria-label="경유지 삭제">− 삭제</button>
+            </div>
+            <div class="rfield">
+              <div class="iw gwrap">
+                <input id="arVia" type="text" autocomplete="off" spellcheck="false" placeholder="예: 대전 유성구" aria-autocomplete="list" aria-expanded="false" aria-controls="acArVia">
+                <button class="gclear" id="clrArVia" type="button" aria-label="경유지 지우기">✕</button>
+                <ul class="ac" id="acArVia" role="listbox" aria-label="경유지 검색 결과"></ul>
+              </div>
+              <p class="hint" id="hArVia" hidden></p>
+            </div>
+          </div>
+          <div class="rrow">
+            <div class="rlab">
+              <label class="rlab-k" for="arTo"><i class="rdot to" aria-hidden="true"></i>도착</label>
+            </div>
+            <div class="rfield">
+              <div class="iw gwrap">
+                <input id="arTo" type="text" autocomplete="off" spellcheck="false" placeholder="예: 서울 강남구" aria-autocomplete="list" aria-expanded="false" aria-controls="acArTo">
+                <button class="gclear" id="clrArTo" type="button" aria-label="도착지 지우기">✕</button>
+                <ul class="ac" id="acArTo" role="listbox" aria-label="도착지 검색 결과"></ul>
+              </div>
+              <p class="hint" id="hArTo" hidden></p>
+            </div>
+          </div>
+          <div class="field ap-km" id="arKmWrap" hidden>
+            <label for="arKm">거리 (편도)</label>
+            <div class="iw"><input id="arKm" type="number" inputmode="numeric" min="5" max="1200" step="10" placeholder="예: 400"><span class="unit">km</span></div>
+            <p class="hint">주소로 거리를 못 찾을 때만 넣어 주세요. 비우면 주소로 계산해요.</p>
+          </div>
+          <div class="ap-foot">
+            <button class="ap-cancel" id="btnArCancel" type="button">취소</button>
+            <button class="ap-save" id="btnArSave" type="button">저장</button>
+          </div>
         </div>
-        <button class="addroute" id="btnAddRoute" type="button">+ 자주 가는 길 추가</button>
         <div class="fields" style="margin-top:11px">
           <div class="field full">
             <label for="tKm">편도 거리</label>
@@ -571,7 +717,9 @@ details .dbody{padding-top:10px}
           </div>
         </div>
     </section>
+    </div>
 
+    <div class="tabpane" id="paneCompare" role="tabpanel" aria-labelledby="tabCompare" hidden>
     <div class="hero" id="heroTrip">
       <div class="hero-top">
         <span class="hero-k">가장 저렴한 방법</span>
@@ -585,6 +733,7 @@ details .dbody{padding-top:10px}
         <div class="hchip"><span id="heroAltK">내 차</span><b id="heroCar">🚗 19.9만원</b></div>
         <div class="hchip"><span>1인 환산</span><b id="heroPer">21.8만원</b></div>
       </div>
+      <p class="hero-be" id="breakEven" aria-live="polite"></p>
     </div>
 
     <section class="card">
@@ -596,12 +745,17 @@ details .dbody{padding-top:10px}
       <div class="trip-bars" id="tripBars"></div>
       <p class="card-note" id="tripNote">내 차는 기름값 + 톨비만 넣었어요. 감가상각·보험·정비·현지 주차비는 빼고 순수 이동비만 비교합니다.</p>
     </section>
+    </div>
 
+    <div class="tabpane" id="paneChoose" role="tabpanel" aria-labelledby="tabChoose" hidden>
     <section class="card" id="chooseCard">
       <div class="card-h"><h2>뭐 타고 갈까?</h2><span class="step">눌러서 자세히</span></div>
       <div class="mode-grid" id="modeGrid" role="tablist" aria-label="이동 수단 선택">
         <button class="mcard is-on" type="button" id="mc_car" data-mode="car" role="tab" aria-selected="true" aria-controls="panel_car">
           <i>🚗</i><b>내 차</b><span id="mcost_car">-</span>
+        </button>
+        <button class="mcard" type="button" id="mc_ev" data-mode="ev" role="tab" aria-selected="false" aria-controls="panel_ev">
+          <i>⚡</i><b>전기차</b><span id="mcost_ev">-</span>
         </button>
         <button class="mcard" type="button" id="mc_ktx" data-mode="ktx" role="tab" aria-selected="false" aria-controls="panel_ktx">
           <i>🚄</i><b>KTX</b><span id="mcost_ktx">-</span>
@@ -621,14 +775,18 @@ details .dbody{padding-top:10px}
           <div class="pd-line"><span>예상 시간</span><em>고속도로 평균 90km/h</em><b id="pdCarTime">-</b></div>
           <div class="pd-line total"><span>내 차 합계</span><em id="pdCarPer">-</em><b id="pdCarTotal">-</b></div>
         </div>
-        <div class="fields">
+        <div class="seg small grade" id="segFuel" data-k="trip.fuel" role="group" aria-label="연료 종류">
+          <button type="button" data-val="gasoline" aria-pressed="true">휘발유</button>
+          <button type="button" data-val="diesel" aria-pressed="false">경유</button>
+        </div>
+        <div class="fields" style="margin-top:9px">
           <div class="field">
             <label for="tEff">내 차 연비</label>
-            <div class="iw"><input id="tEff" type="number" inputmode="decimal" min="1" max="40" step="0.1" value="13.5" data-k="trip.eff"><span class="unit">km/L</span></div>
+            <div class="iw"><input id="tEff" type="number" inputmode="decimal" min="1" max="40" step="0.1" value="10.4" data-k="trip.eff"><span class="unit">km/L</span></div>
           </div>
           <div class="field">
             <label for="tUnit">유가</label>
-            <div class="iw"><input id="tUnit" type="number" inputmode="numeric" min="0" max="5000" step="10" value="1700" data-k="trip.unit"><span class="unit">원/L</span></div>
+            <div class="iw"><input id="tUnit" type="number" inputmode="numeric" min="0" max="5000" step="10" value="1854" data-k="trip.unit"><span class="unit">원/L</span></div>
           </div>
           <div class="field full">
             <label for="tToll">톨비 (편도)</label>
@@ -639,76 +797,162 @@ details .dbody{padding-top:10px}
         <a class="maplink wide" id="kakaoRoute2" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 열기 ↗</a>
       </div>
 
+      <div class="mode-panel" id="panel_ev" role="tabpanel" hidden>
+        <div class="pd">
+          <div class="pd-line"><span>충전 요금</span><em id="pdEvChargeSub">왕복 800km ÷ 5km/kWh × 350원</em><b id="pdEvCharge">-</b></div>
+          <div class="pd-line"><span>톨비</span><em id="pdEvTollSub">편도 18,600원 × 2</em><b id="pdEvToll">-</b></div>
+          <div class="pd-line"><span>충전 시간</span><em id="pdEvStops">급속 2회 × 25분</em><b id="pdEvChargeMin">-</b></div>
+          <div class="pd-line"><span>예상 시간</span><em>고속도로 평균 90km/h + 충전</em><b id="pdEvTime">-</b></div>
+          <div class="pd-line total"><span>전기차 합계</span><em id="pdEvPer">-</em><b id="pdEvTotal">-</b></div>
+        </div>
+        <div class="seg small grade" id="segEvSpeed" data-k="trip.evSpeed" role="group" aria-label="충전 방식">
+          <button type="button" data-val="slow" aria-pressed="false">완속</button>
+          <button type="button" data-val="fast" aria-pressed="true">급속</button>
+          <button type="button" data-val="ultra" aria-pressed="false">초급속</button>
+        </div>
+        <div class="fields" style="margin-top:9px">
+          <div class="field">
+            <label for="tEvEff">전비</label>
+            <div class="iw"><input id="tEvEff" type="number" inputmode="decimal" min="1" max="20" step="0.1" value="4.3" data-k="trip.evEff"><span class="unit">km/kWh</span></div>
+          </div>
+          <div class="field">
+            <label for="tEvUnit">충전 단가</label>
+            <div class="iw"><input id="tEvUnit" type="number" inputmode="numeric" min="0" max="2000" step="10" value="326" data-k="trip.evUnit"><span class="unit">원/kWh</span></div>
+          </div>
+          <div class="field full">
+            <label for="tEvToll">톨비 (편도)</label>
+            <div class="iw"><input id="tEvToll" type="number" inputmode="numeric" min="0" max="200000" step="100" value="18600" data-k="trip.evToll"><span class="unit">원</span></div>
+            <p class="hint" id="hEv">전기차도 1종 승용 톨비를 냅니다.</p>
+          </div>
+        </div>
+        <p class="tip"><b>기본값은 국내 평균 근사치</b> 전비 4.3km/kWh(전기 승용 공시 평균), 급속 326원/kWh(2026년 8월 공공 급속 50~100kW), 급속 1회 25분·300km 기준이에요. 차종과 충전기마다 달라서 직접 고쳐 보세요.</p>
+        <a class="maplink wide" id="kakaoRouteEv" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 열기 ↗</a>
+      </div>
+
       <div class="mode-panel" id="panel_ktx" role="tabpanel" hidden>
         <div class="pd">
-          <div class="pd-line"><span>1인 편도 요금</span><em>일반실</em><b id="pdKtxFare">-</b></div>
-          <div class="pd-line"><span>× 인원 × 왕복</span><em id="pdKtxMul">-</em><b id="pdKtxTotal">-</b></div>
+          <div class="pd-line"><span>1인 편도 요금</span><em id="pdKtxGrade">일반실</em><b id="pdKtxFare">-</b></div>
+          <div class="pd-line"><span>× 승객 × 왕복</span><em id="pdKtxMul">-</em><b id="pdKtxTotal">-</b></div>
           <div class="pd-line"><span>1인 환산</span><em id="pdKtxPerL">왕복 기준</em><b id="pdKtxPer">-</b></div>
           <div class="pd-line"><span>예상 시간</span><em>역 접근·대기 50분 포함</em><b id="pdKtxTime">-</b></div>
         </div>
-        <div class="fields">
-          <div class="field full">
-            <label for="tKtx">1인 편도 요금</label>
-            <div class="iw"><input id="tKtx" type="number" inputmode="numeric" min="0" max="300000" step="100" value="54400" data-k="trip.ktx"><span class="unit">원</span></div>
+        <div class="seg small grade" id="segKtxGrade" data-k="trip.gKtx" role="group" aria-label="KTX 좌석 등급">
+          <button type="button" data-val="normal" aria-pressed="true">일반실</button>
+          <button type="button" data-val="plus" aria-pressed="false">우등실</button>
+          <button type="button" data-val="special" aria-pressed="false">특실</button>
+        </div>
+        <div class="pax" id="paxKtx">
+          <span class="pax-k">누구랑 가나요</span>
+          <div class="pax-row">
+            <label class="pax-i"><span>어른</span><input id="paxKtxAdult" type="number" inputmode="numeric" min="0" max="9" step="1" value="2" data-pax="ktx.adult"></label>
+            <label class="pax-i"><span>청소년</span><input id="paxKtxYouth" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="ktx.youth"></label>
+            <label class="pax-i"><span>경로</span><input id="paxKtxSenior" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="ktx.senior"></label>
+            <label class="pax-i"><span>어린이</span><input id="paxKtxChild" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="ktx.child"></label>
           </div>
         </div>
-        <p class="tip"><b>KTX 팁</b> 주말·명절엔 매진이 빨라요. 역까지 가는 시간과 대기 50분을 넣었고, 기준값은 2026년 9월 KTX·SRT 통합운임 일반실이에요.</p>
+        <div class="fields" style="margin-top:9px">
+          <div class="field full">
+            <label for="tKtx" id="lblKtxFare">1인 편도 요금 · 일반실</label>
+            <div class="iw"><input id="tKtx" type="number" inputmode="numeric" min="0" max="400000" step="100" value="54400" data-k="trip.kx.normal"><span class="unit">원</span></div>
+          </div>
+        </div>
+        <p class="tip"><b>KTX 팁</b> 주말·명절엔 매진이 빨라요. 역까지 가는 시간과 대기 50분을 넣었어요. 실제 KTX는 일반실·특실 2단계라 우등실·특실 배율은 평균 기준 근사치이고, 요금은 직접 고칠 수 있어요.</p>
       </div>
 
       <div class="mode-panel" id="panel_bus" role="tabpanel" hidden>
         <div class="pd">
-          <div class="pd-line"><span>1인 편도 요금</span><em>우등</em><b id="pdBusFare">-</b></div>
-          <div class="pd-line"><span>× 인원 × 왕복</span><em id="pdBusMul">-</em><b id="pdBusTotal">-</b></div>
+          <div class="pd-line"><span>1인 편도 요금</span><em id="pdBusGrade">일반</em><b id="pdBusFare">-</b></div>
+          <div class="pd-line"><span>× 승객 × 왕복</span><em id="pdBusMul">-</em><b id="pdBusTotal">-</b></div>
           <div class="pd-line"><span>1인 환산</span><em id="pdBusPerL">왕복 기준</em><b id="pdBusPer">-</b></div>
           <div class="pd-line"><span>예상 시간</span><em>터미널 접근 10분 포함</em><b id="pdBusTime">-</b></div>
         </div>
-        <div class="fields">
-          <div class="field full">
-            <label for="tBus">1인 편도 요금</label>
-            <div class="iw"><input id="tBus" type="number" inputmode="numeric" min="0" max="300000" step="100" value="43300" data-k="trip.bus"><span class="unit">원</span></div>
+        <div class="seg small grade" id="segBusGrade" data-k="trip.gBus" role="group" aria-label="고속버스 등급">
+          <button type="button" data-val="normal" aria-pressed="true">일반</button>
+          <button type="button" data-val="plus" aria-pressed="false">우등</button>
+          <button type="button" data-val="special" aria-pressed="false">프리미엄</button>
+        </div>
+        <div class="pax" id="paxBus">
+          <span class="pax-k">누구랑 가나요</span>
+          <div class="pax-row">
+            <label class="pax-i"><span>어른</span><input id="paxBusAdult" type="number" inputmode="numeric" min="0" max="9" step="1" value="2" data-pax="bus.adult"></label>
+            <label class="pax-i"><span>청소년</span><input id="paxBusYouth" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="bus.youth"></label>
+            <label class="pax-i"><span>경로</span><input id="paxBusSenior" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="bus.senior"></label>
+            <label class="pax-i"><span>어린이</span><input id="paxBusChild" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="bus.child"></label>
           </div>
         </div>
-        <p class="tip"><b>고속버스 팁</b> 우등 기준 근사치예요. 심야·프리미엄은 더 비싸고, 터미널이 시내에 있어 접근 시간을 짧게 잡았어요.</p>
+        <div class="fields" style="margin-top:9px">
+          <div class="field full">
+            <label for="tBus" id="lblBusFare">1인 편도 요금 · 일반</label>
+            <div class="iw"><input id="tBus" type="number" inputmode="numeric" min="0" max="400000" step="100" value="43300" data-k="trip.bx.normal"><span class="unit">원</span></div>
+          </div>
+        </div>
+        <p class="tip"><b>고속버스 팁</b> 회사·노선마다 우등·프리미엄 요금이 달라서 평균 배율로 잡았어요. 터미널이 시내에 있어 접근 시간을 짧게 잡았습니다.</p>
       </div>
 
       <div class="mode-panel" id="panel_air" role="tabpanel" hidden>
         <div class="pd">
-          <div class="pd-line"><span>1인 편도 요금</span><em>이코노미</em><b id="pdAirFare">-</b></div>
-          <div class="pd-line"><span>× 인원 × 왕복</span><em id="pdAirMul">-</em><b id="pdAirTotal">-</b></div>
+          <div class="pd-line"><span>1인 편도 요금</span><em id="pdAirGrade">이코노미</em><b id="pdAirFare">-</b></div>
+          <div class="pd-line"><span>× 승객 × 왕복</span><em id="pdAirMul">-</em><b id="pdAirTotal">-</b></div>
           <div class="pd-line"><span>1인 환산</span><em id="pdAirPerL">왕복 기준</em><b id="pdAirPer">-</b></div>
           <div class="pd-line"><span>예상 시간</span><em>공항 수속·이동 200분 포함</em><b id="pdAirTime">-</b></div>
         </div>
-        <div class="fields">
+        <div class="seg small grade" id="segAirGrade" data-k="trip.gAir" role="group" aria-label="항공 좌석 등급">
+          <button type="button" data-val="normal" aria-pressed="true">이코노미</button>
+          <button type="button" data-val="plus" aria-pressed="false">비즈니스</button>
+          <button type="button" data-val="special" aria-pressed="false">퍼스트</button>
+        </div>
+        <div class="pax" id="paxAir">
+          <span class="pax-k">누구랑 가나요</span>
+          <div class="pax-row" style="grid-template-columns:1fr 1fr">
+            <label class="pax-i"><span>어른</span><input id="paxAirAdult" type="number" inputmode="numeric" min="0" max="9" step="1" value="2" data-pax="air.adult"></label>
+            <label class="pax-i"><span>어린이</span><input id="paxAirChild" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="air.child"></label>
+          </div>
+        </div>
+        <div class="fields" style="margin-top:9px">
           <div class="field full">
-            <label for="tAir">1인 편도 요금</label>
-            <div class="iw"><input id="tAir" type="number" inputmode="numeric" min="0" max="400000" step="1000" value="70000" data-k="trip.air"><span class="unit">원</span></div>
+            <label for="tAir" id="lblAirFare">1인 편도 요금 · 이코노미</label>
+            <div class="iw"><input id="tAir" type="number" inputmode="numeric" min="0" max="900000" step="1000" value="70000" data-k="trip.ax.normal"><span class="unit">원</span></div>
           </div>
         </div>
         <p class="tip" id="hAir">항공편이 거의 없는 구간은 0원으로 두면 비교에서 빠져요.</p>
-        <p class="tip"><b>비행기 팁</b> 김포–김해 같은 단거리 기준이에요. 수하물·공항까지 이동 시간은 따로 챙기세요.</p>
+        <p class="tip"><b>비행기 팁</b> 국내선은 이코노미만 있는 노선이 많아요. 비즈니스·퍼스트는 평균 배율 근사치라 실제 노선에 없을 수 있습니다.</p>
       </div>
     </section>
+    </div>
 
   </div>
 
   <div class="wrap site-foot">
     <div class="foot-card">
-      <h3>여가 — 계산 기준</h3>
+      <div class="foot-h">
+        <h3>여가 — 계산 기준</h3>
+        <button class="ghost-btn" id="btnResetDefaults" type="button">차 기본값 되돌리기</button>
+      </div>
       <ul>
-        <li>톨비: 한국도로공사 1종(승용) 공시 요금. 2026년 6월 기준 서울→부산 18,600원, 대전 8,200원, 광주 15,200원, 강릉 10,700원</li>
+        <li>휘발유 1,854원/L · 경유 1,841원/L — 오피넷 전국 주유소 평균 판매가 (2026년 12월 1일)</li>
+        <li>승용차 평균 연비 10.4km/L — 한국에너지공단 공시 복합연비 평균(2020년 이후 휘발유 승용 1,552건 평균 10.43km/L, 2026년 8월 집계)</li>
+        <li>전기차 평균 전비 4.3km/kWh — 공시 전기 승용 평균(4.32km/kWh, 2026년 10월 2일 집계)</li>
+        <li>충전 단가 완속 295 · 급속(50~100kW) 326 · 초급속 393원/kWh — 2026년 8월 1일부터 적용되는 공공 충전요금</li>
+        <li>톨비: 한국도로공사 1종(승용) 공시 요금 기준 km당 약 46원. 2026년 6월 기준 서울→부산 18,600원, 대전 8,200원, 광주 15,200원, 강릉 10,700원</li>
         <li>KTX: 2026년 9월 KTX·SRT 통합운임(일반실 어른). 서울→부산 54,400원, 대전 21,600원, 강릉 27,600원, 광주 42,000원</li>
-        <li>고속버스: 2026년 10월 운임 상한 9% 인상 반영한 우등 요금 근사치 (서울→부산 43,300원)</li>
+        <li>고속버스: 2026년 10월 운임 상한 9% 인상 반영한 요금 근사치 (서울→부산 43,300원)</li>
         <li>항공: 김포–김해 등 국내선 평균 운임 70,000원 가정</li>
-        <li>내 차는 기름값과 톨비만 계산합니다. 현지 주차비·감가상각·보험·정비·통행료 할인(경차·전기차)은 반영하지 않았습니다</li>
-        <li>지도 거리: 출발지·도착지 직선거리에 도로 보정계수 1.28을 곱한 근사치입니다. 실제 주행거리와는 다를 수 있고, 4개 빠른 구간은 공시 거리를 그대로 씁니다</li>
+        <li>승객 할인: KTX 어린이 50%·경로 30%(평일)·청소년 20%(드림 10~30% 중간값), 버스 청소년·경로 20%·어린이 50%, 항공 어린이 25% — 할인은 운임에만 적용되고 등급 요금에는 붙지 않아요. 모두 평균 근사치입니다</li>
+        <li>기본값은 어디까지나 국내 평균이라, 내 차·충전기·할인 조건에 맞게 화면에서 직접 고쳐 쓰세요. 고친 값은 이 브라우저에 저장되고, 위 버튼으로 되돌릴 수 있어요</li>
+        <li>지도 거리: 실제 도로 경로를 찾으면 그 거리를(‘실측’), 못 찾으면 출발지·도착지 직선거리에 도로 보정계수 1.28을 곱한 근사치를 씁니다. 요금·시간은 그 거리 기준으로 다시 계산됩니다</li>
       </ul>
     </div>
     <div class="disc">
-      <b>참고용 시뮬레이션입니다.</b> 열차·버스·항공 요금과 톨비는 시점, 구간, 할인 상품에 따라 크게 달라집니다. 실제 예매 전에는 코레일·버스 예매처·항공사에서 요금을 확인하세요. 이 페이지의 입력값은 서버로 전송되지 않고 지금 쓰는 브라우저 안에서만 계산됩니다.
+      <b>참고용 시뮬레이션입니다.</b> 열차·버스·항공 요금과 톨비는 시점, 구간, 할인 상품에 따라 크게 달라집니다. 실제 예매 전에는 코레일·버스 예매처·항공사에서 요금을 확인하세요. 주소 검색은 카카오맵, 도로 거리 조회는 공개 경로 서비스(OSRM)로 위치 좌표만 보내며, 입력값은 우리 서버에 저장되지 않고 지금 쓰는 브라우저 안에서만 계산됩니다.
     </div>
   </div>
 </main>
 
+<nav class="tabbar" role="tablist" aria-label="화면 이동">
+  <button class="tab is-on" type="button" id="tabRoute" data-tab="paneRoute" role="tab" aria-selected="true" aria-controls="paneRoute">어디서 어디로</button>
+  <button class="tab" type="button" id="tabCompare" data-tab="paneCompare" role="tab" aria-selected="false" aria-controls="paneCompare">한눈에 비교</button>
+  <button class="tab" type="button" id="tabChoose" data-tab="paneChoose" role="tab" aria-selected="false" aria-controls="paneChoose">뭐 타고 갈까</button>
+</nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <noscript>
@@ -733,10 +977,50 @@ var TRIP_PRESETS = {
   custom:         {name:'직접 입력',      km:200, toll:0,     ktx:0,     bus:0,     air:0}
 };
 
+/* 좌석 등급 — 배율은 평균 근사치 (기본 일반 등급 = 1) */
+var GRADES = {
+  ktx: [{k:'normal', n:'일반실', mul:1}, {k:'plus', n:'우등실', mul:1.4}, {k:'special', n:'특실', mul:1.6}],
+  bus: [{k:'normal', n:'일반', mul:1}, {k:'plus', n:'우등', mul:1.5}, {k:'special', n:'프리미엄', mul:1.8}],
+  air: [{k:'normal', n:'이코노미', mul:1}, {k:'plus', n:'비즈니스', mul:2.8}, {k:'special', n:'퍼스트', mul:4.5}]
+};
+
+/* 일반 등급 요금 → 등급별 요금 (100원 단위 반올림) */
+function gradeFares(mode, base) {
+  var list = GRADES[mode] || GRADES.ktx, b = Math.max(0, toNum(base, 0)), out = {};
+  for (var i = 0; i < list.length; i++) {
+    out[list[i].k] = Math.round(b * list[i].mul / 100) * 100;
+  }
+  return out;
+}
+
+/* 승객 구성 — 할인 배율 (코레일·고속버스·항공 근사) */
+var PAX_ROWS = {
+  ktx: [{k:'adult', n:'어른', mul:1}, {k:'youth', n:'청소년', mul:0.8}, {k:'senior', n:'경로', mul:0.7}, {k:'child', n:'어린이', mul:0.5}],
+  bus: [{k:'adult', n:'어른', mul:1}, {k:'youth', n:'청소년', mul:0.8}, {k:'senior', n:'경로', mul:0.8}, {k:'child', n:'어린이', mul:0.5}],
+  air: [{k:'adult', n:'어른', mul:1}, {k:'child', n:'어린이', mul:0.75}]
+};
+
+/* 승객 구성 합계·가중 인원 (설정이 없으면 기존처럼 인원 수 그대로) */
+function paxSum(mode, pax, people) {
+  var rows = PAX_ROWS[mode] || PAX_ROWS.ktx, n = 0, w = 0, used = false;
+  var src = pax && pax[mode];
+  if (src) {
+    for (var i = 0; i < rows.length; i++) {
+      var c = Math.max(0, Math.round(toNum(src[rows[i].k], 0)));
+      if (c > 0) { used = true; n += c; w += c * rows[i].mul; }
+    }
+  }
+  if (!used) { return { n: people, w: people, mix: false }; }
+  return { n: n, w: w, mix: true };
+}
+
 /* 직선거리 → 도로거리 보정계수 (한국 간선도로 평균) */
 var ROAD_FACTOR = 1.28;
 /* 1종 승용 톨비 평균 — 서울→부산 400km 18,600원 수준 (km당 46원) */
 var TOLL_PER_KM = 46;
+/* 전기차 기본값 (근사치) — 전비 5.0km/kWh, 충전 350원/kWh, 급속 1회 25분·300km */
+var EV_RANGE_KM = 300;
+var EV_CHARGE_MIN = 25;
 
 function toNum(v, d) {
   if (typeof v === 'number') { return isFinite(v) ? v : d; }
@@ -827,26 +1111,50 @@ function calcTrip(input) {
   var ktxFare = Math.max(0, toNum(i.ktx, 0));
   var busFare = Math.max(0, toNum(i.bus, 0));
   var airFare = Math.max(0, toNum(i.air, 0));
+  var pK = paxSum('ktx', i.pax, people);
+  var pB = paxSum('bus', i.pax, people);
+  var pA = paxSum('air', i.pax, people);
+
+  /* 전기차: 충전 요금 = 거리 ÷ 전비(km/kWh) × 충전 단가(원/kWh), 톨비는 내 차와 같은 규칙 */
+  var evEff = Math.max(0.1, toNum(i.evEff, 5));
+  var evUnit = Math.max(0, toNum(i.evUnit, 350));
+  var evKwh = dist / evEff;
+  var evCharge = evKwh * evUnit;
+  var evToll = Math.max(0, toNum(i.evToll, toNum(i.toll, 0))) * trips;
+  var evCost = evCharge + evToll;
+  /* 집에서 만충 출발 — 1회 충전으로 약 300km, 넘는 거리만큼 급속 충전 25분씩 */
+  var evStops = dist > EV_RANGE_KM ? Math.ceil(dist / EV_RANGE_KM) - 1 : 0;
+  var evChargeMin = evStops * EV_CHARGE_MIN;
 
   var options = [{
     key: 'car', name: '내 차', icon: '🚗', good: '기름값+톨비',
     cost: carCost, perPerson: carCost / people, time: (km / 90 * 60 + 20) * trips,
     parts: {fuel: fuel, toll: toll}
   }];
+  options.push({
+    key: 'ev', name: '전기차', icon: '⚡', good: '충전 요금+톨비',
+    cost: evCost, perPerson: evCost / people,
+    time: (km / 90 * 60 + 20) * trips + evChargeMin,
+    parts: {charge: evCharge, toll: evToll},
+    kwh: evKwh, stops: evStops, chargeMin: evChargeMin
+  });
   if (ktxFare > 0) {
     options.push({key:'ktx', name:'KTX', icon:'🚄', good:'일반실',
-      cost: ktxFare * people * trips, perPerson: ktxFare * trips,
-      time: (km / 175 * 60 + 50) * trips, parts: {fare: ktxFare * people * trips}});
+      cost: ktxFare * pK.w * trips, perPerson: ktxFare * pK.w * trips / pK.n, fare: ktxFare,
+      paxN: pK.n, paxMix: pK.mix,
+      time: (km / 175 * 60 + 50) * trips, parts: {fare: ktxFare * pK.w * trips}});
   }
   if (busFare > 0) {
     options.push({key:'bus', name:'고속버스', icon:'🚌', good:'우등',
-      cost: busFare * people * trips, perPerson: busFare * trips,
-      time: (km / 95 * 60 + 10) * trips, parts: {fare: busFare * people * trips}});
+      cost: busFare * pB.w * trips, perPerson: busFare * pB.w * trips / pB.n, fare: busFare,
+      paxN: pB.n, paxMix: pB.mix,
+      time: (km / 95 * 60 + 10) * trips, parts: {fare: busFare * pB.w * trips}});
   }
   if (airFare > 0) {
     options.push({key:'air', name:'국내선 항공', icon:'✈️', good:'이코노미',
-      cost: airFare * people * trips, perPerson: airFare * trips,
-      time: (200 + km / 800 * 60) * trips, parts: {fare: airFare * people * trips}});
+      cost: airFare * pA.w * trips, perPerson: airFare * pA.w * trips / pA.n, fare: airFare,
+      paxN: pA.n, paxMix: pA.mix,
+      time: (200 + km / 800 * 60) * trips, parts: {fare: airFare * pA.w * trips}});
   }
 
   var cheapest = options[0], fastest = options[0], maxCost = 0;
@@ -890,8 +1198,67 @@ function calcTrip(input) {
   var $ = function (id) { return document.getElementById(id); };
 
   var S = {
-    trip: {preset: 'busan_seoul', km: 400, people: 2, round: true, eff: 13.5, unit: 1700, toll: 18600, ktx: 54400, bus: 43300, air: 70000}
+    trip: {
+      preset: 'busan_seoul', km: 400, people: 2, round: true,
+      eff: 10.4, unit: 1854, fuel: 'gasoline',
+      toll: 18600, ktx: 54400, bus: 43300, air: 70000,
+      evEff: 4.3, evUnit: 326, evSpeed: 'fast', evToll: 18600,
+      gKtx: 'normal', gBus: 'normal', gAir: 'normal',
+      kx: gradeFares('ktx', 54400), bx: gradeFares('bus', 43300), ax: gradeFares('air', 70000),
+      pax: {
+        ktx: {adult: 2, youth: 0, senior: 0, child: 0},
+        bus: {adult: 2, youth: 0, senior: 0, child: 0},
+        air: {adult: 2, child: 0}
+      },
+      paxAuto: {ktx: true, bus: true, air: true}
+    }
   };
+
+  /* 2026-12-01 오피넷 전국 평균 주유소 판매가 (원/L) */
+  var FUEL_PRICE = { gasoline: 1854, diesel: 1841 };
+  /* 2026-08-01부터 적용되는 공공 충전요금 (원/kWh) */
+  var EV_PRICE = { slow: 295, mid: 307, fast: 326, ultra: 393 };
+  /* 기본값 — 국내 평균 (조사 기준일은 화면 계산 기준 참고) */
+  var AVERAGE = { eff: 10.4, unit: 1854, evEff: 4.3, evUnit: 326, fuel: 'gasoline', evSpeed: 'fast' };
+
+  /* 좌석 등급 — 1인 편도 요금 배율 (일반 등급 = 1) */
+  function gradesOf(mode) { return GRADES[mode] || GRADES.ktx; }
+  function gradeKey(mode) {
+    var g = S.trip[mode === 'ktx' ? 'gKtx' : (mode === 'bus' ? 'gBus' : 'gAir')];
+    var list = gradesOf(mode);
+    for (var i = 0; i < list.length; i++) { if (list[i].k === g) { return g; } }
+    return 'normal';
+  }
+  function farePrefix(mode) { return mode === 'ktx' ? 'kx' : (mode === 'bus' ? 'bx' : 'ax'); }
+  function fareOf(mode) {
+    var m = S.trip[farePrefix(mode)] || {};
+    var v = m[gradeKey(mode)];
+    return isFinite(v) ? v : toNum(S.trip[mode], 0);
+  }
+  function farePathOf(mode) { return 'trip.' + farePrefix(mode) + '.' + gradeKey(mode); }
+  function gradeName(mode) {
+    var list = gradesOf(mode), k = gradeKey(mode);
+    for (var i = 0; i < list.length; i++) { if (list[i].k === k) { return list[i].n; } }
+    return list[0].n;
+  }
+
+  /* 등급별 요금 입력칸은 지금 고른 등급의 값을 보여준다 */
+  function syncGradeInputs() {
+    var pairs = [['ktx', 'tKtx'], ['bus', 'tBus'], ['air', 'tAir']];
+    for (var i = 0; i < pairs.length; i++) {
+      var el = $(pairs[i][1]);
+      if (!el) { continue; }
+      el.setAttribute('data-k', farePathOf(pairs[i][0]));
+      var v = fareOf(pairs[i][0]);
+      if (isFinite(v)) { el.value = String(v); }
+      var lab = $('lbl' + pairs[i][0].charAt(0).toUpperCase() + pairs[i][0].slice(1) + 'Fare');
+      if (lab) {
+        var list = gradesOf(pairs[i][0]), nm = '일반';
+        for (var j = 0; j < list.length; j++) { if (list[j].k === gradeKey(pairs[i][0])) { nm = list[j].n; } }
+        lab.textContent = '1인 편도 요금 · ' + nm;
+      }
+    }
+  }
 
   /* 「뭐 타고 갈까?」에서 고른 수단 ('' 면 최저 비용 자동 선택) */
   var MODE = { sel: '' };
@@ -910,30 +1277,134 @@ function calcTrip(input) {
     return {
       km: S.trip.km, people: S.trip.people, round: S.trip.round,
       eff: S.trip.eff, unit: S.trip.unit, toll: S.trip.toll,
-      ktx: S.trip.ktx, bus: S.trip.bus, air: S.trip.air
+      ktx: fareOf('ktx'), bus: fareOf('bus'), air: fareOf('air'),
+      evEff: S.trip.evEff, evUnit: S.trip.evUnit, evToll: S.trip.evToll,
+      pax: S.trip.pax
     };
   }
 
-  /* ---------- inputs ---------- */
-  function applyTripPreset(key) {
-    var p = TRIP_PRESETS[key];
-    if (!p) { return; }
-    S.trip.preset = key;
-    if (key === 'custom') {
-      var e = tripFareEstimate(S.trip.km);
-      S.trip.toll = e.toll; S.trip.ktx = e.ktx; S.trip.bus = e.bus; S.trip.air = e.air;
-    } else {
-      S.trip.km = p.km; S.trip.toll = p.toll; S.trip.ktx = p.ktx; S.trip.bus = p.bus; S.trip.air = p.air;
+  /* ---------- 승객 구성 ---------- */
+  function paxRows(mode) { return PAX_ROWS[mode] || PAX_ROWS.ktx; }
+
+  function paxText(mode) {
+    var rows = paxRows(mode), src = S.trip.pax[mode] || {}, out = [];
+    for (var i = 0; i < rows.length; i++) {
+      var c = Math.max(0, Math.round(toNum(src[rows[i].k], 0)));
+      if (c > 0) { out.push(rows[i].n + ' ' + c); }
     }
-    GEO.via = null; VIA_OPEN = false;
-    syncPresetGeo();
-    writeInputs();
-    render();
-    drawGeo();
-    pushUrl();
+    return out.length ? out.join(' · ') : '어른 ' + S.trip.people;
   }
 
+  function paxTotal(mode) {
+    var rows = paxRows(mode), src = S.trip.pax[mode] || {}, n = 0;
+    for (var i = 0; i < rows.length; i++) {
+      n += Math.max(0, Math.round(toNum(src[rows[i].k], 0)));
+    }
+    return n;
+  }
+
+  function syncPaxAdults(n) {
+    var modes = ['ktx', 'bus', 'air'];
+    for (var i = 0; i < modes.length; i++) {
+      if (!S.trip.pax[modes[i]]) { S.trip.pax[modes[i]] = {}; }
+      if (S.trip.paxAuto[modes[i]] !== false) { S.trip.pax[modes[i]].adult = n; }
+    }
+  }
+
+  function syncPaxInputs() {
+    var els = document.querySelectorAll('[data-pax]');
+    for (var i = 0; i < els.length; i++) {
+      var p = String(els[i].getAttribute('data-pax')).split('.');
+      var v = (S.trip.pax[p[0]] || {})[p[1]];
+      if (v === undefined) { continue; }
+      if (els[i].value !== String(v)) { els[i].value = String(v); }
+    }
+  }
+
+  function bindPax() {
+    var els = document.querySelectorAll('[data-pax]');
+    for (var i = 0; i < els.length; i++) {
+      (function (el) {
+        el.addEventListener('input', function () {
+          var p = String(el.getAttribute('data-pax')).split('.');
+          var mode = p[0], key = p[1];
+          var v = parseInt(el.value, 10);
+          if (!isFinite(v) || v < 0) { v = 0; }
+          if (v > 9) { v = 9; }
+          if (!S.trip.pax[mode]) { S.trip.pax[mode] = {}; }
+          S.trip.pax[mode][key] = v;
+          if (key === 'adult') { S.trip.paxAuto[mode] = false; }
+          render();
+          pushUrl();
+        });
+      })(els[i]);
+    }
+  }
+
+  /* ---------- 차량 기본값 저장·복원 ---------- */
+  var TUNE_KEY = 'trip.tune.v2';
+
+  function saveTune() {
+    if (!storageOk()) { return; }
+    try {
+      localStorage.setItem(TUNE_KEY, JSON.stringify({
+        eff: S.trip.eff, unit: S.trip.unit, fuel: S.trip.fuel,
+        evEff: S.trip.evEff, evUnit: S.trip.evUnit, evSpeed: S.trip.evSpeed
+      }));
+    } catch (e) {}
+  }
+
+  function loadTune() {
+    if (!storageOk()) { return; }
+    try {
+      var raw = localStorage.getItem(TUNE_KEY);
+      if (!raw) { return; }
+      var o = JSON.parse(raw);
+      if (!o) { return; }
+      if (isFinite(o.eff) && o.eff > 0) { S.trip.eff = o.eff; }
+      if (isFinite(o.unit) && o.unit > 0) { S.trip.unit = o.unit; }
+      if (isFinite(o.evEff) && o.evEff > 0) { S.trip.evEff = o.evEff; }
+      if (isFinite(o.evUnit) && o.evUnit > 0) { S.trip.evUnit = o.evUnit; }
+      if (o.fuel) { S.trip.fuel = o.fuel; }
+      if (o.evSpeed) { S.trip.evSpeed = o.evSpeed; }
+    } catch (e) {}
+  }
+
+  function resetTune() {
+    S.trip.eff = AVERAGE.eff; S.trip.unit = AVERAGE.unit; S.trip.fuel = AVERAGE.fuel;
+    S.trip.evEff = AVERAGE.evEff; S.trip.evUnit = AVERAGE.evUnit; S.trip.evSpeed = AVERAGE.evSpeed;
+    if (storageOk()) { try { localStorage.removeItem(TUNE_KEY); } catch (e) {} }
+    writeInputs();
+    render();
+    pushUrl();
+    toast('국내 평균 기본값으로 되돌렸어요');
+  }
+
+  /* 거리·요금 일괄 반영 (등급별 요금까지 다시 채운다) */
+  function applyFares(km, ktx, bus, air, toll) {
+    var est = tripFareEstimate(km);
+    S.trip.toll = toNum(toll, est.toll);
+    S.trip.ktx = toNum(ktx, est.ktx); S.trip.bus = toNum(bus, est.bus); S.trip.air = toNum(air, est.air);
+    S.trip.evToll = S.trip.toll;
+    S.trip.kx = gradeFares('ktx', S.trip.ktx);
+    S.trip.bx = gradeFares('bus', S.trip.bus);
+    S.trip.ax = gradeFares('air', S.trip.air);
+  }
+
+  /* URL·저장 구간은 일반 등급 요금만 들고 온다 — 나머지 등급은 배율로 다시 채운다 */
+  function ensureGrades() {
+    S.trip.kx = gradeFares('ktx', S.trip.ktx);
+    S.trip.bx = gradeFares('bus', S.trip.bus);
+    S.trip.ax = gradeFares('air', S.trip.air);
+    if (S.trip.evToll === undefined) { S.trip.evToll = S.trip.toll; }
+    if (!isFinite(S.trip.evEff)) { S.trip.evEff = 5.0; }
+    if (!isFinite(S.trip.evUnit)) { S.trip.evUnit = 350; }
+  }
+
+  /* ---------- inputs ---------- */
   function writeInputs() {
+    syncGradeInputs();
+    syncPaxInputs();
     var els = document.querySelectorAll('[data-k]');
     for (var i = 0; i < els.length; i++) {
       var el = els[i], path = el.getAttribute('data-k');
@@ -960,12 +1431,8 @@ function calcTrip(input) {
     syncChips();
   }
 
-  /* 구간 칩 하이라이트를 현재 값에 맞춘다 (공유 링크로 들어와도 유지) */
+  /* 저장한 구간 칩 하이라이트를 현재 값에 맞춘다 (공유 링크로 들어와도 유지) */
   function syncChips() {
-    var tb = document.querySelectorAll('#tripPresets [data-tp]');
-    for (var j = 0; j < tb.length; j++) {
-      tb[j].className = 'pbtn' + (tb[j].getAttribute('data-tp') === S.trip.preset ? ' is-on' : '');
-    }
     var sv = document.querySelectorAll('#tripPresets [data-sv]');
     for (var k = 0; k < sv.length; k++) {
       var on = ('saved:' + sv[k].getAttribute('data-sv')) === S.trip.preset;
@@ -985,6 +1452,18 @@ function calcTrip(input) {
           if (raw === '' || !isFinite(v)) { return; }
           if (path === 'trip.people') { v = Math.round(v); }
           setPath(path, v);
+          /* 차량·충전 값은 브라우저에 저장해 두고 다음에 그대로 쓴다 */
+          if (/^trip\.(eff|unit|evEff|evUnit)$/.test(path)) { saveTune(); }
+          /* 일반 등급 요금을 고치면 대표 요금(공유·저장용)도 같이 맞춘다 */
+          if (path === 'trip.kx.normal') { S.trip.ktx = v; }
+          if (path === 'trip.bx.normal') { S.trip.bus = v; }
+          if (path === 'trip.ax.normal') { S.trip.air = v; }
+          /* 자유롭게 고칠 수 있는 값이므로 자동 저장은 건너뛰지 않는다 */
+          if (/^trip\.[kba]x\./.test(path)) {
+            render();
+            pushUrl();
+            return;
+          }
           /* 거리를 직접 고치면 '직접 입력' 구간으로 보고 톨비·요금을 자동 갱신
              (프리셋 공시 거리를 그대로 두고 건드리기만 한 경우에는 프리셋 유지) */
           if (path === 'trip.km') {
@@ -992,8 +1471,7 @@ function calcTrip(input) {
             var keepPreset = !!(pp && pp.from && pp.to && toNum(v, -1) === pp.km);
             if (!keepPreset) {
               S.trip.preset = 'custom';
-              var est = tripFareEstimate(v);
-              S.trip.toll = est.toll; S.trip.ktx = est.ktx; S.trip.bus = est.bus; S.trip.air = est.air;
+              applyFares(v);
             }
             updateMapStat();
             writeInputs();
@@ -1014,18 +1492,53 @@ function calcTrip(input) {
           var raw = btn.getAttribute('data-val');
           var val = type === 'bool' ? (raw === '1') : (type === 'num' ? parseFloat(raw) : raw);
           setPath(path, val);
+          /* 인원을 바꾸면 아직 손대지 않은 승객 구성의 '어른'도 같이 바뀐다 */
+          if (path === 'trip.people') { syncPaxAdults(val); }
+          /* 연료·충전 방식에 따라 평균 단가 기본값을 바군다 */
+          if (path === 'trip.fuel' && FUEL_PRICE[val]) { S.trip.unit = FUEL_PRICE[val]; saveTune(); }
+          if (path === 'trip.evSpeed' && EV_PRICE[val]) { S.trip.evUnit = EV_PRICE[val]; saveTune(); }
           writeInputs();
           render();
           pushUrl();
         });
       })(segBtns[j]);
     }
+  }
 
-    var tbtns = document.querySelectorAll('[data-tp]');
-    for (var t = 0; t < tbtns.length; t++) {
+  /* ---------- 상단 탭 ---------- */
+  var PANES = ['paneRoute', 'paneCompare', 'paneChoose'];
+  var TAB_NOW = 'paneRoute';
+
+  function showTab(id) {
+    var t = 'paneRoute', i;
+    for (i = 0; i < PANES.length; i++) { if (PANES[i] === id) { t = id; } }
+    TAB_NOW = t;
+    for (i = 0; i < PANES.length; i++) {
+      var p = $(PANES[i]);
+      if (p) { p.hidden = (PANES[i] !== t); }
+    }
+    var tabs = document.querySelectorAll('.tabbar [data-tab]');
+    for (i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-tab') === t;
+      tabs[i].className = 'tab' + (on ? ' is-on' : '');
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    /* 숨어 있는 동안 지도 영역 크기가 0이었을 수 있어 다시 잡는다 (값은 그대로) */
+    if (t === 'paneRoute' && K.ready && K.map && K.map.relayout) {
+      try { K.map.relayout(); } catch (e) {}
+      drawGeo();
+    }
+    if (typeof window !== 'undefined' && window.scrollTo) {
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+  }
+
+  function bindTabs() {
+    var tabs = document.querySelectorAll('.tabbar [data-tab]');
+    for (var i = 0; i < tabs.length; i++) {
       (function (btn) {
-        btn.addEventListener('click', function () { applyTripPreset(btn.getAttribute('data-tp')); });
-      })(tbtns[t]);
+        btn.addEventListener('click', function () { showTab(btn.getAttribute('data-tab')); });
+      })(tabs[i]);
     }
   }
 
@@ -1037,8 +1550,7 @@ function calcTrip(input) {
   }
 
   function renderHero(trip) {
-    var cheap = trip.options[0], fast = trip.options[0], car = trip.options[0];
-    for (var i = 1; i < trip.options.length; i++) {
+    var cheap = trip.options[0], fast = trip.options[0], car = trip.options[0];    for (var i = 1; i < trip.options.length; i++) {
       var o = trip.options[i];
       if (o.cost < cheap.cost) { cheap = o; }
       if (o.time < fast.time) { fast = o; }
@@ -1062,7 +1574,7 @@ function calcTrip(input) {
     /* 내 차가 가장 저렴할 때는 같은 값이 두 번 보이지 않도록 다음 후보(KTX→버스→항공)를 보여준다 */
     var alt = car;
     if (cheap.key === 'car') {
-      var order = ['ktx', 'bus', 'air'];
+      var order = ['ev', 'ktx', 'bus', 'air'];
       for (var k = 0; k < order.length; k++) {
         for (var m = 0; m < trip.options.length; m++) {
           if (trip.options[m].key === order[k]) { alt = trip.options[m]; break; }
@@ -1073,6 +1585,28 @@ function calcTrip(input) {
     $('heroAltK').textContent = (alt.key === 'car') ? '내 차' : alt.name;
     $('heroCar').textContent = manText1(alt.cost);
     $('heroPer').textContent = manText1(cheap.perPerson);
+    if ($('breakEven')) { $('breakEven').textContent = breakEvenText(trip); }
+  }
+
+  /* 몇 명부터 차(전기차)가 대중교통보다 싼지 — 1인당 요금과 차 총액 비교 */
+  function breakEvenText(trip) {
+    var veh = null, transit = null, i, o;
+    for (i = 0; i < trip.options.length; i++) {
+      o = trip.options[i];
+      if ((o.key === 'car' || o.key === 'ev') && (!veh || o.cost < veh.cost)) { veh = o; }
+      if (o.key !== 'car' && o.key !== 'ev' && o.perPerson > 0 && (!transit || o.perPerson < transit.perPerson)) { transit = o; }
+    }
+    if (!veh || !transit) { return ''; }
+    var need = Math.ceil(veh.cost / transit.perPerson);
+    var carWinsNow = trip.people * transit.perPerson >= veh.cost;
+    var head = carWinsNow
+      ? '지금 ' + trip.people + '명은 ' + veh.name + '가 더 싸요'
+      : '지금 ' + trip.people + '명은 ' + transit.name + '가 더 저렴해요';
+    var tail;
+    if (need <= 1) { tail = veh.name + '가 1명부터 유리해요'; }
+    else if (need > 8) { tail = '인원이 몇 명이어도 ' + transit.name + '가 유리해요'; }
+    else { tail = need + '명부터는 ' + veh.name + '가 싸요'; }
+    return head + ' · ' + tail;
   }
 
   function renderTrip(trip) {
@@ -1103,11 +1637,14 @@ function calcTrip(input) {
       ' (1종 승용, 편도 ' + comma(S.trip.toll) + '원)';
 
     $('tripNote').textContent = trip.airAvailable
-      ? '내 차는 기름값 + 톨비만 넣었어요. 감가상각·보험·정비·현지 주차비는 빼고 순수 이동비만 비교합니다.'
-      : '이 구간은 항공편이 거의 없어 3가지 수단으로 비교했어요. 내 차는 기름값 + 톨비만 넣었습니다.';
+      ? '내 차는 기름값 + 톨비, 전기차는 충전 요금 + 톨비로 계산했어요. 감가상각·보험·정비·현지 주차비는 빼고 순수 이동비만 비교합니다.'
+      : '이 구간은 항공편이 거의 없어 항공을 뺐어요. 내 차는 기름값 + 톨비, 전기차는 충전 요금 + 톨비로 비교합니다.';
     $('hAir').textContent = trip.km >= 300
-      ? '지금 설정은 항공 요금 ' + comma(S.trip.air) + '원으로 계산해요. 0원이면 비교에서 빠집니다.'
+      ? '지금 설정은 항공 요금 ' + comma(fareOf('air')) + '원으로 계산해요. 0원이면 비교에서 빠집니다.'
       : '300km 미만 구간은 항공이 빠져요. 직접 넣으면 다시 포함됩니다.';
+    if ($('hEv')) {
+      $('hEv').textContent = '왕복 ' + comma(trip.dist) + 'km ÷ ' + S.trip.evEff + 'km/kWh × ' + comma(S.trip.evUnit) + '원';
+    }
   }
 
   function render() {
@@ -1123,7 +1660,7 @@ function calcTrip(input) {
   function renderChoose(trip) {
     var map = {}, i, k;
     for (i = 0; i < trip.options.length; i++) { map[trip.options[i].key] = trip.options[i]; }
-    var keys = ['car', 'ktx', 'bus', 'air'];
+    var keys = ['car', 'ev', 'ktx', 'bus', 'air'];
 
     /* 고른 수단이 이번 구간에 없으면 최저 비용으로 되돌린다 */
     if (!MODE.sel || !map[MODE.sel]) { MODE.sel = trip.cheapestKey; }
@@ -1159,12 +1696,27 @@ function calcTrip(input) {
       { k: 'bus', pre: 'Bus' },
       { k: 'air', pre: 'Air' }
     ];
+    var ev = map.ev;
+    if (ev) {
+      setTxt('pdEvChargeSub', (trip.round ? '왕복 ' : '편도 ') + comma(trip.dist) + 'km ÷ ' + t.evEff + 'km/kWh × ' + comma(t.evUnit) + '원');
+      setTxt('pdEvCharge', manText1(ev.parts.charge));
+      setTxt('pdEvTollSub', '편도 ' + comma(t.evToll) + '원 × ' + trips);
+      setTxt('pdEvToll', manText1(ev.parts.toll));
+      setTxt('pdEvStops', ev.stops > 0
+        ? '급속 ' + ev.stops + '회 × ' + EV_CHARGE_MIN + '분 (만충 출발, 1회 ' + EV_RANGE_KM + 'km 기준)'
+        : '만충 출발하면 충전 없이 왕복 가능');
+      setTxt('pdEvChargeMin', ev.stops > 0 ? timeText(ev.chargeMin) : '0분');
+      setTxt('pdEvTime', timeText(ev.time));
+      setTxt('pdEvPer', '1인 ' + manText1(ev.perPerson));
+      setTxt('pdEvTotal', manText1(ev.cost));
+    }
     for (i = 0; i < rows.length; i++) {
       var r = rows[i];
       if (!map[r.k]) { continue; }
-      var fare = toNum(t[r.k], 0);
+      var fare = toNum(map[r.k].fare, 0);
+      setTxt('pd' + r.pre + 'Grade', gradeName(r.k));
       setTxt('pd' + r.pre + 'Fare', comma(fare) + '원');
-      setTxt('pd' + r.pre + 'Mul', trip.people + '명 × ' + trips);
+      setTxt('pd' + r.pre + 'Mul', paxText(r.k) + ' × ' + trips + (trip.round ? ' (왕복)' : ' (편도)'));
       setTxt('pd' + r.pre + 'Total', manText1(map[r.k].cost));
       setTxt('pd' + r.pre + 'Per', manText1(map[r.k].perPerson));
       setTxt('pd' + r.pre + 'PerL', (trip.round ? '왕복' : '편도') + ' 기준');
@@ -1177,7 +1729,10 @@ function calcTrip(input) {
     tp: ['trip.preset', 's'], tkm: ['trip.km', 'n'], pp: ['trip.people', 'n'],
     pr: ['trip.round', 'b'], te: ['trip.eff', 'n'], tu: ['trip.unit', 'n'],
     tt: ['trip.toll', 'n'],
-    fk: ['trip.ktx', 'n'], fb: ['trip.bus', 'n'], fa: ['trip.air', 'n']
+    fk: ['trip.ktx', 'n'], fb: ['trip.bus', 'n'], fa: ['trip.air', 'n'],
+    ee: ['trip.evEff', 'n'], eu: ['trip.evUnit', 'n'], et: ['trip.evToll', 'n'],
+    gk: ['trip.gKtx', 's'], gb: ['trip.gBus', 's'], ga: ['trip.gAir', 's'],
+    fl: ['trip.fuel', 's'], es: ['trip.evSpeed', 's']
   };
 
   var urlTimer = null;
@@ -1214,7 +1769,8 @@ function calcTrip(input) {
     /* tp만 있는 링크는 프리셋의 공시 거리·요금까지 복원한다 */
     if (map.tp !== undefined && TRIP_PRESETS[map.tp] && map.tp !== 'custom' && map.tkm === undefined) {
       var pp = TRIP_PRESETS[map.tp];
-      S.trip.km = pp.km; S.trip.toll = pp.toll; S.trip.ktx = pp.ktx; S.trip.bus = pp.bus; S.trip.air = pp.air;
+      S.trip.km = pp.km;
+      applyFares(pp.km, pp.ktx, pp.bus, pp.air, pp.toll);
     }
     /* 예전 두 탭 시절 공유 링크(t=trip)도 그대로 열리도록 t는 무시한다 */
     for (var key in QMAP) {
@@ -1270,6 +1826,8 @@ function calcTrip(input) {
 
   /* ================= 카카오맵 · 위치 검색 ================= */
   var GEO = { from: null, via: null, to: null };
+  /* 좌표 없이 주소 이름만 저장한 구간(직접 입력)에서 입력칸에 보여줄 이름 */
+  var GEO_LBL = { from: '', via: '', to: '' };
   var VIA_OPEN = false;
   var GEO_ROWS = [
     { k: 'from', inp: 'geoFrom', clr: 'clrFrom', hint: 'hFrom' },
@@ -1310,6 +1868,7 @@ function calcTrip(input) {
 
   function syncPresetGeo() {
     var p = TRIP_PRESETS[S.trip.preset];
+    GEO_LBL.from = ''; GEO_LBL.via = ''; GEO_LBL.to = '';
     if (p && p.from && p.to) {
       GEO.from = { name: p.from.name, addr: '', lat: p.from.lat, lng: p.from.lng, kind: '빠른 구간' };
       GEO.to = { name: p.to.name, addr: '', lat: p.to.lat, lng: p.to.lng, kind: '빠른 구간' };
@@ -1323,8 +1882,8 @@ function calcTrip(input) {
     for (var i = 0; i < GEO_ROWS.length; i++) {
       var r = GEO_ROWS[i], g = GEO[r.k];
       var inp = $(r.inp), clr = $(r.clr), h = $(r.hint);
-      if (inp) { inp.value = g ? g.name : ''; }
-      if (clr) { clr.className = 'gclear' + (g ? ' is-on' : ''); }
+      if (inp) { inp.value = g ? g.name : (GEO_LBL[r.k] || ''); }
+      if (clr) { clr.className = 'gclear' + ((g ? g.name : GEO_LBL[r.k]) ? ' is-on' : ''); }
       if (h) {
         if (!g || !g.addr || g.addr === g.name) { h.hidden = true; h.innerHTML = ''; }
         else {
@@ -1446,6 +2005,7 @@ function calcTrip(input) {
   /* ---------- 좌표 상태 ---------- */
   function setGeo(w, g) {
     GEO[w] = g;
+    GEO_LBL[w] = '';
     syncGeoInputs();
     recalcFromGeo();
     drawGeo();
@@ -1466,13 +2026,75 @@ function calcTrip(input) {
     if (!GEO.from || !GEO.to) { return; }
     var g = geoStraightKm();
     var km = roadKmFromStraight(g.sum);
-    var est = tripFareEstimate(km);
     S.trip.km = km;
     /* 지도에서 고른 구간은 공시 요금이 없으니 '직접 입력'으로 본다 */
     S.trip.preset = 'custom';
-    S.trip.toll = est.toll; S.trip.ktx = est.ktx; S.trip.bus = est.bus; S.trip.air = est.air;
+    DIST.src = 'approx'; DIST.key = '';
+    applyFares(km);
     writeInputs();
     render();
+    fetchRoadKm(GEO.from, GEO.via, GEO.to);
+  }
+
+  /* ---------- 실제 도로 거리 (브라우저에서 바로 부를 수 있는 경로 조회, 실패하면 근사치) ---------- */
+  var DIST = { src: 'public', min: 0, key: '' };
+
+  function distKey(f, v, t) {
+    var pts = [f];
+    if (v) { pts.push(v); }
+    if (t) { pts.push(t); }
+    var out = [];
+    for (var i = 0; i < pts.length; i++) { out.push(pts[i].lng.toFixed(4) + ',' + pts[i].lat.toFixed(4)); }
+    return out.join(';');
+  }
+
+  function setDistBadge(txt) {
+    var b = $('distBadge');
+    if (!b) { return; }
+    b.textContent = txt;
+    b.hidden = !txt;
+  }
+
+  function applyRoadKm(km, min) {
+    km = clampNum(Math.round(km), 5, 1200);
+    DIST.src = 'real';
+    DIST.min = Math.round(min || 0);
+    S.trip.km = km;
+    S.trip.preset = 'custom';
+    applyFares(km);
+    writeInputs();
+    render();
+    updateMapStat();
+    pushUrl();
+  }
+
+  /* 도로 경로 조회 — 성공하면 실측 거리, 실패하면 직선×1.28 근사치 유지 */
+  function fetchRoadKm(f, v, t) {
+    if (!f || !t) { return; }
+    if (typeof fetch !== 'function') { DIST.src = 'approx'; updateMapStat(); return; }
+    var key = distKey(f, v, t);
+    if (DIST.key === key && DIST.src === 'real') { return; }
+    DIST.src = 'approx';
+    DIST.key = key;
+    var url = 'https://router.project-osrm.org/route/v1/driving/' + key + '?overview=false&alternatives=false';
+    var ctrl = null, timer = null;
+    try { if (typeof AbortController === 'function') { ctrl = new AbortController(); } } catch (e) { ctrl = null; }
+    if (ctrl && typeof setTimeout === 'function') {
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 6000);
+    }
+    var opt = ctrl ? { signal: ctrl.signal } : undefined;
+    try {
+      fetch(url, opt).then(function (r) { return r.json(); }).then(function (j) {
+        if (timer && typeof clearTimeout === 'function') { clearTimeout(timer); }
+        if (DIST.key !== key) { return; }
+        var rt = j && j.routes && j.routes[0];
+        if (!rt || !isFinite(rt.distance) || rt.distance <= 0) { updateMapStat(); return; }
+        applyRoadKm(rt.distance / 1000, rt.duration / 60);
+      })['catch'](function () {
+        if (timer && typeof clearTimeout === 'function') { clearTimeout(timer); }
+        updateMapStat();
+      });
+    } catch (e) { DIST.src = 'approx'; updateMapStat(); }
   }
 
   /* 출발지 ↔ 도착지 바꾸기 */
@@ -1480,6 +2102,9 @@ function calcTrip(input) {
     var t = GEO.from;
     GEO.from = GEO.to;
     GEO.to = t;
+    var lt = GEO_LBL.from;
+    GEO_LBL.from = GEO_LBL.to;
+    GEO_LBL.to = lt;
     syncGeoInputs();
     if (S.trip.preset === 'custom' && GEO.from && GEO.to) { recalcFromGeo(); }
     drawGeo();
@@ -1587,26 +2212,42 @@ function calcTrip(input) {
       var g = geoStraightKm();
       var p = TRIP_PRESETS[S.trip.preset];
       if (p && p.from && p.to && S.trip.preset !== 'custom') {
-        el.innerHTML = '<b>' + escHtml(p.name) + '</b> 공시 거리 ' + comma(S.trip.km) + 'km로 계산 중 (지도 직선 ' + Math.round(g.sum) + 'km)';
+        setDistBadge('공시');
+        el.innerHTML = '<b>' + escHtml(p.name) + '</b> 예시 구간 · 공시 거리 ' + comma(S.trip.km) + 'km로 계산 중 (지도 직선 ' + Math.round(g.sum) + 'km) — 출발지·도착지를 검색하면 바뀝니다';
+      } else if (DIST.src === 'real') {
+        setDistBadge('실측');
+        el.innerHTML = '실제 도로 거리 <b>' + comma(S.trip.km) + 'km</b>' +
+          (DIST.min > 0 ? ' · 약 ' + timeText(DIST.min) : '') + '로 계산했어요 · 요금·시간도 이 거리 기준' +
+          (GEO.via ? ' (경유지 포함)' : '');
       } else if (GEO.via) {
-        el.innerHTML = '출발→경유→도착 직선 ' + g.sum.toFixed(1) + 'km × 1.28 → <b>도로 약 ' + comma(S.trip.km) + 'km</b>로 계산했어요';
+        setDistBadge('근사');
+        el.innerHTML = '출발→경유→도착 직선 ' + g.sum.toFixed(1) + 'km × 1.28 → <b>도로 약 ' + comma(S.trip.km) + 'km</b> (근사치)';
       } else {
-        el.innerHTML = '직선 ' + g.sum.toFixed(1) + 'km × 1.28 → <b>도로 약 ' + comma(S.trip.km) + 'km</b>로 계산했어요';
+        setDistBadge('근사');
+        el.innerHTML = '직선 ' + g.sum.toFixed(1) + 'km × 1.28 → <b>도로 약 ' + comma(S.trip.km) + 'km</b> (근사치)';
       }
       return;
     }
+    if (GEO_LBL.from && GEO_LBL.to) {
+      setDistBadge('입력 거리');
+      el.innerHTML = '<b>' + escHtml(GEO_LBL.from) + ' → ' + escHtml(GEO_LBL.to) + '</b> · 입력한 거리 ' + comma(S.trip.km) + 'km로 계산 중 (지도 위치 없음)';
+      return;
+    }
     if (GEO.from || GEO.via || GEO.to) {
+      setDistBadge('');
       el.innerHTML = (GEO.from ? '도착지' : '출발지') + '를 정하면 거리와 요금을 계산해요.';
       return;
     }
+    setDistBadge('');
     el.innerHTML = '출발지와 도착지를 검색하면 거리와 요금이 자동으로 채워져요.';
   }
 
   function updateRouteLink() {
-    var a = $('kakaoRoute'), b = $('kakaoRoute2');
+    var a = $('kakaoRoute'), b = $('kakaoRoute2'), c = $('kakaoRouteEv');
     if (!GEO.from || !GEO.to) {
       if (a) { a.hidden = true; }
       if (b) { b.hidden = true; }
+      if (c) { c.hidden = true; }
       return;
     }
     var f = GEO.from, t = GEO.to;
@@ -1615,6 +2256,7 @@ function calcTrip(input) {
       '/to/' + encodeURIComponent(t.name || '도착지') + ',' + t.lat.toFixed(6) + ',' + t.lng.toFixed(6);
     if (a) { a.href = url; a.hidden = false; }
     if (b) { b.href = url; b.hidden = false; }
+    if (c) { c.href = url; c.hidden = false; }
   }
 
   /* ---------- 지도 초기화 · 실패 시 대비 ---------- */
@@ -1721,6 +2363,7 @@ function calcTrip(input) {
         if (clr) {
           clr.addEventListener('click', function () {
             GEO[w] = null;
+            GEO_LBL[w] = '';
             if (w === 'via') { VIA_OPEN = false; }
             syncGeoInputs();
             if (GEO.from && GEO.to) { recalcFromGeo(); }
@@ -1757,9 +2400,12 @@ function calcTrip(input) {
       var out = [];
       for (var i = 0; i < arr.length; i++) {
         var it = arr[i];
-        if (!it || !it.id || !it.from || !it.to) { continue; }
-        if (!isFinite(it.from.lat) || !isFinite(it.from.lng)) { continue; }
-        if (!isFinite(it.to.lat) || !isFinite(it.to.lng)) { continue; }
+        if (!it || !it.id || !it.from || !it.to || !it.from.name || !it.to.name) { continue; }
+        if (!isFinite(it.km)) { continue; }
+        var okF = isNum(it.from.lat) && isNum(it.from.lng);
+        var okT = isNum(it.to.lat) && isNum(it.to.lng);
+        /* 좌표가 없어도 주소를 직접 적어 담은 구간(manual)은 허용한다 */
+        if (!(okF && okT) && !it.manual) { continue; }
         out.push(it);
       }
       return out.slice(0, SAVED_MAX);
@@ -1773,28 +2419,367 @@ function calcTrip(input) {
 
   /* 좌표로 구간을 식별 — 같은 구간을 또 담으면 새로 늘리지 않고 갱신 */
   function routeId(f, v, t) {
-    var s = 'r' + Math.round(f.lat * 1000) + '-' + Math.round(f.lng * 1000);
-    if (v) { s += '-v' + Math.round(v.lat * 1000) + '-' + Math.round(v.lng * 1000); }
-    return s + '-' + Math.round(t.lat * 1000) + '-' + Math.round(t.lng * 1000);
+    var okF = f && isNum(f.lat) && isNum(f.lng);
+    var okT = t && isNum(t.lat) && isNum(t.lng);
+    if (!okF || !okT) {
+      var s = 'm|' + String((f && f.name) || '') + '|' + String((v && v.name) || '') + '|' + String((t && t.name) || '');
+      var h = 0;
+      for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) % 1000000007; }
+      return 'm' + h;
+    }
+    var s2 = 'r' + Math.round(f.lat * 1000) + '-' + Math.round(f.lng * 1000);
+    if (v && isNum(v.lat) && isNum(v.lng)) { s2 += '-v' + Math.round(v.lat * 1000) + '-' + Math.round(v.lng * 1000); }
+    return s2 + '-' + Math.round(t.lat * 1000) + '-' + Math.round(t.lng * 1000);
   }
 
-  function saveCurrentRoute() {
-    if (!GEO.from || !GEO.to) { toast('출발지와 도착지를 먼저 골라 주세요'); return; }
-    if (!storageOk()) { toast('이 브라우저에서는 저장할 수 없어요'); return; }
-    var id = routeId(GEO.from, GEO.via, GEO.to);
-    var arr = loadSaved(), out = [], i;
-    for (i = 0; i < arr.length; i++) { if (arr[i].id !== id) { out.push(arr[i]); } }
-    out.unshift({
-      id: id,
-      from: { name: GEO.from.name, addr: GEO.from.addr || GEO.from.name, lat: GEO.from.lat, lng: GEO.from.lng },
-      via: GEO.via ? { name: GEO.via.name, addr: GEO.via.addr || GEO.via.name, lat: GEO.via.lat, lng: GEO.via.lng } : null,
-      to: { name: GEO.to.name, addr: GEO.to.addr || GEO.to.name, lat: GEO.to.lat, lng: GEO.to.lng },
-      km: S.trip.km, toll: S.trip.toll, ktx: S.trip.ktx, bus: S.trip.bus, air: S.trip.air
+  /* 좌표(마지막 지점)로 남는 거리 — 출발→(경유)→도착 직선 × 1.28 */
+  function straightKmOf(f, v, t) {
+    var pts = [];
+    if (f) { pts.push(f); }
+    if (v) { pts.push(v); }
+    if (t) { pts.push(t); }
+    var sum = 0;
+    for (var i = 1; i < pts.length; i++) { sum += haversineKm(pts[i - 1], pts[i]); }
+    return roadKmFromStraight(sum);
+  }
+
+  /* ================= 자주 가는 길 추가 패널 (인라인) ================= */
+  var AR_IDS = { from: 'arFrom', via: 'arVia', to: 'arTo' };
+  var AR_ACS = { from: 'acArFrom', via: 'acArVia', to: 'acArTo' };
+  var AR_CLR = { from: 'clrArFrom', via: 'clrArVia', to: 'clrArTo' };
+  var AR_HNT = { from: 'hArFrom', via: 'hArVia', to: 'hArTo' };
+  var AR_KEYS = ['from', 'via', 'to'];
+  var AR = { open: false, mode: 'search', vopen: false, from: null, via: null, to: null };
+  var AR_AC = { from: [], via: [], to: [] };
+  var AR_CUR = { from: -1, via: -1, to: -1 };
+  var AR_TM = { from: null, via: null, to: null };
+
+  function arInp(w) { return $(AR_IDS[w]); }
+  function arBox(w) { return $(AR_ACS[w]); }
+
+  function arSync() {
+    for (var i = 0; i < AR_KEYS.length; i++) {
+      var w = AR_KEYS[i], g = AR[w], h = $(AR_HNT[w]), clr = $(AR_CLR[w]);
+      if (clr) { clr.className = 'gclear' + (g ? ' is-on' : ''); }
+      if (h) {
+        if (!g || !g.addr || g.addr === g.name) { h.hidden = true; h.innerHTML = ''; }
+        else { h.hidden = false; h.innerHTML = '<b>' + escHtml(g.name) + '</b> · ' + escHtml(g.addr); }
+      }
+    }
+    var row = $('arStopRow'), wrap = $('arStopWrap');
+    if (row) { row.hidden = !AR.vopen; }
+    if (wrap) { wrap.hidden = AR.vopen; }
+  }
+
+  function arSetMode(mode) {
+    AR.mode = (mode === 'manual') ? 'manual' : 'search';
+    var seg = $('segArMode');
+    if (seg) {
+      var bs = seg.querySelectorAll('button[data-armode]');
+      for (var i = 0; i < bs.length; i++) {
+        var on = bs[i].getAttribute('data-armode') === AR.mode;
+        bs[i].className = on ? 'is-on' : '';
+        bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+    var kw = $('arKmWrap');
+    if (kw) { kw.hidden = AR.mode !== 'manual'; }
+    var sub = $('apSub');
+    if (sub) {
+      sub.textContent = AR.mode === 'manual'
+        ? '주소를 직접 적고, 필요하면 거리도 직접'
+        : '출발·도착을 새로 골라 담아요';
+    }
+    var pf = arInp('from'), pv = arInp('via'), pt = arInp('to');
+    if (pf) { pf.setAttribute('placeholder', AR.mode === 'manual' ? '예: 부산 사하구 하단동' : '예: 부산 사하구'); }
+    if (pv) { pv.setAttribute('placeholder', AR.mode === 'manual' ? '예: 대전 유성구 봉명동' : '예: 대전 유성구'); }
+    if (pt) { pt.setAttribute('placeholder', AR.mode === 'manual' ? '예: 서울 강남구 역삼동' : '예: 서울 강남구'); }
+  }
+
+  function arClose(w) {
+    var box = arBox(w), inp = arInp(w);
+    if (box) { box.className = 'ac'; box.innerHTML = ''; }
+    AR_AC[w] = []; AR_CUR[w] = -1;
+    if (inp) { inp.setAttribute('aria-expanded', 'false'); }
+  }
+
+  function arMark(w) {
+    var box = arBox(w);
+    if (!box) { return; }
+    var lis = box.querySelectorAll('li[data-i]');
+    for (var i = 0; i < lis.length; i++) {
+      lis[i].className = (i === AR_CUR[w]) ? 'is-cur' : '';
+    }
+  }
+
+  function arShowMsg(w, msg) {
+    var box = arBox(w), inp = arInp(w);
+    AR_AC[w] = []; AR_CUR[w] = -1;
+    if (!box) { return; }
+    box.innerHTML = '<li class="ac-empty">' + escHtml(msg) + '</li>';
+    box.className = 'ac is-on';
+    if (inp) { inp.setAttribute('aria-expanded', 'true'); }
+  }
+
+  function arRender(w, items) {
+    var box = arBox(w), inp = arInp(w), html = '', i;
+    AR_AC[w] = items || []; AR_CUR[w] = -1;
+    if (!AR_AC[w].length) { arShowMsg(w, '검색 결과가 없어요. 주소를 직접 적어도 담을 수 있어요.'); return; }
+    for (i = 0; i < AR_AC[w].length; i++) {
+      var it = AR_AC[w][i];
+      html += '<li role="option" data-i="' + i + '">' +
+        '<span class="ac-n"><b>' + escHtml(it.name) + '</b><em>' + escHtml(it.kind) + '</em></span>' +
+        (it.addr && it.addr !== it.name ? '<span class="ac-a">' + escHtml(it.addr) + '</span>' : '') +
+        '</li>';
+    }
+    if (box) { box.innerHTML = html; box.className = 'ac is-on'; }
+    if (inp) { inp.setAttribute('aria-expanded', 'true'); }
+  }
+
+  function arChoose(w, idx) {
+    var it = AR_AC[w] && AR_AC[w][idx];
+    if (!it) { return; }
+    AR[w] = { name: it.name, addr: it.addr || it.name, lat: it.lat, lng: it.lng, kind: it.kind };
+    arClose(w);
+    var inp = arInp(w);
+    if (inp) { inp.value = it.name; }
+    arSync();
+  }
+
+  function resetAr() {
+    AR.from = null; AR.via = null; AR.to = null;
+    AR.vopen = false;
+    for (var i = 0; i < AR_KEYS.length; i++) {
+      var w = AR_KEYS[i], inp = arInp(w);
+      if (inp) { inp.value = ''; }
+      arClose(w);
+    }
+    var km = $('arKm');
+    if (km) { km.value = ''; }
+    arSetMode('search');
+    arSync();
+  }
+
+  function openAddPanel() {
+    var p = $('addRoutePanel'), btn = $('btnAddRoute');
+    if (!p) { return; }
+    resetAr();
+    p.hidden = false;
+    AR.open = true;
+    if (btn) { btn.setAttribute('aria-expanded', 'true'); btn.className = 'addroute is-open'; }
+    var inp = arInp('from');
+    if (inp && inp.focus) { try { inp.focus(); } catch (e) {} }
+    if (p.scrollIntoView) { try { p.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+  }
+
+  function closeAddPanel() {
+    var p = $('addRoutePanel'), btn = $('btnAddRoute');
+    AR.open = false;
+    if (p) { p.hidden = true; }
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.className = 'addroute'; }
+    resetAr();
+  }
+
+  function arSearch(w, q) {
+    searchWhich(w, q, function (items) {
+      var inp = arInp(w);
+      if (inp && (inp.value || '').trim() !== q) { return; }
+      arRender(w, items);
     });
+  }
+
+  /* 좌표가 없는 입력은 주소로 한 번 더 찾아본다 */
+  function arResolve(w, text, cb) {
+    if (AR[w]) { cb(AR[w]); return; }
+    if (!text || !K.ready) { cb(null); return; }
+    var done = false;
+    try {
+      searchWhich(w, text, function (items) {
+        if (done) { return; }
+        done = true;
+        cb(items && items.length ? items[0] : null);
+      });
+    } catch (e) { if (!done) { done = true; cb(null); } }
+  }
+
+  function arReadKm() {
+    var el = $('arKm');
+    if (!el) { return null; }
+    var raw = String(el.value === undefined || el.value === null ? '' : el.value).trim();
+    if (raw === '') { return null; }
+    var v = parseFloat(raw);
+    return isFinite(v) ? v : null;
+  }
+
+  function arNames() {
+    var f = arInp('from'), t = arInp('to'), v = arInp('via');
+    return {
+      from: f ? String(f.value || '').trim() : '',
+      to: t ? String(t.value || '').trim() : '',
+      via: (AR.vopen && v) ? String(v.value || '').trim() : ''
+    };
+  }
+
+  function upsertSaved(item) {
+    var arr = loadSaved(), out = [], i;
+    for (i = 0; i < arr.length; i++) { if (arr[i].id !== item.id) { out.push(arr[i]); } }
+    out.unshift(item);
     out = out.slice(0, SAVED_MAX);
-    if (!persistSaved(out)) { toast('저장에 실패했어요'); return; }
+    return persistSaved(out);
+  }
+
+  function arCommit(f, v, t, km) {
+    if (!storageOk()) { toast('이 브라우저에서는 저장할 수 없어요'); return; }
+    km = clampNum(Math.round(toNum(km, 200)), 5, 1200);
+    var est = tripFareEstimate(km);
+    var okF = f && isNum(f.lat) && isNum(f.lng);
+    var okT = t && isNum(t.lat) && isNum(t.lng);
+    var item = {
+      id: routeId(f, v, t),
+      from: { name: f.name, addr: f.addr || f.name, lat: f.lat, lng: f.lng },
+      via: (v && isNum(v.lat) && isNum(v.lng))
+        ? { name: v.name, addr: v.addr || v.name, lat: v.lat, lng: v.lng } : null,
+      to: { name: t.name, addr: t.addr || t.name, lat: t.lat, lng: t.lng },
+      km: km, toll: est.toll, ktx: est.ktx, bus: est.bus, air: est.air,
+      manual: !(okF && okT)
+    };
+    if (!upsertSaved(item)) { toast('저장에 실패했어요'); return; }
+    closeAddPanel();
     renderSaved();
-    toast('자주 가는 길에 담았어요');
+    applySaved(item.id);
+    toast('자주 가는 길에 담고 화면에도 적용했어요');
+  }
+
+  function saveAr() {
+    var n = arNames();
+    if (!n.from || !n.to) { toast('출발지와 도착지를 입력해 주세요'); return; }
+    if (AR.mode === 'search' && (!AR.from || !AR.to)) {
+      toast('검색 목록에서 출발지와 도착지를 골라 주세요');
+      return;
+    }
+    var kmIn = arReadKm();
+    if (AR.from && AR.to) {
+      arCommit(AR.from, AR.via, AR.to, kmIn !== null ? kmIn : straightKmOf(AR.from, AR.via, AR.to));
+      return;
+    }
+    /* 직접 입력: 좌표가 없는 쪽은 주소로 한 번 더 찾아보고, 그래도 없으면 입력한 거리로 담는다 */
+    arResolve('from', n.from, function (f) {
+      arResolve('to', n.to, function (t) {
+        var kIn = arReadKm();
+        if (f && t) {
+          var vObj = AR.via;
+          arCommit(f, vObj, t, kIn !== null ? kIn : straightKmOf(f, vObj, t));
+          return;
+        }
+        if (kIn !== null) {
+          var mk = function (name) { return { name: name, addr: name, kind: '직접 입력', lat: NaN, lng: NaN }; };
+          arCommit(f || mk(n.from), null, t || mk(n.to), kIn);
+          return;
+        }
+        toast('주소를 찾지 못했어요. 거리(km)를 넣으면 그래도 담을 수 있어요');
+      });
+    });
+  }
+
+  function bindAr() {
+    for (var i = 0; i < AR_KEYS.length; i++) {
+      (function (w) {
+        var inp = arInp(w), box = arBox(w), clr = $(AR_CLR[w]);
+        if (inp) {
+          inp.addEventListener('input', function () {
+            AR[w] = null;
+            var q = (inp.value || '').trim();
+            if (AR_TM[w]) { clearTimeout(AR_TM[w]); }
+            if (q.length < 2) { arClose(w); return; }
+            if (!K.ready) { return; }
+            AR_TM[w] = setTimeout(function () { arSearch(w, q); }, 320);
+          });
+          inp.addEventListener('keydown', function (ev) {
+            var k = ev.key;
+            if (k === 'Enter') {
+              if (ev.preventDefault) { ev.preventDefault(); }
+              if (AR_CUR[w] >= 0) { arChoose(w, AR_CUR[w]); return; }
+              if (AR_AC[w] && AR_AC[w].length) { arChoose(w, 0); return; }
+              return;
+            }
+            if (k === 'Escape') { arClose(w); return; }
+            if (k === 'ArrowDown' || k === 'ArrowUp') {
+              if (ev.preventDefault) { ev.preventDefault(); }
+              var n = AR_AC[w] ? AR_AC[w].length : 0;
+              if (!n) { return; }
+              AR_CUR[w] = k === 'ArrowDown' ? (AR_CUR[w] + 1) % n : (AR_CUR[w] - 1 + n) % n;
+              arMark(w);
+            }
+          });
+          inp.addEventListener('blur', function () {
+            if (typeof setTimeout === 'function') { setTimeout(function () { arClose(w); }, 180); } else { arClose(w); }
+          });
+        }
+        if (box) {
+          box.addEventListener('mousedown', function (ev) {
+            var t = ev.target, idx = null;
+            while (t && t !== box) {
+              if (t.getAttribute && t.getAttribute('data-i') !== null) { idx = t.getAttribute('data-i'); break; }
+              t = t.parentNode;
+            }
+            if (idx !== null && idx !== undefined) {
+              if (ev.preventDefault) { ev.preventDefault(); }
+              arChoose(w, parseInt(idx, 10));
+            }
+          });
+        }
+        if (clr) {
+          clr.addEventListener('click', function () {
+            AR[w] = null;
+            if (w === 'via') { AR.vopen = false; }
+            if (inp) { inp.value = ''; }
+            arClose(w);
+            arSync();
+          });
+        }
+      })(AR_KEYS[i]);
+    }
+
+    var addS = $('btnArAddStop');
+    if (addS) {
+      addS.addEventListener('click', function () {
+        AR.vopen = true; arSync();
+        var v = arInp('via');
+        if (v && v.focus) { try { v.focus(); } catch (e) {} }
+      });
+    }
+    var delS = $('btnArDelStop');
+    if (delS) {
+      delS.addEventListener('click', function () {
+        AR.vopen = false; AR.via = null;
+        var v = arInp('via');
+        if (v) { v.value = ''; }
+        arSync();
+      });
+    }
+    var seg = $('segArMode');
+    if (seg) {
+      seg.addEventListener('click', function (ev) {
+        var t = ev.target;
+        while (t && t !== seg) {
+          if (t.getAttribute) {
+            var m = t.getAttribute('data-armode');
+            if (m) { arSetMode(m); return; }
+          }
+          t = t.parentNode;
+        }
+      });
+    }
+    var opener = $('btnAddRoute');
+    if (opener) {
+      opener.addEventListener('click', function () {
+        if (AR.open) { closeAddPanel(); } else { openAddPanel(); }
+      });
+    }
+    var cancel = $('btnArCancel');
+    if (cancel) { cancel.addEventListener('click', function () { closeAddPanel(); }); }
+    var save = $('btnArSave');
+    if (save) { save.addEventListener('click', saveAr); }
   }
 
   function removeSaved(id) {
@@ -1806,17 +2791,32 @@ function calcTrip(input) {
     toast('자주 가는 길에서 뺐어요');
   }
 
+  function isNum(v) { return typeof v === 'number' && isFinite(v); }
+
+  function savedHasGeo(it) {
+    return !!(it && it.from && it.to && isNum(it.from.lat) && isNum(it.from.lng) &&
+      isNum(it.to.lat) && isNum(it.to.lng));
+  }
+
   function applySaved(id) {
     var arr = loadSaved(), it = null;
     for (var i = 0; i < arr.length; i++) { if (arr[i].id === id) { it = arr[i]; break; } }
     if (!it) { renderSaved(); return; }
     VIA_OPEN = !!it.via;
-    GEO.via = it.via ? { name: it.via.name, addr: it.via.addr, lat: it.via.lat, lng: it.via.lng, kind: '자주 가는 길' } : null;
-    GEO.from = { name: it.from.name, addr: it.from.addr, lat: it.from.lat, lng: it.from.lng, kind: '자주 가는 길' };
-    GEO.to = { name: it.to.name, addr: it.to.addr, lat: it.to.lat, lng: it.to.lng, kind: '자주 가는 길' };
+    if (savedHasGeo(it)) {
+      GEO.via = it.via ? { name: it.via.name, addr: it.via.addr, lat: it.via.lat, lng: it.via.lng, kind: '자주 가는 길' } : null;
+      GEO.from = { name: it.from.name, addr: it.from.addr, lat: it.from.lat, lng: it.from.lng, kind: '자주 가는 길' };
+      GEO.to = { name: it.to.name, addr: it.to.addr, lat: it.to.lat, lng: it.to.lng, kind: '자주 가는 길' };
+      GEO_LBL.from = ''; GEO_LBL.via = ''; GEO_LBL.to = '';
+    } else {
+      /* 주소만 적어 담은 구간 — 좌표 없이 이름과 거리만 적용 */
+      GEO.from = null; GEO.via = null; GEO.to = null;
+      GEO_LBL.from = it.from.name; GEO_LBL.to = it.to.name;
+      GEO_LBL.via = it.via ? it.via.name : '';
+    }
     S.trip.preset = 'saved:' + it.id;
-    S.trip.km = it.km; S.trip.toll = it.toll; S.trip.ktx = it.ktx;
-    S.trip.bus = it.bus; S.trip.air = it.air;
+    S.trip.km = it.km;
+    applyFares(it.km, it.ktx, it.bus, it.air, it.toll);
     syncGeoInputs();
     writeInputs();
     render();
@@ -1875,15 +2875,19 @@ function calcTrip(input) {
     for (var i = 0; i < arr.length; i++) { if (arr[i].id === id) { it = arr[i]; break; } }
     if (!it) { S.trip.preset = 'custom'; syncGeoInputs(); return; }
     VIA_OPEN = !!it.via;
-    GEO.via = it.via ? { name: it.via.name, addr: it.via.addr, lat: it.via.lat, lng: it.via.lng, kind: '자주 가는 길' } : null;
-    GEO.from = { name: it.from.name, addr: it.from.addr, lat: it.from.lat, lng: it.from.lng, kind: '자주 가는 길' };
-    GEO.to = { name: it.to.name, addr: it.to.addr, lat: it.to.lat, lng: it.to.lng, kind: '자주 가는 길' };
+    if (savedHasGeo(it)) {
+      GEO.via = it.via ? { name: it.via.name, addr: it.via.addr, lat: it.via.lat, lng: it.via.lng, kind: '자주 가는 길' } : null;
+      GEO.from = { name: it.from.name, addr: it.from.addr, lat: it.from.lat, lng: it.from.lng, kind: '자주 가는 길' };
+      GEO.to = { name: it.to.name, addr: it.to.addr, lat: it.to.lat, lng: it.to.lng, kind: '자주 가는 길' };
+      GEO_LBL.from = ''; GEO_LBL.via = ''; GEO_LBL.to = '';
+    } else {
+      GEO.from = null; GEO.via = null; GEO.to = null;
+      GEO_LBL.from = it.from.name; GEO_LBL.to = it.to.name;
+    }
     syncGeoInputs();
   }
 
   function bindSaved() {
-    var add = $('btnAddRoute');
-    if (add) { add.addEventListener('click', function () { saveCurrentRoute(); }); }
     var grid = $('modeGrid');
     if (grid) {
       grid.addEventListener('click', function (ev) {
@@ -1915,15 +2919,21 @@ function calcTrip(input) {
 
   /* ---------- boot ---------- */
   function boot() {
+    loadTune();
     readUrl();
+    ensureGrades();
     writeInputs();
     bindInputs();
     bindGeo();
     bindSaved();
+    bindAr();
+    bindPax();
+    bindTabs();
     syncPresetGeo();
     restoreSavedGeo();
     renderSaved();
     $('btnShare').addEventListener('click', share);
+    if ($('btnResetDefaults')) { $('btnResetDefaults').addEventListener('click', resetTune); }
     render();
     pushUrl();
     drawGeo();
@@ -1945,7 +2955,39 @@ function calcTrip(input) {
       saved: function () { return loadSaved(); },
       applySaved: function (id) { applySaved(id); },
       removeSaved: function (id) { removeSaved(id); },
-      save: function () { saveCurrentRoute(); }
+      arOpen: function () { openAddPanel(); },
+      arClose: function () { closeAddPanel(); },
+      arMode: function (m) { arSetMode(m); },
+      arPick: function (w, i) { arChoose(w, i); },
+      arSave: function () { saveAr(); },
+      arKm: function (v) { var el = $('arKm'); if (el) { el.value = String(v); } },
+      arState: function () {
+        return {
+          open: AR.open, mode: AR.mode, vopen: AR.vopen,
+          from: AR.from, via: AR.via, to: AR.to,
+          fromText: (arInp('from') || {}).value, toText: (arInp('to') || {}).value
+        };
+      },
+      grade: function (mode, key) {
+        if (key === undefined) { return gradeKey(mode); }
+        S.trip[mode === 'ktx' ? 'gKtx' : (mode === 'bus' ? 'gBus' : 'gAir')] = key;
+        writeInputs(); render(); pushUrl();
+      },
+      fare: function (mode) { return fareOf(mode); },
+      fares: function (mode) { return S.trip[farePrefix(mode)]; },
+      tab: function (id) { showTab(id); return TAB_NOW; },
+      tabNow: function () { return TAB_NOW; },
+      tripState: function () {
+        return {
+          km: S.trip.km, people: S.trip.people, round: S.trip.round,
+          eff: S.trip.eff, unit: S.trip.unit, fuel: S.trip.fuel,
+          toll: S.trip.toll, ktx: fareOf('ktx'), bus: fareOf('bus'), air: fareOf('air'),
+          evEff: S.trip.evEff, evUnit: S.trip.evUnit, evSpeed: S.trip.evSpeed, evToll: S.trip.evToll,
+          gKtx: gradeKey('ktx'), gBus: gradeKey('bus'), gAir: gradeKey('air'),
+          pax: S.trip.pax, paxAuto: S.trip.paxAuto,
+          mode: MODE.sel, preset: S.trip.preset
+        };
+      }
     };
   }
 
