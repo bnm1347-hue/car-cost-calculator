@@ -1,0 +1,136 @@
+/* 여가 — 서비스 워커
+ * 앱 셸(index.html·manifest·아이콘·pwa.js)만 캐시하고, 지도 타일·외부 API는 건드리지 않습니다.
+ * HTML은 네트워크 우선(3.5초) → 실패하면 캐시로 폴백. 배포하면 아래 VERSION을 올리면
+ * 이전 캐시가 지워지고 새 셸이 설치됩니다.
+ */
+const VERSION = '2026-12-02-01';
+const CACHE = 'yeoga-shell-' + VERSION;
+const SHELL = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './pwa.js',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './apple-touch-icon.png'
+];
+const NAV_TIMEOUT = 3500;
+// pwa.js 가 실제 연결 여부를 확인할 때 부르는 가벼운 경로 (항상 200, 본문의 online 값으로 판단)
+const PROBE_PATH = '/__yeoga_net_probe';
+
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await Promise.all(SHELL.map((url) =>
+      cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
+    ));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys.filter((key) => key.startsWith('yeoga-shell-') && key !== CACHE)
+        .map((key) => caches.delete(key))
+    );
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  let url;
+  try { url = new URL(req.url); } catch (e) { return; }
+  // 지도 타일·카카오/네이버/OSRM 등 다른 출처는 캐시하지 않고 네트워크 그대로
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.indexOf('/car-cost-calculator/') !== 0) return;
+
+  // 앱이 실제로 연결돼 있는지 확인하는 가벼운 핑 (화면에 오프라인 안내를 띄울 때 사용)
+  if (url.pathname.slice(-PROBE_PATH.length) === PROBE_PATH) {
+    event.respondWith(pingResponse());
+    return;
+  }
+
+  if (req.mode === 'navigate') {
+    event.respondWith(networkFirst(req));
+    return;
+  }
+  event.respondWith(cacheFirst(req));
+});
+
+async function pingResponse() {
+  // 항상 200 + JSON. 콘솔에 404/504 오류를 남기지 않으려고 실패도 200으로 돌려줍니다.
+  const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+  let online = false;
+  try {
+    const res = await withTimeout(
+      fetch(new Request('./manifest.webmanifest', { cache: 'no-store', credentials: 'same-origin' })),
+      3000
+    );
+    online = !!(res && res.ok);
+  } catch (err) {
+    online = false;
+  }
+  return new Response(JSON.stringify({ online: online }), { status: 200, headers: headers });
+}
+
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), ms);
+    promise.then(
+      (value) => { clearTimeout(timer); resolve(value); },
+      (err) => { clearTimeout(timer); reject(err); }
+    );
+  });
+}
+
+async function networkFirst(req) {
+  const cache = await caches.open(CACHE);
+  try {
+    const res = await withTimeout(
+      fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin', redirect: 'follow' })),
+      NAV_TIMEOUT
+    );
+    if (res && res.ok) {
+      cache.put('./index.html', res.clone()).catch(() => {});
+    }
+    return res;
+  } catch (err) {
+    const cached = (await cache.match(req, { ignoreSearch: true })) || (await cache.match('./index.html'));
+    if (cached) return cached;
+    return new Response(
+      '<!doctype html><html lang="ko"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<title>여가 — 오프라인</title></head>' +
+      '<body style="margin:0;font-family:-apple-system,BlinkMacSystemFont,\'Apple SD Gothic Neo\',sans-serif;' +
+      'display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;text-align:center;color:#111827">' +
+      '<div><p style="font-size:16px;font-weight:800;margin:0 0 8px">지금은 오프라인이에요</p>' +
+      '<p style="font-size:13px;color:#6B7280;margin:0">연결되면 다시 열어 주세요.</p></div></body></html>',
+      { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+    );
+  }
+}
+
+async function cacheFirst(req) {
+  const cache = await caches.open(CACHE);
+  const cached = await cache.match(req, { ignoreSearch: true });
+  if (cached) return cached;
+  try {
+    const res = await fetch(req);
+    if (res && res.ok && res.type === 'basic') {
+      cache.put(req, res.clone()).catch(() => {});
+    }
+    return res;
+  } catch (err) {
+    return new Response('', { status: 504, statusText: 'offline' });
+  }
+}
