@@ -135,6 +135,10 @@ main{display:block;padding-top:12px}
 }
 .mapbox-full{border:0;border-radius:0;height:100%;background:#F3F5F7}
 .mapbox-full #kmap{height:100%;display:block}
+/* 네이버 지도는 카카오 지도 위에 겹쳐 둔다 — 고를 때만 보인다 */
+.mapbox-full #nmap{position:absolute;inset:0;height:100%;display:block;background:#F3F5F7}
+#nmap{width:100%;height:238px;background:#F3F5F7}
+#kmap[hidden],#nmap[hidden]{display:none}
 .mapcard{
   position:absolute;left:12px;right:12px;top:12px;z-index:22;
   background:#fff;border-radius:22px;padding:10px;
@@ -172,6 +176,20 @@ main{display:block;padding-top:12px}
 .chip:active{transform:scale(.98)}
 .chip-stage{flex:0 0 auto;align-self:center;font-size:11.5px;font-weight:700;color:#6B7280}
 .chip-stage[hidden]{display:none}
+/* 지도 선택 (카카오/네이버) — 네이버 키가 있을 때만 보인다 */
+.mapsel{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap}
+.mapsel[hidden]{display:none}
+.mapsel-k{font-size:11px;font-weight:800;color:#9CA3AF;letter-spacing:.2px}
+.mapopt{
+  border:1px solid #EEF0F3;background:#fff;color:#6B7280;
+  font-size:12px;font-weight:800;letter-spacing:-.01em;
+  padding:6px 12px;border-radius:999px;cursor:pointer;transition:.15s;
+  font-family:inherit;
+}
+.mapopt.is-on{background:#111827;border-color:#111827;color:#fff}
+.mapopt:active{transform:scale(.98)}
+.mapsel-note{font-size:11px;font-weight:700;color:#B45309;line-height:1.4}
+.mapsel-note[hidden]{display:none}
 .mroute{margin-top:9px}
 .mroute[hidden]{display:none}
 .mapcard .routebox{background:transparent;border:0;box-shadow:none;padding:0}
@@ -901,6 +919,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
         <h2 class="sr" id="mmTitle">어디서 어디로 갈까?</h2>
         <div class="mapbox mapbox-full">
           <div id="kmap" role="application" aria-label="지도 — 고른 구간이 표시됩니다"></div>
+          <div id="nmap" role="application" aria-label="지도 — 고른 구간이 표시됩니다" hidden></div>
           <div class="mapfail" id="mapFail">지도를 불러오지 못했어요. 아래 <b>편도 거리</b>를 직접 넣어도 똑같이 계산됩니다.</div>
         </div>
 
@@ -930,6 +949,12 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
             <button class="chip" id="chipPeople" type="button" aria-pressed="false">인원 2명</button>
             <button class="chip" id="chipVia" type="button" aria-pressed="false">+ 경유지</button>
             <span class="chip-stage" id="geoStep" hidden></span>
+          </div>
+          <div class="mapsel" id="mapSel" role="group" aria-label="지도 선택" hidden>
+            <span class="mapsel-k">지도</span>
+            <button class="mapopt is-on" id="mapOptKakao" type="button" aria-pressed="true">카카오맵</button>
+            <button class="mapopt" id="mapOptNaver" type="button" aria-pressed="false">네이버지도</button>
+            <span class="mapsel-note" id="mapSelNote" hidden></span>
           </div>
           <div class="mroute" id="mRoute" hidden>
             <div class="mroute-in">
@@ -1201,6 +1226,17 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
             <span class="mc-per" id="mper_ktx">1인 -</span>
           </span>
         </button>
+        <button class="mcard" type="button" id="mc_srt" data-mode="srt" role="tab" aria-selected="false" aria-controls="panel_srt">
+          <span class="m-ic" data-ico="srt" style="--tile-bg:#E4F1F2;--tile-fg:#1F6F78" aria-hidden="true"></span>
+          <span class="mc-body">
+            <span class="mc-title">SRT<span class="mc-state" id="mstate_srt">일반실</span><span class="mc-badges" id="mbadge_srt"></span></span>
+            <span class="mc-desc" id="mdesc_srt">수서발 열차 요금</span>
+          </span>
+          <span class="mc-right">
+            <span class="mc-price" id="mcost_srt">-</span>
+            <span class="mc-per" id="mper_srt">1인 -</span>
+          </span>
+        </button>
         <button class="mcard" type="button" id="mc_bus" data-mode="bus" role="tab" aria-selected="false" aria-controls="panel_bus">
           <span class="m-ic" data-ico="bus" style="--tile-bg:#FBEDF0;--tile-fg:#C4586F" aria-hidden="true"></span>
           <span class="mc-body">
@@ -1316,6 +1352,35 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
           </div>
         </div>
         <p class="tip"><b>KTX 팁</b> 주말·명절엔 매진이 빨라요. 역까지 가는 시간과 대기 50분을 넣었어요. 실제 KTX는 일반실·특실 2단계라 우등실·특실 배율은 평균 기준 근사치이고, 요금은 직접 고칠 수 있어요.</p>
+      </div>
+
+      <div class="mode-panel" id="panel_srt" role="tabpanel" hidden>
+        <div class="pd">
+          <div class="pd-line"><span>1인 편도 요금</span><em id="pdSrtGrade">일반실</em><b id="pdSrtFare">-</b></div>
+          <div class="pd-line"><span>× 승객 × 왕복</span><em id="pdSrtMul">-</em><b id="pdSrtTotal">-</b></div>
+          <div class="pd-line"><span>1인 환산</span><em id="pdSrtPerL">왕복 기준</em><b id="pdSrtPer">-</b></div>
+          <div class="pd-line"><span>예상 시간</span><em>수서·동탄 접근 별도</em><b id="pdSrtTime">-</b></div>
+        </div>
+        <div class="seg small grade" id="segSrtGrade" data-k="trip.gSrt" role="group" aria-label="SRT 좌석 등급">
+          <button type="button" data-val="normal" aria-pressed="true">일반실</button>
+          <button type="button" data-val="special" aria-pressed="false">특실</button>
+        </div>
+        <div class="pax" id="paxSrt">
+          <span class="pax-k">누구랑 가나요</span>
+          <div class="pax-row">
+            <label class="pax-i"><span>어른</span><input id="paxSrtAdult" type="number" inputmode="numeric" min="0" max="9" step="1" value="2" data-pax="srt.adult"></label>
+            <label class="pax-i"><span>청소년</span><input id="paxSrtYouth" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="srt.youth"></label>
+            <label class="pax-i"><span>경로</span><input id="paxSrtSenior" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="srt.senior"></label>
+            <label class="pax-i"><span>어린이</span><input id="paxSrtChild" type="number" inputmode="numeric" min="0" max="9" step="1" value="0" data-pax="srt.child"></label>
+          </div>
+        </div>
+        <div class="fields" style="margin-top:9px">
+          <div class="field full">
+            <label for="tSrt" id="lblSrtFare">1인 편도 요금 · 일반실</label>
+            <div class="iw"><input id="tSrt" type="number" inputmode="numeric" min="0" max="400000" step="100" value="52900" data-k="trip.sx.normal"><span class="unit">원</span></div>
+          </div>
+        </div>
+        <p class="tip"><b>SRT (수서 출발)</b> 수서·동탄에서 떠나는 노선만 있어요. 수서역까지 가는 접근 시간·비용은 따로예요. 2026년 9월 1일부터 SRT는 KTX로 통합돼 열차 이름은 KTX-산천, 예매는 코레일+에서 해요. 요금은 2026-09-01 통합운임표 수서 출발 일반실(수서→부산 52,900원) 기준이고 직접 고칠 수 있어요.</p>
       </div>
 
       <div class="mode-panel" id="panel_bus" role="tabpanel" hidden>
@@ -1445,20 +1510,21 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 /* 순수 계산 로직. DOM을 건드리지 않아 단독으로 테스트할 수 있습니다. */
 
 var TRIP_PRESETS = {
-  busan_seoul:    {name:'부산 ↔ 서울',    km:400, toll:18600, ktx:54400, bus:43300, air:70000,
+  busan_seoul:    {name:'부산 ↔ 서울',    km:400, toll:18600, ktx:54400, srt:52900, bus:43300, air:70000,
                    from:{name:'부산', lat:35.1796, lng:129.0756}, to:{name:'서울', lat:37.5665, lng:126.9780}},
-  busan_daejeon:  {name:'부산 ↔ 대전',    km:260, toll:14500, ktx:28800, bus:21000, air:0,
+  busan_daejeon:  {name:'부산 ↔ 대전',    km:260, toll:14500, ktx:28800, srt:20100, bus:21000, air:0,
                    from:{name:'부산', lat:35.1796, lng:129.0756}, to:{name:'대전', lat:36.3504, lng:127.3845}},
-  seoul_gangneung:{name:'서울 ↔ 강릉',    km:240, toll:10700, ktx:27600, bus:26800, air:0,
+  seoul_gangneung:{name:'서울 ↔ 강릉',    km:240, toll:10700, ktx:27600, srt:0, bus:26800, air:0,
                    from:{name:'서울', lat:37.5665, lng:126.9780}, to:{name:'강릉', lat:37.7519, lng:128.8761}},
-  seoul_gwangju:  {name:'서울 ↔ 광주',    km:320, toll:15200, ktx:42000, bus:31000, air:0,
+  seoul_gwangju:  {name:'서울 ↔ 광주',    km:320, toll:15200, ktx:42000, srt:40900, bus:31000, air:0,
                    from:{name:'서울', lat:37.5665, lng:126.9780}, to:{name:'광주', lat:35.1595, lng:126.8526}},
-  custom:         {name:'직접 입력',      km:200, toll:0,     ktx:0,     bus:0,     air:0}
+  custom:         {name:'직접 입력',      km:200, toll:0,     ktx:0,     srt:0,     bus:0,     air:0}
 };
 
 /* 좌석 등급 — 배율은 평균 근사치 (기본 일반 등급 = 1) */
 var GRADES = {
   ktx: [{k:'normal', n:'일반실', mul:1}, {k:'plus', n:'우등실', mul:1.4}, {k:'special', n:'특실', mul:1.6}],
+  srt: [{k:'normal', n:'일반실', mul:1}, {k:'special', n:'특실', mul:1.45}],
   bus: [{k:'normal', n:'일반', mul:1}, {k:'plus', n:'우등', mul:1.5}, {k:'special', n:'프리미엄', mul:1.8}],
   air: [{k:'normal', n:'이코노미', mul:1}, {k:'plus', n:'비즈니스', mul:2.8}, {k:'special', n:'퍼스트', mul:4.5}]
 };
@@ -1568,6 +1634,7 @@ function tripFareEstimate(km) {
   return {
     toll: Math.round(k * TOLL_PER_KM / 100) * 100,
     ktx: Math.round((1000 + k * 140) / 100) * 100,
+    srt: Math.round((1000 + k * 140) / 100) * 100,
     bus: Math.round((6000 + k * 75) / 100) * 100,
     air: k >= 300 ? Math.round((45000 + k * 60) / 1000) * 1000 : 0
   };
@@ -1588,9 +1655,11 @@ function calcTrip(input) {
   var carCost = fuel + toll;
 
   var ktxFare = Math.max(0, toNum(i.ktx, 0));
+  var srtFare = Math.max(0, toNum(i.srt, 0));
   var busFare = Math.max(0, toNum(i.bus, 0));
   var airFare = Math.max(0, toNum(i.air, 0));
   var pK = paxSum('ktx', i.pax, people);
+  var pS = paxSum('srt', i.pax, people);
   var pB = paxSum('bus', i.pax, people);
   var pA = paxSum('air', i.pax, people);
 
@@ -1622,6 +1691,12 @@ function calcTrip(input) {
       cost: ktxFare * pK.w * trips, perPerson: ktxFare * pK.w * trips / pK.n, fare: ktxFare,
       paxN: pK.n, paxMix: pK.mix,
       time: (km / 175 * 60 + 50) * trips, parts: {fare: ktxFare * pK.w * trips}});
+  }
+  if (srtFare > 0) {
+    options.push({key:'srt', name:'SRT', good:'일반실',
+      cost: srtFare * pS.w * trips, perPerson: srtFare * pS.w * trips / pS.n, fare: srtFare,
+      paxN: pS.n, paxMix: pS.mix,
+      time: (km / 175 * 60 + 50) * trips, parts: {fare: srtFare * pS.w * trips}});
   }
   if (busFare > 0) {
     options.push({key:'bus', name:'고속버스', good:'우등',
@@ -1689,6 +1764,7 @@ function calcTrip(input) {
     korail: '<rect x="5.8" y="3.4" width="12.4" height="12.4" rx="3.5" stroke="currentColor" stroke-width="1.9"/><path d="M5.8 11.5h12.4" stroke="currentColor" stroke-width="1.9"/><circle cx="9" cy="13.9" r="1" fill="currentColor"/><circle cx="15" cy="13.9" r="1" fill="currentColor"/><path d="M8.8 15.9 7.4 19.8M15.2 15.9l1.4 3.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
     tmoney: '<rect x="4.2" y="4" width="15.6" height="12.6" rx="3.2" stroke="currentColor" stroke-width="1.9"/><path d="M4.2 10.4h15.6" stroke="currentColor" stroke-width="1.9"/><circle cx="8.3" cy="13.6" r="1" fill="currentColor"/><circle cx="15.7" cy="13.6" r="1" fill="currentColor"/><path d="M8.1 16.6l-1 2.7M15.9 16.6l1 2.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
     parking: '<path d="M9.7 16.7V7.3h3.5a3 3 0 0 1 0 6H9.7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+    srt: '<rect x="5.6" y="3.3" width="12.8" height="12.8" rx="3.6" stroke="currentColor" stroke-width="1.7"/><path d="M5.6 11.6h12.8" stroke="currentColor" stroke-width="1.7"/><circle cx="8.9" cy="14" r=".95" fill="currentColor"/><circle cx="15.1" cy="14" r=".95" fill="currentColor"/><path d="M8.7 16.1 7.3 20M15.3 16.1l1.4 3.9M7.3 20h9.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
     chev: '<path d="M9.5 5.6 16 12l-6.5 6.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     web: '<path d="M13.6 5.4h5v5M18.6 5.4 11 13M17 13.8v3.6a1.8 1.8 0 0 1-1.8 1.8H6.4a1.8 1.8 0 0 1-1.8-1.8V8.6a1.8 1.8 0 0 1 1.8-1.8h3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
   };
@@ -1713,11 +1789,12 @@ function calcTrip(input) {
     ev: { bg: '#E7F4EF', fg: '#17876A' },
     ktx: { bg: '#EAEEF7', fg: '#2F4A7C' },
     bus: { bg: '#FBEDF0', fg: '#C4586F' },
+    srt: { bg: '#E4F1F2', fg: '#1F6F78' },
     air: { bg: '#EFEDF9', fg: '#6E5EC4' }
   };
   var MODE_SUM = {
     car: '기름값 + 통행료', ev: '충전 요금 + 통행료', ktx: '열차 요금 × 승객',
-    bus: '버스 요금 × 승객', air: '항공 요금 × 승객'
+    srt: '수서발 열차 요금', bus: '버스 요금 × 승객', air: '항공 요금 × 승객'
   };
 
   /* 앱스토어·플레이스토어 앱 페이지 (확인된 값만) */
@@ -1749,16 +1826,17 @@ function calcTrip(input) {
     trip: {
       preset: 'busan_seoul', km: 400, people: 2, round: true,
       eff: 10.4, unit: 1854, fuel: 'gasoline',
-      toll: 18600, tollAuto: true, ktx: 54400, bus: 43300, air: 70000,
+      toll: 18600, tollAuto: true, ktx: 54400, srt: 52900, bus: 43300, air: 70000,
       evEff: 4.3, evUnit: 326, evSpeed: 'fast', evToll: 18600, evTollAuto: true,
-      gKtx: 'normal', gBus: 'normal', gAir: 'normal',
-      kx: gradeFares('ktx', 54400), bx: gradeFares('bus', 43300), ax: gradeFares('air', 70000),
+      gKtx: 'normal', gSrt: 'normal', gBus: 'normal', gAir: 'normal',
+      kx: gradeFares('ktx', 54400), sx: gradeFares('srt', 52900), bx: gradeFares('bus', 43300), ax: gradeFares('air', 70000),
       pax: {
         ktx: {adult: 2, youth: 0, senior: 0, child: 0},
+        srt: {adult: 2, youth: 0, senior: 0, child: 0},
         bus: {adult: 2, youth: 0, senior: 0, child: 0},
         air: {adult: 2, child: 0}
       },
-      paxAuto: {ktx: true, bus: true, air: true}
+      paxAuto: {ktx: true, srt: true, bus: true, air: true}
     }
   };
 
@@ -1772,12 +1850,12 @@ function calcTrip(input) {
   /* 좌석 등급 — 1인 편도 요금 배율 (일반 등급 = 1) */
   function gradesOf(mode) { return GRADES[mode] || GRADES.ktx; }
   function gradeKey(mode) {
-    var g = S.trip[mode === 'ktx' ? 'gKtx' : (mode === 'bus' ? 'gBus' : 'gAir')];
+    var g = S.trip[mode === 'ktx' ? 'gKtx' : (mode === 'srt' ? 'gSrt' : (mode === 'bus' ? 'gBus' : 'gAir'))];
     var list = gradesOf(mode);
     for (var i = 0; i < list.length; i++) { if (list[i].k === g) { return g; } }
     return 'normal';
   }
-  function farePrefix(mode) { return mode === 'ktx' ? 'kx' : (mode === 'bus' ? 'bx' : 'ax'); }
+  function farePrefix(mode) { return mode === 'ktx' ? 'kx' : (mode === 'srt' ? 'sx' : (mode === 'bus' ? 'bx' : 'ax')); }
   function fareOf(mode) {
     var m = S.trip[farePrefix(mode)] || {};
     var v = m[gradeKey(mode)];
@@ -1792,7 +1870,7 @@ function calcTrip(input) {
 
   /* 등급별 요금 입력칸은 지금 고른 등급의 값을 보여준다 */
   function syncGradeInputs() {
-    var pairs = [['ktx', 'tKtx'], ['bus', 'tBus'], ['air', 'tAir']];
+    var pairs = [['ktx', 'tKtx'], ['srt', 'tSrt'], ['bus', 'tBus'], ['air', 'tAir']];
     for (var i = 0; i < pairs.length; i++) {
       var el = $(pairs[i][1]);
       if (!el) { continue; }
@@ -1825,7 +1903,7 @@ function calcTrip(input) {
     return {
       km: S.trip.km, people: S.trip.people, round: S.trip.round,
       eff: S.trip.eff, unit: S.trip.unit, toll: S.trip.toll,
-      ktx: fareOf('ktx'), bus: fareOf('bus'), air: fareOf('air'),
+      ktx: fareOf('ktx'), srt: fareOf('srt'), bus: fareOf('bus'), air: fareOf('air'),
       evEff: S.trip.evEff, evUnit: S.trip.evUnit, evToll: S.trip.evToll,
       pax: S.trip.pax
     };
@@ -1891,7 +1969,7 @@ function calcTrip(input) {
   }
 
   function syncPaxAdults(n) {
-    var modes = ['ktx', 'bus', 'air'];
+    var modes = ['ktx', 'srt', 'bus', 'air'];
     for (var i = 0; i < modes.length; i++) {
       if (!S.trip.pax[modes[i]]) { S.trip.pax[modes[i]] = {}; }
       if (S.trip.paxAuto[modes[i]] !== false) { S.trip.pax[modes[i]].adult = n; }
@@ -1968,7 +2046,7 @@ function calcTrip(input) {
   }
 
   /* 거리·요금 일괄 반영 (등급별 요금까지 다시 채운다) */
-  function applyFares(km, ktx, bus, air, toll) {
+  function applyFares(km, ktx, bus, air, toll, srt) {
     var est = tripFareEstimate(km);
     /* 통행료: 기본은 거리 × 단가 자동. 화면에서 직접 고친 값이 있으면 그대로 둔다 */
     var gaveToll = (toll !== undefined && toll !== null);
@@ -1978,9 +2056,10 @@ function calcTrip(input) {
     } else if (S.trip.tollAuto !== false) {
       S.trip.toll = est.toll;
     }
-    S.trip.ktx = toNum(ktx, est.ktx); S.trip.bus = toNum(bus, est.bus); S.trip.air = toNum(air, est.air);
+    S.trip.ktx = toNum(ktx, est.ktx); S.trip.srt = toNum(srt, toNum(ktx, est.ktx)); S.trip.bus = toNum(bus, est.bus); S.trip.air = toNum(air, est.air);
     if (S.trip.evTollAuto !== false) { S.trip.evToll = est.toll; }
     S.trip.kx = gradeFares('ktx', S.trip.ktx);
+    S.trip.sx = gradeFares('srt', S.trip.srt);
     S.trip.bx = gradeFares('bus', S.trip.bus);
     S.trip.ax = gradeFares('air', S.trip.air);
   }
@@ -1988,6 +2067,8 @@ function calcTrip(input) {
   /* URL·저장 구간은 일반 등급 요금만 들고 온다 — 나머지 등급은 배율로 다시 채운다 */
   function ensureGrades() {
     S.trip.kx = gradeFares('ktx', S.trip.ktx);
+    if (!isFinite(S.trip.srt)) { S.trip.srt = S.trip.ktx; }
+    S.trip.sx = gradeFares('srt', S.trip.srt);
     S.trip.bx = gradeFares('bus', S.trip.bus);
     S.trip.ax = gradeFares('air', S.trip.air);
     if (S.trip.evToll === undefined) { S.trip.evToll = S.trip.toll; }
@@ -2257,6 +2338,10 @@ function calcTrip(input) {
         t: '코레일 (KTX 예매)',
         d: route ? route + ' · 역은 예매 화면에서' : '예매 사이트로 이동',
         web: 'https://www.korail.com/', deep: '' },
+      { key: 'srt', sym: 'srt', bg: '#2A7F87', fg: '#FFFFFF',
+        t: 'SRT 예매',
+        d: route ? route + ' · 수서발 KTX도 코레일+에서' : '수서·동탄 출발 열차 예매',
+        web: 'https://www.korail.com/', deep: '' },
       { key: 'tmoney', sym: 'tmoney', bg: '#BE5750', fg: '#FFFFFF',
         t: '고속버스 예매 (티머니)',
         d: '터미널은 예매 화면에서 골라 주세요',
@@ -2264,7 +2349,11 @@ function calcTrip(input) {
       { key: 'parking', sym: 'parking', bg: '#2C6E8E', fg: '#FFFFFF',
         t: '모두의주차장',
         d: t ? '"' + t.name + '" 주변 주차장을 찾아보세요' : '목적지 주변 주차장 검색',
-        web: 'https://www.moduparking.com/', deep: '' }
+        web: 'https://www.moduparking.com/', deep: '' },
+      { key: 'socar', sym: 'car', bg: '#C25A54', fg: '#FFFFFF',
+        t: '쏘카 (카셰어링)',
+        d: t ? '"' + t.name + '" 주변 쏘카 차량을 찾아보세요' : '목적지 주변 쏘카 차량 검색',
+        web: 'https://www.socar.kr/', deep: '' }
     ];
     var html = '';
     for (var i = 0; i < rows.length; i++) {
@@ -2438,7 +2527,11 @@ function calcTrip(input) {
 
   /* ---------- 지도 조작 ---------- */
   function mapZoom(d) {
-    if (!K.ready || !K.map) { toast('지도를 불러오지 못했어요'); return; }
+    if (!activeMapReady()) { toast('지도를 불러오지 못했어요'); return; }
+    if (provider() === 'naver') {
+      NK.map.setZoom(clampNum(NK.map.getZoom() - d, 1, 21));
+      return;
+    }
     K.map.setLevel(clampNum(K.map.getLevel() + d, 1, 14));
   }
 
@@ -2447,28 +2540,41 @@ function calcTrip(input) {
     if (!nav || !nav.geolocation) { toast('이 브라우저에서는 위치를 쓸 수 없어요'); return; }
     try {
       nav.geolocation.getCurrentPosition(function (p) {
-        if (!K.ready || !K.map) { return; }
-        K.map.setCenter(new kakao.maps.LatLng(p.coords.latitude, p.coords.longitude));
-        K.map.setLevel(7);
+        if (!activeMapReady()) { return; }
+        if (provider() === 'naver') {
+          NK.map.setCenter(new naver.maps.LatLng(p.coords.latitude, p.coords.longitude));
+          NK.map.setZoom(naverZoomFromLevel(7));
+        } else {
+          K.map.setCenter(new kakao.maps.LatLng(p.coords.latitude, p.coords.longitude));
+          K.map.setLevel(7);
+        }
         toast('현재 위치로 옮겼어요');
       }, function () { toast('위치를 가져오지 못했어요'); }, { timeout: 6000 });
     } catch (e) { toast('위치를 가져오지 못했어요'); }
   }
 
   function mapReset() {
-    if (!K.ready || !K.map) { toast('지도를 불러오지 못했어요'); return; }
-    if (GEO.from || GEO.to) { fitView(); } else {
-      K.map.setCenter(new kakao.maps.LatLng(36.4, 127.9));
-      K.map.setLevel(13);
+    if (!activeMapReady()) { toast('지도를 불러오지 못했어요'); return; }
+    if (GEO.from || GEO.to) { paintGeo(true); }
+    else {
+      VIEW.bounds = null;
+      VIEW.center = { lat: 36.4, lng: 127.9 };
+      VIEW.level = 13;
+      if (provider() === 'naver') {
+        NK.map.setCenter(new naver.maps.LatLng(36.4, 127.9));
+        NK.map.setZoom(naverZoomFromLevel(13));
+      } else {
+        K.map.setCenter(new kakao.maps.LatLng(36.4, 127.9));
+        K.map.setLevel(13);
+      }
     }
     toast('지도 위치를 맞췄어요');
   }
 
   var MAP_PAN = false;
   /* 기본은 지도 고정 — 지도 위 세로 스와이프가 페이지 스크롤로 넘어간다.
-     「지도 움직이기」를 켜면 그때만 지도를 끌어 옮길 수 있다. */
-  function setMapPan(on) {
-    MAP_PAN = !!on;
+     「지도 움직이기」를 켜면 그때만 지도를 끌어 옮길 수 있다. 두 지도 모두 같게. */
+  function applyPanMode() {
     var box = document.querySelector('.mapscreen');
     if (box) { box.className = 'mapscreen' + (MAP_PAN ? ' pan-on' : ''); }
     var btn = $('btnMapPan');
@@ -2480,6 +2586,18 @@ function calcTrip(input) {
       if (K.map.setDraggable) { K.map.setDraggable(MAP_PAN); }
       if (K.map.setZoomable) { K.map.setZoomable(MAP_PAN); }
     }
+    if (NK && NK.map && NK.map.setOptions) {
+      /* 네이버도 고정 상태에서는 한 손가락 끌기·핀치를 막아 페이지가 스크롤되게 */
+      NK.map.setOptions({
+        draggable: MAP_PAN, pinchZoom: MAP_PAN, scrollWheel: false,
+        disableDoubleClickZoom: !MAP_PAN, keyboardShortcuts: false
+      });
+    }
+  }
+
+  function setMapPan(on) {
+    MAP_PAN = !!on;
+    applyPanMode();
   }
 
   function bindMapCtl() {
@@ -2495,6 +2613,9 @@ function calcTrip(input) {
         if (MAP_PAN) { toast('지도를 움직일 수 있어요 · 다시 누르면 고정'); }
       });
     }
+    var mok = $('mapOptKakao'), mnv = $('mapOptNaver');
+    if (mok) { mok.addEventListener('click', function () { setProvider('kakao'); }); }
+    if (mnv) { mnv.addEventListener('click', function () { setProvider('naver'); }); }
   }
 
   /* ---------- rendering ---------- */
@@ -2529,7 +2650,7 @@ function calcTrip(input) {
     /* 내 차가 가장 저렴할 때는 같은 값이 두 번 보이지 않도록 다음 후보(KTX→버스→항공)를 보여준다 */
     var alt = car;
     if (cheap.key === 'car') {
-      var order = ['ev', 'ktx', 'bus', 'air'];
+      var order = ['ev', 'ktx', 'srt', 'bus', 'air'];
       for (var k = 0; k < order.length; k++) {
         for (var m = 0; m < trip.options.length; m++) {
           if (trip.options[m].key === order[k]) { alt = trip.options[m]; break; }
@@ -2636,7 +2757,7 @@ function calcTrip(input) {
   function renderChoose(trip) {
     var map = {}, i, k;
     for (i = 0; i < trip.options.length; i++) { map[trip.options[i].key] = trip.options[i]; }
-    var keys = ['car', 'ev', 'ktx', 'bus', 'air'];
+    var keys = ['car', 'ev', 'ktx', 'srt', 'bus', 'air'];
 
     /* 고른 수단이 이번 구간에 없으면 최저 비용으로 되돌린다 */
     if (!MODE.sel || !map[MODE.sel]) { MODE.sel = trip.cheapestKey; }
@@ -2657,7 +2778,7 @@ function calcTrip(input) {
           var tags = '';
           if (o.isCheapest) { tags += '<span class="tbadge money">최저가</span>'; }
           if (o.isFastest) { tags += '<span class="tbadge time">최단 시간</span>'; }
-          if (k === 'ktx' || k === 'bus' || k === 'air') { setTxt('mstate_' + k, gradeName(k)); }
+          if (k === 'ktx' || k === 'srt' || k === 'bus' || k === 'air') { setTxt('mstate_' + k, gradeName(k)); }
           if (k === 'car') { setTxt('mstate_' + k, fuelName()); }
           if (k === 'ev') { setTxt('mstate_' + k, evSpeedName()); }
           if ($('mbadge_' + k)) { $('mbadge_' + k).innerHTML = tags; }
@@ -2680,6 +2801,7 @@ function calcTrip(input) {
 
     var rows = [
       { k: 'ktx', pre: 'Ktx' },
+      { k: 'srt', pre: 'Srt' },
       { k: 'bus', pre: 'Bus' },
       { k: 'air', pre: 'Air' }
     ];
@@ -2757,7 +2879,7 @@ function calcTrip(input) {
     if (map.tp !== undefined && TRIP_PRESETS[map.tp] && map.tp !== 'custom' && map.tkm === undefined) {
       var pp = TRIP_PRESETS[map.tp];
       S.trip.km = pp.km;
-      applyFares(pp.km, pp.ktx, pp.bus, pp.air, pp.toll);
+      applyFares(pp.km, pp.ktx, pp.bus, pp.air, pp.toll, pp.srt);
     }
     /* 예전 두 탭 시절 공유 링크(t=trip)도 그대로 열리도록 t는 무시한다 */
     for (var key in QMAP) {
@@ -3119,17 +3241,307 @@ function calcTrip(input) {
     toast('경유지를 뺐어요');
   }
 
+  /* ================= 지도 선택 (카카오 / 네이버) ================= */
+  /* 네이버 지도(NCP Maps) JavaScript Client ID.
+     이 자리에 Client ID를 넣으면 '네이버지도' 선택 알약이 나타나고, 네이버 SDK는
+     그 알약을 처음 누를 때만 내려받는다. 비어 있으면 카카오맵만 쓰이고
+     네이버 관련 스크립트는 한 줄도 내려받지 않는다. */
+  var NAVER_MAP_KEY = '';
+  var NAVER_SDK_BASE = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=';
+  var MAP_SEL_KEY = 'trip.mapProvider.v1';
+  var MP = { provider: 'kakao', busy: false, naverFail: '' };
+  var NK = { ready: false, map: null, line: null, mk: { from: null, via: null, to: null }, ov: { from: null, via: null, to: null } };
+  var NAVER_LOAD = { state: 'idle', cb: null };
+  /* 두 지도가 같이 보는 시점 — 카카오 레벨(1 가까움 ~ 14 멀리) 기준 */
+  var VIEW = { center: { lat: 36.4, lng: 127.9 }, level: 13, bounds: null };
+
+  function hasNaverKey() { return !!String(NAVER_MAP_KEY || '').replace(/\s+/g, ''); }
+
+  /* 지금 화면에 보이는 지도 — 네이버는 키가 있고 실패한 적이 없을 때만 */
+  function provider() {
+    return (MP.provider === 'naver' && hasNaverKey() && !MP.naverFail) ? 'naver' : 'kakao';
+  }
+
+  function activeMapReady() {
+    return provider() === 'naver' ? (NK.ready && !!NK.map) : (K.ready && !!K.map);
+  }
+
+  function naverSdkPresent() {
+    return typeof naver !== 'undefined' && !!naver && !!naver.maps &&
+      typeof naver.maps.Map === 'function' && !!naver.maps.LatLng;
+  }
+
+  function naverZoomFromLevel(lv) { return clampNum(20 - clampNum(lv, 1, 14), 1, 21); }
+  function levelFromNaverZoom(z) { return clampNum(20 - z, 1, 14); }
+
+  function loadMapSel() {
+    if (!storageOk()) { return 'kakao'; }
+    try { return localStorage.getItem(MAP_SEL_KEY) === 'naver' ? 'naver' : 'kakao'; } catch (e) { return 'kakao'; }
+  }
+
+  function saveMapSel(p) {
+    if (!storageOk()) { return; }
+    try { localStorage.setItem(MAP_SEL_KEY, p === 'naver' ? 'naver' : 'kakao'); } catch (e) {}
+  }
+
+  function syncMapSelUi() {
+    var wrap = $('mapSel'), k = $('mapOptKakao'), n = $('mapOptNaver'), note = $('mapSelNote');
+    var cur = provider();
+    if (wrap) { wrap.hidden = !hasNaverKey(); }
+    if (k) {
+      k.className = 'mapopt' + (cur === 'kakao' ? ' is-on' : '');
+      k.setAttribute('aria-pressed', cur === 'kakao' ? 'true' : 'false');
+    }
+    if (n) {
+      n.className = 'mapopt' + (cur === 'naver' ? ' is-on' : '');
+      n.setAttribute('aria-pressed', cur === 'naver' ? 'true' : 'false');
+    }
+    if (note) {
+      var msg = '';
+      if (MP.busy) { msg = '네이버 지도를 여는 중…'; }
+      else if (MP.naverFail) { msg = '네이버 지도는 지금 열 수 없어요'; }
+      note.textContent = msg;
+      note.hidden = !msg;
+    }
+  }
+
+  /* 네이버 SDK는 필요할 때만 — 실패하면 조용히 카카오맵으로 남는다 */
+  function loadNaverSdk(cb) {
+    if (naverSdkPresent()) { NAVER_LOAD.state = 'ready'; cb(true); return; }
+    if (NAVER_LOAD.state === 'loading') { NAVER_LOAD.cb = cb; return; }
+    if (NAVER_LOAD.state === 'fail') { cb(false); return; }
+    if (!hasNaverKey() || typeof document === 'undefined') { cb(false); return; }
+    NAVER_LOAD.state = 'loading';
+    NAVER_LOAD.cb = cb;
+    var finish = function (ok) {
+      NAVER_LOAD.state = ok ? 'ready' : 'fail';
+      var f = NAVER_LOAD.cb;
+      NAVER_LOAD.cb = null;
+      if (f) { f(ok); }
+    };
+    /* 키·도메인 인증이 틀리면 SDK가 이 전역 함수를 부른다 */
+    try { window.navermap_authFailure = function () { naverAuthFail(); }; } catch (e) {}
+    var s = null;
+    try { s = document.createElement('script'); } catch (e) { s = null; }
+    if (!s) { finish(false); return; }
+    s.type = 'text/javascript';
+    s.async = true;
+    s.src = NAVER_SDK_BASE + encodeURIComponent(String(NAVER_MAP_KEY).replace(/\s+/g, ''));
+    s.onload = function () { finish(naverSdkPresent()); };
+    s.onerror = function () { finish(false); };
+    try { (document.head || document.body).appendChild(s); } catch (e) { finish(false); }
+  }
+
+  function naverAuthFail() {
+    MP.naverFail = 'auth';
+    if (MP.provider === 'naver') { MP.provider = 'kakao'; saveMapSel('kakao'); showMap(); }
+    syncMapSelUi();
+    toast('네이버 지도를 열 수 없어 카카오맵으로 보여드려요');
+  }
+
+  function setProvider(p, quiet) {
+    var want = (p === 'naver') ? 'naver' : 'kakao';
+    if (want === 'naver') {
+      if (!hasNaverKey()) {
+        if (!quiet) { toast('네이버 지도는 지금 열 수 없어요'); }
+        return;
+      }
+      if (MP.naverFail) {
+        if (!quiet) { toast('네이버 지도는 지금 열 수 없어요 · 카카오맵으로 보여드릴게요'); }
+        return;
+      }
+      if (!NK.ready) {
+        MP.provider = 'naver';
+        MP.busy = true;
+        syncMapSelUi();
+        loadNaverSdk(function (ok) {
+          MP.busy = false;
+          if (!ok || !initNaverMap()) {
+            MP.naverFail = 'load';
+            MP.provider = 'kakao';
+            saveMapSel('kakao');
+            showMap();
+            if (!quiet) { toast('네이버 지도를 열지 못해 카카오맵으로 보여드려요'); }
+            return;
+          }
+          saveMapSel('naver');
+          showMap();
+        });
+        return;
+      }
+    }
+    MP.provider = want;
+    saveMapSel(want);
+    showMap();
+  }
+
+  function showMap() {
+    var cur = provider();
+    var kmap = $('kmap'), nmap = $('nmap');
+    if (kmap) { kmap.hidden = (cur === 'naver'); }
+    if (nmap) { nmap.hidden = (cur !== 'naver'); }
+    syncMapSelUi();
+    if (cur === 'naver' && NK.ready) {
+      try { naver.maps.Event.trigger(NK.map, 'resize'); } catch (e) {}
+      paintGeo(false);
+      return;
+    }
+    if (K.ready) { paintGeo(false); }
+  }
+
+  function initNaverMap() {
+    var box = $('nmap');
+    if (!box || !naverSdkPresent()) { return false; }
+    try {
+      NK.map = new naver.maps.Map(box, {
+        center: new naver.maps.LatLng(VIEW.center.lat, VIEW.center.lng),
+        zoom: naverZoomFromLevel(VIEW.level),
+        zoomControl: false, mapTypeControl: false, scaleControl: false,
+        logoControl: true, mapDataControl: false, keyboardShortcuts: false,
+        draggable: false, scrollWheel: false, pinchZoom: false, disableDoubleClickZoom: true
+      });
+      NK.ready = true;
+    } catch (e) { NK.map = null; NK.ready = false; return false; }
+    try { naver.maps.Event.addListener(NK.map, 'idle', readViewNaver); } catch (e) {}
+    applyPanMode();
+    return true;
+  }
+
   /* ---------- 지도 그리기 ---------- */
   function drawGeo() {
     updateRouteLink();
     updateMapStat();
     renderBooking();
-    if (!K.ready) { return; }
+    paintGeo(true);
+  }
+
+  /* 고른 지도에 마커·폴리라인을 그리고 시점을 맞춘다 (fit=구간에 맞추기) */
+  function paintGeo(fit) {
+    if (provider() === 'naver') {
+      if (!NK.ready || !NK.map) { return; }
+      ndrawMarker('from');
+      ndrawMarker('via');
+      ndrawMarker('to');
+      if (GEO.from && GEO.to) { ndrawLine(); } else if (NK.line) { NK.line.setMap(null); }
+      if (fit) { fitViewNaver(); } else { applyViewNaver(); }
+      return;
+    }
+    if (!K.ready || !K.map) { return; }
     drawMarker('from');
     drawMarker('via');
     drawMarker('to');
     if (GEO.from && GEO.to) { drawLine(); } else if (K.line) { K.line.setMap(null); }
-    fitView();
+    if (fit) { fitViewKakao(); } else { applyViewKakao(); }
+  }
+
+  /* 출발·경유·도착을 모두 담는 좌표 범위 */
+  function geoBounds() {
+    var keys = ['from', 'via', 'to'], n = 0;
+    var b = { minLat: 90, maxLat: -90, minLng: 180, maxLng: -180 };
+    for (var i = 0; i < keys.length; i++) {
+      var g = GEO[keys[i]];
+      if (!g || !isNum(g.lat) || !isNum(g.lng)) { continue; }
+      n++;
+      if (g.lat < b.minLat) { b.minLat = g.lat; }
+      if (g.lat > b.maxLat) { b.maxLat = g.lat; }
+      if (g.lng < b.minLng) { b.minLng = g.lng; }
+      if (g.lng > b.maxLng) { b.maxLng = g.lng; }
+    }
+    return n ? b : null;
+  }
+
+  function viewFromBounds(b) {
+    if (!b) { return; }
+    VIEW.bounds = b;
+    VIEW.center = { lat: (b.minLat + b.maxLat) / 2, lng: (b.minLng + b.maxLng) / 2 };
+  }
+
+  function readViewKakao() {
+    if (!K.ready || !K.map) { return; }
+    try {
+      var c = K.map.getCenter ? K.map.getCenter() : null;
+      if (c && typeof c.getLat === 'function') { VIEW.center = { lat: c.getLat(), lng: c.getLng() }; }
+      if (K.map.getLevel) { VIEW.level = clampNum(K.map.getLevel(), 1, 14); }
+      var b = K.map.getBounds ? K.map.getBounds() : null;
+      if (b && typeof b.getSouthWest === 'function' && typeof b.getNorthEast === 'function') {
+        var sw = b.getSouthWest(), ne = b.getNorthEast();
+        VIEW.bounds = { minLat: sw.getLat(), maxLat: ne.getLat(), minLng: sw.getLng(), maxLng: ne.getLng() };
+      }
+    } catch (e) {}
+  }
+
+  function readViewNaver() {
+    if (!NK.ready || !NK.map) { return; }
+    try {
+      var c = NK.map.getCenter ? NK.map.getCenter() : null;
+      if (c) {
+        var lat = (typeof c.lat === 'function') ? c.lat() : c.y;
+        var lng = (typeof c.lng === 'function') ? c.lng() : c.x;
+        if (isNum(lat) && isNum(lng)) { VIEW.center = { lat: lat, lng: lng }; }
+      }
+      if (NK.map.getZoom) { VIEW.level = levelFromNaverZoom(NK.map.getZoom()); }
+      var b = NK.map.getBounds ? NK.map.getBounds() : null;
+      if (b && typeof b.getMin === 'function' && typeof b.getMax === 'function') {
+        var mn = b.getMin(), mx = b.getMax();
+        VIEW.bounds = { minLat: mn.lat(), maxLat: mx.lat(), minLng: mn.lng(), maxLng: mx.lng() };
+      }
+    } catch (e) {}
+  }
+
+  function bindKakaoView() {
+    try {
+      if (typeof kakao !== 'undefined' && kakao.maps && kakao.maps.event && kakao.maps.event.addListener) {
+        kakao.maps.event.addListener(K.map, 'idle', readViewKakao);
+      }
+    } catch (e) {}
+  }
+
+  /* ---------- 네이버 지도에 그리기 ---------- */
+  function nLatLng(g) { return new naver.maps.LatLng(g.lat, g.lng); }
+
+  function ndrawMarker(w) {
+    var g = GEO[w];
+    if (!g) {
+      if (NK.mk[w]) { NK.mk[w].setMap(null); NK.mk[w] = null; }
+      if (NK.ov[w]) { NK.ov[w].setMap(null); NK.ov[w] = null; }
+      return;
+    }
+    var ll = nLatLng(g);
+    if (!NK.mk[w]) {
+      NK.mk[w] = new naver.maps.Marker({ position: ll, map: NK.map, title: postLabel(w) });
+    } else {
+      NK.mk[w].setPosition(ll);
+      NK.mk[w].setMap(NK.map);
+    }
+    /* 이름표는 카카오 CustomOverlay와 같은 모양(.kpin)으로 얹는다 */
+    var html = '<div style="transform:translate(-50%,-100%)"><div class="kpin' +
+      (w === 'to' ? ' to' : '') + '">' + postLabel(w) + '</div></div>';
+    if (!NK.ov[w]) {
+      NK.ov[w] = new naver.maps.Marker({
+        position: ll, map: NK.map, clickable: false,
+        icon: { content: html, anchor: new naver.maps.Point(0, 0) }
+      });
+    } else {
+      NK.ov[w].setPosition(ll);
+      NK.ov[w].setMap(NK.map);
+    }
+  }
+
+  function ndrawLine() {
+    var path = [], keys = ['from', 'via', 'to'];
+    for (var i = 0; i < keys.length; i++) {
+      var g = GEO[keys[i]];
+      if (g) { path.push(nLatLng(g)); }
+    }
+    if (!NK.line) {
+      NK.line = new naver.maps.Polyline({
+        map: NK.map, path: path, strokeWeight: 5, strokeColor: '#FF8500',
+        strokeOpacity: 0.9, strokeStyle: 'solid'
+      });
+    } else {
+      NK.line.setPath(path);
+      NK.line.setMap(NK.map);
+    }
   }
 
   /* 출발 → (경유) → 도착 순서의 좌표 목록 */
@@ -3176,8 +3588,8 @@ function calcTrip(input) {
     }
   }
 
-  function fitView() {
-    if (!K.ready) { return; }
+  function fitViewKakao() {
+    if (!K.ready || !K.map) { return; }
     if (GEO.from && GEO.to) {
       var b = new kakao.maps.LatLngBounds();
       var keys = ['from', 'via', 'to'];
@@ -3185,13 +3597,69 @@ function calcTrip(input) {
         if (GEO[keys[i]]) { b.extend(new kakao.maps.LatLng(GEO[keys[i]].lat, GEO[keys[i]].lng)); }
       }
       K.map.setBounds(b, 56, 66, 56, 56);
+      viewFromBounds(geoBounds());
       return;
     }
     var one = GEO.from || GEO.via || GEO.to;
     if (one) {
       K.map.setCenter(new kakao.maps.LatLng(one.lat, one.lng));
       if (K.map.getLevel() > 7) { K.map.setLevel(7); }
+      VIEW.center = { lat: one.lat, lng: one.lng };
+      if (K.map.getLevel() <= 7) { VIEW.level = K.map.getLevel(); }
     }
+  }
+
+  function fitViewNaver() {
+    if (!NK.ready || !NK.map) { return; }
+    var b = geoBounds();
+    if (GEO.from && GEO.to && b) {
+      try {
+        NK.map.fitBounds(new naver.maps.LatLngBounds(
+          new naver.maps.LatLng(b.minLat, b.minLng),
+          new naver.maps.LatLng(b.maxLat, b.maxLng)
+        ), { top: 56, right: 56, bottom: 66, left: 56 });
+        viewFromBounds(b);
+      } catch (e) {}
+      return;
+    }
+    var one = GEO.from || GEO.via || GEO.to;
+    if (one) {
+      NK.map.setCenter(new naver.maps.LatLng(one.lat, one.lng));
+      if (NK.map.getZoom() < naverZoomFromLevel(7)) { NK.map.setZoom(naverZoomFromLevel(7)); }
+      VIEW.center = { lat: one.lat, lng: one.lng };
+      VIEW.level = 7;
+    }
+  }
+
+  /* 다른 지도로 넘어갈 때 같은 자리를 보여주기 */
+  function applyViewKakao() {
+    if (!K.ready || !K.map) { return; }
+    if (VIEW.bounds) {
+      try {
+        K.map.setBounds(new kakao.maps.LatLngBounds(
+          new kakao.maps.LatLng(VIEW.bounds.minLat, VIEW.bounds.minLng),
+          new kakao.maps.LatLng(VIEW.bounds.maxLat, VIEW.bounds.maxLng)
+        ), 56, 66, 56, 56);
+        return;
+      } catch (e) {}
+    }
+    K.map.setCenter(new kakao.maps.LatLng(VIEW.center.lat, VIEW.center.lng));
+    K.map.setLevel(clampNum(VIEW.level, 1, 14));
+  }
+
+  function applyViewNaver() {
+    if (!NK.ready || !NK.map) { return; }
+    if (VIEW.bounds) {
+      try {
+        NK.map.fitBounds(new naver.maps.LatLngBounds(
+          new naver.maps.LatLng(VIEW.bounds.minLat, VIEW.bounds.minLng),
+          new naver.maps.LatLng(VIEW.bounds.maxLat, VIEW.bounds.maxLng)
+        ), { top: 56, right: 56, bottom: 66, left: 56 });
+        return;
+      } catch (e) {}
+    }
+    NK.map.setCenter(new naver.maps.LatLng(VIEW.center.lat, VIEW.center.lng));
+    if (NK.map.setZoom) { NK.map.setZoom(naverZoomFromLevel(VIEW.level)); }
   }
 
   /* ---------- 안내 문구 · 길찾기 링크 ---------- */
@@ -3253,6 +3721,8 @@ function calcTrip(input) {
   function mapFail() {
     if (K.fail) { return; }
     K.fail = true; K.ready = false;
+    /* 카카오 지도가 죽어도 네이버 지도가 살아 있으면 그걸로 보여준다 */
+    if (NK.ready && hasNaverKey()) { MP.provider = 'naver'; showMap(); return; }
     var f = $('mapFail'), m = $('kmap');
     if (m) { m.style.display = 'none'; }
     if (f) { f.className = 'mapfail is-on'; }
@@ -3275,8 +3745,11 @@ function calcTrip(input) {
         K.geocoder = new kakao.maps.services.Geocoder();
         K.places = new kakao.maps.services.Places();
         K.ready = true;
-        setMapPan(false);
+        applyPanMode();
+        bindKakaoView();
         drawGeo();
+        /* 지난번에 네이버 지도를 골라두었으면 그 지도로 이어서 */
+        if (MP.provider === 'naver' && hasNaverKey() && !MP.naverFail) { setProvider('naver', true); }
       } catch (e) { mapFail(); }
     };
     try {
@@ -3918,6 +4391,7 @@ function calcTrip(input) {
   /* ---------- boot ---------- */
   function boot() {
     loadTune();
+    MP.provider = loadMapSel();
     readUrl();
     ensureGrades();
     writeInputs();
@@ -3937,6 +4411,7 @@ function calcTrip(input) {
     syncPresetGeo();
     restoreSavedGeo();
     renderSaved();
+    syncMapSelUi();
     $('btnShare').addEventListener('click', share);
     if ($('btnResetDefaults')) { $('btnResetDefaults').addEventListener('click', resetTune); }
     render();
@@ -3983,6 +4458,21 @@ function calcTrip(input) {
       tab: function (id) { showTab(id); return TAB_NOW; },
       routeOpen: function (v) { if (v === undefined) { return ROUTE_OPEN; } setRouteOpen(v); },
       mapPan: function (v) { if (v === undefined) { return MAP_PAN; } setMapPan(v); return MAP_PAN; },
+      mapProvider: function (p) { if (p === undefined) { return provider(); } setProvider(p); return provider(); },
+      mapSelectVisible: function () { var w = $('mapSel'); return !!(w && !w.hidden); },
+      naverKey: function (k) {
+        if (k !== undefined) { NAVER_MAP_KEY = String(k); NAVER_LOAD.state = 'idle'; syncMapSelUi(); }
+        return NAVER_MAP_KEY;
+      },
+      naverState: function () {
+        return {
+          want: MP.provider, provider: provider(), busy: MP.busy, fail: MP.naverFail,
+          load: NAVER_LOAD.state, ready: NK.ready, hasMap: !!NK.map,
+          mk: { from: !!NK.mk.from, via: !!NK.mk.via, to: !!NK.mk.to },
+          ov: { from: !!NK.ov.from, via: !!NK.ov.via, to: !!NK.ov.to },
+          line: !!NK.line, view: VIEW, sel: loadMapSel()
+        };
+      },
       chip: function (id) { var b = $(id); if (b) { b.click ? b.click() : b.fire && b.fire('click'); } },
       summary: function () { return routeSummary(); },
       tabNow: function () { return TAB_NOW; },
