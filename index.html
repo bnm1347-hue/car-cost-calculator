@@ -124,11 +124,14 @@ main{display:block;padding-top:12px}
 /* ---------- 지도 화면 (탭1) ---------- */
 .tabpane-map{padding-top:0}
 .mapscreen{
-  position:relative;height:calc(100svh - 150px);min-height:400px;
-  margin:0 -16px;background:#F3F5F7;overflow:hidden;
+  position:relative;height:min(46svh,380px);min-height:280px;
+  margin:0 -16px 4px;background:#F3F5F7;overflow:hidden;
+  touch-action:pan-y;
 }
+.mapscreen.pan-on{touch-action:auto}
+.mapscreen .mapcard,.mapscreen .mapctl,.mapscreen .gocheap{touch-action:pan-y}
 @media (min-width:760px){
-  .mapscreen{height:calc(100svh - 176px);max-height:680px;margin:0;border-radius:26px}
+  .mapscreen{height:min(62svh,520px);max-height:520px;margin:0 0 4px;border-radius:26px}
 }
 .mapbox-full{border:0;border-radius:0;height:100%;background:#F3F5F7}
 .mapbox-full #kmap{height:100%;display:block}
@@ -186,6 +189,7 @@ main{display:block;padding-top:12px}
 }
 .mbtn:active{transform:scale(.96);background:#F3F5F7}
 .mbtn svg{width:17px;height:17px}
+.mbtn.is-on{background:#111827;border-color:#111827;color:#fff}
 .gocheap{
   position:absolute;left:50%;transform:translateX(-50%);bottom:16px;z-index:21;
   display:flex;align-items:center;gap:7px;border:0;
@@ -764,6 +768,25 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .tbadge.time{background:#F3F5F7;color:#4B5563}
 
 /* 수단 카드 = 리스트 카드 */
+.choose-cond{
+  position:sticky;top:calc(56px + env(safe-area-inset-top));z-index:8;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  background:#fff;padding:7px 0 10px;margin:-2px 0 10px;
+  border-bottom:1px solid #F1F3F5;
+}
+.choose-cond .seg{flex:0 0 auto}
+.seg.num{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+  width:100%;background:transparent;padding:0;
+}
+.seg.num button{
+  min-width:0;min-height:44px;padding:0 2px;
+  border:1px solid #E7EAEE;border-radius:12px;background:#fff;color:#4B5563;
+  font-size:15px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;
+}
+.seg.num button.is-on{background:#111827;border-color:#111827;color:#fff;font-weight:800}
+.choose-cond .seg.num{flex:1 1 100%}
+.cc-k{display:block;font-size:11px;font-weight:700;color:#9CA3AF;margin:0 0 5px 1px;letter-spacing:-.01em}
 .mode-grid{display:grid;grid-template-columns:1fr;gap:9px;margin-bottom:12px}
 @media (min-width:860px){.mode-grid{grid-template-columns:1fr 1fr}}
 .mcard{
@@ -885,6 +908,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
           <button class="mbtn" id="btnZoomOut" type="button" aria-label="지도 축소" title="축소"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.5 12h13" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
           <button class="mbtn" id="btnLocate" type="button" aria-label="현재 위치로 이동" title="현재 위치"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.4v3M12 17.6v3M3.4 12h3M17.6 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
           <button class="mbtn" id="btnMapReset" type="button" aria-label="지도 처음 위치로" title="구간 보기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.4 12a7.4 7.4 0 1 1-2.5-5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19.6 4.2v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="mbtn" id="btnMapPan" type="button" aria-label="지도 움직이기" title="지도 움직이기" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.6v16.8M3.6 12h16.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9.6 6 12 3.6 14.4 6M9.6 18 12 20.4 14.4 18M6 9.6 3.6 12 6 14.4M18 9.6 20.4 12 18 14.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
 
         <div class="mapcard" id="mapCard">
@@ -1069,12 +1093,12 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 
           <div class="mm-quick">
           <div class="field">
-          <label>인원</label>
-          <div class="seg" id="segPeople" data-k="trip.people" data-type="num" aria-label="인원">
-          <button type="button" data-val="1" aria-pressed="false">1명</button>
-          <button type="button" data-val="2" class="is-on" aria-pressed="true">2명</button>
-          <button type="button" data-val="3" aria-pressed="false">3명</button>
-          <button type="button" data-val="4" aria-pressed="false">4명</button>
+          <label for="segPeople">인원 (명)</label>
+          <div class="seg num" id="segPeople" data-k="trip.people" data-type="num" aria-label="인원">
+          <button type="button" data-val="1" aria-pressed="false">1</button>
+          <button type="button" data-val="2" class="is-on" aria-pressed="true">2</button>
+          <button type="button" data-val="3" aria-pressed="false">3</button>
+          <button type="button" data-val="4" data-min="4" aria-pressed="false" aria-label="4명 이상">4+</button>
           </div>
           </div>
           <div class="field">
@@ -1087,75 +1111,61 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
           </div>
         </section>
       </div>
-    </div>
+      <div class="results" id="resultBlock">
+        <section class="hero" id="heroTrip" aria-labelledby="resTitle">
+          <h2 class="sr" id="resTitle">구간 비교 결과</h2>
+          <div class="hero-top">
+            <span class="hero-k">가장 저렴한 방법</span>
+            <span class="hero-tag" id="heroTag">2명 왕복 · 800km</span>
+          </div>
+          <div class="hero-num"><span id="heroOpt" aria-live="polite">21.8</span><em id="heroUnit">만원</em></div>
+          <p class="hero-sub" id="heroSub">KTX · 2명 왕복 · 1인 21.8만원</p>
+          <div class="hero-chips">
+            <div class="hchip"><span>최저 비용</span><b id="heroCheap">KTX 43.5만원</b></div>
+            <div class="hchip"><span>최단 시간</span><b id="heroFast">항공 4시간</b></div>
+            <div class="hchip"><span id="heroAltK">내 차</span><b id="heroCar">19.9만원</b></div>
+            <div class="hchip"><span>1인 환산</span><b id="heroPer">21.8만원</b></div>
+          </div>
+          <p class="hero-be" id="breakEven" aria-live="polite"></p>
+        </section>
 
-    <div class="tabpane" id="paneCompare" role="tabpanel" aria-labelledby="tabCompare" hidden>
-    <section class="hero-band">
-      <div class="hero-band-grad"></div>
-      <div class="hero-band-in">
-        <h2>어디로 떠날까</h2>
-        <p>가장 저렴한 방법, 한눈에</p>
+        <section class="cmpsec">
+          <div class="cmpsec-h">
+            <h2>뭐가 얼마나 들어요?</h2>
+            <button class="chip sort" id="chipSort" type="button" aria-label="정렬 기준">최저가순</button>
+          </div>
+          <div class="trip-sum" id="tripSummary">
+            <span class="k">요약</span>
+            <span id="tripSumText">2명 왕복 · 800km</span>
+          </div>
+          <div class="trip-bars" id="tripBars"></div>
+          <p class="card-note" id="tripNote">내 차는 기름값 + 톨비만 넣었어요. 감가상각·보험·정비·현지 주차비는 빼고 순수 이동비만 비교합니다.</p>
+          <a class="maplink wide" id="kakaoRoute" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </section>
       </div>
-    </section>
-
-    <button class="searchpill" id="searchPill" type="button">
-      <span class="searchpill-ic" aria-hidden="true">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.4" stroke="currentColor" stroke-width="1.9"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
-      </span>
-      <span class="searchpill-tx" id="searchPillTxt">어디서 어디로 갈까요?</span>
-    </button>
-
-    <div class="filterrow">
-      <div class="chips" role="group" aria-label="비교 조건">
-        <button class="chip is-on" id="chipRound2" type="button" aria-pressed="true">왕복</button>
-        <button class="chip" id="chipPeople2" type="button">인원 2명</button>
-      </div>
-      <button class="chip sort" id="chipSort" type="button" aria-label="정렬 기준">최저가순</button>
-    </div>
-
-    <button class="goldbanner" id="bannerRound" type="button">
-      <span class="goldbanner-tx">
-        <b>왕복으로 계산하면 더 정확해요</b>
-        <em>편도로 보고 있다면 눌러서 왕복으로 바꿔 보세요</em>
-      </span>
-      <span class="goldbanner-ic" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M7 7h10l-3-3M17 17H7l3 3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
-    </button>
-
-    <div class="hero" id="heroTrip">
-      <div class="hero-top">
-        <span class="hero-k">가장 저렴한 방법</span>
-        <span class="hero-tag" id="heroTag">2명 왕복 · 800km</span>
-      </div>
-      <div class="hero-num"><span id="heroOpt" aria-live="polite">21.8</span><em id="heroUnit">만원</em></div>
-      <p class="hero-sub" id="heroSub">KTX · 2명 왕복 · 1인 21.8만원</p>
-      <div class="hero-chips">
-        <div class="hchip"><span>최저 비용</span><b id="heroCheap">KTX 43.5만원</b></div>
-        <div class="hchip"><span>최단 시간</span><b id="heroFast">항공 4시간</b></div>
-        <div class="hchip"><span id="heroAltK">내 차</span><b id="heroCar">19.9만원</b></div>
-        <div class="hchip"><span>1인 환산</span><b id="heroPer">21.8만원</b></div>
-      </div>
-      <p class="hero-be" id="breakEven" aria-live="polite"></p>
-    </div>
-
-    <section class="cmpsec">
-      <div class="cmpsec-h">
-        <h2>한눈에 비교</h2>
-        <a class="maplink" id="kakaoRoute" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      </div>
-      <div class="trip-sum" id="tripSummary">
-        <span class="k">요약</span>
-        <span id="tripSumText">2명 왕복 · 800km</span>
-      </div>
-      <div class="trip-bars" id="tripBars"></div>
-      <p class="card-note" id="tripNote">내 차는 기름값 + 톨비만 넣었어요. 감가상각·보험·정비·현지 주차비는 빼고 순수 이동비만 비교합니다.</p>
-    </section>
     </div>
 
     <div class="tabpane" id="paneChoose" role="tabpanel" aria-labelledby="tabChoose" hidden>
     <section class="card" id="chooseCard">
       <div class="card-h"><h2>뭐 타고 갈까?</h2><span class="step">눌러서 자세히</span></div>
+      <div class="choose-cond" id="chooseCond">
+        <div class="cc-row">
+        <span class="cc-k">이동 방식</span>
+        <div class="seg mode small" style="width:100%" data-k="trip.round" data-type="bool" aria-label="이동 방식">
+          <button type="button" data-val="1" class="is-on" aria-pressed="true">왕복</button>
+          <button type="button" data-val="0" aria-pressed="false">편도</button>
+        </div>
+        </div>
+        <div class="cc-row">
+        <span class="cc-k">인원</span>
+        <div class="seg num" data-k="trip.people" data-type="num" aria-label="인원">
+          <button type="button" data-val="1" aria-pressed="false">1</button>
+          <button type="button" data-val="2" class="is-on" aria-pressed="true">2</button>
+          <button type="button" data-val="3" aria-pressed="false">3</button>
+          <button type="button" data-val="4" data-min="4" aria-pressed="false" aria-label="4명 이상">4+</button>
+        </div>
+        </div>
+      </div>
       <div class="mode-grid" id="modeGrid" role="tablist" aria-label="이동 수단 선택">
         <button class="mcard is-on" type="button" id="mc_car" data-mode="car" role="tab" aria-selected="true" aria-controls="panel_car">
           <span class="m-ic" data-ico="car" style="--tile-bg:#F4EFE9;--tile-fg:#8A6A45" aria-hidden="true"></span>
@@ -1374,7 +1384,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
         <p id="bookSub">지금 계산한 구간으로 링크를 만들어요</p>
       </div>
       <div class="book-list" id="bookList"></div>
-      <p class="book-note">앱이 없으면 웹으로 열려요. 출발·도착을 먼저 정하면 지도 앱 링크에 좌표가 채워집니다. 날짜·좌석·인원은 각 앱에서 골라 주세요.</p>
+      <p class="book-note">카드를 누르면 앱으로 열려요. 앱이 없으면 설치 화면(앱스토어·플레이스토어)으로 넘어가고, 설치를 원치 않으면 오른쪽 「웹」을 눌러 주세요. 출발·도착을 정하면 지도 앱 링크에 좌표가 채워지고, 날짜·좌석·인원은 각 앱에서 골라 주세요.</p>
     </div>
   </div>
 
@@ -1411,10 +1421,6 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
   <button class="tab is-on" type="button" id="tabRoute" data-tab="paneRoute" role="tab" aria-selected="true" aria-controls="paneRoute">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.8"/></svg>
     <span>어디서 어디로</span>
-  </button>
-  <button class="tab" type="button" id="tabCompare" data-tab="paneCompare" role="tab" aria-selected="false" aria-controls="paneCompare">
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19V9M12 19V5M19 19v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    <span>한눈에 비교</span>
   </button>
   <button class="tab" type="button" id="tabChoose" data-tab="paneChoose" role="tab" aria-selected="false" aria-controls="paneChoose">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="12.5" rx="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17" stroke="currentColor" stroke-width="1.8"/><circle cx="7.2" cy="15.2" r="1" fill="currentColor"/><circle cx="16.8" cy="15.2" r="1" fill="currentColor"/></svg>
@@ -1725,6 +1731,10 @@ function calcTrip(input) {
   function uaText() {
     return (typeof navigator !== 'undefined' && navigator.userAgent) ? String(navigator.userAgent) : '';
   }
+  function isMobileApp() {
+    var ua = uaText();
+    return /iPhone|iPad|iPod/i.test(ua) || /Android/i.test(ua);
+  }
   function storeUrl(key) {
     var s = STORE[key];
     if (!s) { return ''; }
@@ -2006,7 +2016,9 @@ function calcTrip(input) {
       var bs = seg.querySelectorAll('button[data-val]');
       for (var b = 0; b < bs.length; b++) {
         var raw = bs[b].getAttribute('data-val');
-        var isOn = String(cur) === String(raw) || (typeof cur === 'boolean' && (cur ? '1' : '0') === raw);
+        var mn = bs[b].getAttribute('data-min');
+        var isOn = mn ? (toNum(cur, 0) >= toNum(mn, 0))
+          : (String(cur) === String(raw) || (typeof cur === 'boolean' && (cur ? '1' : '0') === raw));
         bs[b].className = isOn ? 'is-on' : '';
         bs[b].setAttribute('aria-pressed', isOn ? 'true' : 'false');
       }
@@ -2076,6 +2088,13 @@ function calcTrip(input) {
           var type = seg.getAttribute('data-type');
           var raw = btn.getAttribute('data-val');
           var val = type === 'bool' ? (raw === '1') : (type === 'num' ? parseFloat(raw) : raw);
+          /* 6+ 처럼 범위를 여는 버튼: 처음 누르면 6, 이미 6 이상이면 하나씩 올린다 */
+          var mn = btn.getAttribute('data-min');
+          if (mn) {
+            var cur = path.split('.').reduce(function (a, k) { return a ? a[k] : undefined; }, S);
+            var c = toNum(cur, 0), m = toNum(mn, 6);
+            val = c >= m ? Math.min(9, c + 1) : m;
+          }
           setPath(path, val);
           /* 인원을 바꾸면 아직 손대지 않은 승객 구성의 '어른'도 같이 바뀐다 */
           if (path === 'trip.people') { syncPaxAdults(val); }
@@ -2091,8 +2110,18 @@ function calcTrip(input) {
   }
 
   /* ---------- 상단 탭 ---------- */
-  var PANES = ['paneRoute', 'paneCompare', 'paneChoose', 'paneBook'];
+  var PANES = ['paneRoute', 'paneChoose', 'paneBook'];
   var TAB_NOW = 'paneRoute';
+
+  /* 결과 블록으로 스크롤 (1번 탭 안에서 지도와 결과를 한 화면 흐름으로 쓴다) */
+  function goResults() {
+    if (TAB_NOW !== 'paneRoute') { showTab('paneRoute'); }
+    var el = $('resultBlock') || $('heroTrip');
+    if (el && el.scrollIntoView) {
+      try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } catch (e) {}
+      try { el.scrollIntoView(true); } catch (e) {}
+    }
+  }
 
   function showTab(id) {
     var t = 'paneRoute', i;
@@ -2239,19 +2268,20 @@ function calcTrip(input) {
     var html = '';
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
-      var store = r.deep ? storeUrl(r.key) : '';
-      var primary = r.deep || r.web;
-      var linkAttr = r.deep
-        ? ' data-deep="' + escHtml(r.deep) + '" data-web="' + escHtml(r.web) + '" data-store="' + escHtml(store) + '"'
+      var deep = isMobileApp() ? r.deep : '';
+      var store = deep ? storeUrl(r.key) : '';
+      var primary = deep || r.web;
+      var linkAttr = deep
+        ? ' data-deep="' + escHtml(deep) + '" data-web="' + escHtml(r.web) + '" data-store="' + escHtml(store) + '"'
         : ' target="_blank" rel="noopener"';
       html += '<div class="bookcard">' +
         '<a class="bookmain" href="' + escHtml(primary) + '"' + linkAttr + '>' +
           '<span class="tile book-ic" style="--tile-bg:' + r.bg + ';--tile-fg:' + r.fg + '" aria-hidden="true">' + ico(r.sym) + '</span>' +
           '<span class="book-tx"><span class="book-t">' + escHtml(r.t) + '</span>' +
           '<span class="book-d">' + escHtml(r.d) + '</span></span>' +
-          (r.deep ? '' : '<span class="book-chev" aria-hidden="true">' + ico('web') + '</span>') +
+          (deep ? '' : '<span class="book-chev" aria-hidden="true">' + ico('web') + '</span>') +
         '</a>' +
-        (r.deep ? '<a class="bookweb" href="' + escHtml(r.web) + '" target="_blank" rel="noopener" aria-label="' + escHtml(r.t) + ' 웹으로 열기">웹</a>' : '') +
+        (deep ? '<a class="bookweb" href="' + escHtml(r.web) + '" target="_blank" rel="noopener" aria-label="' + escHtml(r.t) + ' 웹으로 열기">웹</a>' : '') +
         '</div>';
     }
     box.innerHTML = html;
@@ -2301,42 +2331,12 @@ function calcTrip(input) {
   }
 
   function bindCompareUI() {
-    var sp = $('searchPill');
-    if (sp) {
-      sp.addEventListener('click', function () {
-        showTab('paneRoute');
-        setRouteOpen(true);
-        var i = $('geoFrom');
-        if (i && i.focus) { try { i.focus(); } catch (e) {} }
-      });
-    }
-    var r = $('chipRound2');
-    if (r) {
-      r.addEventListener('click', function () {
-        S.trip.round = !S.trip.round; writeInputs(); render(); pushUrl();
-      });
-    }
-    var p = $('chipPeople2');
-    if (p) {
-      p.addEventListener('click', function () {
-        var n = S.trip.people >= 4 ? 1 : S.trip.people + 1;
-        S.trip.people = n; syncPaxAdults(n); writeInputs(); render(); pushUrl();
-      });
-    }
     var st = $('chipSort');
     if (st) {
       st.addEventListener('click', function () {
         SORT.by = (SORT.by === 'cheap') ? 'fast' : 'cheap';
         syncSortLabel();
         render();
-      });
-    }
-    var b = $('bannerRound');
-    if (b) {
-      b.addEventListener('click', function () {
-        if (S.trip.round) { toast('이미 왕복으로 계산하고 있어요'); return; }
-        S.trip.round = true; writeInputs(); render(); pushUrl();
-        toast('왕복으로 바꿨어요');
       });
     }
   }
@@ -2384,14 +2384,6 @@ function calcTrip(input) {
     var amt = $('goCheapAmt');
     if (amt && !amt.textContent) { amt.textContent = '-'; }
 
-    /* 탭2 (비교) */
-    var sp = $('searchPill'), spTxt = $('searchPillTxt');
-    if (spTxt) { spTxt.textContent = sum || '어디서 어디로 갈까요?'; }
-    if (sp) { sp.className = 'searchpill' + (sum ? ' has-route' : ''); }
-    var cr2 = $('chipRound2');
-    if (cr2) { cr2.textContent = S.trip.round ? '왕복' : '편도'; }
-    var cp2 = $('chipPeople2');
-    if (cp2) { cp2.textContent = '인원 ' + S.trip.people + '명'; }
     syncSortLabel();
   }
 
@@ -2438,9 +2430,9 @@ function calcTrip(input) {
     var bs = $('bigSearch');
     if (bs) { bs.addEventListener('click', toggleRoute); }
     var bc = $('btnBigCalc');
-    if (bc) { bc.addEventListener('click', function () { showTab('paneCompare'); }); }
+    if (bc) { bc.addEventListener('click', function () { goResults(); }); }
     var gc = $('btnGoCompare');
-    if (gc) { gc.addEventListener('click', function () { showTab('paneCompare'); }); }
+    if (gc) { gc.addEventListener('click', function () { goResults(); }); }
   }
 
   /* ---------- 지도 조작 ---------- */
@@ -2471,12 +2463,37 @@ function calcTrip(input) {
     toast('지도 위치를 맞췄어요');
   }
 
+  var MAP_PAN = false;
+  /* 기본은 지도 고정 — 지도 위 세로 스와이프가 페이지 스크롤로 넘어간다.
+     「지도 움직이기」를 켜면 그때만 지도를 끌어 옮길 수 있다. */
+  function setMapPan(on) {
+    MAP_PAN = !!on;
+    var box = document.querySelector('.mapscreen');
+    if (box) { box.className = 'mapscreen' + (MAP_PAN ? ' pan-on' : ''); }
+    var btn = $('btnMapPan');
+    if (btn) {
+      btn.className = 'mbtn' + (MAP_PAN ? ' is-on' : '');
+      btn.setAttribute('aria-pressed', MAP_PAN ? 'true' : 'false');
+    }
+    if (K && K.map) {
+      if (K.map.setDraggable) { K.map.setDraggable(MAP_PAN); }
+      if (K.map.setZoomable) { K.map.setZoomable(MAP_PAN); }
+    }
+  }
+
   function bindMapCtl() {
     var zin = $('btnZoomIn'), zout = $('btnZoomOut'), loc = $('btnLocate'), rst = $('btnMapReset');
     if (zin) { zin.addEventListener('click', function () { mapZoom(-1); }); }
     if (zout) { zout.addEventListener('click', function () { mapZoom(1); }); }
     if (loc) { loc.addEventListener('click', mapLocate); }
     if (rst) { rst.addEventListener('click', mapReset); }
+    var pan = $('btnMapPan');
+    if (pan) {
+      pan.addEventListener('click', function () {
+        setMapPan(!MAP_PAN);
+        if (MAP_PAN) { toast('지도를 움직일 수 있어요 · 다시 누르면 고정'); }
+      });
+    }
   }
 
   /* ---------- rendering ---------- */
@@ -3257,6 +3274,7 @@ function calcTrip(input) {
         K.geocoder = new kakao.maps.services.Geocoder();
         K.places = new kakao.maps.services.Places();
         K.ready = true;
+        setMapPan(false);
         drawGeo();
       } catch (e) { mapFail(); }
     };
@@ -3963,6 +3981,7 @@ function calcTrip(input) {
       fares: function (mode) { return S.trip[farePrefix(mode)]; },
       tab: function (id) { showTab(id); return TAB_NOW; },
       routeOpen: function (v) { if (v === undefined) { return ROUTE_OPEN; } setRouteOpen(v); },
+      mapPan: function (v) { if (v === undefined) { return MAP_PAN; } setMapPan(v); return MAP_PAN; },
       chip: function (id) { var b = $(id); if (b) { b.click ? b.click() : b.fire && b.fire('click'); } },
       summary: function () { return routeSummary(); },
       tabNow: function () { return TAB_NOW; },
