@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>차살까 | 내 차 vs 대중교통 · 차 구매·이동 총비용 계산기</title>
+<meta name="description" content="차를 사면 한 달에 진짜 얼마 나갈까? 신차·중고차·장기렌트·차 없는 삶을 3년 총비용으로 비교하고, 부산↔서울 같은 장거리 이동을 내 차·KTX·고속버스·비행기로 비용과 시간까지 한 번에 비교합니다.">
+<meta name="theme-color" content="#0f172a">
+<meta property="og:title" content="차살까 | 내 차 vs 대중교통 총비용 계산기">
+<meta property="og:description" content="취등록세·자동차세·보험·유류비·감가상각까지 넣은 월 실질 부담액과 3년 총비용 비교.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M12 38l4-11a7 7 0 016.6-4.6h18.8A7 7 0 0148 27l4 11' stroke='%23fff' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Crect x='10' y='37' width='44' height='11' rx='4' stroke='%23fff' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f4f6fa;
+  --card:#ffffff;
+  --ink:#0f172a;
+  --ink2:#475569;
+  --ink3:#94a3b8;
+  --line:#e2e8f0;
+  --line2:#eef2f7;
+  --brand:#2563eb;
+  --brand-d:#1d4ed8;
+  --sky:#38bdf8;
+  --mint:#10b981;
+  --amber:#f59e0b;
+  --rose:#e11d48;
+  --r-lg:22px;
+  --r-md:16px;
+  --r-sm:12px;
+  --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 26px -14px rgba(15,23,42,.18);
+  --shadow-lg:0 24px 60px -30px rgba(15,23,42,.45);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
+button{font-family:inherit}
+input{font-family:inherit}
+a{color:var(--brand);text-decoration:none}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 16px}
+
+/* ---------- header ---------- */
+.site-head{
+  position:sticky;top:0;z-index:40;
+  background:rgba(255,255,255,.88);
+  -webkit-backdrop-filter:saturate(170%) blur(14px);
+  backdrop-filter:saturate(170%) blur(14px);
+  border-bottom:1px solid var(--line);
+  padding-top:env(safe-area-inset-top);
+}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px 8px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand-mark{
+  width:36px;height:36px;border-radius:11px;flex:0 0 auto;
+  background:linear-gradient(150deg,#0f172a,#334155);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 14px -8px rgba(15,23,42,.7);
+}
+.brand-txt{display:flex;flex-direction:column;line-height:1.18;min-width:0}
+.brand-txt strong{font-size:17px;letter-spacing:-.4px}
+.brand-txt span{font-size:11.5px;color:var(--ink3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ghost-btn{
+  border:1px solid var(--line);background:#fff;color:var(--ink2);
+  font-size:12.5px;font-weight:700;padding:8px 12px;border-radius:10px;cursor:pointer;
+  white-space:nowrap;transition:.15s;
+}
+.ghost-btn:hover{border-color:#cbd5e1;color:var(--ink)}
+.ghost-btn:active{transform:scale(.97)}
+.tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:5px;
+  background:#e9eef6;border-radius:14px;padding:5px;margin:0 16px 10px;
+}
+.tab{
+  border:0;background:transparent;color:var(--ink2);
+  font-size:13.5px;font-weight:700;letter-spacing:-.2px;
+  padding:10px 6px;border-radius:10px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:6px;transition:.18s;
+}
+.tab span{font-size:15px;line-height:1}
+.tab.is-on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.10),0 8px 18px -12px rgba(15,23,42,.5)}
+
+/* ---------- panels ---------- */
+.panel{display:none;padding:14px 0 8px}
+.panel.is-on{display:block}
+.lede{font-size:13px;color:var(--ink2);padding:0 2px 12px;line-height:1.5}
+.lede b{color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(155deg,#0b1220 0%,#16213a 52%,#243352 100%);
+  color:#fff;border-radius:var(--r-lg);
+  padding:20px 18px 18px;
+  box-shadow:var(--shadow-lg);
+  margin-bottom:14px;
+}
+.hero::after{
+  content:"";position:absolute;right:-70px;top:-90px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(56,189,248,.32),rgba(56,189,248,0) 68%);
+  pointer-events:none;
+}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
+.hero-k{font-size:12.5px;font-weight:700;color:#93c5fd;letter-spacing:.2px}
+.hero-tag{
+  font-size:11px;font-weight:700;color:#cbd5e1;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);
+  padding:4px 9px;border-radius:999px;white-space:nowrap;
+}
+.hero-num{
+  display:flex;align-items:baseline;gap:4px;margin:2px 0 2px;
+  font-weight:800;letter-spacing:-2.5px;
+  font-size:clamp(38px,11.5vw,58px);line-height:1.06;
+  font-variant-numeric:tabular-nums;
+}
+.hero-num em{font-style:normal;font-size:22px;font-weight:700;letter-spacing:-.5px;color:#e2e8f0}
+.hero-sub{font-size:12.5px;color:#a9b8cd;line-height:1.5}
+.hero-sub b{color:#fff;font-weight:700}
+.hero-chips{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:14px;position:relative}
+@media (min-width:760px){.hero-chips{grid-template-columns:repeat(4,1fr)}}
+.hchip{
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10);
+  border-radius:12px;padding:8px 10px;min-width:0;
+}
+.hchip span{display:block;font-size:10.5px;color:#94a3b8;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hchip b{display:block;font-size:15px;font-weight:700;letter-spacing:-.3px;color:#fff;font-variant-numeric:tabular-nums}
+
+/* ---------- layout ---------- */
+.layout{display:grid;gap:12px}
+@media (min-width:920px){
+  .layout{grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);align-items:start;gap:16px}
+}
+.col{display:grid;gap:12px;min-width:0}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:15px 14px;box-shadow:var(--shadow);
+}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
+.card-h h2{font-size:14px;font-weight:800;letter-spacing:-.3px}
+.card-h .step{
+  font-size:10.5px;font-weight:800;color:var(--brand);
+  background:#eff6ff;border-radius:999px;padding:3px 8px;white-space:nowrap;
+}
+.card-note{font-size:11.5px;color:var(--ink3);margin-top:9px;line-height:1.45}
+
+/* ---------- presets ---------- */
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.pbtn{
+  border:1px solid var(--line);background:#fbfcfe;border-radius:12px;
+  padding:9px 10px;text-align:left;cursor:pointer;transition:.15s;min-width:0;
+}
+.pbtn b{display:block;font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbtn span{display:block;font-size:11px;color:var(--ink3);font-weight:600}
+.pbtn:hover{border-color:#bfdbfe;background:#f5f9ff}
+.pbtn:active{transform:scale(.985)}
+.pbtn.is-on{border-color:var(--brand);background:#eff6ff;box-shadow:0 0 0 3px rgba(37,99,235,.10)}
+
+/* ---------- fields ---------- */
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{min-width:0}
+.field.full{grid-column:1 / -1}
+.field > label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:5px}
+.iw{position:relative;display:flex;align-items:center}
+.iw input{
+  width:100%;min-width:0;border:1px solid var(--line);background:#fff;
+  border-radius:11px;padding:11px 50px 11px 12px;
+  font-size:15.5px;font-weight:700;color:var(--ink);
+  font-variant-numeric:tabular-nums;letter-spacing:-.2px;
+  outline:none;transition:.15s;-moz-appearance:textfield;
+}
+.iw input::-webkit-outer-spin-button,.iw input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.iw input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.iw .unit{
+  position:absolute;right:10px;font-size:11px;font-weight:700;color:var(--ink3);pointer-events:none;
+}
+.hint{font-size:11px;color:var(--ink3);margin-top:5px;line-height:1.4}
+.hint b{color:var(--ink2);font-weight:700}
+.hint.strong b{color:var(--brand)}
+
+/* segmented */
+.seg{display:flex;gap:4px;background:#eff3f9;border-radius:11px;padding:4px}
+.seg button{
+  flex:1 1 0;min-width:0;border:0;background:transparent;border-radius:8px;
+  padding:8px 4px;font-size:12.5px;font-weight:700;color:var(--ink2);cursor:pointer;transition:.15s;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.seg button.is-on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.10)}
+.seg.small button{font-size:11.5px;padding:7px 3px}
+
+/* range */
+.range-row{display:flex;align-items:center;gap:9px;margin-top:7px}
+.range-row input[type=range]{margin:0}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;flex:1 1 auto;height:4px;border-radius:99px;
+  background:linear-gradient(90deg,#bfdbfe,#dbeafe);outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;
+  border:2px solid var(--brand);box-shadow:0 2px 6px rgba(37,99,235,.35);cursor:pointer;
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--brand);cursor:pointer;
+}
+
+/* ---------- breakdown ---------- */
+.break{margin-top:2px}
+.brow{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:7px 0;border-bottom:1px dashed var(--line2)}
+.brow:last-child{border-bottom:0}
+.brow .bn{font-size:12.5px;color:var(--ink2);font-weight:600;display:flex;align-items:center;gap:6px}
+.brow .bn i{width:7px;height:7px;border-radius:2px;background:var(--brand);flex:0 0 auto;font-style:normal}
+.brow .bv{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.brow .bbar{grid-column:1 / -1;height:4px;border-radius:99px;background:#eef2f7;overflow:hidden;margin-top:2px}
+.brow .bbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#60a5fa,#2563eb)}
+.btotal{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.btotal span{font-size:12px;font-weight:700;color:var(--ink2)}
+.btotal b{font-size:18px;font-weight:800;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+
+/* ---------- scenario cards ---------- */
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sc{
+  position:relative;border:1px solid var(--line);border-radius:14px;background:#fff;
+  padding:12px 11px;min-width:0;
+}
+.sc.is-best{border-color:#a7f3d0;background:linear-gradient(180deg,#f0fdf6,#fff)}
+.sc.mine{box-shadow:inset 0 0 0 1px #bfdbfe}
+.sc-top{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-height:18px}
+.sc-name{font-size:12.5px;font-weight:800;letter-spacing:-.3px}
+.sc-badge{
+  font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:999px;white-space:nowrap;
+  background:#dcfce7;color:#047857;
+}
+.sc-badge.mine{background:#dbeafe;color:#1d4ed8}
+.sc-num{font-size:19px;font-weight:800;letter-spacing:-.8px;margin-top:5px;font-variant-numeric:tabular-nums}
+.sc-sub{font-size:10.5px;color:var(--ink3);font-weight:600;margin-top:1px}
+.sc-tag{font-size:10.5px;color:var(--ink2);margin-top:6px;font-weight:600}
+.sc-list{margin-top:5px;display:grid;gap:1px}
+.sc-list li{font-size:10.5px;color:var(--ink3);display:flex;justify-content:space-between;gap:6px}
+.sc-list li span{color:var(--ink2);font-weight:600;white-space:nowrap}
+
+/* ---------- savings ---------- */
+.save{
+  border-radius:var(--r-md);padding:15px 14px;border:1px solid #bfdbfe;
+  background:linear-gradient(150deg,#eff6ff,#ffffff 65%);
+}
+.save.pos{border-color:#a7f3d0;background:linear-gradient(150deg,#ecfdf5,#ffffff 65%)}
+.save.neg{border-color:#fde68a;background:linear-gradient(150deg,#fffbeb,#ffffff 65%)}
+.save-k{font-size:11px;font-weight:800;letter-spacing:.4px;color:var(--brand)}
+.save.pos .save-k{color:#047857}
+.save.neg .save-k{color:#b45309}
+.save-t{font-size:16px;font-weight:800;letter-spacing:-.5px;margin-top:4px;line-height:1.35}
+.save-t b{color:var(--brand)}
+.save.pos .save-t b{color:#047857}
+.save.neg .save-t b{color:#b45309}
+.save-d{font-size:11.5px;color:var(--ink2);margin-top:6px;line-height:1.5}
+.save-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+.save-box{background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:11px;padding:8px 9px}
+.save-box span{display:block;font-size:10.5px;color:var(--ink3);font-weight:600}
+.save-box b{display:block;font-size:14px;font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+
+/* ---------- trip ---------- */
+.trip-presets{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+@media (min-width:560px){.trip-presets{grid-template-columns:repeat(3,1fr)}}
+.trip-bars{display:grid;gap:9px}
+.trow{
+  border:1px solid var(--line);border-radius:13px;padding:11px 12px;background:#fff;
+  transition:.15s;
+}
+.trow.is-best{border-color:#a7f3d0;background:linear-gradient(180deg,#f0fdf6,#fff)}
+.trow.is-fast{border-color:#bfdbfe}
+.tr-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.tr-name{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;letter-spacing:-.2px;flex-wrap:wrap}
+.tr-name i{font-style:normal;font-size:14px}
+.tr-cost{font-size:16px;font-weight:800;letter-spacing:-.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tr-badges{display:flex;gap:4px}
+.tbadge{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:999px;white-space:nowrap}
+.tbadge.money{background:#dcfce7;color:#047857}
+.tbadge.time{background:#dbeafe;color:#1d4ed8}
+.tr-bar{height:6px;border-radius:99px;background:#eef2f7;overflow:hidden;margin:8px 0 6px}
+.tr-bar i{display:block;height:100%;border-radius:99px;transition:width .35s ease}
+.tr-foot{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--ink3);font-weight:600}
+.tr-foot b{color:var(--ink2);font-weight:700}
+.mode-car i.bar-fill{background:linear-gradient(90deg,#64748b,#334155)}
+.mode-ktx i.bar-fill{background:linear-gradient(90deg,#60a5fa,#2563eb)}
+.mode-bus i.bar-fill{background:linear-gradient(90deg,#34d399,#059669)}
+.mode-air i.bar-fill{background:linear-gradient(90deg,#c4b5fd,#7c3aed)}
+.trip-sum{
+  border:1px solid var(--line);border-radius:13px;background:#fbfcfe;
+  padding:11px 12px;font-size:12px;color:var(--ink2);line-height:1.55;margin-bottom:10px;
+}
+.trip-sum b{color:var(--ink)}
+.trip-sum .k{display:block;font-size:10.5px;font-weight:800;color:var(--ink3);letter-spacing:.3px;margin-bottom:3px}
+
+/* details */
+details{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+details summary{
+  cursor:pointer;font-size:12px;font-weight:700;color:var(--ink2);list-style:none;
+  display:flex;align-items:center;gap:6px;
+}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"＋";margin-left:auto;color:var(--ink3);font-weight:700}
+details[open] summary::after{content:"－"}
+details .dbody{padding-top:10px}
+
+/* footer */
+.site-foot{padding-top:26px;padding-bottom:10px;color:var(--ink3);font-size:11.5px;line-height:1.6}
+.site-foot h3{font-size:12.5px;color:var(--ink2);margin-bottom:6px;font-weight:800}
+.foot-card{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:14px;margin-bottom:10px}
+.foot-card ul{display:grid;gap:5px;margin-top:6px}
+.foot-card li{position:relative;padding-left:11px}
+.foot-card li::before{content:"·";position:absolute;left:2px;top:-1px;color:var(--ink3)}
+.disc{background:#f8fafc;border:1px dashed var(--line);border-radius:var(--r-md);padding:13px;color:var(--ink3)}
+
+/* toast + mobile bar */
+.toast{
+  position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+  background:rgba(15,23,42,.94);color:#fff;font-size:12.5px;font-weight:700;
+  padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.22s;z-index:60;
+  box-shadow:0 14px 30px -12px rgba(15,23,42,.8);white-space:nowrap;max-width:90vw;
+}
+.toast.is-on{opacity:1;transform:translate(-50%,0)}
+.mbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;display:none;
+  padding:9px 14px calc(9px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.94);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);
+  align-items:center;gap:10px;
+}
+.mbar.is-on{display:flex}
+.mbar .mb-cell{min-width:0;flex:1 1 0}
+.mbar .mb-cell span{display:block;font-size:10px;color:var(--ink3);font-weight:700;white-space:nowrap}
+.mbar .mb-cell b{display:block;font-size:15px;font-weight:800;letter-spacing:-.4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbar .mb-btn{
+  border:0;background:var(--ink);color:#fff;font-size:12px;font-weight:800;
+  padding:10px 13px;border-radius:11px;cursor:pointer;white-space:nowrap;
+}
+@media (min-width:920px){.mbar{display:none !important}}
+
+/* misc */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media (max-width:420px){
+  .tab{font-size:12.5px;gap:4px;padding:10px 3px}
+  .tab span{font-size:13px}
+  .head-row{padding:9px 14px 7px}
+  .tabs{margin:0 13px 9px}
+}
+@media (max-width:339px){
+  .fields{grid-template-columns:1fr}
+  .sc-grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+          <path d="M3.6 13.4l1.5-4.1A3 3 0 018 7.2h8a3 3 0 012.9 2.1l1.5 4.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <rect x="2.6" y="13" width="18.8" height="4.9" rx="1.7" stroke="currentColor" stroke-width="1.7"/>
+          <circle cx="7.2" cy="18.6" r="1.5" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="16.8" cy="18.6" r="1.5" stroke="currentColor" stroke-width="1.4"/>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <strong>차살까</strong>
+        <span>내 차 vs 대중교통 · 총비용 계산기</span>
+      </span>
+    </div>
+    <button class="ghost-btn" id="btnShare" type="button">링크 복사</button>
+  </div>
+  <div class="wrap" style="padding:0">
+    <div class="tabs" role="tablist" aria-label="계산기 선택">
+      <button class="tab is-on" type="button" role="tab" id="tabBuy" data-tab="buy" aria-selected="true" aria-controls="panelBuy"><span aria-hidden="true">🚗</span> 차 살까 말까</button>
+      <button class="tab" type="button" role="tab" id="tabTrip" data-tab="trip" aria-selected="false" aria-controls="panelTrip"><span aria-hidden="true">🚄</span> 이번 여행 뭐 타고 갈까</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <h1 class="sr">내 차 vs 대중교통 · 차 구매·이동 총비용 계산기</h1>
+  <!-- ============ TAB 1 ============ -->
+  <section class="panel is-on" id="panelBuy" role="tabpanel" aria-labelledby="tabBuy">
+    <div class="wrap">
+
+      <div class="hero" id="heroBuy">
+        <div class="hero-top">
+          <span class="hero-k">한 달 실질 부담액</span>
+          <span class="hero-tag" id="heroTag">신차 · 60개월 할부</span>
+        </div>
+        <div class="hero-num"><span id="heroReal" aria-live="polite">82.1</span><em>만원</em></div>
+        <p class="hero-sub"><span id="heroSubPre">감가상각·이자·세금까지 3년을 36개월로 나눈 값 · 매달 실제로 나가는 돈은</span> <b id="heroCash">88.8만원</b><span id="heroSubPost"></span></p>
+        <div class="hero-chips">
+          <div class="hchip"><span>3년 실질비용</span><b id="hero3y">2,955만원</b></div>
+          <div class="hchip"><span>취득세·등록</span><b id="heroTax">189만원</b></div>
+          <div class="hchip"><span>3년 할부이자</span><b id="heroInt">189만원</b></div>
+          <div class="hchip"><span>3년 감가상각</span><b id="heroDep">1,026만원</b></div>
+        </div>
+      </div>
+
+      <p class="lede">프리셋을 누르거나 값을 바꾸면 <b>즉시 다시 계산</b>됩니다. 만원 단위로 넣으면 돼요.</p>
+
+      <div class="layout">
+        <!-- inputs -->
+        <div class="col">
+          <section class="card">
+            <div class="card-h"><h2>빠른 프리셋</h2><span class="step">1초 세팅</span></div>
+            <div class="presets" id="buyPresets">
+              <button class="pbtn" type="button" data-preset="compact"><b>사회초년생 경차</b><span>1,700만원 · 998cc</span></button>
+              <button class="pbtn is-on" type="button" data-preset="sedan"><b>국민 준중형 신차</b><span>2,700만원 · 1,598cc</span></button>
+              <button class="pbtn" type="button" data-preset="used"><b>가성비 중고차</b><span>1,500만원 · 2,000cc</span></button>
+              <button class="pbtn" type="button" data-preset="suv"><b>SUV 신차</b><span>3,800만원 · 2,497cc</span></button>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-h"><h2>차량</h2><span class="step">취득세 자동</span></div>
+            <div class="fields">
+              <div class="field full">
+                <label>구매 방식</label>
+                <div class="seg" id="segCond" data-k="used" data-type="bool">
+                  <button type="button" data-val="0" class="is-on">신차</button>
+                  <button type="button" data-val="1">중고차</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="inPrice">차량 가격</label>
+                <div class="iw"><input id="inPrice" type="number" inputmode="numeric" min="0" max="30000" step="10" value="2700" data-k="price" data-sync="rgPrice"><span class="unit">만원</span></div>
+                <p class="hint" id="hPrice">취득세 7% · 약 189만원</p>
+                <div class="range-row"><input type="range" id="rgPrice" min="300" max="10000" step="50" value="2700" data-k="price" data-sync="inPrice" aria-label="차량 가격 슬라이더"></div>
+              </div>
+              <div class="field">
+                <label for="inCc">배기량</label>
+                <div class="iw"><input id="inCc" type="number" inputmode="numeric" min="0" max="8000" step="1" value="1598" data-k="cc"><span class="unit">cc</span></div>
+                <p class="hint" id="hCc">자동차세 연 29.1만원</p>
+              </div>
+              <div class="field full">
+                <label>유종</label>
+                <div class="seg" id="segFuel" data-k="fuel" data-type="str">
+                  <button type="button" data-val="gas" class="is-on">휘발유</button>
+                  <button type="button" data-val="diesel">경유</button>
+                  <button type="button" data-val="hybrid">하이브리드</button>
+                  <button type="button" data-val="ev">전기</button>
+                </div>
+              </div>
+            </div>
+            <p class="card-note">1,000cc 미만 경차는 취득세 4%에서 75만원을 빼고 계산해요. 전기차는 취득세 140만원 감면(2026년까지)을 반영합니다.</p>
+          </section>
+
+          <section class="card">
+            <div class="card-h"><h2>할부 조건</h2><span class="step">일시불 = 0개월</span></div>
+            <div class="fields">
+              <div class="field">
+                <label for="inDown">선수금</label>
+                <div class="iw"><input id="inDown" type="number" inputmode="numeric" min="0" max="30000" step="10" value="270" data-k="down"><span class="unit">만원</span></div>
+              </div>
+              <div class="field">
+                <label for="inMonths">할부 개월</label>
+                <div class="iw"><input id="inMonths" type="number" inputmode="numeric" min="0" max="120" step="1" value="60" data-k="months" data-sync="rgMonths"><span class="unit">개월</span></div>
+                <div class="range-row"><input type="range" id="rgMonths" min="0" max="84" step="6" value="60" data-k="months" data-sync="inMonths" aria-label="할부 개월 슬라이더"></div>
+              </div>
+              <div class="field">
+                <label for="inRate">금리 (연)</label>
+                <div class="iw"><input id="inRate" type="number" inputmode="decimal" min="0" max="30" step="0.1" value="4.9" data-k="rate" data-sync="rgRate"><span class="unit">%</span></div>
+                <div class="range-row"><input type="range" id="rgRate" min="0" max="15" step="0.1" value="4.9" data-k="rate" data-sync="inRate" aria-label="금리 슬라이더"></div>
+              </div>
+              <div class="field">
+                <label>월 할부금</label>
+                <p class="hint strong" id="hLoan" style="margin-top:2px;font-size:12.5px">월 45.7만원 × 60개월</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-h"><h2>주행 · 연료</h2><span class="step">실시간</span></div>
+            <div class="fields">
+              <div class="field full">
+                <label for="inKm">연 주행거리</label>
+                <div class="iw"><input id="inKm" type="number" inputmode="numeric" min="0" max="80000" step="500" value="15000" data-k="kmYear" data-sync="rgKm"><span class="unit">km</span></div>
+                <div class="range-row"><input type="range" id="rgKm" min="0" max="40000" step="500" value="15000" data-k="kmYear" data-sync="inKm" aria-label="연 주행거리 슬라이더"></div>
+              </div>
+              <div class="field">
+                <label for="inEff" id="lblEff">복합 연비</label>
+                <div class="iw"><input id="inEff" type="number" inputmode="decimal" min="0.5" max="40" step="0.1" value="13.5" data-k="eff"><span class="unit" id="unitEff">km/L</span></div>
+              </div>
+              <div class="field">
+                <label for="inUnit" id="lblUnit">유가</label>
+                <div class="iw"><input id="inUnit" type="number" inputmode="numeric" min="0" max="5000" step="10" value="1700" data-k="unit"><span class="unit" id="unitPrice">원/L</span></div>
+              </div>
+              <div class="field full">
+                <p class="hint" id="hFuel">월 유류비 약 <b>15.8만원</b> · 연 189만원</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-h"><h2>고정비 (월)</h2><span class="step">보험·주차</span></div>
+            <div class="fields">
+              <div class="field">
+                <label for="inIns">연 보험료</label>
+                <div class="iw"><input id="inIns" type="number" inputmode="numeric" min="0" max="1000" step="1" value="95" data-k="ins"><span class="unit">만원</span></div>
+              </div>
+              <div class="field">
+                <label for="inPark">주차·통행·세차</label>
+                <div class="iw"><input id="inPark" type="number" inputmode="numeric" min="0" max="300" step="1" value="12" data-k="park"><span class="unit">만원</span></div>
+              </div>
+              <div class="field">
+                <label for="inMaint">정비·소모품</label>
+                <div class="iw"><input id="inMaint" type="number" inputmode="numeric" min="0" max="100" step="1" value="5" data-k="maint"><span class="unit">만원</span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-h"><h2>차 없이 산다면 (월)</h2><span class="step">비교 기준</span></div>
+            <div class="fields">
+              <div class="field">
+                <label for="inTransit">대중교통</label>
+                <div class="iw"><input id="inTransit" type="number" inputmode="numeric" min="0" max="200" step="1" value="8" data-k="none.transit"><span class="unit">만원</span></div>
+              </div>
+              <div class="field">
+                <label for="inTaxi">택시</label>
+                <div class="iw"><input id="inTaxi" type="number" inputmode="numeric" min="0" max="200" step="1" value="5" data-k="none.taxi"><span class="unit">만원</span></div>
+              </div>
+              <div class="field">
+                <label for="inRental">렌터카·카셰어링</label>
+                <div class="iw"><input id="inRental" type="number" inputmode="numeric" min="0" max="200" step="1" value="10" data-k="none.rental"><span class="unit">만원</span></div>
+              </div>
+              <div class="field full">
+                <p class="hint strong" id="hNone">합계 23만원 · 3년 828만원</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- outputs -->
+        <div class="col out">
+          <section class="card">
+            <div class="card-h"><h2>한 달에 뭐가 나갈까</h2><span class="step">현금 기준</span></div>
+            <div class="break" id="bBreak"></div>
+            <div class="btotal"><span>매달 현금 지출</span><b id="bCash">888,269원</b></div>
+            <p class="hint" id="bYear">1년 현금 1,066만원 · 1년 실질 985만원</p>
+            <p class="card-note">할부가 끝나면 여기서 할부금만 빠져요. 감가상각은 현금으로 나가지 않지만 차값에서 실제로 사라지는 돈이라 위 실질 부담액에 넣었습니다.</p>
+          </section>
+
+          <section class="card">
+            <div class="card-h"><h2>4가지 방식 비교</h2><span class="step">3년 총비용</span></div>
+            <div class="sc-grid" id="scenarios"></div>
+            <p class="card-note">같은 급 차량 기준으로 맞춰 비교했어요. 장기렌트료는 차량가의 1.8%/월(보험·자동차세·정비 포함), 중고차는 신차가의 60%를 4년 된 차로 가정했습니다.</p>
+          </section>
+
+          <section class="save" id="saveBadge">
+            <div class="save-k" id="saveK">3년 절약 리포트</div>
+            <div class="save-t" id="saveTitle">차 없이 다니면 <b>2,127만원</b> 아껴요</div>
+            <p class="save-d" id="saveDesc">같은 3년 동안 차를 가진 삶과 차 없는 삶의 실질비용 차이예요.</p>
+            <div class="save-row">
+              <div class="save-box"><span>내 조건 3년</span><b id="saveMine">2,955만원</b></div>
+              <div class="save-box"><span>차 없이 3년</span><b id="saveNone">828만원</b></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 2 ============ -->
+  <section class="panel" id="panelTrip" role="tabpanel" aria-labelledby="tabTrip">
+    <div class="wrap">
+      <p class="lede">구간을 고르고 인원만 정하면 <b>내 차·KTX·고속버스·비행기</b>를 같은 조건에서 비교해요. 요금은 2026년 12월 기준 공시 요금 근사치이고, 직접 고칠 수 있어요.</p>
+
+      <div class="layout">
+        <div class="col">
+          <section class="card">
+            <div class="card-h"><h2>구간</h2><span class="step">톨비 자동</span></div>
+            <div class="trip-presets" id="tripPresets">
+              <button class="pbtn is-on" type="button" data-tp="busan_seoul"><b>부산 ↔ 서울</b><span>400km</span></button>
+              <button class="pbtn" type="button" data-tp="busan_daejeon"><b>부산 ↔ 대전</b><span>260km</span></button>
+              <button class="pbtn" type="button" data-tp="seoul_gangneung"><b>서울 ↔ 강릉</b><span>240km</span></button>
+              <button class="pbtn" type="button" data-tp="seoul_gwangju"><b>서울 ↔ 광주</b><span>320km</span></button>
+              <button class="pbtn" type="button" data-tp="custom"><b>직접 입력</b><span>거리로 계산</span></button>
+            </div>
+            <div class="fields" style="margin-top:11px">
+              <div class="field full">
+                <label for="tKm">편도 거리</label>
+                <div class="iw"><input id="tKm" type="number" inputmode="numeric" min="5" max="1200" step="10" value="400" data-k="trip.km"><span class="unit">km</span></div>
+                <p class="hint" id="hToll">왕복 톨비 3.7만원 (1종 승용, 편도 18,600원)</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-h"><h2>조건</h2><span class="step">인원 · 편도</span></div>
+            <div class="fields">
+              <div class="field full">
+                <label>인원</label>
+                <div class="seg" id="segPeople" data-k="trip.people" data-type="num">
+                  <button type="button" data-val="1">1명</button>
+                  <button type="button" data-val="2" class="is-on">2명</button>
+                  <button type="button" data-val="3">3명</button>
+                  <button type="button" data-val="4">4명</button>
+                </div>
+              </div>
+              <div class="field full">
+                <label>이동 방식</label>
+                <div class="seg" id="segRound" data-k="trip.round" data-type="bool">
+                  <button type="button" data-val="1" class="is-on">왕복</button>
+                  <button type="button" data-val="0">편도</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="tEff">내 차 연비</label>
+                <div class="iw"><input id="tEff" type="number" inputmode="decimal" min="1" max="40" step="0.1" value="13.5" data-k="trip.eff"><span class="unit">km/L</span></div>
+              </div>
+              <div class="field">
+                <label for="tUnit">유가</label>
+                <div class="iw"><input id="tUnit" type="number" inputmode="numeric" min="0" max="5000" step="10" value="1700" data-k="trip.unit"><span class="unit">원/L</span></div>
+              </div>
+              <div class="field">
+                <label for="tToll">톨비 (편도)</label>
+                <div class="iw"><input id="tToll" type="number" inputmode="numeric" min="0" max="200000" step="100" value="18600" data-k="trip.toll"><span class="unit">원</span></div>
+              </div>
+              <div class="field">
+                <label for="tPark">현지 주차비</label>
+                <div class="iw"><input id="tPark" type="number" inputmode="numeric" min="0" max="200000" step="1000" value="20000" data-k="trip.park"><span class="unit">원</span></div>
+              </div>
+            </div>
+
+            <details>
+              <summary>요금 직접 수정 (1인 편도)</summary>
+              <div class="dbody">
+                <div class="fields">
+                  <div class="field">
+                    <label for="tKtx">KTX</label>
+                    <div class="iw"><input id="tKtx" type="number" inputmode="numeric" min="0" max="300000" step="100" value="54400" data-k="trip.ktx"><span class="unit">원</span></div>
+                  </div>
+                  <div class="field">
+                    <label for="tBus">고속버스</label>
+                    <div class="iw"><input id="tBus" type="number" inputmode="numeric" min="0" max="300000" step="100" value="43300" data-k="trip.bus"><span class="unit">원</span></div>
+                  </div>
+                  <div class="field">
+                    <label for="tAir">국내선 항공</label>
+                    <div class="iw"><input id="tAir" type="number" inputmode="numeric" min="0" max="400000" step="1000" value="70000" data-k="trip.air"><span class="unit">원</span></div>
+                    <p class="hint" id="hAir">항공편이 거의 없는 구간은 0원으로 두면 비교에서 빠져요.</p>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </section>
+        </div>
+
+        <div class="col out">
+          <section class="card">
+            <div class="card-h"><h2>뭐 타고 갈까</h2><span class="step">비용 · 시간</span></div>
+            <div class="trip-sum" id="tripSummary">
+              <span class="k">요약</span>
+              <span id="tripSumText">2명 왕복 · 800km</span>
+            </div>
+            <div class="trip-bars" id="tripBars"></div>
+            <p class="card-note" id="tripNote">내 차는 기름값 + 톨비 + 현지 주차만 넣었어요. 감가상각·보험·정비는 빼고 순수 이동비만 비교합니다.</p>
+          </section>
+
+          <section class="card">
+            <div class="card-h"><h2>이렇게 계산했어요</h2><span class="step">기준</span></div>
+            <ul class="sc-list" style="gap:6px">
+              <li>내 차 기름값 <span>거리 ÷ 연비 × 유가</span></li>
+              <li>톨비 <span>한국도로공사 1종 승용 요금</span></li>
+              <li>KTX <span>2026.9 통합운임 일반실</span></li>
+              <li>고속버스 <span>2026.10 인상 우등 요금</span></li>
+              <li>소요시간 <span>역·공항 접근 포함 근사치</span></li>
+            </ul>
+            <p class="card-note">소요시간은 고속도로 평균 90km/h, KTX 평균 175km/h에 역 접근·대기 50분을 더한 값이에요. 실제와 다를 수 있어요.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <div class="wrap site-foot">
+    <div class="foot-card">
+      <h3>차 살까 말까 — 계산 기준</h3>
+      <ul>
+        <li>취득세: 비영업용 승용차 7%, 1,000cc 미만 경차 4% (경차 75만원, 전기차 140만원 감면 반영 · 2026년 기준)</li>
+        <li>자동차세: 배기량 × 80원(1,000cc 이하) / 140원(1,600cc 이하) / 200원(1,600cc 초과) + 지방교육세 30%, 차령 3년차부터 연 5% 경감(최대 50%)</li>
+        <li>전기차 자동차세: 연 10만원 + 지방교육세 3만원</li>
+        <li>유류비: 연 주행거리 ÷ 연비 × 유가</li>
+        <li>할부: 원리금균등 방식, 선수금을 뺀 금액에 연 금리를 월 단위로 적용</li>
+        <li>감가상각: 3년 뒤 잔존가치를 신차 62%, 중고차 70%로 가정 (같은 급 차량 기준)</li>
+        <li>3년 실질비용: 취득세 + 선수금 + 3년간 상환 원금·이자 + 3년 유류·세금·보험·주차·정비 + 3년 뒤 남은 할부잔액 − 3년 뒤 잔존가치</li>
+        <li>장기렌트: 36개월 무보증 기준 월 렌트료를 차량가의 1.8%로 가정 (보험·자동차세·정비 포함, 유류비·주차비 별도)</li>
+      </ul>
+    </div>
+    <div class="foot-card">
+      <h3>이번 여행 — 계산 기준</h3>
+      <ul>
+        <li>톨비: 한국도로공사 1종(승용) 공시 요금. 2026년 6월 기준 서울→부산 18,600원, 대전 8,200원, 광주 15,200원, 강릉 10,700원</li>
+        <li>KTX: 2026년 9월 KTX·SRT 통합운임(일반실 어른). 서울→부산 54,400원, 대전 21,600원, 강릉 27,600원, 광주 42,000원</li>
+        <li>고속버스: 2026년 10월 운임 상한 9% 인상 반영한 우등 요금 근사치 (서울→부산 43,300원)</li>
+        <li>항공: 김포–김해 등 국내선 평균 운임 70,000원 가정</li>
+        <li>내 차는 기름값·톨비·현지 주차비만 계산하며, 감가상각·보험·정비·통행료 할인(경차·전기차)은 반영하지 않았습니다</li>
+      </ul>
+    </div>
+    <div class="disc">
+      <b>참고용 시뮬레이션입니다.</b> 세율·보험료·중고차 시세·렌트 견적·열차/버스 요금은 지역, 시점, 차량 상태, 할인 상품에 따라 크게 달라집니다. 실제 구매·계약 전에는 자동차등록 대행사, 보험사, 코레일·버스 예매처, 렌터카사 견적을 확인하세요. 이 페이지의 입력값은 서버로 전송되지 않고 지금 쓰는 브라우저 안에서만 계산됩니다.
+    </div>
+  </div>
+</main>
+
+<div class="mbar" id="mBar" aria-hidden="true">
+  <div class="mb-cell"><span>한 달 실질 부담</span><b id="mBarReal">82.1만원</b></div>
+  <div class="mb-cell"><span>차 없이</span><b id="mBarNone">23만원</b></div>
+  <button class="mb-btn" type="button" id="mBarBtn">결과 보기</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div class="wrap" style="padding:20px 16px"><p>이 계산기는 자바스크립트로 즉시 계산됩니다. 브라우저에서 자바스크립트를 켜 주세요.</p></div>
+</noscript>
+
+<script>
+/* ==================== ENGINE:START ==================== */
+/* 순수 계산 로직. DOM을 건드리지 않아 단독으로 테스트할 수 있습니다. */
+
+var CARS = {
+  compact: {price:17000000, cc:998,  fuel:'gas',    eff:16.5, ins:700000,  park:80000,  maint:40000, down:1700000, months:60, rate:5.2, used:false, ageYears:0},
+  sedan:   {price:27000000, cc:1598, fuel:'gas',    eff:13.5, ins:950000,  park:120000, maint:50000, down:2700000, months:60, rate:4.9, used:false, ageYears:0},
+  used:    {price:15000000, cc:1999, fuel:'diesel', eff:14.0, ins:800000,  park:100000, maint:80000, down:1500000, months:36, rate:6.5, used:true,  ageYears:6},
+  suv:     {price:38000000, cc:2497, fuel:'gas',    eff:10.5, ins:1300000, park:130000, maint:60000, down:3800000, months:60, rate:4.7, used:false, ageYears:0}
+};
+
+var TRIP_PRESETS = {
+  busan_seoul:    {name:'부산 ↔ 서울',    km:400, toll:18600, ktx:54400, bus:43300, air:70000},
+  busan_daejeon:  {name:'부산 ↔ 대전',    km:260, toll:14500, ktx:28800, bus:21000, air:0},
+  seoul_gangneung:{name:'서울 ↔ 강릉',    km:240, toll:10700, ktx:27600, bus:26800, air:0},
+  seoul_gwangju:  {name:'서울 ↔ 광주',    km:320, toll:15200, ktx:42000, bus:31000, air:0},
+  custom:         {name:'직접 입력',      km:200, toll:0,     ktx:0,     bus:0,     air:0}
+};
+
+var SELL_AFTER_MONTHS = 36;
+
+function toNum(v, d) {
+  if (typeof v === 'number') { return isFinite(v) ? v : d; }
+  if (v === null || v === undefined || v === '') { return d; }
+  var n = parseFloat(String(v).replace(/[,\s원만억%]/g, ''));
+  return isFinite(n) ? n : d;
+}
+
+function clampNum(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+function comma(n) {
+  var s = String(Math.round(Math.abs(toNum(n, 0))));
+  return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function wonText(n) {
+  var v = toNum(n, 0);
+  return (v < 0 ? '-' : '') + comma(v) + '원';
+}
+
+/* 원 → "189만원" / "1,999만원" / "1.2억원" */
+function manText(n) {
+  var v = toNum(n, 0), a = Math.abs(v), sign = v < 0 ? '-' : '';
+  if (a >= 100000000) {
+    var eok = a / 100000000;
+    return sign + (eok >= 10 ? Math.round(eok) : Math.round(eok * 10) / 10) + '억원';
+  }
+  if (a >= 10000) { return sign + comma(a / 10000) + '만원'; }
+  return sign + comma(a) + '원';
+}
+
+/* 원 → 소수 한 자리 "55.5만원" */
+function manText1(n) {
+  var v = toNum(n, 0), a = Math.abs(v), sign = v < 0 ? '-' : '';
+  if (a >= 100000000) { return manText(v); }
+  if (a >= 10000) {
+    var m = a / 10000;
+    if (m >= 100) { return sign + comma(m) + '만원'; }
+    var r = Math.round(m * 10) / 10;
+    return sign + (Math.abs(r - Math.round(r)) < 0.05 ? String(Math.round(r)) : r.toFixed(1)) + '만원';
+  }
+  return sign + comma(a) + '원';
+}
+
+function timeText(min) {
+  var m = Math.max(0, Math.round(toNum(min, 0)));
+  var h = Math.floor(m / 60), r = m % 60;
+  if (h <= 0) { return r + '분'; }
+  return h + '시간' + (r > 0 ? ' ' + r + '분' : '');
+}
+
+/* 원리금균등 월 상환액 */
+function loanMonthly(principal, months, ratePct) {
+  var p = Math.max(0, toNum(principal, 0));
+  var n = Math.round(clampNum(toNum(months, 0), 0, 360));
+  var r = Math.max(0, toNum(ratePct, 0)) / 100 / 12;
+  if (p <= 0 || n <= 0) { return 0; }
+  if (r <= 0) { return p / n; }
+  var pow = Math.pow(1 + r, n);
+  return p * r * pow / (pow - 1);
+}
+
+/* 취득세: 승용 7%, 경차 4%(75만원 감면), 전기 7%(140만원 감면) */
+function acquisitionTax(price, cc, fuel) {
+  var p = Math.max(0, toNum(price, 0));
+  if (toNum(cc, 2000) > 0 && toNum(cc, 2000) < 1000) { return Math.max(0, p * 0.04 - 750000); }
+  if (fuel === 'ev') { return Math.max(0, p * 0.07 - 1400000); }
+  return p * 0.07;
+}
+
+/* 자동차세(지방교육세 포함): 배기량 구간별 cc당 80/140/200원, 전기 정액 */
+function annualVehicleTax(cc, fuel, ageYears) {
+  var age = Math.max(0, Math.round(toNum(ageYears, 0)));
+  var cut = clampNum((age - 2) * 0.05, 0, 0.5);
+  if (fuel === 'ev') { return 130000 * (1 - cut); }
+  var c = clampNum(toNum(cc, 1600), 300, 8000);
+  var rate = c <= 1000 ? 80 : (c <= 1600 ? 140 : 200);
+  return c * rate * 1.3 * (1 - cut);
+}
+
+function normalizeCar(input) {
+  var i = input || {};
+  var cc = clampNum(toNum(i.cc, 1598), 0, 8000);
+  var s = {
+    price: Math.max(0, toNum(i.price, 27000000)),
+    used: !!i.used,
+    cc: cc,
+    fuel: i.fuel || 'gas',
+    ageYears: Math.max(0, toNum(i.ageYears, 0)),
+    down: Math.max(0, toNum(i.down, 2700000)),
+    months: Math.round(clampNum(toNum(i.months, 60), 0, 120)),
+    rate: clampNum(toNum(i.rate, 4.9), 0, 30),
+    kmYear: Math.max(0, toNum(i.kmYear, 15000)),
+    eff: Math.max(0.5, toNum(i.eff, 13.5)),
+    unitPrice: Math.max(0, toNum(i.unitPrice, 1700)),
+    insurance: Math.max(0, toNum(i.insurance, 950000)),
+    parking: Math.max(0, toNum(i.parking, 120000)),
+    maint: Math.max(0, toNum(i.maint, 50000))
+  };
+  s.down = Math.min(s.down, s.price);
+  return s;
+}
+
+function carScenarioFrom(s) {
+  var compact = s.cc > 0 && s.cc < 1000;
+  var tax = acquisitionTax(s.price, s.cc, s.fuel);
+  var principal = Math.max(0, s.price - s.down);
+  var pay = s.months > 0 ? loanMonthly(principal, s.months, s.rate) : 0;
+  var fuelYear = s.kmYear / s.eff * s.unitPrice;
+  var vTaxYear = annualVehicleTax(s.cc, s.fuel, s.ageYears);
+  var runMonthly = fuelYear / 12 + vTaxYear / 12 + s.insurance / 12 + s.parking + s.maint;
+  var depRate = s.used ? 0.30 : 0.38;
+  var residual = s.price * (1 - depRate);
+  var paidMonths = Math.min(s.months, SELL_AFTER_MONTHS);
+  var paidTotal = pay * paidMonths;
+  var principalPaid, remaining;
+  if (s.months > 0) {
+    principalPaid = principal * (paidMonths / s.months);
+    remaining = Math.max(0, principal - principalPaid);
+  } else {
+    principalPaid = principal;   /* 일시불: 차값을 이미 다 냈다 */
+    remaining = 0;
+  }
+  var interest = s.months > 0 ? Math.max(0, paidTotal - principalPaid) : 0;
+  var pay3y = tax + s.down + principalPaid + interest + runMonthly * SELL_AFTER_MONTHS;
+  /* 3년 뒤 차는 남은 할부금과 함께 넘어가므로, 잔존가치에서 잔여 대출잔액을 뺀다 */
+  var real3y = pay3y + remaining - residual;
+
+  return {
+    kind: 'car',
+    compact: compact,
+    used: s.used,
+    price: s.price,
+    months: s.months,
+    rate: s.rate,
+    down: s.down,
+    taxRate: compact ? 0.04 : 0.07,
+    acquisitionTax: tax,
+    principal: principal,
+    monthlyLoan: pay,
+    fuelMonthly: fuelYear / 12,
+    taxMonthly: vTaxYear / 12,
+    annualTax: vTaxYear,
+    insuranceMonthly: s.insurance / 12,
+    parkingMonthly: s.parking,
+    maintMonthly: s.maint,
+    runMonthly: runMonthly,
+    cashMonthly: pay + runMonthly,
+    cash3y: pay3y,
+    real3y: real3y,
+    realMonthly: real3y / SELL_AFTER_MONTHS,
+    residual: residual,
+    remainingBalance: remaining,
+    depreciation3y: s.price - residual,
+    interest3y: interest,
+    fuelYear: fuelYear,
+    loanTotal: pay * s.months,
+    loanTotalInterest: Math.max(0, pay * s.months - principal)
+  };
+}
+
+function carScenario(input) { return carScenarioFrom(normalizeCar(input)); }
+
+function leaseScenarioFrom(s, rentMonthly) {
+  var fuelMonthly = s.kmYear / s.eff * s.unitPrice / 12;
+  var m = rentMonthly + fuelMonthly + s.parking;
+  return {
+    kind: 'lease',
+    rentMonthly: rentMonthly,
+    fuelMonthly: fuelMonthly,
+    parkingMonthly: s.parking,
+    maintMonthly: 0,
+    insuranceMonthly: 0,
+    taxMonthly: 0,
+    acquisitionTax: 0,
+    monthlyLoan: 0,
+    depreciation3y: 0,
+    interest3y: 0,
+    residual: 0,
+    runMonthly: fuelMonthly + s.parking,
+    cashMonthly: m,
+    realMonthly: m,
+    cash3y: m * SELL_AFTER_MONTHS,
+    real3y: m * SELL_AFTER_MONTHS
+  };
+}
+
+function noneScenario(n) {
+  var o = n || {};
+  var transit = Math.max(0, toNum(o.transit, 80000));
+  var taxi = Math.max(0, toNum(o.taxi, 50000));
+  var rental = Math.max(0, toNum(o.rental, 100000));
+  var m = transit + taxi + rental;
+  return {
+    kind: 'none',
+    transitMonthly: transit,
+    taxiMonthly: taxi,
+    rentalMonthly: rental,
+    fuelMonthly: 0,
+    taxMonthly: 0,
+    insuranceMonthly: 0,
+    parkingMonthly: 0,
+    maintMonthly: 0,
+    acquisitionTax: 0,
+    monthlyLoan: 0,
+    depreciation3y: 0,
+    interest3y: 0,
+    residual: 0,
+    runMonthly: m,
+    cashMonthly: m,
+    realMonthly: m,
+    cash3y: m * SELL_AFTER_MONTHS,
+    real3y: m * SELL_AFTER_MONTHS
+  };
+}
+
+function compareCar(input) {
+  var s = normalizeCar(input);
+  var own = carScenarioFrom(s);
+  var refPrice = s.used ? s.price / 0.6 : s.price;
+  var ratio = s.price > 0 ? refPrice / s.price : 1;
+
+  var newS = {
+    price: refPrice, used: false, ageYears: 0, cc: s.cc, fuel: s.fuel,
+    down: s.down * ratio, months: s.months, rate: s.rate,
+    kmYear: s.kmYear, eff: s.used ? s.eff / 0.92 : s.eff, unitPrice: s.unitPrice,
+    insurance: s.insurance * (s.used ? ratio : 1),
+    parking: s.parking, maint: s.maint * (s.used ? 0.8 : 1)
+  };
+  var usedS = {
+    price: refPrice * 0.6, used: true, ageYears: 4, cc: s.cc, fuel: s.fuel,
+    down: s.down * (s.used ? 1 : 0.6), months: s.months, rate: s.rate,
+    kmYear: s.kmYear, eff: s.used ? s.eff : s.eff * 0.92, unitPrice: s.unitPrice,
+    insurance: s.insurance * (s.used ? 1 : 0.88),
+    parking: s.parking, maint: s.maint * (s.used ? 1 : 1.25)
+  };
+
+  var newCar = carScenarioFrom(normalizeCar(newS));
+  var usedCar = carScenarioFrom(normalizeCar(usedS));
+  var lease = leaseScenarioFrom(s, refPrice * 0.018);
+  var none = noneScenario((input || {}).none);
+
+  var cards = [
+    {key:'new', name:'신차 구매', icon:'🚘', tag:'새 차 · 할부', res:newCar},
+    {key:'used', name:'동급 중고차', icon:'🔑', tag:'신차가의 60%', res:usedCar},
+    {key:'lease', name:'장기렌트', icon:'📄', tag:'36개월 · 보험 포함', res:lease},
+    {key:'none', name:'차 없이', icon:'🚌', tag:'대중교통 + 가끔 렌터카', res:none}
+  ];
+
+  var best = cards[0];
+  for (var i = 1; i < cards.length; i++) {
+    if (cards[i].res.realMonthly < best.res.realMonthly) { best = cards[i]; }
+  }
+  var mineKey = s.used ? 'used' : 'new';
+  for (var j = 0; j < cards.length; j++) {
+    cards[j].isBest = cards[j].key === best.key;
+    cards[j].isMine = cards[j].key === mineKey;
+  }
+
+  return {
+    own: own,
+    newCar: newCar,
+    usedCar: usedCar,
+    lease: lease,
+    none: none,
+    cards: cards,
+    refPrice: refPrice,
+    bestKey: best.key,
+    bestName: best.name,
+    bestCost: best.res.realMonthly,
+    best3y: best.res.real3y,
+    savings3y: own.real3y - none.real3y,
+    savingsVsBest: own.real3y - best.res.real3y
+  };
+}
+
+/* 장거리 이동 비교 */
+function tripFareEstimate(km) {
+  var k = clampNum(toNum(km, 200), 5, 1200);
+  return {
+    toll: Math.round(k * 48 / 1000) * 1000,
+    ktx: Math.round((1000 + k * 140) / 100) * 100,
+    bus: Math.round((6000 + k * 75) / 100) * 100,
+    air: k >= 300 ? Math.round((45000 + k * 60) / 1000) * 1000 : 0
+  };
+}
+
+function calcTrip(input) {
+  var i = input || {};
+  var km = clampNum(toNum(i.km, 400), 5, 1200);
+  var people = clampNum(Math.round(toNum(i.people, 2)), 1, 8);
+  var round = i.round === false ? false : (i.round === 0 ? false : true);
+  var trips = round ? 2 : 1;
+  var eff = Math.max(1, toNum(i.eff, 13.5));
+  var unit = Math.max(0, toNum(i.unit, 1700));
+  var dist = km * trips;
+  var fuel = dist / eff * unit;
+  var toll = Math.max(0, toNum(i.toll, 0)) * trips;
+  var park = Math.max(0, toNum(i.park, 0));
+  var carCost = fuel + toll + park;
+
+  var ktxFare = Math.max(0, toNum(i.ktx, 0));
+  var busFare = Math.max(0, toNum(i.bus, 0));
+  var airFare = Math.max(0, toNum(i.air, 0));
+
+  var options = [{
+    key: 'car', name: '내 차', icon: '🚗', good: '기름값+톨비+주차',
+    cost: carCost, perPerson: carCost / people, time: (km / 90 * 60 + 20) * trips,
+    parts: {fuel: fuel, toll: toll, park: park}
+  }];
+  if (ktxFare > 0) {
+    options.push({key:'ktx', name:'KTX', icon:'🚄', good:'일반실',
+      cost: ktxFare * people * trips, perPerson: ktxFare * trips,
+      time: (km / 175 * 60 + 50) * trips, parts: {fare: ktxFare * people * trips}});
+  }
+  if (busFare > 0) {
+    options.push({key:'bus', name:'고속버스', icon:'🚌', good:'우등',
+      cost: busFare * people * trips, perPerson: busFare * trips,
+      time: (km / 95 * 60 + 10) * trips, parts: {fare: busFare * people * trips}});
+  }
+  if (airFare > 0) {
+    options.push({key:'air', name:'국내선 항공', icon:'✈️', good:'이코노미',
+      cost: airFare * people * trips, perPerson: airFare * trips,
+      time: (200 + km / 800 * 60) * trips, parts: {fare: airFare * people * trips}});
+  }
+
+  var cheapest = options[0], fastest = options[0], maxCost = 0;
+  for (var k = 0; k < options.length; k++) {
+    var o = options[k];
+    o.time = Math.round(o.time);
+    if (o.cost < cheapest.cost) { cheapest = o; }
+    if (o.time < fastest.time) { fastest = o; }
+    if (o.cost > maxCost) { maxCost = o.cost; }
+  }
+  for (var m = 0; m < options.length; m++) {
+    options[m].isCheapest = options[m].key === cheapest.key;
+    options[m].isFastest = options[m].key === fastest.key;
+    options[m].barPct = maxCost > 0 ? (options[m].cost / maxCost * 100) : 0;
+    options[m].deltaCost = options[m].cost - cheapest.cost;
+  }
+
+  return {
+    km: km,
+    people: people,
+    round: round,
+    trips: trips,
+    dist: dist,
+    options: options,
+    cheapestKey: cheapest.key,
+    cheapestName: cheapest.name,
+    cheapestCost: cheapest.cost,
+    fastestKey: fastest.key,
+    fastestName: fastest.name,
+    fastestTime: fastest.time,
+    maxCost: maxCost,
+    airAvailable: airFare > 0
+  };
+}
+/* ==================== ENGINE:END ==================== */
+
+/* ==================== APP ==================== */
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  var S = {
+    tab: 'buy',
+    price: 2700, used: false, cc: 1598, fuel: 'gas',
+    down: 270, months: 60, rate: 4.9,
+    kmYear: 15000, eff: 13.5, unit: 1700,
+    ins: 95, park: 12, maint: 5,
+    ageYears: 0,
+    none: {transit: 8, taxi: 5, rental: 10},
+    trip: {preset: 'busan_seoul', km: 400, people: 2, round: true, eff: 13.5, unit: 1700, toll: 18600, park: 20000, ktx: 54400, bus: 43300, air: 70000}
+  };
+
+  /* ---------- state helpers ---------- */
+  function setPath(path, val) {
+    var parts = String(path).split('.'), o = S;
+    for (var i = 0; i < parts.length - 1; i++) {
+      if (!o[parts[i]]) { o[parts[i]] = {}; }
+      o = o[parts[i]];
+    }
+    o[parts[parts.length - 1]] = val;
+  }
+
+  function buildCarInput() {
+    return {
+      price: S.price * 10000, used: S.used, cc: S.cc, fuel: S.fuel,
+      ageYears: S.used ? S.ageYears : 0,
+      down: S.down * 10000, months: S.months, rate: S.rate,
+      kmYear: S.kmYear, eff: S.eff, unitPrice: S.unit,
+      insurance: S.ins * 10000, parking: S.park * 10000, maint: S.maint * 10000,
+      none: {transit: S.none.transit * 10000, taxi: S.none.taxi * 10000, rental: S.none.rental * 10000}
+    };
+  }
+
+  function buildTripInput() {
+    return {
+      km: S.trip.km, people: S.trip.people, round: S.trip.round,
+      eff: S.trip.eff, unit: S.trip.unit, toll: S.trip.toll, park: S.trip.park,
+      ktx: S.trip.ktx, bus: S.trip.bus, air: S.trip.air
+    };
+  }
+
+  /* ---------- inputs ---------- */
+  function applyPreset(key) {
+    var p = CARS[key];
+    if (!p) { return; }
+    S.price = p.price / 10000;
+    S.cc = p.cc;
+    S.fuel = p.fuel;
+    S.eff = p.eff;
+    S.ins = p.ins / 10000;
+    S.park = p.park / 10000;
+    S.maint = p.maint / 10000;
+    S.down = p.down / 10000;
+    S.months = p.months;
+    S.rate = p.rate;
+    S.used = p.used;
+    S.ageYears = p.ageYears;
+    writeInputs();
+    render();
+    pushUrl();
+  }
+
+  function applyTripPreset(key) {
+    var p = TRIP_PRESETS[key];
+    if (!p) { return; }
+    S.trip.preset = key;
+    if (key === 'custom') {
+      var e = tripFareEstimate(S.trip.km);
+      S.trip.toll = e.toll; S.trip.ktx = e.ktx; S.trip.bus = e.bus; S.trip.air = e.air;
+    } else {
+      S.trip.km = p.km; S.trip.toll = p.toll; S.trip.ktx = p.ktx; S.trip.bus = p.bus; S.trip.air = p.air;
+    }
+    writeInputs();
+    render();
+    pushUrl();
+  }
+
+  function writeInputs() {
+    var els = document.querySelectorAll('[data-k]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], path = el.getAttribute('data-k');
+      if (el.tagName !== 'INPUT') { continue; }
+      var v = path.split('.').reduce(function (acc, k) { return acc ? acc[k] : undefined; }, S);
+      if (v === undefined || v === null) { continue; }
+      if (typeof v === 'boolean') { el.value = v ? '1' : '0'; continue; }
+      if (el.value !== String(v)) { el.value = v; }
+    }
+    var segs = document.querySelectorAll('.seg');
+    for (var s = 0; s < segs.length; s++) {
+      var seg = segs[s];
+      var p = seg.getAttribute('data-k');
+      if (!p) { continue; }
+      var cur = p.split('.').reduce(function (acc, k) { return acc ? acc[k] : undefined; }, S);
+      var bs = seg.querySelectorAll('button[data-val]');
+      for (var b = 0; b < bs.length; b++) {
+        var raw = bs[b].getAttribute('data-val');
+        var isOn = String(cur) === String(raw) || (typeof cur === 'boolean' && (cur ? '1' : '0') === raw);
+        bs[b].className = isOn ? 'is-on' : '';
+        bs[b].setAttribute('aria-pressed', isOn ? 'true' : 'false');
+      }
+    }
+    syncChips();
+  }
+
+  /* 프리셋 칩 하이라이트를 현재 값에 맞춘다 (공유 링크로 들어와도 유지) */
+  function syncChips() {
+    var btns = document.querySelectorAll('#buyPresets [data-preset]');
+    var match = '';
+    for (var k in CARS) {
+      if (!CARS.hasOwnProperty(k)) { continue; }
+      var c = CARS[k];
+      if (Math.abs(c.price / 10000 - S.price) < 0.01 && !!c.used === !!S.used && Math.abs(c.cc - S.cc) < 0.5) { match = k; }
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].className = 'pbtn' + (btns[i].getAttribute('data-preset') === match ? ' is-on' : '');
+    }
+    var tb = document.querySelectorAll('#tripPresets [data-tp]');
+    for (var j = 0; j < tb.length; j++) {
+      tb[j].className = 'pbtn' + (tb[j].getAttribute('data-tp') === S.trip.preset ? ' is-on' : '');
+    }
+  }
+
+  function bindInputs() {
+    var els = document.querySelectorAll('[data-k]');
+    for (var i = 0; i < els.length; i++) {
+      (function (el) {
+        if (el.tagName !== 'INPUT') { return; }
+        el.addEventListener('input', function () {
+          var path = el.getAttribute('data-k');
+          var raw = el.value;
+          var v = parseFloat(raw);
+          if (raw === '' || !isFinite(v)) { return; }
+          if (path === 'cc' || path === 'months' || path === 'kmYear') { v = Math.round(v); }
+          setPath(path, v);
+          var sync = el.getAttribute('data-sync');
+          if (sync) {
+            var other = $(sync);
+            if (other && other.value !== String(v)) { other.value = v; }
+          }
+          // 거리 직접 입력 모드에서는 톨비·요금을 자동 갱신
+          if (path === 'trip.km' && S.trip.preset === 'custom') {
+            var est = tripFareEstimate(v);
+            S.trip.toll = est.toll; S.trip.ktx = est.ktx; S.trip.bus = est.bus; S.trip.air = est.air;
+            writeInputs();
+          }
+          render();
+          pushUrl();
+        });
+      })(els[i]);
+    }
+
+    var segBtns = document.querySelectorAll('.seg button[data-val]');
+    for (var j = 0; j < segBtns.length; j++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          var seg = btn.parentNode;
+          var path = seg.getAttribute('data-k');
+          var type = seg.getAttribute('data-type');
+          var raw = btn.getAttribute('data-val');
+          var val = type === 'bool' ? (raw === '1') : (type === 'num' ? parseFloat(raw) : raw);
+          var prev = S.fuel;
+          setPath(path, val);
+          if (path === 'fuel' && prev !== val) {
+            if (val === 'ev') { S.eff = 5.5; S.unit = 350; }
+            else if (prev === 'ev') { S.eff = 13.5; S.unit = 1700; }
+          }
+          writeInputs();
+          render();
+          pushUrl();
+        });
+      })(segBtns[j]);
+    }
+
+    var pbtns = document.querySelectorAll('[data-preset]');
+    for (var k = 0; k < pbtns.length; k++) {
+      (function (btn) {
+        btn.addEventListener('click', function () { applyPreset(btn.getAttribute('data-preset')); });
+      })(pbtns[k]);
+    }
+
+    var tbtns = document.querySelectorAll('[data-tp]');
+    for (var t = 0; t < tbtns.length; t++) {
+      (function (btn) {
+        btn.addEventListener('click', function () { applyTripPreset(btn.getAttribute('data-tp')); });
+      })(tbtns[t]);
+    }
+  }
+
+  /* ---------- rendering ---------- */
+  function heroNum(n) {
+    var m = n / 10000;
+    if (m >= 1000) { return comma(m); }
+    return (Math.round(m * 10) / 10).toFixed(1);
+  }
+
+  function renderHero(cmp) {
+    var o = cmp.own;
+    $('heroReal').textContent = heroNum(o.realMonthly);
+    $('heroCash').textContent = manText1(o.cashMonthly);
+    if (o.months > 0) {
+      $('heroSubPre').textContent = '감가상각·이자·세금까지 3년을 36개월로 나눈 값 · 매달 실제로 나가는 돈은';
+      $('heroSubPost').textContent = '';
+    } else {
+      $('heroSubPre').textContent = '감가상각·이자·세금까지 3년을 36개월로 나눈 값 · 차값';
+      $('heroCash').textContent = manText(o.price);
+      $('heroSubPost').textContent = '은 일시불로 먼저 나가고, 매달 유지비는 ' + manText(o.runMonthly);
+    }
+    $('hero3y').textContent = manText(o.real3y);
+    $('heroTax').textContent = manText(o.acquisitionTax);
+    $('heroInt').textContent = manText(o.interest3y);
+    $('heroDep').textContent = manText(o.depreciation3y);
+
+    var tag = (S.used ? '중고차' : '신차');
+    if (o.months > 0) { tag += ' · ' + o.months + '개월 할부 · ' + (Math.round(o.rate * 10) / 10) + '%'; }
+    else { tag += ' · 일시불'; }
+    if (o.compact) { tag = '경차 · ' + tag; }
+    $('heroTag').textContent = tag;
+  }
+
+  function renderBreakdown(o) {
+    var rows = [
+      {n: '할부 원리금', v: o.monthlyLoan, c: '#2563eb'},
+      {n: '유류비', v: o.fuelMonthly, c: '#38bdf8'},
+      {n: '자동차세', v: o.taxMonthly, c: '#8b5cf6'},
+      {n: '보험료', v: o.insuranceMonthly, c: '#f59e0b'},
+      {n: '주차·통행·세차', v: o.parkingMonthly, c: '#10b981'},
+      {n: '정비·소모품', v: o.maintMonthly, c: '#64748b'}
+    ];
+    var max = 1;
+    for (var i = 0; i < rows.length; i++) { if (rows[i].v > max) { max = rows[i].v; } }
+    var html = '';
+    for (var j = 0; j < rows.length; j++) {
+      var r = rows[j];
+      var w = r.v > 0 ? Math.max(3, Math.round(r.v / max * 100)) : 0;
+      html += '<div class="brow">' +
+        '<div class="bn"><i style="background:' + r.c + '"></i>' + r.n + '</div>' +
+        '<div class="bv">' + (r.v > 0 ? wonText(r.v) : '－') + '</div>' +
+        '<div class="bbar"><i style="width:' + w + '%;background:' + r.c + '"></i></div>' +
+        '</div>';
+    }
+    $('bBreak').innerHTML = html;
+    $('bCash').textContent = wonText(o.cashMonthly);
+    $('bYear').innerHTML = '1년 현금 <b>' + manText(o.cashMonthly * 12) + '</b> · 1년 실질 ' + manText(o.realMonthly * 12);
+  }
+
+  function scenarioHTML(c) {
+    var r = c.res, lines = [];
+    if (r.kind === 'car') {
+      lines.push(['취득세', manText(r.acquisitionTax)]);
+      lines.push(['3년 감가', manText(r.depreciation3y)]);
+      lines.push(['월 유지비', manText1(r.runMonthly)]);
+    } else if (r.kind === 'lease') {
+      lines.push(['월 렌트료', manText1(r.rentMonthly)]);
+      lines.push(['유류·주차', manText1(r.fuelMonthly + r.parkingMonthly)]);
+      lines.push(['보험·세금', '포함']);
+    } else {
+      lines.push(['대중교통', manText1(r.transitMonthly)]);
+      lines.push(['택시', manText1(r.taxiMonthly)]);
+      lines.push(['렌터카', manText1(r.rentalMonthly)]);
+    }
+    var badges = '';
+    if (c.isBest) { badges += '<span class="sc-badge">가장 저렴</span>'; }
+    if (c.isMine) { badges += '<span class="sc-badge mine">내 조건</span>'; }
+    var li = '';
+    for (var i = 0; i < lines.length; i++) {
+      li += '<li>' + lines[i][0] + '<span>' + lines[i][1] + '</span></li>';
+    }
+    return '<div class="sc' + (c.isBest ? ' is-best' : '') + (c.isMine ? ' mine' : '') + '">' +
+      '<div class="sc-top"><span class="sc-name">' + c.icon + ' ' + c.name + '</span>' + badges + '</div>' +
+      '<div class="sc-num">' + manText1(r.realMonthly) + '</div>' +
+      '<div class="sc-sub">3년 실질 ' + manText(r.real3y) + '</div>' +
+      '<p class="sc-tag">' + c.tag + '</p>' +
+      '<ul class="sc-list">' + li + '</ul>' +
+      '</div>';
+  }
+
+  function renderScenarios(cmp) {
+    var html = '';
+    for (var i = 0; i < cmp.cards.length; i++) { html += scenarioHTML(cmp.cards[i]); }
+    $('scenarios').innerHTML = html;
+  }
+
+  function renderSave(cmp) {
+    var gap = cmp.savings3y;
+    var box = $('saveBadge');
+    var k = $('saveK'), t = $('saveTitle'), d = $('saveDesc');
+    box.className = 'save';
+    if (gap > 0) {
+      box.className = 'save pos';
+      k.textContent = '3년 절약 리포트';
+      t.innerHTML = '차 없이 다니면 <b>' + manText(gap) + '</b> 아껴요';
+      d.textContent = '같은 3년 동안 내 차를 유지하는 대신 대중교통·택시·렌터카를 쓰면 이만큼 차이가 나요. 이동 시간과 짐·심야 이동의 불편은 따로 따져보세요.';
+    } else if (gap < 0) {
+      box.className = 'save neg';
+      k.textContent = '3년 손익 리포트';
+      t.innerHTML = '지금 조건이면 차가 <b>' + manText(-gap) + '</b> 더 저렴해요';
+      d.textContent = '차 없이 사는 비용(대중교통·택시·렌터카)이 오히려 더 많이 나오는 조건이에요. 이동 시간이 줄어드는 값까지 생각하면 차를 유지하는 쪽이 나을 수 있어요.';
+    } else {
+      k.textContent = '3년 손익 리포트';
+      t.innerHTML = '차를 가지든 안 가지든 <b>3년 비용이 비슷해요</b>';
+      d.textContent = '이동 편의와 시간을 생각하면 어느 쪽도 크게 손해는 아니에요.';
+    }
+    $('saveMine').textContent = manText(cmp.own.real3y);
+    $('saveNone').textContent = manText(cmp.none.real3y);
+  }
+
+  function renderHints(cmp) {
+    var o = cmp.own;
+    $('hPrice').innerHTML = '취득세 ' + Math.round(o.taxRate * 100) + '% · 약 <b>' + manText(o.acquisitionTax) + '</b>' +
+      (o.compact ? ' (경차 감면 반영)' : (S.fuel === 'ev' ? ' (전기차 감면 반영)' : ''));
+    $('hCc').innerHTML = '자동차세 연 <b>' + manText(o.annualTax) + '</b>' + (o.compact ? ' · 경차 세율' : '');
+
+    if (o.months > 0) {
+      $('hLoan').innerHTML = '월 <b>' + manText1(o.monthlyLoan) + '</b> × ' + o.months + '개월 · 총 이자 ' + manText(o.loanTotalInterest);
+    } else {
+      $('hLoan').innerHTML = '일시불 구매 · <b>할부금 0원</b>';
+    }
+
+    $('hFuel').innerHTML = '월 유류비 약 <b>' + manText1(o.fuelMonthly) + '</b> · 연 ' + manText(o.fuelYear);
+
+    var none = cmp.none;
+    $('hNone').innerHTML = '합계 <b>' + manText(none.cashMonthly) + '</b> · 3년 ' + manText(none.cash3y);
+
+    var isEv = S.fuel === 'ev';
+    $('lblEff').textContent = isEv ? '전비' : '복합 연비';
+    $('unitEff').textContent = isEv ? 'km/kWh' : 'km/L';
+    $('lblUnit').textContent = isEv ? '전기요금' : '유가';
+    $('unitPrice').textContent = isEv ? '원/kWh' : '원/L';
+  }
+
+  function renderMBar(cmp) {
+    $('mBarReal').textContent = manText1(cmp.own.realMonthly);
+    $('mBarNone').textContent = manText1(cmp.none.cashMonthly);
+  }
+
+  function renderTrip(trip) {
+    var sum = $('tripSumText');
+    var order = trip.options.slice().sort(function (a, b) { return a.cost - b.cost; });
+    var html = '';
+    for (var i = 0; i < order.length; i++) {
+      var o = order[i];
+      var badges = '';
+      if (o.isCheapest) { badges += '<span class="tbadge money">최저 비용</span>'; }
+      if (o.isFastest) { badges += '<span class="tbadge time">최단 시간</span>'; }
+      var foot = '<span><b>' + timeText(o.time) + '</b></span><span>1인 환산 ' + manText1(o.perPerson) + '</span>';
+      html += '<div class="trow mode-' + o.key + (o.isCheapest ? ' is-best' : '') + (o.isFastest && !o.isCheapest ? ' is-fast' : '') + '">' +
+        '<div class="tr-head"><span class="tr-name"><i>' + o.icon + '</i>' + o.name + ' <span class="tr-badges">' + badges + '</span></span>' +
+        '<span class="tr-cost">' + manText1(o.cost) + '</span></div>' +
+        '<div class="tr-bar"><i class="bar-fill" style="width:' + Math.max(4, Math.round(o.barPct)) + '%"></i></div>' +
+        '<div class="tr-foot">' + foot + '</div>' +
+        '</div>';
+    }
+    $('tripBars').innerHTML = html;
+
+    sum.innerHTML = '<b>' + trip.people + '명 ' + (trip.round ? '왕복' : '편도') + ' · ' + comma(trip.dist) + 'km</b> 기준 — ' +
+      '가장 저렴한 건 <b>' + trip.cheapestName + '</b>(' + manText1(trip.cheapestCost) + '), ' +
+      '가장 빠른 건 <b>' + trip.fastestName + '</b>(' + timeText(trip.fastestTime) + ')';
+
+    var toll = trip.options[0].parts.toll;
+    $('hToll').innerHTML = (trip.round ? '왕복' : '편도') + ' 톨비 <b>' + manText1(toll) + '</b>' +
+      ' (1종 승용, 편도 ' + comma(S.trip.toll) + '원)';
+
+    $('tripNote').textContent = trip.airAvailable
+      ? '내 차는 기름값 + 톨비 + 현지 주차만 넣었어요. 감가상각·보험·정비는 빼고 순수 이동비만 비교합니다.'
+      : '이 구간은 항공편이 거의 없어 3가지 수단으로 비교했어요. 내 차는 기름값 + 톨비 + 현지 주차만 넣었습니다.';
+    $('hAir').textContent = trip.km >= 300
+      ? '지금 설정은 항공 요금 ' + comma(S.trip.air) + '원으로 계산해요. 0원이면 비교에서 빠집니다.'
+      : '300km 미만 구간은 항공이 빠져요. 직접 넣으면 다시 포함됩니다.';
+  }
+
+  function render() {
+    var cmp = compareCar(buildCarInput());
+    renderHero(cmp);
+    renderBreakdown(cmp.own);
+    renderScenarios(cmp);
+    renderSave(cmp);
+    renderHints(cmp);
+    renderMBar(cmp);
+    renderTrip(calcTrip(buildTripInput()));
+  }
+
+  /* ---------- tabs ---------- */
+  function setTab(name) {
+    S.tab = name;
+    $('panelBuy').className = 'panel' + (name === 'buy' ? ' is-on' : '');
+    $('panelTrip').className = 'panel' + (name === 'trip' ? ' is-on' : '');
+    $('tabBuy').className = 'tab' + (name === 'buy' ? ' is-on' : '');
+    $('tabTrip').className = 'tab' + (name === 'trip' ? ' is-on' : '');
+    $('tabBuy').setAttribute('aria-selected', name === 'buy' ? 'true' : 'false');
+    $('tabTrip').setAttribute('aria-selected', name === 'trip' ? 'true' : 'false');
+    $('mBar').className = 'mbar' + (name === 'buy' ? ' is-on' : '');
+    pushUrl();
+  }
+
+  /* ---------- URL state ---------- */
+  var QMAP = {
+    p: ['price', 'n'], u: ['used', 'b'], cc: ['cc', 'n'], f: ['fuel', 's'],
+    d: ['down', 'n'], m: ['months', 'n'], r: ['rate', 'n'],
+    km: ['kmYear', 'n'], e: ['eff', 'n'], up: ['unit', 'n'],
+    ins: ['ins', 'n'], pk: ['park', 'n'], mt: ['maint', 'n'],
+    nt: ['none.transit', 'n'], tx: ['none.taxi', 'n'], rn: ['none.rental', 'n'],
+    tp: ['trip.preset', 's'], tkm: ['trip.km', 'n'], pp: ['trip.people', 'n'],
+    pr: ['trip.round', 'b'], te: ['trip.eff', 'n'], tu: ['trip.unit', 'n'],
+    tt: ['trip.toll', 'n'], tw: ['trip.park', 'n'],
+    fk: ['trip.ktx', 'n'], fb: ['trip.bus', 'n'], fa: ['trip.air', 'n']
+  };
+
+  var urlTimer = null;
+
+  function pushUrl() {
+    if (typeof history === 'undefined' || !history.replaceState || typeof location === 'undefined') { return; }
+    if (urlTimer && typeof clearTimeout === 'function') { clearTimeout(urlTimer); }
+    var run = function () {
+      try {
+        var parts = ['t=' + S.tab];
+        for (var key in QMAP) {
+          if (!QMAP.hasOwnProperty(key)) { continue; }
+          var path = QMAP[key][0], type = QMAP[key][1];
+          var v = path.split('.').reduce(function (acc, k) { return acc ? acc[k] : undefined; }, S);
+          if (v === undefined) { continue; }
+          if (type === 'b') { v = v ? 1 : 0; }
+          parts.push(key + '=' + encodeURIComponent(v));
+        }
+        history.replaceState(null, '', location.pathname + '?' + parts.join('&'));
+      } catch (e) { /* file:// 등에서 실패해도 계산은 계속 */ }
+    };
+    if (typeof setTimeout === 'function') { urlTimer = setTimeout(run, 350); } else { run(); }
+  }
+
+  function readUrl() {
+    if (typeof location === 'undefined' || !location.search) { return; }
+    var q = location.search.replace(/^\?/, '').split('&');
+    var map = {};
+    for (var i = 0; i < q.length; i++) {
+      if (!q[i]) { continue; }
+      var kv = q[i].split('=');
+      map[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || '');
+    }
+    if (map.t === 'trip' || map.t === 'buy') { S.tab = map.t; }
+    for (var key in QMAP) {
+      if (!QMAP.hasOwnProperty(key) || map[key] === undefined) { continue; }
+      var path = QMAP[key][0], type = QMAP[key][1], raw = map[key];
+      var val;
+      if (type === 'n') { val = parseFloat(raw); if (!isFinite(val)) { continue; } }
+      else if (type === 'b') { val = raw === '1' || raw === 'true'; }
+      else { val = raw; }
+      if (path === 'trip.preset' && !TRIP_PRESETS[val]) { continue; }
+      setPath(path, val);
+    }
+  }
+
+  /* ---------- share / toast ---------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    if (!t) { return; }
+    t.textContent = msg;
+    t.className = 'toast is-on';
+    if (typeof setTimeout === 'function') {
+      if (toastTimer) { clearTimeout(toastTimer); }
+      toastTimer = setTimeout(function () { t.className = 'toast'; }, 2200);
+    }
+  }
+
+  function fallbackCopy(url) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand && document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast(ok ? '링크를 복사했어요' : '주소창의 링크를 복사해 주세요');
+    } catch (e) {
+      toast('주소창의 링크를 복사해 주세요');
+    }
+  }
+
+  function share() {
+    var url = (typeof location !== 'undefined') ? location.href : '';
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { toast('링크를 복사했어요'); }, function () { fallbackCopy(url); });
+    } else {
+      fallbackCopy(url);
+    }
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    readUrl();
+    setTab(S.tab);
+    writeInputs();
+    bindInputs();
+    $('tabBuy').addEventListener('click', function () { setTab('buy'); });
+    $('tabTrip').addEventListener('click', function () { setTab('trip'); });
+    $('btnShare').addEventListener('click', share);
+    $('mBarBtn').addEventListener('click', function () {
+      var el = $('heroBuy');
+      if (el && el.scrollIntoView) { el.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+    });
+    render();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>
