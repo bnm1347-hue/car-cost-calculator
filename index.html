@@ -3257,9 +3257,10 @@ function calcTrip(input) {
 
   function hasNaverKey() { return !!String(NAVER_MAP_KEY || '').replace(/\s+/g, ''); }
 
-  /* 지금 화면에 보이는 지도 — 네이버는 키가 있고 실패한 적이 없을 때만 */
+  /* 지금 화면에 보이는 지도 — 네이버는 키가 있고, 실패한 적이 없고, 실제로 준비된 때만.
+     여는 중에는 카카오맵을 그대로 두어 구간을 고쳐도 화면이 비지 않는다. */
   function provider() {
-    return (MP.provider === 'naver' && hasNaverKey() && !MP.naverFail) ? 'naver' : 'kakao';
+    return (MP.provider === 'naver' && hasNaverKey() && !MP.naverFail && NK.ready && !!NK.map) ? 'naver' : 'kakao';
   }
 
   function activeMapReady() {
