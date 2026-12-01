@@ -861,6 +861,11 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .tbadge.money{background:#FDF1E4;color:#B45309}
 .tbadge.time{background:#F3F5F7;color:#4B5563}
 
+/* 뭐 타고 갈까 정렬 — 384px 한 줄에 세 개 */
+.seg.sortrun{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px;width:100%}
+.seg.sortrun button{padding:7px 2px;font-size:12px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.config-placeholder{}
+
 /* 수단 카드 = 리스트 카드 */
 .choose-cond{
   position:sticky;top:calc(56px + env(safe-area-inset-top));z-index:8;
@@ -1385,6 +1390,14 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
             <button class="sortopt" type="button" role="option" data-people="8" aria-selected="false">8명</button>
             <button class="sortopt" type="button" role="option" data-people="9" aria-selected="false">9명</button>
           </div>
+        </div>
+        </div>
+        <div class="cc-row">
+        <span class="cc-k">정렬</span>
+        <div class="seg small sortrun" id="segChooseSort" role="radiogroup" aria-label="정렬 기준">
+          <button type="button" role="radio" data-chsort="cheap" aria-checked="true">최저가 순</button>
+          <button type="button" role="radio" data-chsort="fast" aria-checked="false">빠른 순</button>
+          <button type="button" role="radio" data-chsort="per" aria-checked="false">1인당 순</button>
         </div>
         </div>
       </div>
@@ -2434,7 +2447,9 @@ function calcTrip(input) {
     korail: { ios: 'https://apps.apple.com/kr/app/id1000558562', aos: 'https://play.google.com/store/apps/details?id=com.korail.talk' },
     tmoney: { ios: 'https://apps.apple.com/kr/app/id957276809', aos: 'https://play.google.com/store/apps/details?id=com.kscc.scxb.mbl' },
     parking: { ios: 'https://apps.apple.com/kr/app/id780174422', aos: 'https://play.google.com/store/apps/details?id=com.parkingshare.mobile' },
-    kakaotaxi: { ios: 'https://apps.apple.com/kr/app/id981110422', aos: 'https://play.google.com/store/apps/details?id=com.kakao.taxi' }
+    kakaotaxi: { ios: 'https://apps.apple.com/kr/app/id981110422', aos: 'https://play.google.com/store/apps/details?id=com.kakao.taxi' },
+    srt: { ios: 'https://apps.apple.com/kr/app/id1350286957', aos: 'https://play.google.com/store/apps/details?id=kr.co.srail.newapp' },
+    socar: { ios: 'https://apps.apple.com/kr/app/id515173864', aos: 'https://play.google.com/store/apps/details?id=socar.Socar' }
   };
   function uaText() {
     return (typeof navigator !== 'undefined' && navigator.userAgent) ? String(navigator.userAgent) : '';
@@ -2884,7 +2899,7 @@ function calcTrip(input) {
   }
 
   /* ---------- 화면 설정 저장·복원 (앱을 다시 열어도 그대로) ---------- */
-  var STATE_KEY = 'trip.state.v3';
+  var STATE_KEY = 'trip.state.v4';
 
   function saveState() {
     if (!storageOk()) { return; }
@@ -2895,7 +2910,6 @@ function calcTrip(input) {
         evEff: t.evEff, evUnit: t.evUnit, evSpeed: t.evSpeed, evToll: t.evToll, evTollAuto: t.evTollAuto !== false,
         people: t.people, pax: t.pax, paxAuto: t.paxAuto,
         gKtx: t.gKtx, gSrt: t.gSrt, gBus: t.gBus, gAir: t.gAir,
-        ktx: t.ktx, srt: t.srt, bus: t.bus, air: t.air,
         taxiRegion: t.taxiRegion, taxiNight: !!t.taxiNight, taxiFix: t.taxiFix,
         cbusRegion: t.cbusRegion, cbusFix: t.cbusFix, subRegion: t.subRegion, subFix: t.subFix,
         basisOpen: !!($('basisCard') && (' ' + $('basisCard').className + ' ').indexOf(' is-open ') >= 0)
@@ -2930,10 +2944,6 @@ function calcTrip(input) {
     t.tollAuto = (o.tollAuto === false) ? false : true;
     t.evToll = numOr(o.evToll, 0, 200000, t.evToll);
     t.evTollAuto = (o.evTollAuto === false) ? false : true;
-    t.ktx = numOr(o.ktx, 0, 500000, t.ktx);
-    t.srt = numOr(o.srt, 0, 500000, t.srt);
-    t.bus = numOr(o.bus, 0, 500000, t.bus);
-    t.air = numOr(o.air, 0, 900000, t.air);
     var modes = { ktx: 'ktx', srt: 'srt', bus: 'bus', air: 'air' };
     for (var m in modes) {
       if (!modes.hasOwnProperty(m)) { continue; }
@@ -3355,7 +3365,7 @@ function calcTrip(input) {
       { key: 'kakaotaxi', sym: 'taxi', bg: '#F3D14C', fg: '#3E2A0B', tab: 'route',
         t: '카카오 T 택시',
         d: t ? '도착지 "' + t.name + '" · 앱에서 출발지·도착지를 확인하고 호출' : '택시 호출 앱으로 이동',
-        web: 'https://www.kakaomobility.com/', deep: '' },
+        web: '', deep: '' },
       { key: 'kakao', sym: 'kakao', bg: '#F3D14C', fg: '#3E2A0B', tab: 'route',
         t: '카카오맵 길찾기',
         d: kUrl ? route + (near ? ' · 좌표로 길찾기 (대중교통은 앱에서)' : ' · 좌표로 바로 길찾기') : '출발·도착을 정하면 좌표까지 채워서 열려요',
@@ -3367,7 +3377,7 @@ function calcTrip(input) {
       { key: 'tmap', sym: 'tmap', bg: '#3F6CB4', fg: '#FFFFFF', tab: 'route',
         t: '티맵',
         d: t ? '도착지 "' + t.name + '" · 앱에서 경로 확인' : '앱을 열어 경로를 확인하세요',
-        web: 'https://www.tmap.co.kr/', deep: tApp },
+        web: '', deep: tApp },
       { key: 'korail', sym: 'korail', bg: '#2C4A7C', fg: '#FFFFFF', tab: 'ticket', far: true,
         t: '코레일 (KTX 예매)',
         d: (stFrom && stTo)
@@ -3385,7 +3395,7 @@ function calcTrip(input) {
         d: (tmFrom && tmTo)
           ? tmFrom + ' → ' + tmTo + ' 근처로 골라 주세요 · 날짜는 예매 화면에서'
           : '출발·도착 터미널은 예매 화면에서 골라 주세요',
-        web: 'https://www.tmoney.co.kr/', deep: '' },
+        web: '', deep: '' },
       { key: 'parking', sym: 'parking', bg: '#2C6E8E', fg: '#FFFFFF', tab: 'park',
         t: '모두의주차장',
         d: t ? '"' + t.name + '" 도착지 기준 · 주변 주차장' : '도착지 주변 주차장 검색',
@@ -3409,30 +3419,39 @@ function calcTrip(input) {
     var html = '';
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
-      var hasApp = !!r.deep;
-      var deep = (isMobileApp() && hasApp) ? r.deep : '';
-      var store = deep ? storeUrl(r.key) : '';
-      var primary = deep || r.web;
+      /* 앱이 있는 항목만 앱 버튼 — 스킴이 확인되면 앱을 바로, 아니면 스토어 앱 페이지로 */
+      var store = storeUrl(r.key) || (STORE[r.key] ? STORE[r.key].ios : '');
+      var deep = (isMobileApp() && r.deep) ? r.deep : '';
+      var appHref = deep || store;
+      var primary = appHref || r.web;
       var linkAttr = deep
         ? ' data-deep="' + escHtml(deep) + '" data-web="' + escHtml(r.web) + '" data-store="' + escHtml(store) + '"'
         : ' target="_blank" rel="noopener"';
-      /* 앱 딥링크가 확인되지 않은 항목은 사이트로만 열린다 */
-      var appNote = hasApp ? '' : '<span class="book-d book-d2">앱 링크가 확인되지 않아 사이트로 열려요</span>';
-      /* 오른쪽 — 앱(딥링크) / 웹(공식 사이트) 두 버튼 */
+      var appNote = '';
+      if (!appHref) {
+        appNote = '<span class="book-d book-d2">앱이 확인되지 않아 사이트로 열려요</span>';
+      } else if (!deep) {
+        appNote = '<span class="book-d book-d2">스토어에서 앱을 열어요</span>';
+      }
       var acts = '';
       if (deep) {
         acts += '<button class="bookbtn is-app" type="button" data-deep="' + escHtml(deep) +
           '" data-web="' + escHtml(r.web) + '" data-store="' + escHtml(store) +
           '" aria-label="' + escHtml(r.t) + ' 앱으로 열기">' + ico('app') + '<span>앱</span></button>';
+      } else if (store) {
+        acts += '<a class="bookbtn is-app" href="' + escHtml(store) +
+          '" target="_blank" rel="noopener" aria-label="' + escHtml(r.t) + ' 앱 열기">' + ico('app') + '<span>앱</span></a>';
       }
-      acts += '<a class="bookbtn is-web" href="' + escHtml(r.web) +
-        '" target="_blank" rel="noopener" aria-label="' + escHtml(r.t) + ' 사이트로 열기">' + ico('globe') + '<span>웹</span></a>';
+      if (r.web) {
+        acts += '<a class="bookbtn is-web" href="' + escHtml(r.web) +
+          '" target="_blank" rel="noopener" aria-label="' + escHtml(r.t) + ' 사이트로 열기">' + ico('globe') + '<span>웹</span></a>';
+      }
       html += '<div class="bookcard">' +
         '<a class="bookmain" href="' + escHtml(primary) + '"' + linkAttr + '>' +
           '<span class="tile book-ic" style="--tile-bg:' + r.bg + ';--tile-fg:' + r.fg + '" aria-hidden="true">' + ico(r.sym) + '</span>' +
           '<span class="book-tx"><span class="book-t">' + escHtml(r.t) + '</span>' +
           '<span class="book-d">' + escHtml(r.d) + '</span>' + appNote + '</span>' +
-          (deep ? '' : '<span class="book-chev" aria-hidden="true">' + ico('web') + '</span>') +
+          (appHref ? '' : '<span class="book-chev" aria-hidden="true">' + ico('web') + '</span>') +
         '</a>' +
         '<span class="bookacts">' + acts + '</span>' +
         '</div>';
@@ -3535,6 +3554,12 @@ function calcTrip(input) {
   function syncSortLabel() {
     var c = $('chipSort');
     if (c) { c.textContent = SORT_NAMES[SORT.by] || SORT_NAMES.cheap; }
+    var chs = document.querySelectorAll('#segChooseSort [data-chsort]');
+    for (var k = 0; k < chs.length; k++) {
+      var on2 = chs[k].getAttribute('data-chsort') === SORT.by;
+      chs[k].className = on2 ? 'is-on' : '';
+      chs[k].setAttribute('aria-checked', on2 ? 'true' : 'false');
+    }
     var opts = document.querySelectorAll('#sortList [data-sort]');
     for (var i = 0; i < opts.length; i++) {
       var on = opts[i].getAttribute('data-sort') === SORT.by;
@@ -3558,6 +3583,17 @@ function calcTrip(input) {
         while (t && t !== list && !(t.getAttribute && t.getAttribute('data-sort'))) { t = t.parentNode; }
         if (!t || t === list) { return; }
         setSort(t.getAttribute('data-sort'));
+      });
+    }
+    /* 뭐 타고 갈까 탭의 정렬 선택 — 위 드롭다운과 같은 값을 쓴다 */
+    var chsort = $('segChooseSort');
+    if (chsort) {
+      chsort.addEventListener('click', function (ev) {
+        var t = ev.target;
+        while (t && t !== chsort && !(t.getAttribute && t.getAttribute('data-chsort'))) { t = t.parentNode; }
+        if (!t || t === chsort) { return; }
+        if (ev.preventDefault) { ev.preventDefault(); }
+        setSort(t.getAttribute('data-chsort'));
       });
     }
     /* 바깥을 누르거나 Esc를 누르면 닫기만 한다 (정렬 값은 그대로) */
@@ -4041,6 +4077,21 @@ function calcTrip(input) {
     setTxt('sumSrtBasis', s.basis);
   }
 
+  /* 카드 순서 — 최저가(총액) · 빠른(시간) · 1인당(1인 금액), 동률이면 총액 → 시간 */
+  function sortModeKeys(map) {
+    var keys = ['car', 'ev', 'ktx', 'srt', 'bus', 'air', 'taxi', 'cbus', 'sub'];
+    var arr = [];
+    for (var i = 0; i < keys.length; i++) { if (map[keys[i]]) { arr.push(map[keys[i]]); } }
+    if (SORT.by === 'fast') {
+      arr.sort(function (a, b) { return (a.time - b.time) || (a.cost - b.cost); });
+    } else if (SORT.by === 'per') {
+      arr.sort(function (a, b) { return (a.perPerson - b.perPerson) || (a.cost - b.cost) || (a.time - b.time); });
+    } else {
+      arr.sort(function (a, b) { return (a.cost - b.cost) || (a.time - b.time); });
+    }
+    return arr;
+  }
+
   /* ---------- 뭐 타고 갈까? 4개 선택 + 상세 패널 ---------- */
   function setTxt(id, v) { var e = $(id); if (e) { e.textContent = v; } }
   function setHtml(id, v) { var e = $(id); if (e) { e.innerHTML = v; } }
@@ -4059,6 +4110,13 @@ function calcTrip(input) {
 
     /* 고른 수단이 이번 구간에 없으면 최저 비용으로 되돌린다 */
     if (!MODE.sel || !map[MODE.sel]) { MODE.sel = trip.cheapestKey; }
+
+    /* 카드 순서도 「한눈에 비교」와 같은 정렬을 따른다 */
+    var ordered = sortModeKeys(map);
+    for (i = 0; i < ordered.length; i++) {
+      var oc = $('mc_' + ordered[i].key);
+      if (oc) { oc.style.order = String(i); }
+    }
 
     for (i = 0; i < keys.length; i++) {
       k = keys[i];
