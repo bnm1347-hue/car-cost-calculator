@@ -101,12 +101,12 @@ main{display:block;padding-top:12px}
   box-shadow:0 20px 40px -24px rgba(80,50,10,.45), 0 2px 10px rgba(80,50,10,.05);
 }
 .tab{
-  flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;
-  border:0;background:transparent;border-radius:999px;padding:8px 4px 6px;
+  flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  border:0;background:transparent;border-radius:999px;padding:9px 6px 8px;
   color:#9A9186;font-size:11.5px;font-weight:600;letter-spacing:-.01em;
   cursor:pointer;transition:.15s;
 }
-.tab svg{width:21px;height:21px}
+.tab svg{width:22px;height:22px}
 .tab.is-on{background:#F3EADA;color:#241A10;font-weight:800}
 .tab.is-on svg{color:#C2410C}
 .tab:active{transform:scale(.98)}
@@ -662,6 +662,115 @@ details .dbody{padding-top:10px}
   .trip-presets{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+
+/* ---------- 레퍼런스식 앱 화면 (히어로 배너·검색·필터·리스트 카드) ---------- */
+*{-webkit-tap-highlight-color:transparent}
+button,a,[role="tab"],.chip,.tab{cursor:pointer;touch-action:manipulation}
+button,.chip,.tab,.mcard,.trow,.svbtn,.addroute,.mbtn,.roundgo,.gocheap,.bigsearch,.searchpill,.goldbanner,.linkbtn{
+  transition:transform .13s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease;
+}
+button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,.addroute:active,
+.mbtn:active,.roundgo:active,.gocheap:active,.bigsearch:active,.searchpill:active,.goldbanner:active,.linkbtn:active{
+  transform:scale(.97);
+}
+.tab:active{transform:scale(.96)}
+.tabpane.is-in{animation:fadeUp .22s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tabpane.is-in{animation:none}}
+
+.hero-band{
+  position:relative;margin:-12px -16px 14px;height:186px;overflow:hidden;
+  background:
+    radial-gradient(120% 120% at 82% 10%, rgba(255,77,141,.55), rgba(139,92,246,.18) 46%, rgba(255,255,255,0) 72%),
+    linear-gradient(135deg,#FFDF6B 0%,#FFC93C 26%,#FF9A2E 58%,#FF6F3B 100%);
+}
+@media (min-width:760px){.hero-band{margin:0 0 16px;border-radius:24px;height:200px}}
+.hero-band::after{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 18% 22%, rgba(255,255,255,.5) 0 2px, transparent 3px),
+    radial-gradient(circle at 62% 40%, rgba(255,255,255,.42) 0 1.6px, transparent 2.6px),
+    radial-gradient(circle at 78% 72%, rgba(255,255,255,.35) 0 2px, transparent 3px),
+    radial-gradient(circle at 34% 78%, rgba(255,255,255,.3) 0 1.4px, transparent 2.4px);
+  opacity:.9;pointer-events:none;
+}
+.hero-band-grad{
+  position:absolute;left:0;right:0;bottom:0;height:100%;
+  background:linear-gradient(180deg, rgba(60,26,0,.05) 0%, rgba(50,22,0,.18) 52%, rgba(40,18,0,.62) 100%);
+}
+.hero-band-in{position:absolute;left:0;right:0;bottom:20px;text-align:center;padding:0 18px;color:#fff}
+.hero-band-in h2{font-size:26px;font-weight:800;letter-spacing:-.03em;color:#fff;text-shadow:0 2px 12px rgba(60,25,0,.35)}
+.hero-band-in p{margin-top:5px;font-size:13px;font-weight:600;color:rgba(255,255,255,.9);text-shadow:0 1px 8px rgba(60,25,0,.3)}
+
+.searchpill{
+  width:100%;display:flex;align-items:center;gap:10px;border:0;border-radius:14px;
+  background:#F5F2EC;padding:15px 16px;font-size:15px;font-weight:600;color:#8B8378;
+  text-align:left;margin-bottom:12px;
+}
+.searchpill-ic{display:flex;color:#6E655A;flex:0 0 auto}
+.searchpill-tx{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.searchpill.has-route .searchpill-tx{color:#241A10;font-weight:800}
+.filterrow{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.filterrow .chips{margin-top:0;flex:1 1 auto;min-width:0}
+.filterrow .chip{background:#fff;border:1px solid #EDE6DA;color:#5B5148;font-weight:600}
+.filterrow .chip.is-on{background:#FF8A00;border-color:#FF8A00;color:#fff;font-weight:800}
+.chip.sort{flex:0 0 auto;background:#fff;border:1px solid #EDE6DA;color:#6E655A}
+
+.goldbanner{
+  width:100%;display:flex;align-items:center;gap:12px;border:0;border-radius:16px;
+  background:linear-gradient(120deg,#FFC93C 0%,#FF9A2E 55%,#FF6F3B 100%);
+  color:#3A1F02;text-align:left;padding:14px 16px;margin-bottom:14px;
+  box-shadow:0 14px 28px -20px rgba(255,120,0,.9);
+}
+.goldbanner-tx{flex:1 1 auto;min-width:0;display:block}
+.goldbanner-tx b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.02em}
+.goldbanner-tx em{display:block;font-style:normal;font-size:11.5px;font-weight:600;color:rgba(58,31,2,.72);margin-top:3px}
+.goldbanner-ic{flex:0 0 auto;display:flex;color:#3A1F02;opacity:.85}
+
+.cmpsec{display:block}
+.cmpsec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 10px}
+.cmpsec-h h2{font-size:20px;font-weight:800;letter-spacing:-.025em;color:#241A10}
+
+/* 비교 리스트 카드 */
+.trip-bars{display:grid;gap:10px}
+.trow{
+  border:1px solid #F1EAE0;border-radius:16px;padding:14px;background:#fff;
+  box-shadow:0 10px 26px -24px rgba(90,55,15,.6);
+}
+.trow.is-best{border-color:#FFC98A;background:linear-gradient(180deg,#FFFBF1,#fff)}
+.trow.is-fast{border-color:#FFD9B8}
+.tr-top{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tr-tag{
+  font-size:11.5px;font-weight:700;color:#6E655A;background:#F5F1E9;
+  border-radius:999px;padding:4px 9px;white-space:nowrap;
+}
+.tr-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.tr-name{display:flex;align-items:center;gap:6px;font-size:15.5px;font-weight:800;letter-spacing:-.02em;color:#241A10}
+.tr-name i{font-style:normal;font-size:15px}
+.tr-cost{font-size:23px;font-weight:800;color:#C2410C;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tr-foot{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#8B8378;font-weight:600;margin-top:2px}
+.tr-foot b{color:#5B5148;font-weight:800}
+.tr-bar{height:5px;border-radius:99px;background:#F6F0E6;overflow:hidden;margin:10px 0 9px}
+.tr-badges{display:flex;gap:6px;flex-wrap:wrap}
+.tbadge{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.tbadge.money{background:#FFE9C9;color:#8A4B00}
+.tbadge.time{background:#FFE1EA;color:#C2185B}
+
+/* 수단 카드 = 리스트 카드 */
+.mode-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+@media (min-width:860px){.mode-grid{grid-template-columns:1fr 1fr}}
+.mcard{
+  display:block;text-align:left;border:1px solid #F1EAE0;background:#fff;
+  border-radius:16px;padding:14px;box-shadow:0 10px 26px -26px rgba(90,55,15,.6);
+}
+.mcard.is-on{border-color:#FF9A2E;box-shadow:0 16px 30px -22px rgba(255,120,0,.65);background:linear-gradient(180deg,#FFFBF2,#fff)}
+.mc-top{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.mc-tag{font-size:11.5px;font-weight:700;color:#6E655A;background:#F5F1E9;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.mc-title{display:block;font-size:16px;font-weight:800;letter-spacing:-.02em;color:#241A10}
+.mc-desc{display:block;font-size:12.5px;font-weight:600;color:#8B8378;margin-top:3px}
+.mc-price{display:block;font-size:23px;font-weight:800;color:#C2410C;letter-spacing:-.03em;margin-top:8px;font-variant-numeric:tabular-nums}
+.mc-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mc-badges .tbadge{display:inline-block}
 </style>
 </head>
 <body>
@@ -909,6 +1018,39 @@ details .dbody{padding-top:10px}
     </div>
 
     <div class="tabpane" id="paneCompare" role="tabpanel" aria-labelledby="tabCompare" hidden>
+    <section class="hero-band">
+      <div class="hero-band-grad"></div>
+      <div class="hero-band-in">
+        <h2>어디로 떠날까</h2>
+        <p>가장 저렴한 방법, 한눈에</p>
+      </div>
+    </section>
+
+    <button class="searchpill" id="searchPill" type="button">
+      <span class="searchpill-ic" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.4" stroke="currentColor" stroke-width="1.9"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      </span>
+      <span class="searchpill-tx" id="searchPillTxt">어디서 어디로 갈까요?</span>
+    </button>
+
+    <div class="filterrow">
+      <div class="chips" role="group" aria-label="비교 조건">
+        <button class="chip is-on" id="chipRound2" type="button" aria-pressed="true">왕복</button>
+        <button class="chip" id="chipPeople2" type="button">인원 2명</button>
+      </div>
+      <button class="chip sort" id="chipSort" type="button" aria-label="정렬 기준">최저가순 ⌄</button>
+    </div>
+
+    <button class="goldbanner" id="bannerRound" type="button">
+      <span class="goldbanner-tx">
+        <b>왕복으로 계산하면 더 정확해요</b>
+        <em>편도로 보고 있다면 눌러서 왕복으로 바꿔 보세요</em>
+      </span>
+      <span class="goldbanner-ic" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M7 7h10l-3-3M17 17H7l3 3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+    </button>
+
     <div class="hero" id="heroTrip">
       <div class="hero-top">
         <span class="hero-k">가장 저렴한 방법</span>
@@ -925,8 +1067,11 @@ details .dbody{padding-top:10px}
       <p class="hero-be" id="breakEven" aria-live="polite"></p>
     </div>
 
-    <section class="card">
-      <div class="card-h"><h2>한눈에 비교</h2><a class="maplink" id="kakaoRoute" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 ↗</a></div>
+    <section class="cmpsec">
+      <div class="cmpsec-h">
+        <h2>한눈에 비교</h2>
+        <a class="maplink" id="kakaoRoute" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 ↗</a>
+      </div>
       <div class="trip-sum" id="tripSummary">
         <span class="k">요약</span>
         <span id="tripSumText">2명 왕복 · 800km</span>
@@ -941,19 +1086,39 @@ details .dbody{padding-top:10px}
       <div class="card-h"><h2>뭐 타고 갈까?</h2><span class="step">눌러서 자세히</span></div>
       <div class="mode-grid" id="modeGrid" role="tablist" aria-label="이동 수단 선택">
         <button class="mcard is-on" type="button" id="mc_car" data-mode="car" role="tab" aria-selected="true" aria-controls="panel_car">
-          <i>🚗</i><b>내 차</b><span id="mcost_car">-</span>
+          <span class="mc-top"><span class="mc-tag">🚗 내 차</span><span class="mc-tag" id="mstate_car">휘발유</span></span>
+          <span class="mc-title">내 차</span>
+          <span class="mc-desc" id="mdesc_car">기름값 + 통행료</span>
+          <span class="mc-price" id="mcost_car">-</span>
+          <span class="mc-badges" id="mbadge_car"></span>
         </button>
         <button class="mcard" type="button" id="mc_ev" data-mode="ev" role="tab" aria-selected="false" aria-controls="panel_ev">
-          <i>⚡</i><b>전기차</b><span id="mcost_ev">-</span>
+          <span class="mc-top"><span class="mc-tag">⚡ 전기차</span><span class="mc-tag" id="mstate_ev">급속</span></span>
+          <span class="mc-title">전기차</span>
+          <span class="mc-desc" id="mdesc_ev">충전 요금 + 통행료</span>
+          <span class="mc-price" id="mcost_ev">-</span>
+          <span class="mc-badges" id="mbadge_ev"></span>
         </button>
         <button class="mcard" type="button" id="mc_ktx" data-mode="ktx" role="tab" aria-selected="false" aria-controls="panel_ktx">
-          <i>🚄</i><b>KTX</b><span id="mcost_ktx">-</span>
+          <span class="mc-top"><span class="mc-tag">🚄 KTX</span><span class="mc-tag" id="mstate_ktx">일반실</span></span>
+          <span class="mc-title">KTX</span>
+          <span class="mc-desc" id="mdesc_ktx">승객 구성 × 왕복</span>
+          <span class="mc-price" id="mcost_ktx">-</span>
+          <span class="mc-badges" id="mbadge_ktx"></span>
         </button>
         <button class="mcard" type="button" id="mc_bus" data-mode="bus" role="tab" aria-selected="false" aria-controls="panel_bus">
-          <i>🚌</i><b>고속버스</b><span id="mcost_bus">-</span>
+          <span class="mc-top"><span class="mc-tag">🚌 고속버스</span><span class="mc-tag" id="mstate_bus">일반</span></span>
+          <span class="mc-title">고속버스</span>
+          <span class="mc-desc" id="mdesc_bus">승객 구성 × 왕복</span>
+          <span class="mc-price" id="mcost_bus">-</span>
+          <span class="mc-badges" id="mbadge_bus"></span>
         </button>
         <button class="mcard" type="button" id="mc_air" data-mode="air" role="tab" aria-selected="false" aria-controls="panel_air">
-          <i>✈️</i><b>비행기</b><span id="mcost_air">-</span>
+          <span class="mc-top"><span class="mc-tag">✈️ 비행기</span><span class="mc-tag" id="mstate_air">이코노미</span></span>
+          <span class="mc-title">국내선 항공</span>
+          <span class="mc-desc" id="mdesc_air">승객 구성 × 왕복</span>
+          <span class="mc-price" id="mcost_air">-</span>
+          <span class="mc-badges" id="mbadge_air"></span>
         </button>
       </div>
 
@@ -1779,6 +1944,10 @@ function calcTrip(input) {
       try { K.map.relayout(); } catch (e) {}
       drawGeo();
     }
+    var pane = $(t);
+    if (pane) {
+      pane.className = 'tabpane' + (t === 'paneRoute' ? ' tabpane-map' : '') + ' is-in';
+    }
     if (typeof window !== 'undefined' && window.scrollTo) {
       try { window.scrollTo(0, 0); } catch (e) {}
     }
@@ -1800,6 +1969,62 @@ function calcTrip(input) {
       (function (btn) {
         btn.addEventListener('click', function () { showTab(btn.getAttribute('data-tab')); });
       })(tabs[i]);
+    }
+  }
+
+  /* ---------- 비교 화면 정렬 ---------- */
+  var SORT = { by: 'cheap' };
+
+  function fuelName() { return S.trip.fuel === 'diesel' ? '경유' : '휘발유'; }
+
+  function evSpeedName() {
+    var m = { slow: '완속', mid: '중속', fast: '급속', ultra: '초급속' };
+    return m[S.trip.evSpeed] || '급속';
+  }
+
+  function syncSortLabel() {
+    var c = $('chipSort');
+    if (c) { c.textContent = (SORT.by === 'fast' ? '빠른순' : '최저가순') + ' ⌄'; }
+  }
+
+  function bindCompareUI() {
+    var sp = $('searchPill');
+    if (sp) {
+      sp.addEventListener('click', function () {
+        showTab('paneRoute');
+        setRouteOpen(true);
+        var i = $('geoFrom');
+        if (i && i.focus) { try { i.focus(); } catch (e) {} }
+      });
+    }
+    var r = $('chipRound2');
+    if (r) {
+      r.addEventListener('click', function () {
+        S.trip.round = !S.trip.round; writeInputs(); render(); pushUrl();
+      });
+    }
+    var p = $('chipPeople2');
+    if (p) {
+      p.addEventListener('click', function () {
+        var n = S.trip.people >= 4 ? 1 : S.trip.people + 1;
+        S.trip.people = n; syncPaxAdults(n); writeInputs(); render(); pushUrl();
+      });
+    }
+    var st = $('chipSort');
+    if (st) {
+      st.addEventListener('click', function () {
+        SORT.by = (SORT.by === 'cheap') ? 'fast' : 'cheap';
+        syncSortLabel();
+        render();
+      });
+    }
+    var b = $('bannerRound');
+    if (b) {
+      b.addEventListener('click', function () {
+        if (S.trip.round) { toast('이미 왕복으로 계산하고 있어요'); return; }
+        S.trip.round = true; writeInputs(); render(); pushUrl();
+        toast('왕복으로 바꿨어요');
+      });
     }
   }
 
@@ -1845,6 +2070,16 @@ function calcTrip(input) {
     }
     var amt = $('goCheapAmt');
     if (amt && !amt.textContent) { amt.textContent = '-'; }
+
+    /* 탭2 (비교) */
+    var sp = $('searchPill'), spTxt = $('searchPillTxt');
+    if (spTxt) { spTxt.textContent = sum || '어디서 어디로 갈까요?'; }
+    if (sp) { sp.className = 'searchpill' + (sum ? ' has-route' : ''); }
+    var cr2 = $('chipRound2');
+    if (cr2) { cr2.textContent = S.trip.round ? '왕복' : '편도'; }
+    var cp2 = $('chipPeople2');
+    if (cp2) { cp2.textContent = '인원 ' + S.trip.people + '명'; }
+    syncSortLabel();
   }
 
   function setRouteOpen(v) {
@@ -2001,19 +2236,31 @@ function calcTrip(input) {
 
   function renderTrip(trip) {
     var sum = $('tripSumText');
-    var order = trip.options.slice().sort(function (a, b) { return a.cost - b.cost; });
+    var arr = trip.options.slice();
+    if (SORT.by === 'fast') {
+      arr.sort(function (a, b) { return (a.time - b.time) || (a.cost - b.cost); });
+    } else {
+      arr.sort(function (a, b) { return (a.cost - b.cost) || (a.time - b.time); });
+    }
     var html = '';
-    for (var i = 0; i < order.length; i++) {
-      var o = order[i];
+    for (var i = 0; i < arr.length; i++) {
+      var o = arr[i];
       var badges = '';
-      if (o.isCheapest) { badges += '<span class="tbadge money">최저 비용</span>'; }
+      if (o.isCheapest) { badges += '<span class="tbadge money">최저가</span>'; }
       if (o.isFastest) { badges += '<span class="tbadge time">최단 시간</span>'; }
-      var foot = '<span><b>' + timeText(o.time) + '</b></span><span>1인 환산 ' + manText1(o.perPerson) + '</span>';
+      if (o.key === 'ktx' || o.key === 'bus' || o.key === 'air') { badges += '<span class="tbadge">' + gradeName(o.key) + '</span>'; }
+      if (o.key === 'car') { badges += '<span class="tbadge">' + fuelName() + '</span>'; }
+      if (o.key === 'ev') { badges += '<span class="tbadge">' + evSpeedName() + '</span>'; }
+      var tags = '<span class="tr-tag">' + o.icon + ' ' + o.name + '</span>' +
+        '<span class="tr-tag">' + (trip.round ? '왕복' : '편도') + '</span>' +
+        (o.paxN && o.paxMix ? '<span class="tr-tag">' + o.paxN + '명</span>' : '');
       html += '<div class="trow mode-' + o.key + (o.isCheapest ? ' is-best' : '') + (o.isFastest && !o.isCheapest ? ' is-fast' : '') + '">' +
-        '<div class="tr-head"><span class="tr-name"><i>' + o.icon + '</i>' + o.name + ' <span class="tr-badges">' + badges + '</span></span>' +
+        '<div class="tr-top">' + tags + '</div>' +
+        '<div class="tr-head"><span class="tr-name"><i>' + o.icon + '</i>' + o.name + '</span>' +
         '<span class="tr-cost">' + manText1(o.cost) + '</span></div>' +
+        '<div class="tr-foot"><span><b>' + timeText(o.time) + '</b></span><span>1인 환산 ' + manText1(o.perPerson) + '</span></div>' +
         '<div class="tr-bar"><i class="bar-fill" style="width:' + Math.max(4, Math.round(o.barPct)) + '%"></i></div>' +
-        '<div class="tr-foot">' + foot + '</div>' +
+        '<div class="tr-badges">' + badges + '</div>' +
         '</div>';
     }
     $('tripBars').innerHTML = html;
@@ -2066,7 +2313,17 @@ function calcTrip(input) {
         var on = (k === MODE.sel);
         card.className = 'mcard' + (on ? ' is-on' : '');
         card.setAttribute('aria-selected', on ? 'true' : 'false');
-        if (o) { setTxt('mcost_' + k, manText1(o.cost)); }
+        if (o) {
+          setTxt('mcost_' + k, manText1(o.cost));
+          setTxt('mdesc_' + k, timeText(o.time) + ' · 1인 ' + manText1(o.perPerson));
+          var tags = '';
+          if (o.isCheapest) { tags += '<span class="tbadge money">최저가</span>'; }
+          if (o.isFastest) { tags += '<span class="tbadge time">최단 시간</span>'; }
+          if (k === 'ktx' || k === 'bus' || k === 'air') { setTxt('mstate_' + k, gradeName(k)); }
+          if (k === 'car') { setTxt('mstate_' + k, fuelName()); }
+          if (k === 'ev') { setTxt('mstate_' + k, evSpeedName()); }
+          setTxt('mbadge_' + k, tags);
+        }
       }
       if (panel) { panel.hidden = (k !== MODE.sel) || !o; }
     }
@@ -3334,6 +3591,7 @@ function calcTrip(input) {
     bindMapCtl();
     bindToll();
     bindBasis();
+    bindCompareUI();
     syncPresetGeo();
     restoreSavedGeo();
     renderSaved();
