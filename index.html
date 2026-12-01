@@ -148,7 +148,8 @@ main{display:block;padding-top:12px}
 .bigsearch-ic{color:#C2410C;flex:0 0 auto;display:flex}
 .bigsearch-tx{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
 .bigsearch.is-ph .bigsearch-tx{color:#9CA3AF;font-weight:600}
-.bigsearch-chev{flex:0 0 auto;color:#9CA3AF;font-size:14px;font-weight:800;line-height:1}
+.bigsearch-chev{flex:0 0 auto;width:8px;height:8px;border-right:1.8px solid #9CA3AF;border-bottom:1.8px solid #9CA3AF;transform:rotate(45deg);margin:-4px 3px 0 2px;transition:transform .2s ease}
+.bigsearch-chev.is-up{transform:rotate(-135deg);margin-top:2px}
 .roundgo{
   flex:0 0 auto;width:48px;height:48px;border:0;border-radius:50%;
   background:linear-gradient(140deg,#FFD43B,#FF9A1F);color:#111827;
@@ -183,6 +184,7 @@ main{display:block;padding-top:12px}
   box-shadow:0 10px 22px -16px rgba(17,24,39,.75);
 }
 .mbtn:active{transform:scale(.96);background:#F3F5F7}
+.mbtn svg{width:17px;height:17px}
 .gocheap{
   position:absolute;left:50%;transform:translateX(-50%);bottom:16px;z-index:21;
   display:flex;align-items:center;gap:7px;border:0;
@@ -249,6 +251,9 @@ main{display:block;padding-top:12px}
 }
 .hchip span{display:block;font-size:10.5px;color:rgba(70,40,10,.66);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hchip b{display:block;font-size:15px;font-weight:800;letter-spacing:-.3px;color:#111827;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{display:inline-block;vertical-align:-2px;flex:0 0 auto}
+.hero-sub .ic{width:15px;height:15px;color:#C2410C;margin-right:4px;vertical-align:-3px}
+.hchip b .ic{width:14px;height:14px;color:#C2410C;margin-right:4px;vertical-align:-2px}
 .hero-be{
   position:relative;margin-top:11px;font-size:12px;font-weight:700;line-height:1.5;
   color:#4B5563;background:#F7F8FA;border:1px solid #EEF0F3;
@@ -382,11 +387,11 @@ main{display:block;padding-top:12px}
 .tr-bar i{display:block;height:100%;border-radius:99px;transition:width .35s ease}
 .tr-foot{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--ink3);font-weight:600}
 .tr-foot b{color:var(--ink2);font-weight:700}
-.mode-car i.bar-fill{background:linear-gradient(90deg,#D3A97B,#8B5E34)}
-.mode-ev i.bar-fill{background:linear-gradient(90deg,#A7EFD8,#0E9F6E)}
-.mode-ktx i.bar-fill{background:linear-gradient(90deg,#FFD43B,#FF8500)}
-.mode-bus i.bar-fill{background:linear-gradient(90deg,#FFB3C7,#FF4D8D)}
-.mode-air i.bar-fill{background:linear-gradient(90deg,#DDD6FE,#8B5CF6)}
+.mode-car i.bar-fill{background:#C0A183}
+.mode-ev i.bar-fill{background:#6FB79C}
+.mode-ktx i.bar-fill{background:#D8A94F}
+.mode-bus i.bar-fill{background:#D291A0}
+.mode-air i.bar-fill{background:#9A8CCB}
 .trip-sum{
   border:1px solid var(--line);border-radius:13px;background:#F7F8FA;
   padding:11px 12px;font-size:12px;color:var(--ink2);line-height:1.55;margin-bottom:10px;
@@ -433,7 +438,7 @@ details .dbody{padding-top:10px}
   border:0;background:transparent;padding:16px 14px;cursor:pointer;text-align:left;
 }
 .basis-title{font-size:14px;font-weight:800;color:#111827;letter-spacing:-.02em}
-.basis-chev{color:#9CA3AF;font-size:15px;font-weight:800;transition:transform .25s ease}
+.basis-chev{width:8px;height:8px;border-right:1.7px solid #9CA3AF;border-bottom:1.7px solid #9CA3AF;transform:rotate(45deg);margin:-4px 2px 0 0;transition:transform .25s ease}
 .basis-card.is-open .basis-chev{transform:rotate(180deg)}
 .basis-body{max-height:0;opacity:0;overflow:hidden;transition:max-height .28s ease,opacity .2s ease;padding:0 14px}
 .basis-card.is-open .basis-body{max-height:1600px;opacity:1;padding-bottom:14px}
@@ -465,6 +470,7 @@ details .dbody{padding-top:10px}
   background:#F3F5F7;color:#6B7280;font-size:10px;font-weight:800;line-height:1;cursor:pointer;display:none;
 }
 .gwrap .gclear.is-on{display:block}
+.gwrap .gclear svg{width:10px;height:10px;display:block;margin:0 auto}
 .gwrap .gclear:hover{background:#F0E2CB;color:var(--ink)}
 /* ---------- 구간 입력 (여가 톤: 크림 카드 + 골드/코랄 점) ---------- */
 .routebox{
@@ -497,6 +503,7 @@ details .dbody{padding-top:10px}
   padding:4px 8px;border-radius:999px;cursor:pointer;transition:.15s;
 }
 .rmini:hover{background:#FFE9C4;border-color:#FFB703;color:#B45309}
+.rmini svg{width:11px;height:11px;vertical-align:-1.5px;margin-right:3px}
 .rmini:active{transform:scale(.97)}
 .rmini.del{border-color:#F7D9D2;background:#FFF1EE;color:#B4450A}
 .rmini.del:hover{background:#FFE4DC;border-color:#FFB199;color:#8F3305}
@@ -564,6 +571,7 @@ details .dbody{padding-top:10px}
 .mapmain .dbadge{color:#B45309;background:rgba(255,255,255,.7)}
 .maplink{flex:0 0 auto;font-size:11.5px;font-weight:800;color:#111827;background:linear-gradient(120deg,#FFD43B,#FFA200);border-radius:9px;padding:7px 11px;white-space:nowrap;box-shadow:0 8px 16px -12px rgba(255,120,0,.9)}
 .maplink:hover{filter:brightness(1.04)}
+.maplink svg{width:12px;height:12px;vertical-align:-1.5px;margin-left:3px}
 .maplink[hidden]{display:none}
 .kpin{
   transform:translateY(-38px);background:#111827;color:#FFD43B;font-size:10.5px;font-weight:800;
@@ -708,7 +716,8 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .filterrow .chips{margin-top:0;flex:1 1 auto;min-width:0}
 .filterrow .chip{background:#fff;border:1px solid #EEF0F3;color:#4B5563;font-weight:600}
 .filterrow .chip.is-on{background:#FF8A00;border-color:#FF8A00;color:#fff;font-weight:800}
-.chip.sort{flex:0 0 auto;background:#fff;border:1px solid #EEF0F3;color:#4B5563}
+.chip.sort{flex:0 0 auto;background:#fff;border:1px solid #EEF0F3;color:#4B5563;display:inline-flex;align-items:center;gap:5px}
+.chip.sort::after{content:"";width:6px;height:6px;border-right:1.6px solid #9CA3AF;border-bottom:1.6px solid #9CA3AF;transform:rotate(45deg);margin-top:-3px}
 
 .goldbanner{
   width:100%;display:flex;align-items:center;gap:12px;border:0;border-radius:16px;
@@ -726,44 +735,59 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .cmpsec-h h2{font-size:20px;font-weight:800;letter-spacing:-.025em;color:#111827}
 
 /* 비교 리스트 카드 */
-.trip-bars{display:grid;gap:10px}
+.trip-bars{display:grid;gap:9px}
 .trow{
-  border:1px solid #EEF0F3;border-radius:16px;padding:14px;background:#fff;
-  box-shadow:0 10px 26px -24px rgba(17,24,39,.6);
+  border:1px solid #EEF0F3;border-radius:16px;padding:12px 14px;background:#fff;
+  box-shadow:0 10px 26px -28px rgba(17,24,39,.55);
 }
-.trow.is-best{border-color:#FFC98A;background:linear-gradient(180deg,#FFFFFF,#fff)}
-.trow.is-fast{border-color:#FFD9B8}
-.tr-top{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.trow.is-best{border-color:#EFC79A}
+.trow.is-fast{border-color:#E8EBEF}
+.tr-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+.tr-ic{width:38px;height:38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;background:var(--tile-bg,#F1F3F5);color:var(--tile-fg,#6B7280)}
+.tr-ic svg{width:20px;height:20px}
+.tr-body{min-width:0;display:flex;flex-direction:column;gap:3px}
+.tr-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;line-height:1.3;font-weight:800;letter-spacing:-.02em;color:#111827}
 .tr-tag{
-  font-size:11.5px;font-weight:700;color:#4B5563;background:#F3F5F7;
-  border-radius:999px;padding:4px 9px;white-space:nowrap;
+  font-size:10.5px;font-weight:700;color:#6B7280;background:#F3F5F7;
+  border-radius:6px;padding:1px 6px;white-space:nowrap;letter-spacing:-.01em;
 }
-.tr-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.tr-name{display:flex;align-items:center;gap:6px;font-size:15.5px;font-weight:800;letter-spacing:-.02em;color:#111827}
-.tr-name i{font-style:normal;font-size:15px}
-.tr-cost{font-size:23px;font-weight:800;color:#C2410C;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.tr-foot{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#6B7280;font-weight:600;margin-top:2px}
-.tr-foot b{color:#4B5563;font-weight:800}
-.tr-bar{height:5px;border-radius:99px;background:#F3F5F7;overflow:hidden;margin:10px 0 9px}
-.tr-badges{display:flex;gap:6px;flex-wrap:wrap}
-.tbadge{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap}
-.tbadge.money{background:#FFE9C9;color:#B45309}
-.tbadge.time{background:#FFE1EA;color:#C2185B}
+.tr-sub{display:block;font-size:12px;line-height:1.4;font-weight:600;color:#9CA3AF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
+.tr-cost{font-size:17px;font-weight:800;color:#111827;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.trow.is-best .tr-cost{color:#C2410C}
+.tr-bar{height:4px;border-radius:99px;background:#F3F5F7;overflow:hidden;margin:11px 0 0}
+.tr-badges{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;margin-top:1px}
+.tr-badges:empty{display:none}
+.tbadge{font-size:10px;line-height:1.5;font-weight:800;padding:1px 6px;border-radius:5px;white-space:nowrap;background:#F3F5F7;color:#6B7280;letter-spacing:-.01em}
+.tbadge.money{background:#FDF1E4;color:#B45309}
+.tbadge.time{background:#F3F5F7;color:#4B5563}
 
 /* 수단 카드 = 리스트 카드 */
-.mode-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+.mode-grid{display:grid;grid-template-columns:1fr;gap:9px;margin-bottom:12px}
 @media (min-width:860px){.mode-grid{grid-template-columns:1fr 1fr}}
 .mcard{
-  display:block;text-align:left;border:1px solid #EEF0F3;background:#fff;
-  border-radius:16px;padding:14px;box-shadow:0 10px 26px -26px rgba(17,24,39,.6);
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;
+  width:100%;text-align:left;border:1px solid #EEF0F3;background:#fff;
+  border-radius:16px;padding:12px 14px;box-shadow:0 10px 26px -30px rgba(17,24,39,.6);
+  transition:border-color .15s,background .15s;
 }
-.mcard.is-on{border-color:#FF9A2E;box-shadow:0 16px 30px -22px rgba(255,120,0,.65);background:linear-gradient(180deg,#FFFFFF,#fff)}
-.mc-top{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.mc-tag{font-size:11.5px;font-weight:700;color:#4B5563;background:#F3F5F7;border-radius:999px;padding:4px 9px;white-space:nowrap}
-.mc-title{display:block;font-size:16px;font-weight:800;letter-spacing:-.02em;color:#111827}
-.mc-desc{display:block;font-size:12.5px;font-weight:600;color:#6B7280;margin-top:3px}
-.mc-price{display:block;font-size:23px;font-weight:800;color:#C2410C;letter-spacing:-.03em;margin-top:8px;font-variant-numeric:tabular-nums}
-.mc-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mcard.is-on{border-color:#F1C58C;box-shadow:0 14px 30px -26px rgba(194,65,12,.5)}
+.m-ic{
+  width:42px;height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--tile-bg,#F1F3F5);color:var(--tile-fg,#6B7280);
+}
+.m-ic svg{width:22px;height:22px}
+.mc-body{min-width:0;display:flex;flex-direction:column;gap:3px}
+.mc-title{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15.5px;line-height:1.3;font-weight:800;letter-spacing:-.02em;color:#111827}
+.mc-state{font-size:10.5px;font-weight:700;color:#6B7280;background:#F3F5F7;border-radius:6px;padding:1px 6px;white-space:nowrap;letter-spacing:-.01em}
+.mcard.is-on .mc-state{background:#FDF1E4;color:#B45309}
+.mc-desc{display:block;font-size:12px;line-height:1.4;font-weight:600;color:#6B7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-right{display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right}
+.mc-price{display:block;font-size:17px;font-weight:800;color:#111827;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mcard.is-on .mc-price{color:#C2410C}
+.mc-per{display:block;font-size:11px;font-weight:600;color:#9CA3AF;white-space:nowrap}
+.mc-badges{grid-column:2 / 4;display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+.mc-badges:empty{display:none}
 .mc-badges .tbadge{display:inline-block}
 
 /* ---------- 눌림·선택 톤 (레퍼런스식 중립 그레이) ---------- */
@@ -781,27 +805,45 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .ap-save:active{background:linear-gradient(120deg,#F7C92F,#F59816) !important}
 .maplink:active{background:linear-gradient(120deg,#F7C92F,#F59816) !important}
 
+/* ---------- 아이콘 타일 (앱 아이콘 톤) ---------- */
+.tile{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;border-radius:13px;
+  background:var(--tile-bg,#F1F3F5);color:var(--tile-fg,#4B5563);
+}
+.tile svg{width:23px;height:23px}
+
 /* ---------- 예약·길찾기 탭 ---------- */
 .book-h{padding:6px 2px 12px}
 .book-h h2{font-size:24px;font-weight:800;letter-spacing:-.03em;color:#111827}
 .book-h p{margin-top:4px;font-size:13px;font-weight:600;color:#6B7280}
-.book-list{display:grid;gap:10px}
+.book-list{display:grid;gap:9px}
 .bookcard{
-  display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #EEF0F3;
-  border-radius:16px;padding:15px;text-decoration:none;color:inherit;
-  box-shadow:0 10px 24px -24px rgba(17,24,39,.5);
+  display:flex;align-items:stretch;background:#fff;border:1px solid #EEF0F3;
+  border-radius:16px;padding:0 10px 0 12px;
+  box-shadow:0 10px 24px -26px rgba(17,24,39,.55);
+  transition:background .15s,border-color .15s;
 }
 .bookcard:active{background:#F1F3F5}
 .bookcard.is-off{opacity:.55;pointer-events:none}
-.book-ic{
-  flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:#F3F5F7;
-  display:flex;align-items:center;justify-content:center;font-size:19px;color:#C2410C;
+.bookmain{
+  flex:1 1 auto;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;gap:13px;padding:11px 0;text-decoration:none;color:inherit;
 }
-.book-tx{flex:1 1 auto;min-width:0;display:block}
-.book-t{display:block;font-size:15.5px;font-weight:800;color:#111827;letter-spacing:-.02em}
-.book-d{display:block;font-size:12.5px;font-weight:600;color:#6B7280;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.book-chev{flex:0 0 auto;color:#C3C8CF;font-size:20px;font-weight:700}
-.book-note{margin-top:14px;font-size:11.5px;line-height:1.6;color:#9CA3AF}
+.book-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
+.book-t{display:block;font-size:15px;line-height:1.32;font-weight:800;color:#111827;letter-spacing:-.02em}
+.book-d{display:block;font-size:12px;line-height:1.42;font-weight:600;color:#6B7280}
+.book-chev{display:flex;align-items:center;color:#C7CCD3}
+.book-chev svg{width:17px;height:17px}
+.bookweb{
+  flex:0 0 auto;align-self:center;margin-left:6px;
+  display:flex;align-items:center;justify-content:center;
+  height:28px;padding:0 9px;border:1px solid #E7EAEE;border-radius:8px;
+  font-size:11px;font-weight:800;letter-spacing:-.01em;color:#6B7280;background:#FCFCFD;
+  text-decoration:none;
+}
+.bookweb:active{background:#F1F3F5}
+.book-note{margin-top:14px;font-size:11.5px;line-height:1.65;color:#9CA3AF}
 </style>
 </head>
 <body>
@@ -838,10 +880,10 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
         </div>
 
         <div class="mapctl" role="group" aria-label="지도 조작">
-          <button class="mbtn" id="btnZoomIn" type="button" aria-label="지도 확대" title="확대">＋</button>
-          <button class="mbtn" id="btnZoomOut" type="button" aria-label="지도 축소" title="축소">−</button>
-          <button class="mbtn" id="btnLocate" type="button" aria-label="현재 위치로 이동" title="현재 위치">◎</button>
-          <button class="mbtn" id="btnMapReset" type="button" aria-label="지도 처음 위치로" title="구간 보기">⟲</button>
+          <button class="mbtn" id="btnZoomIn" type="button" aria-label="지도 확대" title="확대"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+          <button class="mbtn" id="btnZoomOut" type="button" aria-label="지도 축소" title="축소"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.5 12h13" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+          <button class="mbtn" id="btnLocate" type="button" aria-label="현재 위치로 이동" title="현재 위치"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.4v3M12 17.6v3M3.4 12h3M17.6 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+          <button class="mbtn" id="btnMapReset" type="button" aria-label="지도 처음 위치로" title="구간 보기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.4 12a7.4 7.4 0 1 1-2.5-5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19.6 4.2v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
 
         <div class="mapcard" id="mapCard">
@@ -851,7 +893,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.8"/></svg>
               </span>
               <span class="bigsearch-tx" id="bigSearchTxt">어디서 어디로 갈까요?</span>
-              <span class="bigsearch-chev" id="bigSearchChev" aria-hidden="true">⌄</span>
+              <span class="bigsearch-chev" id="bigSearchChev" aria-hidden="true"></span>
             </button>
             <button class="roundgo" id="btnBigCalc" type="button" aria-label="비교 결과 보기" title="비교 결과 보기">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -869,12 +911,12 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
                         <div class="rrow">
                           <div class="rlab">
                             <label class="rlab-k" for="geoFrom"><i class="rdot from" aria-hidden="true"></i>출발</label>
-                            <button class="rmini" id="btnSwap" type="button" aria-label="출발지와 도착지 바꾸기" title="출발지 ↔ 도착지">↕ 바꾸기</button>
+                            <button class="rmini" id="btnSwap" type="button" aria-label="출발지와 도착지 바꾸기" title="출발지 ↔ 도착지"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.5 8.5h10l-2.8-2.8M16.5 15.5h-10l2.8 2.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>바꾸기</button>
                           </div>
                           <div class="rfield">
                             <div class="iw gwrap">
                               <input id="geoFrom" type="text" autocomplete="off" spellcheck="false" placeholder="예: 부산 사하구" aria-autocomplete="list" aria-expanded="false" aria-controls="acFrom">
-                              <button class="gclear" id="clrFrom" type="button" aria-label="출발지 지우기">✕</button>
+                              <button class="gclear" id="clrFrom" type="button" aria-label="출발지 지우기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>
                               <ul class="ac" id="acFrom" role="listbox" aria-label="출발지 검색 결과"></ul>
                             </div>
                             <p class="hint" id="hFrom" hidden>동·구 이름이나 장소를 검색하세요</p>
@@ -893,7 +935,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
                           <div class="rfield">
                             <div class="iw gwrap">
                               <input id="geoVia" type="text" autocomplete="off" spellcheck="false" placeholder="예: 대전 유성구" aria-autocomplete="list" aria-expanded="false" aria-controls="acVia">
-                              <button class="gclear" id="clrVia" type="button" aria-label="경유지 지우기">✕</button>
+                              <button class="gclear" id="clrVia" type="button" aria-label="경유지 지우기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>
                               <ul class="ac" id="acVia" role="listbox" aria-label="경유지 검색 결과"></ul>
                             </div>
                             <p class="hint" id="hVia" hidden>경유지를 검색하세요</p>
@@ -907,7 +949,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
                           <div class="rfield">
                             <div class="iw gwrap">
                               <input id="geoTo" type="text" autocomplete="off" spellcheck="false" placeholder="예: 서울 강남구" aria-autocomplete="list" aria-expanded="false" aria-controls="acTo">
-                              <button class="gclear" id="clrTo" type="button" aria-label="도착지 지우기">✕</button>
+                              <button class="gclear" id="clrTo" type="button" aria-label="도착지 지우기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>
                               <ul class="ac" id="acTo" role="listbox" aria-label="도착지 검색 결과"></ul>
                             </div>
                             <p class="hint" id="hTo" hidden>동·구 이름이나 장소를 검색하세요</p>
@@ -963,7 +1005,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
                   <div class="rfield">
                     <div class="iw gwrap">
                       <input id="arFrom" type="text" autocomplete="off" spellcheck="false" placeholder="예: 부산 사하구" aria-autocomplete="list" aria-expanded="false" aria-controls="acArFrom">
-                      <button class="gclear" id="clrArFrom" type="button" aria-label="출발지 지우기">✕</button>
+                      <button class="gclear" id="clrArFrom" type="button" aria-label="출발지 지우기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>
                       <ul class="ac" id="acArFrom" role="listbox" aria-label="출발지 검색 결과"></ul>
                     </div>
                     <p class="hint" id="hArFrom" hidden></p>
@@ -980,7 +1022,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
                   <div class="rfield">
                     <div class="iw gwrap">
                       <input id="arVia" type="text" autocomplete="off" spellcheck="false" placeholder="예: 대전 유성구" aria-autocomplete="list" aria-expanded="false" aria-controls="acArVia">
-                      <button class="gclear" id="clrArVia" type="button" aria-label="경유지 지우기">✕</button>
+                      <button class="gclear" id="clrArVia" type="button" aria-label="경유지 지우기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>
                       <ul class="ac" id="acArVia" role="listbox" aria-label="경유지 검색 결과"></ul>
                     </div>
                     <p class="hint" id="hArVia" hidden></p>
@@ -993,7 +1035,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
                   <div class="rfield">
                     <div class="iw gwrap">
                       <input id="arTo" type="text" autocomplete="off" spellcheck="false" placeholder="예: 서울 강남구" aria-autocomplete="list" aria-expanded="false" aria-controls="acArTo">
-                      <button class="gclear" id="clrArTo" type="button" aria-label="도착지 지우기">✕</button>
+                      <button class="gclear" id="clrArTo" type="button" aria-label="도착지 지우기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>
                       <ul class="ac" id="acArTo" role="listbox" aria-label="도착지 검색 결과"></ul>
                     </div>
                     <p class="hint" id="hArTo" hidden></p>
@@ -1067,7 +1109,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
         <button class="chip is-on" id="chipRound2" type="button" aria-pressed="true">왕복</button>
         <button class="chip" id="chipPeople2" type="button">인원 2명</button>
       </div>
-      <button class="chip sort" id="chipSort" type="button" aria-label="정렬 기준">최저가순 ⌄</button>
+      <button class="chip sort" id="chipSort" type="button" aria-label="정렬 기준">최저가순</button>
     </div>
 
     <button class="goldbanner" id="bannerRound" type="button">
@@ -1086,11 +1128,11 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
         <span class="hero-tag" id="heroTag">2명 왕복 · 800km</span>
       </div>
       <div class="hero-num"><span id="heroOpt" aria-live="polite">21.8</span><em id="heroUnit">만원</em></div>
-      <p class="hero-sub" id="heroSub">🚄 KTX · 2명 왕복 · 1인 21.8만원</p>
+      <p class="hero-sub" id="heroSub">KTX · 2명 왕복 · 1인 21.8만원</p>
       <div class="hero-chips">
-        <div class="hchip"><span>최저 비용</span><b id="heroCheap">🚄 KTX 43.5만원</b></div>
-        <div class="hchip"><span>최단 시간</span><b id="heroFast">✈️ 항공 4시간</b></div>
-        <div class="hchip"><span id="heroAltK">내 차</span><b id="heroCar">🚗 19.9만원</b></div>
+        <div class="hchip"><span>최저 비용</span><b id="heroCheap">KTX 43.5만원</b></div>
+        <div class="hchip"><span>최단 시간</span><b id="heroFast">항공 4시간</b></div>
+        <div class="hchip"><span id="heroAltK">내 차</span><b id="heroCar">19.9만원</b></div>
         <div class="hchip"><span>1인 환산</span><b id="heroPer">21.8만원</b></div>
       </div>
       <p class="hero-be" id="breakEven" aria-live="polite"></p>
@@ -1099,7 +1141,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
     <section class="cmpsec">
       <div class="cmpsec-h">
         <h2>한눈에 비교</h2>
-        <a class="maplink" id="kakaoRoute" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 ↗</a>
+        <a class="maplink" id="kakaoRoute" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
       <div class="trip-sum" id="tripSummary">
         <span class="k">요약</span>
@@ -1115,38 +1157,63 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
       <div class="card-h"><h2>뭐 타고 갈까?</h2><span class="step">눌러서 자세히</span></div>
       <div class="mode-grid" id="modeGrid" role="tablist" aria-label="이동 수단 선택">
         <button class="mcard is-on" type="button" id="mc_car" data-mode="car" role="tab" aria-selected="true" aria-controls="panel_car">
-          <span class="mc-top"><span class="mc-tag">🚗 내 차</span><span class="mc-tag" id="mstate_car">휘발유</span></span>
-          <span class="mc-title">내 차</span>
-          <span class="mc-desc" id="mdesc_car">기름값 + 통행료</span>
-          <span class="mc-price" id="mcost_car">-</span>
+          <span class="m-ic" data-ico="car" style="--tile-bg:#F4EFE9;--tile-fg:#8A6A45" aria-hidden="true"></span>
+          <span class="mc-body">
+            <span class="mc-title">내 차<span class="mc-state" id="mstate_car">휘발유</span></span>
+            <span class="mc-desc" id="mdesc_car">기름값 + 통행료</span>
+          </span>
+          <span class="mc-right">
+            <span class="mc-price" id="mcost_car">-</span>
+            <span class="mc-per" id="mper_car">1인 -</span>
+          </span>
           <span class="mc-badges" id="mbadge_car"></span>
         </button>
         <button class="mcard" type="button" id="mc_ev" data-mode="ev" role="tab" aria-selected="false" aria-controls="panel_ev">
-          <span class="mc-top"><span class="mc-tag">⚡ 전기차</span><span class="mc-tag" id="mstate_ev">급속</span></span>
-          <span class="mc-title">전기차</span>
-          <span class="mc-desc" id="mdesc_ev">충전 요금 + 통행료</span>
-          <span class="mc-price" id="mcost_ev">-</span>
+          <span class="m-ic" data-ico="ev" style="--tile-bg:#E7F4EF;--tile-fg:#17876A" aria-hidden="true"></span>
+          <span class="mc-body">
+            <span class="mc-title">전기차<span class="mc-state" id="mstate_ev">급속</span></span>
+            <span class="mc-desc" id="mdesc_ev">충전 요금 + 통행료</span>
+          </span>
+          <span class="mc-right">
+            <span class="mc-price" id="mcost_ev">-</span>
+            <span class="mc-per" id="mper_ev">1인 -</span>
+          </span>
           <span class="mc-badges" id="mbadge_ev"></span>
         </button>
         <button class="mcard" type="button" id="mc_ktx" data-mode="ktx" role="tab" aria-selected="false" aria-controls="panel_ktx">
-          <span class="mc-top"><span class="mc-tag">🚄 KTX</span><span class="mc-tag" id="mstate_ktx">일반실</span></span>
-          <span class="mc-title">KTX</span>
-          <span class="mc-desc" id="mdesc_ktx">승객 구성 × 왕복</span>
-          <span class="mc-price" id="mcost_ktx">-</span>
+          <span class="m-ic" data-ico="ktx" style="--tile-bg:#EAEEF7;--tile-fg:#2F4A7C" aria-hidden="true"></span>
+          <span class="mc-body">
+            <span class="mc-title">KTX<span class="mc-state" id="mstate_ktx">일반실</span></span>
+            <span class="mc-desc" id="mdesc_ktx">열차 요금 × 승객</span>
+          </span>
+          <span class="mc-right">
+            <span class="mc-price" id="mcost_ktx">-</span>
+            <span class="mc-per" id="mper_ktx">1인 -</span>
+          </span>
           <span class="mc-badges" id="mbadge_ktx"></span>
         </button>
         <button class="mcard" type="button" id="mc_bus" data-mode="bus" role="tab" aria-selected="false" aria-controls="panel_bus">
-          <span class="mc-top"><span class="mc-tag">🚌 고속버스</span><span class="mc-tag" id="mstate_bus">일반</span></span>
-          <span class="mc-title">고속버스</span>
-          <span class="mc-desc" id="mdesc_bus">승객 구성 × 왕복</span>
-          <span class="mc-price" id="mcost_bus">-</span>
+          <span class="m-ic" data-ico="bus" style="--tile-bg:#FBEDF0;--tile-fg:#C4586F" aria-hidden="true"></span>
+          <span class="mc-body">
+            <span class="mc-title">고속버스<span class="mc-state" id="mstate_bus">일반</span></span>
+            <span class="mc-desc" id="mdesc_bus">버스 요금 × 승객</span>
+          </span>
+          <span class="mc-right">
+            <span class="mc-price" id="mcost_bus">-</span>
+            <span class="mc-per" id="mper_bus">1인 -</span>
+          </span>
           <span class="mc-badges" id="mbadge_bus"></span>
         </button>
         <button class="mcard" type="button" id="mc_air" data-mode="air" role="tab" aria-selected="false" aria-controls="panel_air">
-          <span class="mc-top"><span class="mc-tag">✈️ 비행기</span><span class="mc-tag" id="mstate_air">이코노미</span></span>
-          <span class="mc-title">국내선 항공</span>
-          <span class="mc-desc" id="mdesc_air">승객 구성 × 왕복</span>
-          <span class="mc-price" id="mcost_air">-</span>
+          <span class="m-ic" data-ico="air" style="--tile-bg:#EFEDF9;--tile-fg:#6E5EC4" aria-hidden="true"></span>
+          <span class="mc-body">
+            <span class="mc-title">국내선 항공<span class="mc-state" id="mstate_air">이코노미</span></span>
+            <span class="mc-desc" id="mdesc_air">항공 요금 × 승객</span>
+          </span>
+          <span class="mc-right">
+            <span class="mc-price" id="mcost_air">-</span>
+            <span class="mc-per" id="mper_air">1인 -</span>
+          </span>
           <span class="mc-badges" id="mbadge_air"></span>
         </button>
       </div>
@@ -1178,7 +1245,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
             <button class="linkbtn" id="btnTollAuto" type="button" hidden>거리 기준으로 자동 계산</button>
           </div>
         </div>
-        <a class="maplink wide" id="kakaoRoute2" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 열기 ↗</a>
+        <a class="maplink wide" id="kakaoRoute2" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 열기 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
 
       <div class="mode-panel" id="panel_ev" role="tabpanel" hidden>
@@ -1211,7 +1278,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
           </div>
         </div>
         <p class="tip"><b>기본값은 국내 평균 근사치</b> 전비 4.3km/kWh(전기 승용 공시 평균), 급속 326원/kWh(2026년 8월 공공 급속 50~100kW), 급속 1회 25분·300km 기준이에요. 차종과 충전기마다 달라서 직접 고쳐 보세요.</p>
-        <a class="maplink wide" id="kakaoRouteEv" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 열기 ↗</a>
+        <a class="maplink wide" id="kakaoRouteEv" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 열기 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
 
       <div class="mode-panel" id="panel_ktx" role="tabpanel" hidden>
@@ -1319,7 +1386,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
     <div class="foot-card basis-card" id="basisCard">
       <button class="basis-head" id="basisToggle" type="button" aria-expanded="false" aria-controls="basisBody">
         <span class="basis-title">여가 계산 기준 · 유의사항</span>
-        <span class="basis-chev" id="basisChev" aria-hidden="true">⌄</span>
+        <span class="basis-chev" id="basisChev" aria-hidden="true"></span>
       </button>
       <div class="basis-body" id="basisBody">
       <ul class="basis">
@@ -1536,31 +1603,31 @@ function calcTrip(input) {
   var evChargeMin = evStops * EV_CHARGE_MIN;
 
   var options = [{
-    key: 'car', name: '내 차', icon: '🚗', good: '기름값+톨비',
+    key: 'car', name: '내 차', good: '기름값+톨비',
     cost: carCost, perPerson: carCost / people, time: (km / 90 * 60 + 20) * trips,
     parts: {fuel: fuel, toll: toll}
   }];
   options.push({
-    key: 'ev', name: '전기차', icon: '⚡', good: '충전 요금+톨비',
+    key: 'ev', name: '전기차', good: '충전 요금+톨비',
     cost: evCost, perPerson: evCost / people,
     time: (km / 90 * 60 + 20) * trips + evChargeMin,
     parts: {charge: evCharge, toll: evToll},
     kwh: evKwh, stops: evStops, chargeMin: evChargeMin
   });
   if (ktxFare > 0) {
-    options.push({key:'ktx', name:'KTX', icon:'🚄', good:'일반실',
+    options.push({key:'ktx', name:'KTX', good:'일반실',
       cost: ktxFare * pK.w * trips, perPerson: ktxFare * pK.w * trips / pK.n, fare: ktxFare,
       paxN: pK.n, paxMix: pK.mix,
       time: (km / 175 * 60 + 50) * trips, parts: {fare: ktxFare * pK.w * trips}});
   }
   if (busFare > 0) {
-    options.push({key:'bus', name:'고속버스', icon:'🚌', good:'우등',
+    options.push({key:'bus', name:'고속버스', good:'우등',
       cost: busFare * pB.w * trips, perPerson: busFare * pB.w * trips / pB.n, fare: busFare,
       paxN: pB.n, paxMix: pB.mix,
       time: (km / 95 * 60 + 10) * trips, parts: {fare: busFare * pB.w * trips}});
   }
   if (airFare > 0) {
-    options.push({key:'air', name:'국내선 항공', icon:'✈️', good:'이코노미',
+    options.push({key:'air', name:'국내선 항공', good:'이코노미',
       cost: airFare * pA.w * trips, perPerson: airFare * pA.w * trips / pA.n, fare: airFare,
       paxN: pA.n, paxMix: pA.mix,
       time: (200 + km / 800 * 60) * trips, parts: {fare: airFare * pA.w * trips}});
@@ -1605,6 +1672,71 @@ function calcTrip(input) {
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- 아이콘 — 인라인 SVG(단색 라인), 외부 이미지 없음 ---------- */
+  var ICO = {
+    car: '<path d="M4.3 16.4v-2.9c0-.5.3-.9.7-1l1.7-.7 1.9-2.6c.3-.4.7-.6 1.2-.6h4.4c.5 0 .9.2 1.2.6l1.9 2.6 1.7.7c.4.1.7.5.7 1v2.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13.7h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="7.9" cy="16.5" r="1.8" stroke="currentColor" stroke-width="1.7"/><circle cx="16.1" cy="16.5" r="1.8" stroke="currentColor" stroke-width="1.7"/>',
+    ev: '<path d="M12.8 3.2 7 12.4h3.9l-.7 8.4 5.8-9.5h-3.9z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+    ktx: '<rect x="5.6" y="3.3" width="12.8" height="12.8" rx="3.6" stroke="currentColor" stroke-width="1.7"/><path d="M5.6 11.6h12.8" stroke="currentColor" stroke-width="1.7"/><circle cx="8.9" cy="14" r=".95" fill="currentColor"/><circle cx="15.1" cy="14" r=".95" fill="currentColor"/><path d="M8.7 16.1 7.3 20M15.3 16.1l1.4 3.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+    bus: '<rect x="4.4" y="3.9" width="15.2" height="12.6" rx="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M4.4 10.3h15.2" stroke="currentColor" stroke-width="1.7"/><circle cx="8.2" cy="13.5" r=".95" fill="currentColor"/><circle cx="15.8" cy="13.5" r=".95" fill="currentColor"/><path d="M8 16.5l-.9 2.6M16 16.5l.9 2.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+    air: '<path d="M12 3.4c.55 0 .95.45.95.95v4.3l5.5 3.15c.3.17.45.42.45.72v1.2l-5.95-1.7v3.85l1.85 1.4v1.25L12 19.6l-2.8.92v-1.25l1.85-1.4v-3.85L5.1 15.72v-1.2c0-.3.15-.55.45-.72l5.5-3.15v-4.3c0-.5.4-.95.95-.95z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+    kakao: '<path d="M12 20.3c3.5-3.3 5.5-6.1 5.5-8.7a5.5 5.5 0 0 0-11 0c0 2.6 2 5.4 5.5 8.7z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="11.4" r="1.95" stroke="currentColor" stroke-width="1.9"/>',
+    naver: '<path d="M8.7 16.6V7.4l6.6 9.2V7.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    tmap: '<path d="M7.2 8.1h9.6M12 8.1v8.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+    korail: '<rect x="5.8" y="3.4" width="12.4" height="12.4" rx="3.5" stroke="currentColor" stroke-width="1.9"/><path d="M5.8 11.5h12.4" stroke="currentColor" stroke-width="1.9"/><circle cx="9" cy="13.9" r="1" fill="currentColor"/><circle cx="15" cy="13.9" r="1" fill="currentColor"/><path d="M8.8 15.9 7.4 19.8M15.2 15.9l1.4 3.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+    tmoney: '<rect x="4.2" y="4" width="15.6" height="12.6" rx="3.2" stroke="currentColor" stroke-width="1.9"/><path d="M4.2 10.4h15.6" stroke="currentColor" stroke-width="1.9"/><circle cx="8.3" cy="13.6" r="1" fill="currentColor"/><circle cx="15.7" cy="13.6" r="1" fill="currentColor"/><path d="M8.1 16.6l-1 2.7M15.9 16.6l1 2.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+    parking: '<path d="M9.7 16.7V7.3h3.5a3 3 0 0 1 0 6H9.7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+    chev: '<path d="M9.5 5.6 16 12l-6.5 6.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    web: '<path d="M13.6 5.4h5v5M18.6 5.4 11 13M17 13.8v3.6a1.8 1.8 0 0 1-1.8 1.8H6.4a1.8 1.8 0 0 1-1.8-1.8V8.6a1.8 1.8 0 0 1 1.8-1.8h3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  function ico(name, cls) {
+    var d = ICO[name];
+    if (!d) { return ''; }
+    return '<svg class="' + (cls || 'ic') + '" viewBox="0 0 24 24" fill="none" aria-hidden="true">' + d + '</svg>';
+  }
+  function mountIcons(root) {
+    var host = root || document;
+    if (!host.querySelectorAll) { return; }
+    var nodes = host.querySelectorAll('[data-ico]');
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i].getAttribute('data-ico');
+      if (k && ICO[k]) { nodes[i].innerHTML = ico(k, 'ic'); }
+    }
+  }
+
+  /* 수단별 타일 톤 (예약 탭보다 옅게) */
+  var MODE_TILE = {
+    car: { bg: '#F4EFE9', fg: '#8A6A45' },
+    ev: { bg: '#E7F4EF', fg: '#17876A' },
+    ktx: { bg: '#EAEEF7', fg: '#2F4A7C' },
+    bus: { bg: '#FBEDF0', fg: '#C4586F' },
+    air: { bg: '#EFEDF9', fg: '#6E5EC4' }
+  };
+  var MODE_SUM = {
+    car: '기름값 + 통행료', ev: '충전 요금 + 통행료', ktx: '열차 요금 × 승객',
+    bus: '버스 요금 × 승객', air: '항공 요금 × 승객'
+  };
+
+  /* 앱스토어·플레이스토어 앱 페이지 (확인된 값만) */
+  var STORE = {
+    kakao: { ios: 'https://apps.apple.com/kr/app/id304608425', aos: 'https://play.google.com/store/apps/details?id=net.daum.android.map' },
+    naver: { ios: 'https://apps.apple.com/kr/app/id311867728', aos: 'https://play.google.com/store/apps/details?id=com.nhn.android.nmap' },
+    tmap: { ios: 'https://apps.apple.com/kr/app/id431589174', aos: 'https://play.google.com/store/apps/details?id=com.skt.tmap.ku' },
+    korail: { ios: 'https://apps.apple.com/kr/app/id1000558562', aos: 'https://play.google.com/store/apps/details?id=com.korail.talk' },
+    tmoney: { ios: 'https://apps.apple.com/kr/app/id957276809', aos: 'https://play.google.com/store/apps/details?id=com.kscc.scxb.mbl' },
+    parking: { ios: 'https://apps.apple.com/kr/app/id780174422', aos: 'https://play.google.com/store/apps/details?id=com.parkingshare.mobile' }
+  };
+  function uaText() {
+    return (typeof navigator !== 'undefined' && navigator.userAgent) ? String(navigator.userAgent) : '';
+  }
+  function storeUrl(key) {
+    var s = STORE[key];
+    if (!s) { return ''; }
+    var ua = uaText();
+    if (/iPhone|iPad|iPod/i.test(ua)) { return s.ios || ''; }
+    if (/Android/i.test(ua)) { return s.aos || ''; }
+    return '';
+  }
 
   var S = {
     trip: {
@@ -2033,6 +2165,39 @@ function calcTrip(input) {
       '/to/' + encodeURIComponent(t.name || '도착지') + ',' + t.lat.toFixed(6) + ',' + t.lng.toFixed(6);
   }
 
+  /* 카카오맵 앱 딥링크 — 공식 문서: kakaomap://route?sp=위도,경도&ep=위도,경도&by=car */
+  function kakaoAppUrl(f, t) {
+    if (!f || !t || !isNum(f.lat) || !isNum(f.lng) || !isNum(t.lat) || !isNum(t.lng)) { return ''; }
+    var q = 'sp=' + f.lat.toFixed(6) + ',' + f.lng.toFixed(6);
+    var v = GEO.via;
+    if (v && isNum(v.lat) && isNum(v.lng)) { q += '&vp=' + v.lat.toFixed(6) + ',' + v.lng.toFixed(6); }
+    q += '&ep=' + t.lat.toFixed(6) + ',' + t.lng.toFixed(6) + '&by=car';
+    return 'kakaomap://route?' + q;
+  }
+
+  /* 네이버지도 앱 딥링크 — 공식 문서: nmap://route/car?dlat&dlng&dname&appname(필수) */
+  function naverAppUrl(f, t) {
+    if (!t || !isNum(t.lat) || !isNum(t.lng)) { return ''; }
+    var p = [];
+    if (f && isNum(f.lat) && isNum(f.lng)) {
+      p.push('slat=' + f.lat.toFixed(6), 'slng=' + f.lng.toFixed(6), 'sname=' + encodeURIComponent(f.name || '출발지'));
+    }
+    p.push('dlat=' + t.lat.toFixed(6), 'dlng=' + t.lng.toFixed(6), 'dname=' + encodeURIComponent(t.name || '도착지'));
+    p.push('appname=' + encodeURIComponent('https://bnm1347-hue.github.io/car-cost-calculator/'));
+    return 'nmap://route/car?' + p.join('&');
+  }
+
+  /* 티맵 앱 딥링크 — 공식 문서 없음(커뮤니티 검증 형식). 좌표가 없으면 앱만 연다 */
+  function tmapAppUrl(t) {
+    if (!t || !isNum(t.lat) || !isNum(t.lng)) { return 'tmap://'; }
+    var name = encodeURIComponent(t.name || '도착지');
+    if (/iPhone|iPad|iPod/i.test(uaText())) {
+      return 'tmap://route?rGoName=' + name + '&rGoX=' + t.lng.toFixed(6) + '&rGoY=' + t.lat.toFixed(6);
+    }
+    return 'tmap://route?referrer=com.skt.Tmap&goalname=' + name +
+      '&goalx=' + t.lng.toFixed(6) + '&goaly=' + t.lat.toFixed(6);
+  }
+
   function renderBooking() {
     var box = $('bookList');
     if (!box) { return; }
@@ -2045,29 +2210,83 @@ function calcTrip(input) {
         : '출발·도착을 먼저 정하면 좌표까지 채워서 열어요';
     }
     var kUrl = kakaoRouteUrl(f, t);
+    var kApp = kakaoAppUrl(f, t);
     var nUrl = t ? 'https://map.naver.com/p/search/' + encodeURIComponent(t.name) : '';
+    var nApp = naverAppUrl(f, t);
+    var tApp = tmapAppUrl(t);
     var rows = [
-      { ic: '🗺️', t: '카카오맵 길찾기', d: kUrl ? route + ' · 좌표까지 채워서 열기' : '출발·도착을 정하면 좌표로 열려요',
-        url: kUrl || 'https://map.kakao.com/', off: false },
-      { ic: '🧭', t: '네이버지도', d: nUrl ? '도착지 "' + t.name + '" 검색으로 열기' : '도착지를 정하면 검색어가 채워져요',
-        url: nUrl || 'https://map.naver.com/', off: false },
-      { ic: '🚕', t: '티맵', d: '웹에서는 앱 안내만 · 앱에서 경로를 확인하세요', url: 'https://www.tmap.co.kr/', off: false },
-      { ic: '🚄', t: '코레일 (KTX 예매)', d: route ? route + ' · 출발역·도착역은 예매 화면에서 골라 주세요' : '예매 사이트로 이동',
-        url: 'https://www.korail.com/', off: false },
-      { ic: '🚌', t: '고속버스 예매 (티머니)', d: '출발·도착 터미널을 예매 화면에서 골라 주세요', url: 'https://www.tmoney.co.kr/', off: false },
-      { ic: '🅿️', t: '모두의주차장', d: t ? '"' + t.name + '" 주변 주차장을 찾아보세요' : '목적지 주변 주차장 검색',
-        url: 'https://www.moduparking.com/', off: false }
+      { key: 'kakao', sym: 'kakao', bg: '#F3D14C', fg: '#3E2A0B',
+        t: '카카오맵 길찾기',
+        d: kUrl ? route + ' · 좌표로 바로 길찾기' : '출발·도착을 정하면 좌표까지 채워서 열려요',
+        web: kUrl || 'https://map.kakao.com/', deep: kApp },
+      { key: 'naver', sym: 'naver', bg: '#3F9B62', fg: '#FFFFFF',
+        t: '네이버지도',
+        d: nApp ? '도착지 "' + t.name + '" · 앱 길찾기로 열기' : '도착지를 정하면 검색어가 채워져요',
+        web: nUrl || 'https://map.naver.com/', deep: nApp },
+      { key: 'tmap', sym: 'tmap', bg: '#3F6CB4', fg: '#FFFFFF',
+        t: '티맵',
+        d: t ? '도착지 "' + t.name + '" · 앱에서 경로 확인' : '앱을 열어 경로를 확인하세요',
+        web: 'https://www.tmap.co.kr/', deep: tApp },
+      { key: 'korail', sym: 'korail', bg: '#2C4A7C', fg: '#FFFFFF',
+        t: '코레일 (KTX 예매)',
+        d: route ? route + ' · 출발역·도착역은 예매 화면에서' : '예매 사이트로 이동',
+        web: 'https://www.korail.com/', deep: '' },
+      { key: 'tmoney', sym: 'tmoney', bg: '#BE5750', fg: '#FFFFFF',
+        t: '고속버스 예매 (티머니)',
+        d: '출발·도착 터미널은 예매 화면에서 골라 주세요',
+        web: 'https://www.tmoney.co.kr/', deep: '' },
+      { key: 'parking', sym: 'parking', bg: '#2C6E8E', fg: '#FFFFFF',
+        t: '모두의주차장',
+        d: t ? '"' + t.name + '" 주변 주차장을 찾아보세요' : '목적지 주변 주차장 검색',
+        web: 'https://www.moduparking.com/', deep: '' }
     ];
     var html = '';
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
-      html += '<a class="bookcard" href="' + escHtml(r.url) + '" target="_blank" rel="noopener">' +
-        '<span class="book-ic" aria-hidden="true">' + r.ic + '</span>' +
-        '<span class="book-tx"><span class="book-t">' + escHtml(r.t) + '</span>' +
-        '<span class="book-d">' + escHtml(r.d) + '</span></span>' +
-        '<span class="book-chev" aria-hidden="true">›</span></a>';
+      var store = r.deep ? storeUrl(r.key) : '';
+      var primary = r.deep || r.web;
+      var linkAttr = r.deep
+        ? ' data-deep="' + escHtml(r.deep) + '" data-web="' + escHtml(r.web) + '" data-store="' + escHtml(store) + '"'
+        : ' target="_blank" rel="noopener"';
+      html += '<div class="bookcard">' +
+        '<a class="bookmain" href="' + escHtml(primary) + '"' + linkAttr + '>' +
+          '<span class="tile book-ic" style="--tile-bg:' + r.bg + ';--tile-fg:' + r.fg + '" aria-hidden="true">' + ico(r.sym) + '</span>' +
+          '<span class="book-tx"><span class="book-t">' + escHtml(r.t) + '</span>' +
+          '<span class="book-d">' + escHtml(r.d) + '</span></span>' +
+          '<span class="book-chev" aria-hidden="true">' + ico('chev') + '</span>' +
+        '</a>' +
+        (r.deep ? '<a class="bookweb" href="' + escHtml(r.web) + '" target="_blank" rel="noopener" aria-label="' + escHtml(r.t) + ' 웹으로 열기">웹</a>' : '') +
+        '</div>';
     }
     box.innerHTML = html;
+  }
+
+  /* 카드를 누르면 앱 스킴 → (앱이 없으면) 스토어 → 웹 순서로 넘긴다.
+     앱이 열리면 페이지가 hidden이 되므로 스토어로 넘어가지 않는다. */
+  var BOOK_AWAY = false;
+  function markBookAway() {
+    if (document.hidden || document.visibilityState === 'hidden') { BOOK_AWAY = true; }
+  }
+  function bindBookLinks() {
+    var box = $('bookList');
+    if (!box || !box.addEventListener) { return; }
+    if (document.addEventListener) { document.addEventListener('visibilitychange', markBookAway); }
+    box.addEventListener('click', function (ev) {
+      var el = ev.target;
+      while (el && el !== box && !(el.getAttribute && el.getAttribute('data-deep'))) { el = el.parentNode; }
+      if (!el || el === box) { return; }
+      var deep = el.getAttribute('data-deep');
+      if (!deep) { return; }
+      if (ev.preventDefault) { ev.preventDefault(); }
+      var web = el.getAttribute('data-web') || '';
+      var store = el.getAttribute('data-store') || '';
+      BOOK_AWAY = false;
+      window.location.href = deep;
+      setTimeout(function () {
+        if (BOOK_AWAY || document.hidden || document.visibilityState === 'hidden') { return; }
+        window.location.href = store || web;
+      }, 900);
+    });
   }
 
   /* ---------- 비교 화면 정렬 ---------- */
@@ -2082,7 +2301,7 @@ function calcTrip(input) {
 
   function syncSortLabel() {
     var c = $('chipSort');
-    if (c) { c.textContent = (SORT.by === 'fast' ? '빠른순' : '최저가순') + ' ⌄'; }
+    if (c) { c.textContent = (SORT.by === 'fast' ? '빠른순' : '최저가순'); }
   }
 
   function bindCompareUI() {
@@ -2147,7 +2366,7 @@ function calcTrip(input) {
       btn.className = 'bigsearch' + (sum ? '' : ' is-ph');
       btn.setAttribute('aria-expanded', ROUTE_OPEN ? 'true' : 'false');
     }
-    if (chev) { chev.textContent = ROUTE_OPEN ? '⌃' : '⌄'; }
+    if (chev) { chev.className = 'bigsearch-chev' + (ROUTE_OPEN ? ' is-up' : ''); }
     var cr = $('chipRound');
     if (cr) {
       cr.textContent = S.trip.round ? '↔ 왕복' : '→ 편도';
@@ -2289,10 +2508,10 @@ function calcTrip(input) {
       $('heroUnit').textContent = '원';
     }
     $('heroTag').textContent = trip.people + '명 ' + (trip.round ? '왕복' : '편도') + ' · ' + comma(trip.dist) + 'km';
-    $('heroSub').textContent = cheap.icon + ' ' + cheap.name + ' · ' + trip.people + '명 ' +
+    $('heroSub').innerHTML = ico(cheap.key) + escHtml(cheap.name) + ' · ' + trip.people + '명 ' +
       (trip.round ? '왕복' : '편도') + ' · 1인 ' + manText1(cheap.perPerson);
-    $('heroCheap').textContent = cheap.icon + ' ' + cheap.name + ' ' + manText1(cheap.cost);
-    $('heroFast').textContent = fast.icon + ' ' + fast.name + ' ' + timeText(fast.time);
+    $('heroCheap').innerHTML = ico(cheap.key) + escHtml(cheap.name) + ' ' + manText1(cheap.cost);
+    $('heroFast').innerHTML = ico(fast.key) + escHtml(fast.name) + ' ' + timeText(fast.time);
     /* 내 차가 가장 저렴할 때는 같은 값이 두 번 보이지 않도록 다음 후보(KTX→버스→항공)를 보여준다 */
     var alt = car;
     if (cheap.key === 'car') {
@@ -2305,7 +2524,7 @@ function calcTrip(input) {
       }
     }
     $('heroAltK').textContent = (alt.key === 'car') ? '내 차' : alt.name;
-    $('heroCar').textContent = manText1(alt.cost);
+    $('heroCar').innerHTML = ico(alt.key) + manText1(alt.cost);
     $('heroPer').textContent = manText1(cheap.perPerson);
     if ($('goCheapAmt')) { $('goCheapAmt').textContent = manText1(cheap.cost); }
     if ($('breakEven')) { $('breakEven').textContent = breakEvenText(trip); }
@@ -2347,19 +2566,23 @@ function calcTrip(input) {
       var badges = '';
       if (o.isCheapest) { badges += '<span class="tbadge money">최저가</span>'; }
       if (o.isFastest) { badges += '<span class="tbadge time">최단 시간</span>'; }
-      if (o.key === 'ktx' || o.key === 'bus' || o.key === 'air') { badges += '<span class="tbadge">' + gradeName(o.key) + '</span>'; }
-      if (o.key === 'car') { badges += '<span class="tbadge">' + fuelName() + '</span>'; }
-      if (o.key === 'ev') { badges += '<span class="tbadge">' + evSpeedName() + '</span>'; }
-      var tags = '<span class="tr-tag">' + o.icon + ' ' + o.name + '</span>' +
-        '<span class="tr-tag">' + (trip.round ? '왕복' : '편도') + '</span>' +
-        (o.paxN && o.paxMix ? '<span class="tr-tag">' + o.paxN + '명</span>' : '');
+      var state = gradeName(o.key);
+      if (o.key === 'car') { state = fuelName(); }
+      if (o.key === 'ev') { state = evSpeedName(); }
+      var tile = MODE_TILE[o.key] || MODE_TILE.car;
+      var meta = (trip.round ? '왕복' : '편도') + (o.paxN && o.paxMix ? ' · ' + o.paxN + '명' : '') + ' · ' + timeText(o.time);
       html += '<div class="trow mode-' + o.key + (o.isCheapest ? ' is-best' : '') + (o.isFastest && !o.isCheapest ? ' is-fast' : '') + '">' +
-        '<div class="tr-top">' + tags + '</div>' +
-        '<div class="tr-head"><span class="tr-name"><i>' + o.icon + '</i>' + o.name + '</span>' +
-        '<span class="tr-cost">' + manText1(o.cost) + '</span></div>' +
-        '<div class="tr-foot"><span><b>' + timeText(o.time) + '</b></span><span>1인 환산 ' + manText1(o.perPerson) + '</span></div>' +
+        '<div class="tr-main">' +
+        '<span class="tr-ic" style="--tile-bg:' + tile.bg + ';--tile-fg:' + tile.fg + '" aria-hidden="true">' + ico(o.key) + '</span>' +
+        '<div class="tr-body">' +
+        '<span class="tr-name">' + escHtml(o.name) + '<span class="tr-tag">' + escHtml(state) + '</span></span>' +
+        '<span class="tr-sub">' + meta + '</span>' +
+        '</div>' +
+        '<div class="tr-right"><span class="tr-cost">' + manText1(o.cost) + '</span>' +
+        '<span class="tr-sub">1인 ' + manText1(o.perPerson) + '</span>' +
+        '<span class="tr-badges">' + badges + '</span></div>' +
+        '</div>' +
         '<div class="tr-bar"><i class="bar-fill" style="width:' + Math.max(4, Math.round(o.barPct)) + '%"></i></div>' +
-        '<div class="tr-badges">' + badges + '</div>' +
         '</div>';
     }
     $('tripBars').innerHTML = html;
@@ -2415,7 +2638,8 @@ function calcTrip(input) {
         card.setAttribute('aria-selected', on ? 'true' : 'false');
         if (o) {
           setTxt('mcost_' + k, manText1(o.cost));
-          setTxt('mdesc_' + k, timeText(o.time) + ' · 1인 ' + manText1(o.perPerson));
+          setTxt('mper_' + k, '1인 ' + manText1(o.perPerson));
+          setTxt('mdesc_' + k, (MODE_SUM[k] || '') + ' · ' + timeText(o.time));
           var tags = '';
           if (o.isCheapest) { tags += '<span class="tbadge money">최저가</span>'; }
           if (o.isFastest) { tags += '<span class="tbadge time">최단 시간</span>'; }
@@ -3594,7 +3818,7 @@ function calcTrip(input) {
         '<span class="sv-chev" aria-hidden="true">›</span>' +
       '</button>' +
       '<button class="svdel" type="button" data-del="' + escHtml(it.id) + '" aria-label="' +
-        escHtml(label) + ' 삭제">✕</button>';
+        escHtml(label) + ' 삭제"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>';
     return el;
   }
 
@@ -3693,6 +3917,8 @@ function calcTrip(input) {
     bindToll();
     bindBasis();
     bindCompareUI();
+    mountIcons();
+    bindBookLinks();
     syncPresetGeo();
     restoreSavedGeo();
     renderSaved();
