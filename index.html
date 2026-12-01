@@ -755,7 +755,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .tr-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
 .tr-cost{font-size:17px;font-weight:800;color:#111827;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .trow.is-best .tr-cost{color:#C2410C}
-.tr-bar{height:4px;border-radius:99px;background:#F3F5F7;overflow:hidden;margin:11px 0 0}
+.tr-bar{height:5px;border-radius:99px;background:#EEF1F4;overflow:hidden;margin:11px 0 0}
 .tr-badges{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;margin-top:1px}
 .tr-badges:empty{display:none}
 .tbadge{font-size:10px;line-height:1.5;font-weight:800;padding:1px 6px;border-radius:5px;white-space:nowrap;background:#F3F5F7;color:#6B7280;letter-spacing:-.01em}
@@ -834,7 +834,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .book-t{display:block;font-size:15px;line-height:1.32;font-weight:800;color:#111827;letter-spacing:-.02em}
 .book-d{display:block;font-size:12px;line-height:1.42;font-weight:600;color:#6B7280}
 .book-chev{display:flex;align-items:center;color:#C7CCD3}
-.book-chev svg{width:17px;height:17px}
+.book-chev svg{width:15px;height:15px}
 .bookweb{
   flex:0 0 auto;align-self:center;margin-left:6px;
   display:flex;align-items:center;justify-content:center;
@@ -2224,11 +2224,11 @@ function calcTrip(input) {
         web: 'https://www.tmap.co.kr/', deep: tApp },
       { key: 'korail', sym: 'korail', bg: '#2C4A7C', fg: '#FFFFFF',
         t: '코레일 (KTX 예매)',
-        d: route ? route + ' · 출발역·도착역은 예매 화면에서' : '예매 사이트로 이동',
+        d: route ? route + ' · 역은 예매 화면에서' : '예매 사이트로 이동',
         web: 'https://www.korail.com/', deep: '' },
       { key: 'tmoney', sym: 'tmoney', bg: '#BE5750', fg: '#FFFFFF',
         t: '고속버스 예매 (티머니)',
-        d: '출발·도착 터미널은 예매 화면에서 골라 주세요',
+        d: '터미널은 예매 화면에서 골라 주세요',
         web: 'https://www.tmoney.co.kr/', deep: '' },
       { key: 'parking', sym: 'parking', bg: '#2C6E8E', fg: '#FFFFFF',
         t: '모두의주차장',
@@ -2248,7 +2248,7 @@ function calcTrip(input) {
           '<span class="tile book-ic" style="--tile-bg:' + r.bg + ';--tile-fg:' + r.fg + '" aria-hidden="true">' + ico(r.sym) + '</span>' +
           '<span class="book-tx"><span class="book-t">' + escHtml(r.t) + '</span>' +
           '<span class="book-d">' + escHtml(r.d) + '</span></span>' +
-          '<span class="book-chev" aria-hidden="true">' + ico('chev') + '</span>' +
+          (r.deep ? '' : '<span class="book-chev" aria-hidden="true">' + ico('web') + '</span>') +
         '</a>' +
         (r.deep ? '<a class="bookweb" href="' + escHtml(r.web) + '" target="_blank" rel="noopener" aria-label="' + escHtml(r.t) + ' 웹으로 열기">웹</a>' : '') +
         '</div>';
