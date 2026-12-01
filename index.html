@@ -2422,7 +2422,7 @@ function calcTrip(input) {
           if (k === 'ktx' || k === 'bus' || k === 'air') { setTxt('mstate_' + k, gradeName(k)); }
           if (k === 'car') { setTxt('mstate_' + k, fuelName()); }
           if (k === 'ev') { setTxt('mstate_' + k, evSpeedName()); }
-          setTxt('mbadge_' + k, tags);
+          if ($('mbadge_' + k)) { $('mbadge_' + k).innerHTML = tags; }
         }
       }
       if (panel) { panel.hidden = (k !== MODE.sel) || !o; }
