@@ -215,8 +215,7 @@ main{display:block;padding-top:14px}
 .seg.mode button:not(.is-on):hover{background:rgba(255,255,255,.7);color:var(--ink)}
 
 /* ---------- trip ---------- */
-.trip-presets{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-@media (min-width:560px){.trip-presets{grid-template-columns:repeat(3,1fr)}}
+.trip-presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(139px,1fr));gap:7px}
 .trip-bars{display:grid;gap:9px}
 .trow{
   border:1px solid var(--line);border-radius:13px;padding:11px 12px;background:#fff;
