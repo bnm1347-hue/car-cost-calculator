@@ -1015,8 +1015,6 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
       </div>
     </div>
 
-    </div>
-
     <div class="tabpane" id="paneCompare" role="tabpanel" aria-labelledby="tabCompare" hidden>
     <section class="hero-band">
       <div class="hero-band-grad"></div>
@@ -2228,8 +2226,9 @@ function calcTrip(input) {
       ? '지금 ' + trip.people + '명은 ' + veh.name + '가 더 싸요'
       : '지금 ' + trip.people + '명은 ' + transit.name + '가 더 저렴해요';
     var tail;
-    if (need <= 1) { tail = veh.name + '가 1명부터 유리해요'; }
+    if (need <= 1) { tail = veh.name + '가 적은 인원에서도 유리해요'; }
     else if (need > 8) { tail = '인원이 몇 명이어도 ' + transit.name + '가 유리해요'; }
+    else if (need <= trip.people) { tail = '지금 인원이면 ' + veh.name + '가 유리해요'; }
     else { tail = need + '명부터는 ' + veh.name + '가 싸요'; }
     return head + ' · ' + tail;
   }
