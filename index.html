@@ -303,7 +303,7 @@ details .dbody{padding-top:10px}
       <div class="hero-chips">
         <div class="hchip"><span>최저 비용</span><b id="heroCheap">🚄 KTX 43.5만원</b></div>
         <div class="hchip"><span>최단 시간</span><b id="heroFast">✈️ 항공 4시간</b></div>
-        <div class="hchip"><span>내 차</span><b id="heroCar">🚗 19.9만원</b></div>
+        <div class="hchip"><span id="heroAltK">내 차</span><b id="heroCar">🚗 19.9만원</b></div>
         <div class="hchip"><span>1인 환산</span><b id="heroPer">21.8만원</b></div>
       </div>
     </div>
@@ -739,7 +739,19 @@ function calcTrip(input) {
       (trip.round ? '왕복' : '편도') + ' · 1인 ' + manText1(cheap.perPerson);
     $('heroCheap').textContent = cheap.icon + ' ' + cheap.name + ' ' + manText1(cheap.cost);
     $('heroFast').textContent = fast.icon + ' ' + fast.name + ' ' + timeText(fast.time);
-    $('heroCar').textContent = manText1(car.cost);
+    /* 내 차가 가장 저렴할 때는 같은 값이 두 번 보이지 않도록 다음 후보(KTX→버스→항공)를 보여준다 */
+    var alt = car;
+    if (cheap.key === 'car') {
+      var order = ['ktx', 'bus', 'air'];
+      for (var k = 0; k < order.length; k++) {
+        for (var m = 0; m < trip.options.length; m++) {
+          if (trip.options[m].key === order[k]) { alt = trip.options[m]; break; }
+        }
+        if (alt !== car) { break; }
+      }
+    }
+    $('heroAltK').textContent = (alt.key === 'car') ? '내 차' : alt.name;
+    $('heroCar').textContent = manText1(alt.cost);
     $('heroPer').textContent = manText1(cheap.perPerson);
   }
 
@@ -882,6 +894,7 @@ function calcTrip(input) {
     bindInputs();
     $('btnShare').addEventListener('click', share);
     render();
+    pushUrl();
   }
 
   if (document.readyState === 'loading') {
