@@ -206,6 +206,13 @@ main{display:block;padding-top:14px}
 }
 .seg button.is-on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(120,70,20,.14),0 0 0 1px rgba(255,185,110,.55) inset}
 .seg.small button{font-size:11.5px;padding:7px 3px}
+.seg.mode{background:#FFF3DC;border:1px solid #F7E2BE;border-radius:13px;padding:5px;gap:6px}
+.seg.mode button{padding:11px 6px;font-size:13.5px;font-weight:800;letter-spacing:-.2px;border-radius:9px}
+.seg.mode button.is-on{
+  background:linear-gradient(120deg,#FFB703,#FF8500);color:#2A1704;
+  box-shadow:0 12px 22px -14px rgba(255,120,0,.95);
+}
+.seg.mode button:not(.is-on):hover{background:rgba(255,255,255,.7);color:var(--ink)}
 
 /* ---------- trip ---------- */
 .trip-presets{display:grid;grid-template-columns:1fr 1fr;gap:7px}
@@ -311,9 +318,9 @@ details .dbody{padding-top:10px}
 .mbtn.is-on{border-color:#FF8500;background:linear-gradient(120deg,#FFB703,#FF8500);color:#2A1704;box-shadow:0 12px 22px -14px rgba(255,120,0,.95)}
 .mbtn:disabled{opacity:.45;cursor:not-allowed;background:#F7EEDF}
 .mapbox{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#F7EDDC}
-#kmap{width:100%;height:250px;background:#F7EDDC}
+#kmap{width:100%;height:238px;background:#F7EDDC}
 #kmap.picking{cursor:crosshair}
-@media (min-width:760px){#kmap{height:296px}}
+@media (min-width:760px){#kmap{height:268px}}
 .mapfail{display:none;padding:20px 14px;font-size:12px;color:var(--ink2);line-height:1.55;text-align:center;background:#FFFCF6}
 .mapfail.is-on{display:block}
 .mapfail b{color:var(--ink)}
@@ -329,6 +336,50 @@ details .dbody{padding-top:10px}
   box-shadow:0 8px 16px -10px rgba(60,30,0,.55);
 }
 .kpin.to{background:linear-gradient(120deg,#FFB703,#FF8500);color:#2A1704}
+
+/* ---------- 지도 메인 (상단 선셋 프레임) ---------- */
+.mapmain{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(120% 100% at 96% 0%, rgba(255,77,141,.42), rgba(139,92,246,.16) 44%, rgba(255,255,255,0) 70%),
+    linear-gradient(132deg,#FFE066 0%,#FFC93C 30%,#FFA92E 64%,#FF7A3D 100%);
+  border-radius:24px;
+  padding:14px;
+  box-shadow:0 30px 60px -34px rgba(255,120,0,.6);
+  margin-bottom:14px;
+}
+@media (min-width:760px){.mapmain{padding:18px}}
+.mm-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.mm-title{min-width:0}
+.mm-head h2{font-size:17px;font-weight:900;letter-spacing:-.6px;color:#2A1704}
+.mm-sub{font-size:11.5px;font-weight:600;color:rgba(48,26,6,.78);line-height:1.45;margin-top:3px;max-width:46ch}
+.mm-sub b{color:#2A1704;font-weight:800}
+.mm-badge{
+  flex:0 0 auto;font-size:10.5px;font-weight:800;color:#7A3E00;
+  background:rgba(255,255,255,.62);border:1px solid rgba(140,80,0,.16);
+  border-radius:999px;padding:4px 9px;white-space:nowrap;
+}
+.mapmain .field > label{color:#7A3E00;font-weight:800}
+.mapmain .hint{color:rgba(70,40,10,.72)}
+.mapmain .hint b{color:#5B3608}
+.mapmain .ghd{color:#8A4B00;margin-top:12px}
+.mapmain .ghd::after{background:rgba(140,80,0,.18)}
+.mapmain .mapstat{color:rgba(70,40,10,.72)}
+.mapmain .mapstat b{color:#2A1704}
+.mapmain .mapbox{border-color:rgba(255,255,255,.8);box-shadow:0 18px 34px -26px rgba(120,60,0,.7)}
+.mapmain .pbtn{background:rgba(255,255,255,.86);border-color:rgba(150,85,0,.16)}
+.mapmain .pbtn:hover{background:#fff;border-color:#FFB703}
+.mapmain .pbtn.is-on{background:#FFF6E4;border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,133,0,.16)}
+.mapmain .pbtn span{color:rgba(70,40,10,.6)}
+.mapmain .addroute{background:rgba(255,255,255,.5);border-color:rgba(140,80,0,.28);color:#7A3E00}
+.mapmain .addroute:hover{background:rgba(255,255,255,.85);border-color:#FF8500;color:#5B3608}
+.mapmain .seg{background:rgba(255,255,255,.66)}
+.mapmain .seg button{color:#6B4A1E}
+.mapmain .seg button.is-on{background:#fff;color:#7A3E00;box-shadow:0 1px 2px rgba(120,70,20,.18),0 0 0 1px rgba(255,185,110,.7) inset}
+.mapmain .seg.mode{background:#FFF3DC;border:1px solid #F7E2BE}
+.mapmain .seg.mode button.is-on{background:linear-gradient(120deg,#FFB703,#FF8500);color:#2A1704;box-shadow:0 12px 22px -14px rgba(255,120,0,.95)}
+.mm-quick{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+@media (min-width:620px){.mm-quick{grid-template-columns:1fr 1fr}}
 
 /* misc */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -368,6 +419,85 @@ details .dbody{padding-top:10px}
   <h1 class="sr">여가 — 여행가자, 내 차 vs KTX·고속버스·비행기 비용·시간 비교 계산기</h1>
   <div class="wrap">
 
+    <section class="mapmain" aria-labelledby="mmTitle">
+      <div class="mm-head">
+        <div class="mm-title">
+          <h2 id="mmTitle">어디서 어디로 갈까?</h2>
+          <p class="mm-sub">출발지·도착지만 정하면 <b>내 차·KTX·고속버스·비행기</b>를 같은 조건에서 비교해요. 동네 이름을 검색하거나 지도를 눌러 찍어 보세요.</p>
+        </div>
+        <span class="mm-badge" id="geoStep">지도 · 검색</span>
+      </div>
+
+        <div class="fields">
+          <div class="field">
+            <label for="geoFrom">출발지</label>
+            <div class="iw gwrap">
+              <input id="geoFrom" type="text" autocomplete="off" spellcheck="false" placeholder="예: 부산 사하구" aria-autocomplete="list" aria-expanded="false" aria-controls="acFrom">
+              <button class="gclear" id="clrFrom" type="button" aria-label="출발지 지우기">✕</button>
+              <ul class="ac" id="acFrom" role="listbox" aria-label="출발지 검색 결과"></ul>
+            </div>
+            <p class="hint" id="hFrom">동·구 이름이나 장소를 검색하세요</p>
+          </div>
+          <div class="field">
+            <label for="geoTo">도착지</label>
+            <div class="iw gwrap">
+              <input id="geoTo" type="text" autocomplete="off" spellcheck="false" placeholder="예: 서울 강남구" aria-autocomplete="list" aria-expanded="false" aria-controls="acTo">
+              <button class="gclear" id="clrTo" type="button" aria-label="도착지 지우기">✕</button>
+              <ul class="ac" id="acTo" role="listbox" aria-label="도착지 검색 결과"></ul>
+            </div>
+            <p class="hint" id="hTo">동·구 이름이나 장소를 검색하세요</p>
+          </div>
+        </div>
+
+        <div class="maptools">
+          <button class="mbtn" id="btnPickFrom" type="button" aria-pressed="false">📍 출발지 찍기</button>
+          <button class="mbtn" id="btnPickTo" type="button" aria-pressed="false">🎯 도착지 찍기</button>
+        </div>
+        <div class="mapbox">
+          <div id="kmap" role="application" aria-label="지도 — 출발지·도착지를 찍을 수 있어요"></div>
+          <div class="mapfail" id="mapFail">지도를 불러오지 못했어요. 아래 <b>편도 거리</b>를 직접 넣어도 똑같이 계산됩니다.</div>
+        </div>
+        <div class="mapfoot">
+          <p class="mapstat" id="mapStat">지도에서 출발지·도착지를 찍거나 검색하면 거리와 요금이 자동으로 채워져요.</p>
+        </div>
+
+        <div class="ghd">빠른 구간</div>
+        <div class="trip-presets" id="tripPresets">
+          <button class="pbtn is-on" type="button" data-tp="busan_seoul"><b>부산 ↔ 서울</b><span>400km</span></button>
+          <button class="pbtn" type="button" data-tp="busan_daejeon"><b>부산 ↔ 대전</b><span>260km</span></button>
+          <button class="pbtn" type="button" data-tp="seoul_gangneung"><b>서울 ↔ 강릉</b><span>240km</span></button>
+          <button class="pbtn" type="button" data-tp="seoul_gwangju"><b>서울 ↔ 광주</b><span>320km</span></button>
+          <button class="pbtn" type="button" data-tp="custom"><b>직접 입력</b><span>거리로 계산</span></button>
+        </div>
+        <button class="addroute" id="btnAddRoute" type="button">+ 자주 가는 길 추가</button>
+        <div class="fields" style="margin-top:11px">
+          <div class="field full">
+            <label for="tKm">편도 거리</label>
+            <div class="iw"><input id="tKm" type="number" inputmode="numeric" min="5" max="1200" step="10" value="400" data-k="trip.km"><span class="unit">km</span></div>
+            <p class="hint" id="hToll">왕복 톨비 3.7만원 (1종 승용, 편도 18,600원)</p>
+          </div>
+        </div>
+
+        <div class="mm-quick">
+          <div class="field">
+            <label>인원</label>
+            <div class="seg" id="segPeople" data-k="trip.people" data-type="num" aria-label="인원">
+              <button type="button" data-val="1" aria-pressed="false">1명</button>
+              <button type="button" data-val="2" class="is-on" aria-pressed="true">2명</button>
+              <button type="button" data-val="3" aria-pressed="false">3명</button>
+              <button type="button" data-val="4" aria-pressed="false">4명</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>이동 방식</label>
+            <div class="seg mode" id="segRound" data-k="trip.round" data-type="bool" aria-label="이동 방식">
+              <button type="button" data-val="1" class="is-on" aria-pressed="true">↔ 왕복</button>
+              <button type="button" data-val="0" aria-pressed="false">→ 편도</button>
+            </div>
+          </div>
+        </div>
+    </section>
+
     <div class="hero" id="heroTrip">
       <div class="hero-top">
         <span class="hero-k">가장 저렴한 방법</span>
@@ -383,84 +513,22 @@ details .dbody{padding-top:10px}
       </div>
     </div>
 
-    <p class="lede"><b>여가</b>는 여행 갈 때 뭘 타고 갈지 고민될 때 쓰는 계산기예요. 출발지·도착지를 검색하거나 지도에서 찍으면 거리를 잡아 <b>내 차·KTX·고속버스·비행기</b>를 같은 조건에서 비교합니다. 요금은 2026년 12월 기준 공시 요금 근사치이고, 직접 고칠 수 있어요.</p>
+    <section class="card">
+      <div class="card-h"><h2>뭐 타고 갈까</h2><a class="maplink" id="kakaoRoute" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 ↗</a></div>
+      <div class="trip-sum" id="tripSummary">
+        <span class="k">요약</span>
+        <span id="tripSumText">2명 왕복 · 800km</span>
+      </div>
+      <div class="trip-bars" id="tripBars"></div>
+      <p class="card-note" id="tripNote">내 차는 기름값 + 톨비만 넣었어요. 감가상각·보험·정비·현지 주차비는 빼고 순수 이동비만 비교합니다.</p>
+    </section>
 
     <div class="layout">
       <div class="col">
-        <section class="card">
-          <div class="card-h"><h2>구간</h2><span class="step" id="geoStep">지도 · 검색</span></div>
-
-          <div class="fields">
-            <div class="field">
-              <label for="geoFrom">출발지</label>
-              <div class="iw gwrap">
-                <input id="geoFrom" type="text" autocomplete="off" spellcheck="false" placeholder="예: 부산 사하구" aria-autocomplete="list" aria-expanded="false" aria-controls="acFrom">
-                <button class="gclear" id="clrFrom" type="button" aria-label="출발지 지우기">✕</button>
-                <ul class="ac" id="acFrom" role="listbox" aria-label="출발지 검색 결과"></ul>
-              </div>
-              <p class="hint" id="hFrom">동·구 이름이나 장소를 검색하세요</p>
-            </div>
-            <div class="field">
-              <label for="geoTo">도착지</label>
-              <div class="iw gwrap">
-                <input id="geoTo" type="text" autocomplete="off" spellcheck="false" placeholder="예: 서울 강남구" aria-autocomplete="list" aria-expanded="false" aria-controls="acTo">
-                <button class="gclear" id="clrTo" type="button" aria-label="도착지 지우기">✕</button>
-                <ul class="ac" id="acTo" role="listbox" aria-label="도착지 검색 결과"></ul>
-              </div>
-              <p class="hint" id="hTo">동·구 이름이나 장소를 검색하세요</p>
-            </div>
-          </div>
-
-          <div class="maptools">
-            <button class="mbtn" id="btnPickFrom" type="button" aria-pressed="false">📍 출발지 찍기</button>
-            <button class="mbtn" id="btnPickTo" type="button" aria-pressed="false">🎯 도착지 찍기</button>
-          </div>
-          <div class="mapbox">
-            <div id="kmap" role="application" aria-label="지도 — 출발지·도착지를 찍을 수 있어요"></div>
-            <div class="mapfail" id="mapFail">지도를 불러오지 못했어요. 아래 <b>편도 거리</b>를 직접 넣어도 똑같이 계산됩니다.</div>
-          </div>
-          <div class="mapfoot">
-            <p class="mapstat" id="mapStat">지도에서 출발지·도착지를 찍거나 검색하면 거리와 요금이 자동으로 채워져요.</p>
-            <a class="maplink" id="kakaoRoute" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 ↗</a>
-          </div>
-
-          <div class="ghd">빠른 구간</div>
-          <div class="trip-presets" id="tripPresets">
-            <button class="pbtn is-on" type="button" data-tp="busan_seoul"><b>부산 ↔ 서울</b><span>400km</span></button>
-            <button class="pbtn" type="button" data-tp="busan_daejeon"><b>부산 ↔ 대전</b><span>260km</span></button>
-            <button class="pbtn" type="button" data-tp="seoul_gangneung"><b>서울 ↔ 강릉</b><span>240km</span></button>
-            <button class="pbtn" type="button" data-tp="seoul_gwangju"><b>서울 ↔ 광주</b><span>320km</span></button>
-            <button class="pbtn" type="button" data-tp="custom"><b>직접 입력</b><span>거리로 계산</span></button>
-          </div>
-          <button class="addroute" id="btnAddRoute" type="button">+ 자주 가는 길 추가</button>
-          <div class="fields" style="margin-top:11px">
-            <div class="field full">
-              <label for="tKm">편도 거리</label>
-              <div class="iw"><input id="tKm" type="number" inputmode="numeric" min="5" max="1200" step="10" value="400" data-k="trip.km"><span class="unit">km</span></div>
-              <p class="hint" id="hToll">왕복 톨비 3.7만원 (1종 승용, 편도 18,600원)</p>
-            </div>
-          </div>
-        </section>
 
         <section class="card">
-          <div class="card-h"><h2>조건</h2><span class="step">인원 · 편도</span></div>
+          <div class="card-h"><h2>조건</h2><span class="step">연비 · 유가 · 톨비</span></div>
           <div class="fields">
-            <div class="field full">
-              <label>인원</label>
-              <div class="seg" id="segPeople" data-k="trip.people" data-type="num">
-                <button type="button" data-val="1">1명</button>
-                <button type="button" data-val="2" class="is-on">2명</button>
-                <button type="button" data-val="3">3명</button>
-                <button type="button" data-val="4">4명</button>
-              </div>
-            </div>
-            <div class="field full">
-              <label>이동 방식</label>
-              <div class="seg" id="segRound" data-k="trip.round" data-type="bool">
-                <button type="button" data-val="1" class="is-on">왕복</button>
-                <button type="button" data-val="0">편도</button>
-              </div>
-            </div>
             <div class="field">
               <label for="tEff">내 차 연비</label>
               <div class="iw"><input id="tEff" type="number" inputmode="decimal" min="1" max="40" step="0.1" value="13.5" data-k="trip.eff"><span class="unit">km/L</span></div>
@@ -500,15 +568,7 @@ details .dbody{padding-top:10px}
       </div>
 
       <div class="col out">
-        <section class="card">
-          <div class="card-h"><h2>뭐 타고 갈까</h2><span class="step">비용 · 시간</span></div>
-          <div class="trip-sum" id="tripSummary">
-            <span class="k">요약</span>
-            <span id="tripSumText">2명 왕복 · 800km</span>
-          </div>
-          <div class="trip-bars" id="tripBars"></div>
-          <p class="card-note" id="tripNote">내 차는 기름값 + 톨비만 넣었어요. 감가상각·보험·정비·현지 주차비는 빼고 순수 이동비만 비교합니다.</p>
-        </section>
+
 
         <section class="card">
           <div class="card-h"><h2>이렇게 계산했어요</h2><span class="step">기준</span></div>
