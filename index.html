@@ -293,6 +293,43 @@ details .dbody{padding-top:10px}
 }
 .gwrap .gclear.is-on{display:block}
 .gwrap .gclear:hover{background:#F0E2CB;color:var(--ink)}
+/* ---------- 티맵식 세로 스택 구간 입력 ---------- */
+.routebox{
+  background:#fff;border:1px solid rgba(150,85,0,.14);border-radius:16px;
+  padding:7px 7px 7px 6px;box-shadow:0 10px 24px -20px rgba(120,60,0,.8);
+}
+.rrow{display:flex;align-items:flex-start;gap:6px}
+.rrow + .rrow,.addstop-wrap + .rrow{margin-top:2px}
+.rdot{
+  flex:0 0 auto;width:22px;height:22px;margin-top:10px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:800;color:#fff;letter-spacing:-.4px;
+}
+.rdot.from{background:#12A150}
+.rdot.via{background:#FF8500}
+.rdot.to{background:#E5342B}
+.rfield{flex:1 1 auto;min-width:0}
+.rrow .iw{gap:0}
+.rrow .iw input{
+  border:0;background:#FBF7F0;padding:10px 34px 10px 11px;font-size:14px;border-radius:10px;
+}
+.rrow .iw input:focus{background:#fff;box-shadow:0 0 0 3px rgba(255,133,0,.16)}
+.rrow .hint{margin-top:3px;padding-left:3px;font-size:10.5px}
+.rside{
+  flex:0 0 auto;width:30px;height:30px;margin-top:6px;border-radius:50%;
+  border:1px solid rgba(150,85,0,.18);background:#FFF6E4;color:#9A5B12;
+  font-size:14px;font-weight:800;line-height:1;cursor:pointer;
+}
+.rside:hover{background:#FFE9C4;border-color:#FFB703;color:#7A3E00}
+.rside.del{background:#FFF0F0;border-color:#FFD3D3;color:#C0392B}
+.rside.del:hover{background:#FFE0E0;border-color:#FF8A80}
+.addstop-wrap{padding-left:28px;padding-right:34px}
+.addstop{
+  width:100%;border:1px dashed #E8D3B4;background:#FFFAF0;color:#9A5B12;
+  font-size:11.5px;font-weight:800;padding:6px 8px;border-radius:9px;cursor:pointer;transition:.15s;
+}
+.addstop:hover{background:#FFF6E4;border-color:#FFB703;color:#7A3E00}
+.addstop[hidden],.rrow[hidden],.addstop-wrap[hidden]{display:none}
 .ac{
   position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:35;display:none;
   background:#fff;border:1px solid var(--line);border-radius:13px;padding:5px;
@@ -308,15 +345,6 @@ details .dbody{padding-top:10px}
 .ac-a{font-size:11px;color:var(--ink3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ac li.ac-empty{font-size:11.5px;color:var(--ink3);font-weight:600;cursor:default;padding:10px 9px;line-height:1.45}
 .ac li.ac-empty:hover{background:transparent}
-.maptools{display:flex;gap:6px;margin:2px 0 8px}
-.mbtn{
-  flex:1 1 0;min-width:0;border:1px solid var(--line);background:#FFFDF8;color:var(--ink2);
-  font-size:12px;font-weight:800;padding:9px 6px;border-radius:11px;cursor:pointer;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:.15s;
-}
-.mbtn:hover{border-color:#FFD9A8;background:#FFF8EA;color:var(--ink)}
-.mbtn.is-on{border-color:#FF8500;background:linear-gradient(120deg,#FFB703,#FF8500);color:#2A1704;box-shadow:0 12px 22px -14px rgba(255,120,0,.95)}
-.mbtn:disabled{opacity:.45;cursor:not-allowed;background:#F7EEDF}
 .mapbox{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#F7EDDC}
 #kmap{width:100%;height:238px;background:#F7EDDC}
 #kmap.picking{cursor:crosshair}
@@ -457,30 +485,48 @@ details .dbody{padding-top:10px}
         <span class="mm-badge" id="geoStep">지도 · 검색</span>
       </div>
 
-        <div class="fields">
-          <div class="field">
-            <label for="geoFrom">출발지</label>
-            <div class="iw gwrap">
-              <input id="geoFrom" type="text" autocomplete="off" spellcheck="false" placeholder="예: 부산 사하구" aria-autocomplete="list" aria-expanded="false" aria-controls="acFrom">
-              <button class="gclear" id="clrFrom" type="button" aria-label="출발지 지우기">✕</button>
-              <ul class="ac" id="acFrom" role="listbox" aria-label="출발지 검색 결과"></ul>
+        <div class="routebox">
+          <div class="rrow">
+            <span class="rdot from" aria-hidden="true">출</span>
+            <div class="rfield">
+              <div class="iw gwrap">
+                <input id="geoFrom" type="text" autocomplete="off" spellcheck="false" placeholder="출발지 (예: 부산 사하구)" aria-autocomplete="list" aria-expanded="false" aria-controls="acFrom">
+                <button class="gclear" id="clrFrom" type="button" aria-label="출발지 지우기">✕</button>
+                <ul class="ac" id="acFrom" role="listbox" aria-label="출발지 검색 결과"></ul>
+              </div>
+              <p class="hint" id="hFrom" hidden>동·구 이름이나 장소를 검색하세요</p>
             </div>
-            <p class="hint" id="hFrom">동·구 이름이나 장소를 검색하세요</p>
+            <button class="rside" id="btnSwap" type="button" aria-label="출발지와 도착지 바꾸기" title="출발지 ↔ 도착지">↕</button>
           </div>
-          <div class="field">
-            <label for="geoTo">도착지</label>
-            <div class="iw gwrap">
-              <input id="geoTo" type="text" autocomplete="off" spellcheck="false" placeholder="예: 서울 강남구" aria-autocomplete="list" aria-expanded="false" aria-controls="acTo">
-              <button class="gclear" id="clrTo" type="button" aria-label="도착지 지우기">✕</button>
-              <ul class="ac" id="acTo" role="listbox" aria-label="도착지 검색 결과"></ul>
-            </div>
-            <p class="hint" id="hTo">동·구 이름이나 장소를 검색하세요</p>
-          </div>
-        </div>
 
-        <div class="maptools">
-          <button class="mbtn" id="btnPickFrom" type="button" aria-pressed="false">📍 출발지 찍기</button>
-          <button class="mbtn" id="btnPickTo" type="button" aria-pressed="false">🎯 도착지 찍기</button>
+          <div class="addstop-wrap" id="addStopWrap">
+            <button class="addstop" id="btnAddStop" type="button">+ 경유지 추가</button>
+          </div>
+
+          <div class="rrow" id="stopRow" hidden>
+            <span class="rdot via" aria-hidden="true">경</span>
+            <div class="rfield">
+              <div class="iw gwrap">
+                <input id="geoVia" type="text" autocomplete="off" spellcheck="false" placeholder="경유지 (예: 대전 유성구)" aria-autocomplete="list" aria-expanded="false" aria-controls="acVia">
+                <button class="gclear" id="clrVia" type="button" aria-label="경유지 지우기">✕</button>
+                <ul class="ac" id="acVia" role="listbox" aria-label="경유지 검색 결과"></ul>
+              </div>
+              <p class="hint" id="hVia" hidden>경유지를 검색하세요</p>
+            </div>
+            <button class="rside del" id="btnDelStop" type="button" aria-label="경유지 삭제" title="경유지 삭제">−</button>
+          </div>
+
+          <div class="rrow">
+            <span class="rdot to" aria-hidden="true">도</span>
+            <div class="rfield">
+              <div class="iw gwrap">
+                <input id="geoTo" type="text" autocomplete="off" spellcheck="false" placeholder="도착지 (예: 서울 강남구)" aria-autocomplete="list" aria-expanded="false" aria-controls="acTo">
+                <button class="gclear" id="clrTo" type="button" aria-label="도착지 지우기">✕</button>
+                <ul class="ac" id="acTo" role="listbox" aria-label="도착지 검색 결과"></ul>
+              </div>
+              <p class="hint" id="hTo" hidden>동·구 이름이나 장소를 검색하세요</p>
+            </div>
+          </div>
         </div>
         <div class="mapbox">
           <div id="kmap" role="application" aria-label="지도 — 출발지·도착지를 찍을 수 있어요"></div>
@@ -880,7 +926,7 @@ function calcTrip(input) {
     } else {
       S.trip.km = p.km; S.trip.toll = p.toll; S.trip.ktx = p.ktx; S.trip.bus = p.bus; S.trip.air = p.air;
     }
-    setPick('');
+    GEO.via = null; VIA_OPEN = false;
     syncPresetGeo();
     writeInputs();
     render();
@@ -1224,15 +1270,21 @@ function calcTrip(input) {
   }
 
   /* ================= 카카오맵 · 위치 검색 ================= */
-  var GEO = { from: null, to: null };
+  var GEO = { from: null, via: null, to: null };
+  var VIA_OPEN = false;
+  var GEO_ROWS = [
+    { k: 'from', inp: 'geoFrom', clr: 'clrFrom', hint: 'hFrom' },
+    { k: 'via',  inp: 'geoVia',  clr: 'clrVia',  hint: 'hVia' },
+    { k: 'to',   inp: 'geoTo',   clr: 'clrTo',   hint: 'hTo' }
+  ];
   var K = {
-    ready: false, fail: false, pick: '',
+    ready: false, fail: false,
     map: null, geocoder: null, places: null, line: null,
-    mk: { from: null, to: null }, ov: { from: null, to: null }
+    mk: { from: null, via: null, to: null }, ov: { from: null, via: null, to: null }
   };
-  var AC = { from: [], to: [] };
-  var AC_CUR = { from: -1, to: -1 };
-  var AC_TIMER = { from: null, to: null };
+  var AC = { from: [], via: [], to: [] };
+  var AC_CUR = { from: -1, via: -1, to: -1 };
+  var AC_TIMER = { from: null, via: null, to: null };
 
   function escHtml(s) {
     return String(s === null || s === undefined ? '' : s)
@@ -1245,9 +1297,9 @@ function calcTrip(input) {
       typeof kakao.maps.Map === 'function' && !!kakao.maps.services;
   }
 
-  function geoInput(w) { return $(w === 'from' ? 'geoFrom' : 'geoTo'); }
-  function acBox(w) { return $(w === 'from' ? 'acFrom' : 'acTo'); }
-  function postLabel(w) { return w === 'from' ? '출발지' : '도착지'; }
+  function geoInput(w) { return $(w === 'from' ? 'geoFrom' : (w === 'via' ? 'geoVia' : 'geoTo')); }
+  function acBox(w) { return $(w === 'from' ? 'acFrom' : (w === 'via' ? 'acVia' : 'acTo')); }
+  function postLabel(w) { return w === 'from' ? '출발지' : (w === 'via' ? '경유지' : '도착지'); }
 
   /* 검색 결과·주소에서 보여줄 짧은 이름 (시/도 + 구/군 + 도로명 정도) */
   function shortAddr(a) {
@@ -1269,25 +1321,25 @@ function calcTrip(input) {
   }
 
   function syncGeoInputs() {
-    var w, g, inp, clr, h;
-    var ws = ['from', 'to'];
-    for (var i = 0; i < ws.length; i++) {
-      w = ws[i]; g = GEO[w];
-      inp = geoInput(w);
-      clr = $(w === 'from' ? 'clrFrom' : 'clrTo');
-      h = $(w === 'from' ? 'hFrom' : 'hTo');
+    for (var i = 0; i < GEO_ROWS.length; i++) {
+      var r = GEO_ROWS[i], g = GEO[r.k];
+      var inp = $(r.inp), clr = $(r.clr), h = $(r.hint);
       if (inp) { inp.value = g ? g.name : ''; }
       if (clr) { clr.className = 'gclear' + (g ? ' is-on' : ''); }
       if (h) {
-        if (!g) {
-          h.textContent = '동·구 이름이나 장소를 검색하세요';
-        } else if (g.addr && g.addr !== g.name) {
+        if (!g) { h.hidden = true; h.innerHTML = ''; }
+        else if (g.addr && g.addr !== g.name) {
+          h.hidden = false;
           h.innerHTML = '<b>' + escHtml(g.name) + '</b> · ' + escHtml(g.addr);
         } else {
+          h.hidden = false;
           h.innerHTML = '<b>' + escHtml(g.name) + '</b>';
         }
       }
     }
+    var row = $('stopRow'), wrap = $('addStopWrap');
+    if (row) { row.hidden = !VIA_OPEN; }
+    if (wrap) { wrap.hidden = VIA_OPEN; }
   }
 
   /* ---------- 검색 (주소 + 장소) ---------- */
@@ -1404,11 +1456,20 @@ function calcTrip(input) {
     pushUrl();
   }
 
+  /* 출발·경유·도착을 차례로 이은 직선거리 합 */
+  function geoStraightKm() {
+    var pts = [], keys = ['from', 'via', 'to'];
+    for (var i = 0; i < keys.length; i++) { if (GEO[keys[i]]) { pts.push(GEO[keys[i]]); } }
+    var sum = 0;
+    for (var j = 1; j < pts.length; j++) { sum += haversineKm(pts[j - 1], pts[j]); }
+    return { sum: sum, n: pts.length };
+  }
+
   /* 출발·도착이 모두 잇혔을 때만 거리·요금을 다시 계산한다 */
   function recalcFromGeo() {
     if (!GEO.from || !GEO.to) { return; }
-    var straight = haversineKm(GEO.from, GEO.to);
-    var km = roadKmFromStraight(straight);
+    var g = geoStraightKm();
+    var km = roadKmFromStraight(g.sum);
     var est = tripFareEstimate(km);
     S.trip.km = km;
     /* 지도에서 고른 구간은 공시 요금이 없으니 '직접 입력'으로 본다 */
@@ -1418,15 +1479,56 @@ function calcTrip(input) {
     render();
   }
 
+  /* 출발지 ↔ 도착지 바꾸기 */
+  function swapGeo() {
+    var t = GEO.from;
+    GEO.from = GEO.to;
+    GEO.to = t;
+    syncGeoInputs();
+    if (S.trip.preset === 'custom' && GEO.from && GEO.to) { recalcFromGeo(); }
+    drawGeo();
+    pushUrl();
+    toast('출발지와 도착지를 바꿨어요');
+  }
+
+  function addStop() {
+    VIA_OPEN = true;
+    syncGeoInputs();
+    var inp = $('geoVia');
+    if (inp && inp.focus) { try { inp.focus(); } catch (e) {} }
+    updateMapStat();
+  }
+
+  function removeStop() {
+    VIA_OPEN = false;
+    GEO.via = null;
+    syncGeoInputs();
+    if (GEO.from && GEO.to) { recalcFromGeo(); }
+    drawGeo();
+    pushUrl();
+    toast('경유지를 뺐어요');
+  }
+
   /* ---------- 지도 그리기 ---------- */
   function drawGeo() {
     updateRouteLink();
     updateMapStat();
     if (!K.ready) { return; }
     drawMarker('from');
+    drawMarker('via');
     drawMarker('to');
     if (GEO.from && GEO.to) { drawLine(); } else if (K.line) { K.line.setMap(null); }
     fitView();
+  }
+
+  /* 출발 → (경유) → 도착 순서의 좌표 목록 */
+  function routePath() {
+    var path = [], keys = ['from', 'via', 'to'];
+    for (var i = 0; i < keys.length; i++) {
+      var g = GEO[keys[i]];
+      if (g) { path.push(new kakao.maps.LatLng(g.lat, g.lng)); }
+    }
+    return path;
   }
 
   function drawMarker(w) {
@@ -1452,10 +1554,7 @@ function calcTrip(input) {
   }
 
   function drawLine() {
-    var path = [
-      new kakao.maps.LatLng(GEO.from.lat, GEO.from.lng),
-      new kakao.maps.LatLng(GEO.to.lat, GEO.to.lng)
-    ];
+    var path = routePath();
     if (!K.line) {
       K.line = new kakao.maps.Polyline({
         map: K.map, path: path, strokeWeight: 5, strokeColor: '#FF8500',
@@ -1470,12 +1569,14 @@ function calcTrip(input) {
     if (!K.ready) { return; }
     if (GEO.from && GEO.to) {
       var b = new kakao.maps.LatLngBounds();
-      b.extend(new kakao.maps.LatLng(GEO.from.lat, GEO.from.lng));
-      b.extend(new kakao.maps.LatLng(GEO.to.lat, GEO.to.lng));
+      var keys = ['from', 'via', 'to'];
+      for (var i = 0; i < keys.length; i++) {
+        if (GEO[keys[i]]) { b.extend(new kakao.maps.LatLng(GEO[keys[i]].lat, GEO[keys[i]].lng)); }
+      }
       K.map.setBounds(b, 56, 66, 56, 56);
       return;
     }
-    var one = GEO.from || GEO.to;
+    var one = GEO.from || GEO.via || GEO.to;
     if (one) {
       K.map.setCenter(new kakao.maps.LatLng(one.lat, one.lng));
       if (K.map.getLevel() > 7) { K.map.setLevel(7); }
@@ -1486,25 +1587,23 @@ function calcTrip(input) {
   function updateMapStat() {
     var el = $('mapStat');
     if (!el) { return; }
-    if (K.pick) {
-      el.innerHTML = '지도를 눌러 <b>' + postLabel(K.pick) + '</b>를 찍어 주세요.';
-      return;
-    }
     if (GEO.from && GEO.to) {
-      var st = haversineKm(GEO.from, GEO.to);
+      var g = geoStraightKm();
       var p = TRIP_PRESETS[S.trip.preset];
       if (p && p.from && p.to && S.trip.preset !== 'custom') {
-        el.innerHTML = '<b>' + escHtml(p.name) + '</b> 공시 거리 ' + comma(S.trip.km) + 'km로 계산 중 (지도 직선 ' + Math.round(st) + 'km)';
+        el.innerHTML = '<b>' + escHtml(p.name) + '</b> 공시 거리 ' + comma(S.trip.km) + 'km로 계산 중 (지도 직선 ' + Math.round(g.sum) + 'km)';
+      } else if (GEO.via) {
+        el.innerHTML = '출발→경유→도착 직선 ' + g.sum.toFixed(1) + 'km × 1.28 → <b>도로 약 ' + comma(S.trip.km) + 'km</b>로 계산했어요';
       } else {
-        el.innerHTML = '직선 ' + st.toFixed(1) + 'km × 1.28 → <b>도로 약 ' + comma(S.trip.km) + 'km</b>로 계산했어요';
+        el.innerHTML = '직선 ' + g.sum.toFixed(1) + 'km × 1.28 → <b>도로 약 ' + comma(S.trip.km) + 'km</b>로 계산했어요';
       }
       return;
     }
-    if (GEO.from || GEO.to) {
-      el.innerHTML = (GEO.from ? '출발지' : '도착지') + '만 잡혔어요. 반대쪽도 검색하거나 지도에서 찍어 주세요.';
+    if (GEO.from || GEO.via || GEO.to) {
+      el.innerHTML = (GEO.from ? '도착지' : '출발지') + '를 정하면 거리와 요금을 계산해요.';
       return;
     }
-    el.innerHTML = '지도에서 출발지·도착지를 찍거나 검색하면 거리와 요금이 자동으로 채워져요.';
+    el.innerHTML = '출발지와 도착지를 검색하면 거리와 요금이 자동으로 채워져요.';
   }
 
   function updateRouteLink() {
@@ -1522,53 +1621,19 @@ function calcTrip(input) {
     if (b) { b.href = url; b.hidden = false; }
   }
 
-  /* ---------- 지도에서 찍기 ---------- */
-  function setPick(w) {
-    if (w && !K.ready) { toast('지도를 불러오지 못해 지도에서 찍을 수 없어요'); return; }
-    K.pick = (K.pick === w) ? '' : (w || '');
-    var bf = $('btnPickFrom'), bt = $('btnPickTo'), nm = $('kmap');
-    if (bf) { bf.className = 'mbtn' + (K.pick === 'from' ? ' is-on' : ''); bf.setAttribute('aria-pressed', K.pick === 'from' ? 'true' : 'false'); }
-    if (bt) { bt.className = 'mbtn' + (K.pick === 'to' ? ' is-on' : ''); bt.setAttribute('aria-pressed', K.pick === 'to' ? 'true' : 'false'); }
-    if (nm) { nm.className = K.pick ? 'picking' : ''; }
-    updateMapStat();
-  }
-
-  function onMapClick(ev) {
-    if (!K.pick) { return; }
-    var w = K.pick;
-    var lat = ev.latLng.getLat(), lng = ev.latLng.getLng();
-    setPick('');
-    var raw = { name: '지도 ' + lat.toFixed(3) + ', ' + lng.toFixed(3), addr: '', lat: lat, lng: lng, kind: '지도' };
-    try {
-      K.geocoder.coord2Address(lng, lat, function (res, st) {
-        var g = raw;
-        if (st === kakao.maps.services.Status.OK && res && res[0]) {
-          var r = res[0];
-          var full = (r.road_address && r.road_address.address_name) ||
-                     (r.address && r.address.address_name) || '';
-          if (full) { g = { name: shortAddr(full), addr: full, lat: lat, lng: lng, kind: '지도' }; }
-        }
-        setGeo(w, g);
-      });
-    } catch (e) { setGeo(w, raw); }
-  }
-
   /* ---------- 지도 초기화 · 실패 시 대비 ---------- */
   function mapFail() {
     if (K.fail) { return; }
-    K.fail = true; K.ready = false; K.pick = '';
+    K.fail = true; K.ready = false;
     var f = $('mapFail'), m = $('kmap');
     if (m) { m.style.display = 'none'; }
     if (f) { f.className = 'mapfail is-on'; }
-    var ws = ['from', 'to'];
+    var ws = ['from', 'via', 'to'];
     for (var i = 0; i < ws.length; i++) {
       var inp = geoInput(ws[i]);
       if (inp) { inp.readOnly = true; inp.placeholder = '지도 미연결 · 거리 직접 입력'; }
       closeAc(ws[i]);
     }
-    var bf = $('btnPickFrom'), bt = $('btnPickTo');
-    if (bf) { bf.disabled = true; }
-    if (bt) { bt.disabled = true; }
     var stp = $('geoStep');
     if (stp) { stp.textContent = '거리 직접 입력'; }
   }
@@ -1582,7 +1647,6 @@ function calcTrip(input) {
         K.geocoder = new kakao.maps.services.Geocoder();
         K.places = new kakao.maps.services.Places();
         K.ready = true;
-        kakao.maps.event.addListener(K.map, 'click', onMapClick);
         drawGeo();
       } catch (e) { mapFail(); }
     };
@@ -1603,7 +1667,7 @@ function calcTrip(input) {
 
   /* ---------- 입력 연결 ---------- */
   function bindGeo() {
-    var ws = ['from', 'to'];
+    var ws = ['from', 'via', 'to'];
     for (var i = 0; i < ws.length; i++) {
       (function (w) {
         var inp = geoInput(w), box = acBox(w);
@@ -1657,20 +1721,25 @@ function calcTrip(input) {
             }
           });
         }
-        var clr = $(w === 'from' ? 'clrFrom' : 'clrTo');
+        var clr = $(w === 'from' ? 'clrFrom' : (w === 'via' ? 'clrVia' : 'clrTo'));
         if (clr) {
           clr.addEventListener('click', function () {
             GEO[w] = null;
+            if (w === 'via') { VIA_OPEN = false; }
             syncGeoInputs();
+            if (GEO.from && GEO.to) { recalcFromGeo(); }
             drawGeo();
-            updateMapStat();
+            pushUrl();
           });
         }
       })(ws[i]);
     }
-    var bf = $('btnPickFrom'), bt = $('btnPickTo');
-    if (bf) { bf.addEventListener('click', function () { setPick('from'); }); }
-    if (bt) { bt.addEventListener('click', function () { setPick('to'); }); }
+    var sw = $('btnSwap');
+    if (sw) { sw.addEventListener('click', swapGeo); }
+    var addS = $('btnAddStop');
+    if (addS) { addS.addEventListener('click', addStop); }
+    var delS = $('btnDelStop');
+    if (delS) { delS.addEventListener('click', removeStop); }
   }
 
   /* ================= 자주 가는 길 (localStorage) ================= */
@@ -1707,20 +1776,22 @@ function calcTrip(input) {
   }
 
   /* 좌표로 구간을 식별 — 같은 구간을 또 담으면 새로 늘리지 않고 갱신 */
-  function routeId(f, t) {
-    return 'r' + Math.round(f.lat * 1000) + '-' + Math.round(f.lng * 1000) +
-      '-' + Math.round(t.lat * 1000) + '-' + Math.round(t.lng * 1000);
+  function routeId(f, v, t) {
+    var s = 'r' + Math.round(f.lat * 1000) + '-' + Math.round(f.lng * 1000);
+    if (v) { s += '-v' + Math.round(v.lat * 1000) + '-' + Math.round(v.lng * 1000); }
+    return s + '-' + Math.round(t.lat * 1000) + '-' + Math.round(t.lng * 1000);
   }
 
   function saveCurrentRoute() {
     if (!GEO.from || !GEO.to) { toast('출발지와 도착지를 먼저 골라 주세요'); return; }
     if (!storageOk()) { toast('이 브라우저에서는 저장할 수 없어요'); return; }
-    var id = routeId(GEO.from, GEO.to);
+    var id = routeId(GEO.from, GEO.via, GEO.to);
     var arr = loadSaved(), out = [], i;
     for (i = 0; i < arr.length; i++) { if (arr[i].id !== id) { out.push(arr[i]); } }
     out.unshift({
       id: id,
       from: { name: GEO.from.name, addr: GEO.from.addr || GEO.from.name, lat: GEO.from.lat, lng: GEO.from.lng },
+      via: GEO.via ? { name: GEO.via.name, addr: GEO.via.addr || GEO.via.name, lat: GEO.via.lat, lng: GEO.via.lng } : null,
       to: { name: GEO.to.name, addr: GEO.to.addr || GEO.to.name, lat: GEO.to.lat, lng: GEO.to.lng },
       km: S.trip.km, toll: S.trip.toll, ktx: S.trip.ktx, bus: S.trip.bus, air: S.trip.air
     });
@@ -1743,7 +1814,8 @@ function calcTrip(input) {
     var arr = loadSaved(), it = null;
     for (var i = 0; i < arr.length; i++) { if (arr[i].id === id) { it = arr[i]; break; } }
     if (!it) { renderSaved(); return; }
-    setPick('');
+    VIA_OPEN = !!it.via;
+    GEO.via = it.via ? { name: it.via.name, addr: it.via.addr, lat: it.via.lat, lng: it.via.lng, kind: '자주 가는 길' } : null;
     GEO.from = { name: it.from.name, addr: it.from.addr, lat: it.from.lat, lng: it.from.lng, kind: '자주 가는 길' };
     GEO.to = { name: it.to.name, addr: it.to.addr, lat: it.to.lat, lng: it.to.lng, kind: '자주 가는 길' };
     S.trip.preset = 'saved:' + it.id;
@@ -1758,6 +1830,7 @@ function calcTrip(input) {
 
   function savedChip(it) {
     var label = it.from.name + ' ↔ ' + it.to.name;
+    if (it.via) { label = it.from.name + ' → ' + it.via.name + ' → ' + it.to.name; }
     var on = ('saved:' + it.id) === S.trip.preset;
     var wrap = document.createElement('div');
     wrap.className = 'pitem';
@@ -1805,6 +1878,8 @@ function calcTrip(input) {
     var arr = loadSaved(), it = null;
     for (var i = 0; i < arr.length; i++) { if (arr[i].id === id) { it = arr[i]; break; } }
     if (!it) { S.trip.preset = 'custom'; syncGeoInputs(); return; }
+    VIA_OPEN = !!it.via;
+    GEO.via = it.via ? { name: it.via.name, addr: it.via.addr, lat: it.via.lat, lng: it.via.lng, kind: '자주 가는 길' } : null;
     GEO.from = { name: it.from.name, addr: it.from.addr, lat: it.from.lat, lng: it.from.lng, kind: '자주 가는 길' };
     GEO.to = { name: it.to.name, addr: it.to.addr, lat: it.to.lat, lng: it.to.lng, kind: '자주 가는 길' };
     syncGeoInputs();
@@ -1864,13 +1939,9 @@ function calcTrip(input) {
     window.__tripGeo = {
       search: function (w, q, cb) { searchWhich(w, q, cb); },
       choose: function (w, i) { chooseAc(w, i); },
-      click: function (w, lat, lng) {
-        K.pick = w;
-        onMapClick({ latLng: { getLat: function () { return lat; }, getLng: function () { return lng; } } });
-      },
       state: function () {
         return {
-          from: GEO.from, to: GEO.to, preset: S.trip.preset,
+          from: GEO.from, via: GEO.via, to: GEO.to, preset: S.trip.preset,
           km: S.trip.km, toll: S.trip.toll, ktx: S.trip.ktx, bus: S.trip.bus, air: S.trip.air,
           ready: K.ready, fail: K.fail
         };
