@@ -381,6 +381,35 @@ details .dbody{padding-top:10px}
 .mm-quick{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
 @media (min-width:620px){.mm-quick{grid-template-columns:1fr 1fr}}
 
+/* ---------- 뭐 타고 갈까? 4개 선택 ---------- */
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:11px}
+@media (min-width:700px){.mode-grid{grid-template-columns:repeat(4,1fr)}}
+.mcard{
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  border:1px solid var(--line);background:#FFFDF8;border-radius:14px;
+  padding:11px 6px;cursor:pointer;transition:.15s;min-width:0;
+}
+.mcard i{font-style:normal;font-size:20px;line-height:1.15}
+.mcard b{font-size:12.5px;font-weight:800;letter-spacing:-.2px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mcard span{font-size:13px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mcard:hover{border-color:#FFD9A8;background:#FFF8EA}
+.mcard.is-on{border-color:#FF8500;background:linear-gradient(180deg,#FFF6E4,#FFFBEF);box-shadow:0 0 0 3px rgba(255,133,0,.16)}
+.mcard.is-on span{color:#B4450A}
+.mcard[hidden]{display:none}
+.mode-panel{padding-top:2px}
+.mode-panel[hidden]{display:none}
+.pd{display:grid;gap:0;border:1px solid var(--line);border-radius:13px;background:#FFFAF1;padding:8px 11px;margin-bottom:10px}
+.pd-line{display:flex;align-items:baseline;gap:8px;font-size:12px;padding:5px 0;border-bottom:1px dashed rgba(240,220,191,.9)}
+.pd-line:last-child{border-bottom:0}
+.pd-line > span{font-weight:800;color:var(--ink2);white-space:nowrap;flex:0 0 auto}
+.pd-line > em{font-style:normal;font-size:10.5px;color:var(--ink3);font-weight:600;flex:1 1 auto;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd-line > b{font-size:13px;font-weight:800;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.pd-line.total{border-top:1px solid #F0DCBF;border-bottom:0;margin-top:2px;padding-top:8px}
+.pd-line.total > b{font-size:15.5px;color:#B4450A;letter-spacing:-.4px}
+.tip{font-size:11.5px;color:var(--ink2);line-height:1.55;background:#FFF6E4;border:1px solid #F7E2BE;border-radius:11px;padding:9px 11px;margin-top:8px}
+.tip b{color:#8A4B00;font-weight:800}
+.maplink.wide{display:block;text-align:center;margin-top:11px;padding:11px 12px;font-size:12.5px}
+
 /* misc */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:2px solid var(--orange);outline-offset:2px}
@@ -523,68 +552,98 @@ details .dbody{padding-top:10px}
       <p class="card-note" id="tripNote">내 차는 기름값 + 톨비만 넣었어요. 감가상각·보험·정비·현지 주차비는 빼고 순수 이동비만 비교합니다.</p>
     </section>
 
-    <div class="layout">
-      <div class="col">
+    <section class="card" id="chooseCard">
+      <div class="card-h"><h2>뭐 타고 갈까?</h2><span class="step">눌러서 자세히</span></div>
+      <div class="mode-grid" id="modeGrid" role="tablist" aria-label="이동 수단 선택">
+        <button class="mcard is-on" type="button" id="mc_car" data-mode="car" role="tab" aria-selected="true" aria-controls="panel_car">
+          <i>🚗</i><b>내 차</b><span id="mcost_car">-</span>
+        </button>
+        <button class="mcard" type="button" id="mc_ktx" data-mode="ktx" role="tab" aria-selected="false" aria-controls="panel_ktx">
+          <i>🚄</i><b>KTX</b><span id="mcost_ktx">-</span>
+        </button>
+        <button class="mcard" type="button" id="mc_bus" data-mode="bus" role="tab" aria-selected="false" aria-controls="panel_bus">
+          <i>🚌</i><b>고속버스</b><span id="mcost_bus">-</span>
+        </button>
+        <button class="mcard" type="button" id="mc_air" data-mode="air" role="tab" aria-selected="false" aria-controls="panel_air">
+          <i>✈️</i><b>비행기</b><span id="mcost_air">-</span>
+        </button>
+      </div>
 
-        <section class="card">
-          <div class="card-h"><h2>조건</h2><span class="step">연비 · 유가 · 톨비</span></div>
-          <div class="fields">
-            <div class="field">
-              <label for="tEff">내 차 연비</label>
-              <div class="iw"><input id="tEff" type="number" inputmode="decimal" min="1" max="40" step="0.1" value="13.5" data-k="trip.eff"><span class="unit">km/L</span></div>
-            </div>
-            <div class="field">
-              <label for="tUnit">유가</label>
-              <div class="iw"><input id="tUnit" type="number" inputmode="numeric" min="0" max="5000" step="10" value="1700" data-k="trip.unit"><span class="unit">원/L</span></div>
-            </div>
-            <div class="field full">
-              <label for="tToll">톨비 (편도)</label>
-              <div class="iw"><input id="tToll" type="number" inputmode="numeric" min="0" max="200000" step="100" value="18600" data-k="trip.toll"><span class="unit">원</span></div>
-              <p class="hint" id="hTollSub">내 차 비용은 <b>기름값 + 톨비</b>로만 계산해요.</p>
-            </div>
+      <div class="mode-panel" id="panel_car" role="tabpanel">
+        <div class="pd">
+          <div class="pd-line"><span>기름값</span><em id="pdCarFuelSub">왕복 800km ÷ 13.5km/L × 1,700원</em><b id="pdCarFuel">-</b></div>
+          <div class="pd-line"><span>톨비</span><em id="pdCarTollSub">편도 18,600원 × 2</em><b id="pdCarToll">-</b></div>
+          <div class="pd-line"><span>예상 시간</span><em>고속도로 평균 90km/h</em><b id="pdCarTime">-</b></div>
+          <div class="pd-line total"><span>내 차 합계</span><em id="pdCarPer">-</em><b id="pdCarTotal">-</b></div>
+        </div>
+        <div class="fields">
+          <div class="field">
+            <label for="tEff">내 차 연비</label>
+            <div class="iw"><input id="tEff" type="number" inputmode="decimal" min="1" max="40" step="0.1" value="13.5" data-k="trip.eff"><span class="unit">km/L</span></div>
           </div>
-
-          <details>
-            <summary>요금 직접 수정 (1인 편도)</summary>
-            <div class="dbody">
-              <div class="fields">
-                <div class="field">
-                  <label for="tKtx">KTX</label>
-                  <div class="iw"><input id="tKtx" type="number" inputmode="numeric" min="0" max="300000" step="100" value="54400" data-k="trip.ktx"><span class="unit">원</span></div>
-                </div>
-                <div class="field">
-                  <label for="tBus">고속버스</label>
-                  <div class="iw"><input id="tBus" type="number" inputmode="numeric" min="0" max="300000" step="100" value="43300" data-k="trip.bus"><span class="unit">원</span></div>
-                </div>
-                <div class="field">
-                  <label for="tAir">국내선 항공</label>
-                  <div class="iw"><input id="tAir" type="number" inputmode="numeric" min="0" max="400000" step="1000" value="70000" data-k="trip.air"><span class="unit">원</span></div>
-                  <p class="hint" id="hAir">항공편이 거의 없는 구간은 0원으로 두면 비교에서 빠져요.</p>
-                </div>
-              </div>
-            </div>
-          </details>
-        </section>
+          <div class="field">
+            <label for="tUnit">유가</label>
+            <div class="iw"><input id="tUnit" type="number" inputmode="numeric" min="0" max="5000" step="10" value="1700" data-k="trip.unit"><span class="unit">원/L</span></div>
+          </div>
+          <div class="field full">
+            <label for="tToll">톨비 (편도)</label>
+            <div class="iw"><input id="tToll" type="number" inputmode="numeric" min="0" max="200000" step="100" value="18600" data-k="trip.toll"><span class="unit">원</span></div>
+            <p class="hint" id="hTollSub">내 차 비용은 <b>기름값 + 톨비</b>로만 계산해요.</p>
+          </div>
+        </div>
+        <a class="maplink wide" id="kakaoRoute2" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 열기 ↗</a>
       </div>
 
-      <div class="col out">
-
-
-        <section class="card">
-          <div class="card-h"><h2>이렇게 계산했어요</h2><span class="step">기준</span></div>
-          <ul class="sc-list" style="gap:6px">
-            <li>내 차 기름값 <span>거리 ÷ 연비 × 유가</span></li>
-            <li>톨비 <span>한국도로공사 1종 승용 요금</span></li>
-            <li>도로 거리 추정 <span>직선거리 × 1.28</span></li>
-            <li>예상 톨비 <span>km당 약 46원 근사</span></li>
-            <li>KTX <span>2026.9 통합운임 일반실</span></li>
-            <li>고속버스 <span>2026.10 인상 우등 요금</span></li>
-            <li>소요시간 <span>역·공항 접근 포함 근사치</span></li>
-          </ul>
-          <p class="card-note">소요시간은 고속도로 평균 90km/h, KTX 평균 175km/h에 역 접근·대기 50분을 더한 값이에요. 실제와 다를 수 있어요.</p>
-        </section>
+      <div class="mode-panel" id="panel_ktx" role="tabpanel" hidden>
+        <div class="pd">
+          <div class="pd-line"><span>1인 편도 요금</span><em>일반실</em><b id="pdKtxFare">-</b></div>
+          <div class="pd-line"><span>× 인원 × 왕복</span><em id="pdKtxMul">-</em><b id="pdKtxTotal">-</b></div>
+          <div class="pd-line"><span>1인 환산</span><em id="pdKtxPerL">왕복 기준</em><b id="pdKtxPer">-</b></div>
+          <div class="pd-line"><span>예상 시간</span><em>역 접근·대기 50분 포함</em><b id="pdKtxTime">-</b></div>
+        </div>
+        <div class="fields">
+          <div class="field full">
+            <label for="tKtx">1인 편도 요금</label>
+            <div class="iw"><input id="tKtx" type="number" inputmode="numeric" min="0" max="300000" step="100" value="54400" data-k="trip.ktx"><span class="unit">원</span></div>
+          </div>
+        </div>
+        <p class="tip"><b>KTX 팁</b> 주말·명절엔 매진이 빨라요. 역까지 가는 시간과 대기 50분을 넣었고, 기준값은 2026년 9월 KTX·SRT 통합운임 일반실이에요.</p>
       </div>
-    </div>
+
+      <div class="mode-panel" id="panel_bus" role="tabpanel" hidden>
+        <div class="pd">
+          <div class="pd-line"><span>1인 편도 요금</span><em>우등</em><b id="pdBusFare">-</b></div>
+          <div class="pd-line"><span>× 인원 × 왕복</span><em id="pdBusMul">-</em><b id="pdBusTotal">-</b></div>
+          <div class="pd-line"><span>1인 환산</span><em id="pdBusPerL">왕복 기준</em><b id="pdBusPer">-</b></div>
+          <div class="pd-line"><span>예상 시간</span><em>터미널 접근 10분 포함</em><b id="pdBusTime">-</b></div>
+        </div>
+        <div class="fields">
+          <div class="field full">
+            <label for="tBus">1인 편도 요금</label>
+            <div class="iw"><input id="tBus" type="number" inputmode="numeric" min="0" max="300000" step="100" value="43300" data-k="trip.bus"><span class="unit">원</span></div>
+          </div>
+        </div>
+        <p class="tip"><b>고속버스 팁</b> 우등 기준 근사치예요. 심야·프리미엄은 더 비싸고, 터미널이 시내에 있어 접근 시간을 짧게 잡았어요.</p>
+      </div>
+
+      <div class="mode-panel" id="panel_air" role="tabpanel" hidden>
+        <div class="pd">
+          <div class="pd-line"><span>1인 편도 요금</span><em>이코노미</em><b id="pdAirFare">-</b></div>
+          <div class="pd-line"><span>× 인원 × 왕복</span><em id="pdAirMul">-</em><b id="pdAirTotal">-</b></div>
+          <div class="pd-line"><span>1인 환산</span><em id="pdAirPerL">왕복 기준</em><b id="pdAirPer">-</b></div>
+          <div class="pd-line"><span>예상 시간</span><em>공항 수속·이동 200분 포함</em><b id="pdAirTime">-</b></div>
+        </div>
+        <div class="fields">
+          <div class="field full">
+            <label for="tAir">1인 편도 요금</label>
+            <div class="iw"><input id="tAir" type="number" inputmode="numeric" min="0" max="400000" step="1000" value="70000" data-k="trip.air"><span class="unit">원</span></div>
+          </div>
+        </div>
+        <p class="tip" id="hAir">항공편이 거의 없는 구간은 0원으로 두면 비교에서 빠져요.</p>
+        <p class="tip"><b>비행기 팁</b> 김포–김해 같은 단거리 기준이에요. 수하물·공항까지 이동 시간은 따로 챙기세요.</p>
+      </div>
+    </section>
+
   </div>
 
   <div class="wrap site-foot">
@@ -788,6 +847,9 @@ function calcTrip(input) {
   var S = {
     trip: {preset: 'busan_seoul', km: 400, people: 2, round: true, eff: 13.5, unit: 1700, toll: 18600, ktx: 54400, bus: 43300, air: 70000}
   };
+
+  /* 「뭐 타고 갈까?」에서 고른 수단 ('' 면 최저 비용 자동 선택) */
+  var MODE = { sel: '' };
 
   /* ---------- state helpers ---------- */
   function setPath(path, val) {
@@ -1007,6 +1069,62 @@ function calcTrip(input) {
     var trip = calcTrip(buildTripInput());
     renderHero(trip);
     renderTrip(trip);
+    renderChoose(trip);
+  }
+
+  /* ---------- 뭐 타고 갈까? 4개 선택 + 상세 패널 ---------- */
+  function setTxt(id, v) { var e = $(id); if (e) { e.textContent = v; } }
+
+  function renderChoose(trip) {
+    var map = {}, i, k;
+    for (i = 0; i < trip.options.length; i++) { map[trip.options[i].key] = trip.options[i]; }
+    var keys = ['car', 'ktx', 'bus', 'air'];
+
+    /* 고른 수단이 이번 구간에 없으면 최저 비용으로 되돌린다 */
+    if (!MODE.sel || !map[MODE.sel]) { MODE.sel = trip.cheapestKey; }
+
+    for (i = 0; i < keys.length; i++) {
+      k = keys[i];
+      var o = map[k];
+      var card = $('mc_' + k), panel = $('panel_' + k);
+      if (card) {
+        card.hidden = !o;
+        var on = (k === MODE.sel);
+        card.className = 'mcard' + (on ? ' is-on' : '');
+        card.setAttribute('aria-selected', on ? 'true' : 'false');
+        if (o) { setTxt('mcost_' + k, manText1(o.cost)); }
+      }
+      if (panel) { panel.hidden = (k !== MODE.sel) || !o; }
+    }
+
+    var t = S.trip, trips = trip.round ? 2 : 1;
+    var car = map.car;
+    if (car) {
+      setTxt('pdCarFuelSub', (trip.round ? '왕복 ' : '편도 ') + comma(trip.km * trips) + 'km ÷ ' + t.eff + 'km/L × ' + comma(t.unit) + '원');
+      setTxt('pdCarFuel', manText1(car.parts.fuel));
+      setTxt('pdCarTollSub', '편도 ' + comma(t.toll) + '원 × ' + trips);
+      setTxt('pdCarToll', manText1(car.parts.toll));
+      setTxt('pdCarTime', timeText(car.time));
+      setTxt('pdCarPer', '1인 ' + manText1(car.perPerson));
+      setTxt('pdCarTotal', manText1(car.cost));
+    }
+
+    var rows = [
+      { k: 'ktx', pre: 'Ktx' },
+      { k: 'bus', pre: 'Bus' },
+      { k: 'air', pre: 'Air' }
+    ];
+    for (i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (!map[r.k]) { continue; }
+      var fare = toNum(t[r.k], 0);
+      setTxt('pd' + r.pre + 'Fare', comma(fare) + '원');
+      setTxt('pd' + r.pre + 'Mul', trip.people + '명 × ' + trips);
+      setTxt('pd' + r.pre + 'Total', manText1(map[r.k].cost));
+      setTxt('pd' + r.pre + 'Per', manText1(map[r.k].perPerson));
+      setTxt('pd' + r.pre + 'PerL', (trip.round ? '왕복' : '편도') + ' 기준');
+      setTxt('pd' + r.pre + 'Time', timeText(map[r.k].time));
+    }
   }
 
   /* ---------- URL state ---------- */
@@ -1390,14 +1508,18 @@ function calcTrip(input) {
   }
 
   function updateRouteLink() {
-    var a = $('kakaoRoute');
-    if (!a) { return; }
-    if (!GEO.from || !GEO.to) { a.hidden = true; return; }
+    var a = $('kakaoRoute'), b = $('kakaoRoute2');
+    if (!GEO.from || !GEO.to) {
+      if (a) { a.hidden = true; }
+      if (b) { b.hidden = true; }
+      return;
+    }
     var f = GEO.from, t = GEO.to;
-    a.href = 'https://map.kakao.com/link/from/' + encodeURIComponent(f.name || '출발지') + ',' +
+    var url = 'https://map.kakao.com/link/from/' + encodeURIComponent(f.name || '출발지') + ',' +
       f.lat.toFixed(6) + ',' + f.lng.toFixed(6) +
       '/to/' + encodeURIComponent(t.name || '도착지') + ',' + t.lat.toFixed(6) + ',' + t.lng.toFixed(6);
-    a.hidden = false;
+    if (a) { a.href = url; a.hidden = false; }
+    if (b) { b.href = url; b.hidden = false; }
   }
 
   /* ---------- 지도에서 찍기 ---------- */
@@ -1691,6 +1813,19 @@ function calcTrip(input) {
   function bindSaved() {
     var add = $('btnAddRoute');
     if (add) { add.addEventListener('click', function () { saveCurrentRoute(); }); }
+    var grid = $('modeGrid');
+    if (grid) {
+      grid.addEventListener('click', function (ev) {
+        var t = ev.target;
+        while (t && t !== grid) {
+          if (t.getAttribute) {
+            var m = t.getAttribute('data-mode');
+            if (m) { MODE.sel = m; render(); return; }
+          }
+          t = t.parentNode;
+        }
+      });
+    }
     var box = $('tripPresets');
     if (!box) { return; }
     box.addEventListener('click', function (ev) {
