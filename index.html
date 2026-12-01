@@ -3452,6 +3452,15 @@ function calcTrip(input) {
       if (path === 'trip.preset' && !TRIP_PRESETS[val] && String(val).indexOf('saved:') !== 0) { continue; }
       setPath(path, val);
     }
+    /* 프리셋 이름만 있고 거리가 다른 링크는 '직접 입력'으로 본다 */
+    var pp2 = TRIP_PRESETS[S.trip.preset];
+    if (pp2 && pp2.from && pp2.to && isFinite(S.trip.km) && Math.abs(S.trip.km - pp2.km) > 1) {
+      S.trip.preset = 'custom';
+    }
+    /* 링크에 적힌 톨비가 거리 자동 계산값과 다르면 직접 넣은 값으로 본다 */
+    var est0 = tripFareEstimate(S.trip.km);
+    if (map.tt !== undefined && Math.abs(toNum(S.trip.toll, est0.toll) - est0.toll) > 1) { S.trip.tollAuto = false; }
+    if (map.et !== undefined && Math.abs(toNum(S.trip.evToll, est0.toll) - est0.toll) > 1) { S.trip.evTollAuto = false; }
   }
 
   /* ---------- share / toast ---------- */
@@ -4955,6 +4964,9 @@ function calcTrip(input) {
     MP.provider = loadMapSel();
     readUrl();
     ensureGrades();
+    /* 주소로 넘어온 거리만 있고 톨비를 직접 안 고쳤으면 그 거리 기준으로 다시 계산 (근거리면 0원) */
+    if (S.trip.tollAuto !== false) { S.trip.toll = tollEstimate(S.trip.km).toll; }
+    if (S.trip.evTollAuto !== false) { S.trip.evToll = tollEstimate(S.trip.km).toll; }
     writeInputs();
     bindInputs();
     bindGeo();
