@@ -159,6 +159,21 @@ main{display:block;padding-top:14px}
 .pbtn span{display:block;font-size:11px;color:var(--ink3);font-weight:600}
 .pbtn:hover{border-color:#FFD9A8;background:#FFF8EA}
 .pbtn.is-on{border-color:var(--orange);background:#FFF6E4;box-shadow:0 0 0 3px rgba(255,133,0,.14)}
+.pitem{position:relative;display:flex;min-width:0}
+.pitem .pbtn{flex:1 1 auto;width:100%;padding-right:24px}
+.pdel{
+  position:absolute;right:5px;top:50%;transform:translateY(-50%);
+  width:18px;height:18px;padding:0;border:0;border-radius:50%;
+  background:#F7EDDC;color:#8A6A45;font-size:11px;font-weight:800;line-height:1;cursor:pointer;
+}
+.pdel:hover{background:#FFD9A8;color:#7A3E00}
+.addroute{
+  width:100%;margin-top:7px;border:1px dashed #F0C98A;background:#FFFCF4;color:#9A5B12;
+  font-size:12px;font-weight:800;padding:9px 10px;border-radius:12px;cursor:pointer;transition:.15s;
+}
+.addroute:hover{background:#FFF6E4;border-color:#FFB703;color:#7A3E00}
+.addroute:active{transform:scale(.995)}
+.addroute:disabled{opacity:.45;cursor:not-allowed;border-color:#EADCC6;color:#A4937F;background:#FFFCF6}
 
 /* ---------- fields ---------- */
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -417,6 +432,7 @@ details .dbody{padding-top:10px}
             <button class="pbtn" type="button" data-tp="seoul_gwangju"><b>서울 ↔ 광주</b><span>320km</span></button>
             <button class="pbtn" type="button" data-tp="custom"><b>직접 입력</b><span>거리로 계산</span></button>
           </div>
+          <button class="addroute" id="btnAddRoute" type="button">+ 자주 가는 길 추가</button>
           <div class="fields" style="margin-top:11px">
             <div class="field full">
               <label for="tKm">편도 거리</label>
@@ -787,6 +803,11 @@ function calcTrip(input) {
     for (var j = 0; j < tb.length; j++) {
       tb[j].className = 'pbtn' + (tb[j].getAttribute('data-tp') === S.trip.preset ? ' is-on' : '');
     }
+    var sv = document.querySelectorAll('#tripPresets [data-sv]');
+    for (var k = 0; k < sv.length; k++) {
+      var on = ('saved:' + sv[k].getAttribute('data-sv')) === S.trip.preset;
+      sv[k].className = 'pbtn sv' + (on ? ' is-on' : '');
+    }
   }
 
   function bindInputs() {
@@ -984,7 +1005,7 @@ function calcTrip(input) {
       if (type === 'n') { val = parseFloat(raw); if (!isFinite(val)) { continue; } }
       else if (type === 'b') { val = raw === '1' || raw === 'true'; }
       else { val = raw; }
-      if (path === 'trip.preset' && !TRIP_PRESETS[val]) { continue; }
+      if (path === 'trip.preset' && !TRIP_PRESETS[val] && String(val).indexOf('saved:') !== 0) { continue; }
       setPath(path, val);
     }
   }
@@ -1474,13 +1495,172 @@ function calcTrip(input) {
     if (bt) { bt.addEventListener('click', function () { setPick('to'); }); }
   }
 
+  /* ================= 자주 가는 길 (localStorage) ================= */
+  var SAVED_KEY = 'trip.savedRoutes.v1';
+  var SAVED_MAX = 9;
+  var SAVED_NODES = [];
+
+  function storageOk() {
+    try { return typeof localStorage !== 'undefined' && !!localStorage; } catch (e) { return false; }
+  }
+
+  function loadSaved() {
+    if (!storageOk()) { return []; }
+    try {
+      var raw = localStorage.getItem(SAVED_KEY);
+      if (!raw) { return []; }
+      var arr = JSON.parse(raw);
+      if (!arr || typeof arr.length !== 'number') { return []; }
+      var out = [];
+      for (var i = 0; i < arr.length; i++) {
+        var it = arr[i];
+        if (!it || !it.id || !it.from || !it.to) { continue; }
+        if (!isFinite(it.from.lat) || !isFinite(it.from.lng)) { continue; }
+        if (!isFinite(it.to.lat) || !isFinite(it.to.lng)) { continue; }
+        out.push(it);
+      }
+      return out.slice(0, SAVED_MAX);
+    } catch (e) { return []; }
+  }
+
+  function persistSaved(arr) {
+    if (!storageOk()) { return false; }
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify(arr)); return true; } catch (e) { return false; }
+  }
+
+  /* 좌표로 구간을 식별 — 같은 구간을 또 담으면 새로 늘리지 않고 갱신 */
+  function routeId(f, t) {
+    return 'r' + Math.round(f.lat * 1000) + '-' + Math.round(f.lng * 1000) +
+      '-' + Math.round(t.lat * 1000) + '-' + Math.round(t.lng * 1000);
+  }
+
+  function saveCurrentRoute() {
+    if (!GEO.from || !GEO.to) { toast('출발지와 도착지를 먼저 골라 주세요'); return; }
+    if (!storageOk()) { toast('이 브라우저에서는 저장할 수 없어요'); return; }
+    var id = routeId(GEO.from, GEO.to);
+    var arr = loadSaved(), out = [], i;
+    for (i = 0; i < arr.length; i++) { if (arr[i].id !== id) { out.push(arr[i]); } }
+    out.unshift({
+      id: id,
+      from: { name: GEO.from.name, addr: GEO.from.addr || GEO.from.name, lat: GEO.from.lat, lng: GEO.from.lng },
+      to: { name: GEO.to.name, addr: GEO.to.addr || GEO.to.name, lat: GEO.to.lat, lng: GEO.to.lng },
+      km: S.trip.km, toll: S.trip.toll, ktx: S.trip.ktx, bus: S.trip.bus, air: S.trip.air
+    });
+    out = out.slice(0, SAVED_MAX);
+    if (!persistSaved(out)) { toast('저장에 실패했어요'); return; }
+    renderSaved();
+    toast('자주 가는 길에 담았어요');
+  }
+
+  function removeSaved(id) {
+    var arr = loadSaved(), out = [];
+    for (var i = 0; i < arr.length; i++) { if (arr[i].id !== id) { out.push(arr[i]); } }
+    persistSaved(out);
+    if (String(S.trip.preset) === 'saved:' + id) { S.trip.preset = 'custom'; pushUrl(); }
+    renderSaved();
+    toast('자주 가는 길에서 뺐어요');
+  }
+
+  function applySaved(id) {
+    var arr = loadSaved(), it = null;
+    for (var i = 0; i < arr.length; i++) { if (arr[i].id === id) { it = arr[i]; break; } }
+    if (!it) { renderSaved(); return; }
+    setPick('');
+    GEO.from = { name: it.from.name, addr: it.from.addr, lat: it.from.lat, lng: it.from.lng, kind: '자주 가는 길' };
+    GEO.to = { name: it.to.name, addr: it.to.addr, lat: it.to.lat, lng: it.to.lng, kind: '자주 가는 길' };
+    S.trip.preset = 'saved:' + it.id;
+    S.trip.km = it.km; S.trip.toll = it.toll; S.trip.ktx = it.ktx;
+    S.trip.bus = it.bus; S.trip.air = it.air;
+    syncGeoInputs();
+    writeInputs();
+    render();
+    drawGeo();
+    pushUrl();
+  }
+
+  function savedChip(it) {
+    var label = it.from.name + ' ↔ ' + it.to.name;
+    var on = ('saved:' + it.id) === S.trip.preset;
+    var wrap = document.createElement('div');
+    wrap.className = 'pitem';
+    wrap.setAttribute('data-dyn', '1');
+    wrap.innerHTML =
+      '<button class="pbtn sv' + (on ? ' is-on' : '') + '" type="button" data-sv="' + escHtml(it.id) + '" title="' +
+        escHtml(label + ' · ' + comma(it.km) + 'km') + '">' +
+        '<b>' + escHtml(label) + '</b><span>' + comma(it.km) + 'km · 톨비 ' + manText1(it.toll) + '</span>' +
+      '</button>' +
+      '<button class="pdel" type="button" data-del="' + escHtml(it.id) + '" aria-label="' +
+        escHtml(label) + ' 삭제">×</button>';
+    return wrap;
+  }
+
+  function renderSaved() {
+    var box = $('tripPresets');
+    if (!box) { return; }
+    for (var i = 0; i < SAVED_NODES.length; i++) {
+      if (SAVED_NODES[i].parentNode && SAVED_NODES[i].parentNode.removeChild) {
+        SAVED_NODES[i].parentNode.removeChild(SAVED_NODES[i]);
+      }
+    }
+    SAVED_NODES = [];
+    var arr = loadSaved();
+    for (var j = 0; j < arr.length; j++) {
+      var node = savedChip(arr[j]);
+      SAVED_NODES.push(node);
+      box.appendChild(node);
+    }
+    syncChips();
+    var add = $('btnAddRoute');
+    if (add) {
+      var ok = storageOk();
+      add.disabled = !ok;
+      if (add.textContent !== undefined) {
+        add.textContent = ok ? '+ 자주 가는 길 추가' : '이 브라우저에서는 저장할 수 없어요';
+      }
+    }
+  }
+
+  /* URL로 들어온 경우 저장된 구간 좌표를 복원 */
+  function restoreSavedGeo() {
+    if (String(S.trip.preset || '').indexOf('saved:') !== 0) { return; }
+    var id = String(S.trip.preset).slice(6);
+    var arr = loadSaved(), it = null;
+    for (var i = 0; i < arr.length; i++) { if (arr[i].id === id) { it = arr[i]; break; } }
+    if (!it) { S.trip.preset = 'custom'; syncGeoInputs(); return; }
+    GEO.from = { name: it.from.name, addr: it.from.addr, lat: it.from.lat, lng: it.from.lng, kind: '자주 가는 길' };
+    GEO.to = { name: it.to.name, addr: it.to.addr, lat: it.to.lat, lng: it.to.lng, kind: '자주 가는 길' };
+    syncGeoInputs();
+  }
+
+  function bindSaved() {
+    var add = $('btnAddRoute');
+    if (add) { add.addEventListener('click', function () { saveCurrentRoute(); }); }
+    var box = $('tripPresets');
+    if (!box) { return; }
+    box.addEventListener('click', function (ev) {
+      var t = ev.target;
+      while (t && t !== box) {
+        if (t.getAttribute) {
+          var del = t.getAttribute('data-del');
+          if (del) { removeSaved(del); return; }
+          var sv = t.getAttribute('data-sv');
+          if (sv) { applySaved(sv); return; }
+        }
+        t = t.parentNode;
+      }
+    });
+  }
+
   /* ---------- boot ---------- */
   function boot() {
     readUrl();
     writeInputs();
     bindInputs();
     bindGeo();
+    bindSaved();
     syncPresetGeo();
+    restoreSavedGeo();
+    renderSaved();
     $('btnShare').addEventListener('click', share);
     render();
     pushUrl();
@@ -1503,7 +1683,11 @@ function calcTrip(input) {
           km: S.trip.km, toll: S.trip.toll, ktx: S.trip.ktx, bus: S.trip.bus, air: S.trip.air,
           ready: K.ready, fail: K.fail
         };
-      }
+      },
+      saved: function () { return loadSaved(); },
+      applySaved: function (id) { applySaved(id); },
+      removeSaved: function (id) { removeSaved(id); },
+      save: function () { saveCurrentRoute(); }
     };
   }
 
