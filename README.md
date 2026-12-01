@@ -1,5 +1,7 @@
 # 차살까 — 내 차 vs 대중교통 총비용 계산기
 
+**라이브: https://bnm1347-hue.github.io/car-cost-calculator/**
+
 설치도 서버도 필요 없는 **단일 HTML 웹앱**입니다. `index.html` 파일 하나에 CSS·JS가 모두 들어 있어, 더블클릭해서 열면 바로 계산되고 GitHub Pages에 그대로 올릴 수 있습니다.
 
 ## 이 파일 하나로 되는 것
@@ -22,10 +24,10 @@
 
 ## GitHub Pages에 올리는 방법 (5분)
 
-1. github.com에서 새 저장소를 만듭니다. 이름 예: `car-calculator` (Public)
+1. github.com에서 새 저장소를 만듭니다. 이름 예: `car-cost-calculator` (Public)
 2. 저장소 → **Add file → Upload files** → `index.html` 업로드 → Commit
 3. 저장소 → **Settings → Pages** → Source를 `Deploy from a branch`, Branch를 `main` / `/(root)`로 저장
-4. 1~2분 뒤 `https://<아이디>.github.io/car-calculator/` 로 열립니다
+4. 1~2분 뒤 `https://<아이디>.github.io/car-cost-calculator/` 로 열립니다
 
 > 폴더째 올릴 때는 `index.html`이 저장소 최상위에 있어야 주소가 깔끔합니다.
 > 나중에 검색 유입을 노린다면 이 파일 아래에 계산 기준 글(FAQ)을 더 붙이고, 애드센스 승인 후 광고 코드만 넣으면 됩니다.
