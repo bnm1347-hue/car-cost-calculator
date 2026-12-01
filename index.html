@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>여가 | 여행가자 — 차 vs KTX·고속버스·비행기 비용·시간 비교</title>
-<meta name="description" content="여가 — 이번 여행, 내 차로 갈까 KTX·고속버스·비행기로 갈까? 지도에서 출발지·도착지를 검색하면 기름값·톨비·현지 주차비와 열차·버스·항공 요금을 인원·왕복 조건에 맞춰 총비용과 소요시간으로 한 번에 비교합니다.">
+<meta name="description" content="여가 — 이번 여행, 내 차로 갈까 KTX·고속버스·비행기로 갈까? 지도에서 출발지·도착지를 검색하면 기름값·톨비와 열차·버스·항공 요금을 인원·왕복 조건에 맞춰 총비용과 소요시간으로 한 번에 비교합니다.">
 <meta name="theme-color" content="#FFC93C">
 <meta property="og:type" content="website">
 <meta property="og:title" content="여가 | 여행가자 — 이동 비용 비교">
@@ -469,13 +469,10 @@ details .dbody{padding-top:10px}
               <label for="tUnit">유가</label>
               <div class="iw"><input id="tUnit" type="number" inputmode="numeric" min="0" max="5000" step="10" value="1700" data-k="trip.unit"><span class="unit">원/L</span></div>
             </div>
-            <div class="field">
+            <div class="field full">
               <label for="tToll">톨비 (편도)</label>
               <div class="iw"><input id="tToll" type="number" inputmode="numeric" min="0" max="200000" step="100" value="18600" data-k="trip.toll"><span class="unit">원</span></div>
-            </div>
-            <div class="field">
-              <label for="tPark">현지 주차비</label>
-              <div class="iw"><input id="tPark" type="number" inputmode="numeric" min="0" max="200000" step="1000" value="20000" data-k="trip.park"><span class="unit">원</span></div>
+              <p class="hint" id="hTollSub">내 차 비용은 <b>기름값 + 톨비</b>로만 계산해요.</p>
             </div>
           </div>
 
@@ -510,7 +507,7 @@ details .dbody{padding-top:10px}
             <span id="tripSumText">2명 왕복 · 800km</span>
           </div>
           <div class="trip-bars" id="tripBars"></div>
-          <p class="card-note" id="tripNote">내 차는 기름값 + 톨비 + 현지 주차만 넣었어요. 감가상각·보험·정비는 빼고 순수 이동비만 비교합니다.</p>
+          <p class="card-note" id="tripNote">내 차는 기름값 + 톨비만 넣었어요. 감가상각·보험·정비·현지 주차비는 빼고 순수 이동비만 비교합니다.</p>
         </section>
 
         <section class="card">
@@ -538,12 +535,12 @@ details .dbody{padding-top:10px}
         <li>KTX: 2026년 9월 KTX·SRT 통합운임(일반실 어른). 서울→부산 54,400원, 대전 21,600원, 강릉 27,600원, 광주 42,000원</li>
         <li>고속버스: 2026년 10월 운임 상한 9% 인상 반영한 우등 요금 근사치 (서울→부산 43,300원)</li>
         <li>항공: 김포–김해 등 국내선 평균 운임 70,000원 가정</li>
-        <li>내 차는 기름값·톨비·현지 주차비만 계산하며, 감가상각·보험·정비·통행료 할인(경차·전기차)은 반영하지 않았습니다</li>
+        <li>내 차는 기름값과 톨비만 계산합니다. 현지 주차비·감가상각·보험·정비·통행료 할인(경차·전기차)은 반영하지 않았습니다</li>
         <li>지도 거리: 출발지·도착지 직선거리에 도로 보정계수 1.28을 곱한 근사치입니다. 실제 주행거리와는 다를 수 있고, 4개 빠른 구간은 공시 거리를 그대로 씁니다</li>
       </ul>
     </div>
     <div class="disc">
-      <b>참고용 시뮬레이션입니다.</b> 열차·버스·항공 요금과 톨비·주차비는 시점, 구간, 할인 상품에 따라 크게 달라집니다. 실제 예매 전에는 코레일·버스 예매처·항공사에서 요금을 확인하세요. 이 페이지의 입력값은 서버로 전송되지 않고 지금 쓰는 브라우저 안에서만 계산됩니다.
+      <b>참고용 시뮬레이션입니다.</b> 열차·버스·항공 요금과 톨비는 시점, 구간, 할인 상품에 따라 크게 달라집니다. 실제 예매 전에는 코레일·버스 예매처·항공사에서 요금을 확인하세요. 이 페이지의 입력값은 서버로 전송되지 않고 지금 쓰는 브라우저 안에서만 계산됩니다.
     </div>
   </div>
 </main>
@@ -661,17 +658,16 @@ function calcTrip(input) {
   var dist = km * trips;
   var fuel = dist / eff * unit;
   var toll = Math.max(0, toNum(i.toll, 0)) * trips;
-  var park = Math.max(0, toNum(i.park, 0));
-  var carCost = fuel + toll + park;
+  var carCost = fuel + toll;
 
   var ktxFare = Math.max(0, toNum(i.ktx, 0));
   var busFare = Math.max(0, toNum(i.bus, 0));
   var airFare = Math.max(0, toNum(i.air, 0));
 
   var options = [{
-    key: 'car', name: '내 차', icon: '🚗', good: '기름값+톨비+주차',
+    key: 'car', name: '내 차', icon: '🚗', good: '기름값+톨비',
     cost: carCost, perPerson: carCost / people, time: (km / 90 * 60 + 20) * trips,
-    parts: {fuel: fuel, toll: toll, park: park}
+    parts: {fuel: fuel, toll: toll}
   }];
   if (ktxFare > 0) {
     options.push({key:'ktx', name:'KTX', icon:'🚄', good:'일반실',
@@ -730,7 +726,7 @@ function calcTrip(input) {
   var $ = function (id) { return document.getElementById(id); };
 
   var S = {
-    trip: {preset: 'busan_seoul', km: 400, people: 2, round: true, eff: 13.5, unit: 1700, toll: 18600, park: 20000, ktx: 54400, bus: 43300, air: 70000}
+    trip: {preset: 'busan_seoul', km: 400, people: 2, round: true, eff: 13.5, unit: 1700, toll: 18600, ktx: 54400, bus: 43300, air: 70000}
   };
 
   /* ---------- state helpers ---------- */
@@ -746,7 +742,7 @@ function calcTrip(input) {
   function buildTripInput() {
     return {
       km: S.trip.km, people: S.trip.people, round: S.trip.round,
-      eff: S.trip.eff, unit: S.trip.unit, toll: S.trip.toll, park: S.trip.park,
+      eff: S.trip.eff, unit: S.trip.unit, toll: S.trip.toll,
       ktx: S.trip.ktx, bus: S.trip.bus, air: S.trip.air
     };
   }
@@ -940,8 +936,8 @@ function calcTrip(input) {
       ' (1종 승용, 편도 ' + comma(S.trip.toll) + '원)';
 
     $('tripNote').textContent = trip.airAvailable
-      ? '내 차는 기름값 + 톨비 + 현지 주차만 넣었어요. 감가상각·보험·정비는 빼고 순수 이동비만 비교합니다.'
-      : '이 구간은 항공편이 거의 없어 3가지 수단으로 비교했어요. 내 차는 기름값 + 톨비 + 현지 주차만 넣었습니다.';
+      ? '내 차는 기름값 + 톨비만 넣었어요. 감가상각·보험·정비·현지 주차비는 빼고 순수 이동비만 비교합니다.'
+      : '이 구간은 항공편이 거의 없어 3가지 수단으로 비교했어요. 내 차는 기름값 + 톨비만 넣었습니다.';
     $('hAir').textContent = trip.km >= 300
       ? '지금 설정은 항공 요금 ' + comma(S.trip.air) + '원으로 계산해요. 0원이면 비교에서 빠집니다.'
       : '300km 미만 구간은 항공이 빠져요. 직접 넣으면 다시 포함됩니다.';
@@ -957,7 +953,7 @@ function calcTrip(input) {
   var QMAP = {
     tp: ['trip.preset', 's'], tkm: ['trip.km', 'n'], pp: ['trip.people', 'n'],
     pr: ['trip.round', 'b'], te: ['trip.eff', 'n'], tu: ['trip.unit', 'n'],
-    tt: ['trip.toll', 'n'], tw: ['trip.park', 'n'],
+    tt: ['trip.toll', 'n'],
     fk: ['trip.ktx', 'n'], fb: ['trip.bus', 'n'], fa: ['trip.air', 'n']
   };
 
