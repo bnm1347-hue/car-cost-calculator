@@ -480,7 +480,7 @@ details .dbody{padding-top:10px}
       <div class="mm-head">
         <div class="mm-title">
           <h2 id="mmTitle">어디서 어디로 갈까?</h2>
-          <p class="mm-sub">출발지·도착지만 정하면 <b>내 차·KTX·고속버스·비행기</b>를 같은 조건에서 비교해요. 동네 이름을 검색하거나 지도를 눌러 찍어 보세요.</p>
+          <p class="mm-sub">출발지·도착지만 정하면 <b>내 차·KTX·고속버스·비행기</b>를 같은 조건에서 비교해요. 동네 이름이나 장소를 검색해 보세요.</p>
         </div>
         <span class="mm-badge" id="geoStep">지도 · 검색</span>
       </div>
@@ -529,7 +529,7 @@ details .dbody{padding-top:10px}
           </div>
         </div>
         <div class="mapbox">
-          <div id="kmap" role="application" aria-label="지도 — 출발지·도착지를 찍을 수 있어요"></div>
+          <div id="kmap" role="application" aria-label="지도 — 고른 구간이 표시됩니다"></div>
           <div class="mapfail" id="mapFail">지도를 불러오지 못했어요. 아래 <b>편도 거리</b>를 직접 넣어도 똑같이 계산됩니다.</div>
         </div>
         <div class="mapfoot">
@@ -1327,13 +1327,10 @@ function calcTrip(input) {
       if (inp) { inp.value = g ? g.name : ''; }
       if (clr) { clr.className = 'gclear' + (g ? ' is-on' : ''); }
       if (h) {
-        if (!g) { h.hidden = true; h.innerHTML = ''; }
-        else if (g.addr && g.addr !== g.name) {
+        if (!g || !g.addr || g.addr === g.name) { h.hidden = true; h.innerHTML = ''; }
+        else {
           h.hidden = false;
           h.innerHTML = '<b>' + escHtml(g.name) + '</b> · ' + escHtml(g.addr);
-        } else {
-          h.hidden = false;
-          h.innerHTML = '<b>' + escHtml(g.name) + '</b>';
         }
       }
     }
