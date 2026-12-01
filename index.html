@@ -945,7 +945,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
             </button>
           </div>
           <div class="chips" role="group" aria-label="이동 조건">
-            <button class="chip is-on" id="chipRound" type="button" aria-pressed="true">↔ 왕복</button>
+            <button class="chip" id="chipRound" type="button" aria-pressed="false">→ 편도</button>
             <button class="chip" id="chipPeople" type="button" aria-pressed="false">인원 2명</button>
             <button class="chip" id="chipVia" type="button" aria-pressed="false">+ 경유지</button>
             <span class="chip-stage" id="geoStep" hidden></span>
@@ -1130,8 +1130,8 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
           <div class="field">
           <label>이동 방식</label>
           <div class="seg mode" id="segRound" data-k="trip.round" data-type="bool" aria-label="이동 방식">
-          <button type="button" data-val="1" class="is-on" aria-pressed="true">↔ 왕복</button>
-          <button type="button" data-val="0" aria-pressed="false">→ 편도</button>
+          <button type="button" data-val="0" class="is-on" aria-pressed="true">→ 편도</button>
+          <button type="button" data-val="1" aria-pressed="false">↔ 왕복</button>
           </div>
           </div>
           </div>
@@ -1178,8 +1178,8 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
         <div class="cc-row">
         <span class="cc-k">이동 방식</span>
         <div class="seg mode small" style="width:100%" data-k="trip.round" data-type="bool" aria-label="이동 방식">
-          <button type="button" data-val="1" class="is-on" aria-pressed="true">왕복</button>
-          <button type="button" data-val="0" aria-pressed="false">편도</button>
+          <button type="button" data-val="0" class="is-on" aria-pressed="true">→ 편도</button>
+          <button type="button" data-val="1" aria-pressed="false">↔ 왕복</button>
         </div>
         </div>
         <div class="cc-row">
@@ -1824,7 +1824,7 @@ function calcTrip(input) {
 
   var S = {
     trip: {
-      preset: 'busan_seoul', km: 400, people: 2, round: true,
+      preset: 'busan_seoul', km: 400, people: 2, round: false,
       eff: 10.4, unit: 1854, fuel: 'gasoline',
       toll: 18600, tollAuto: true, ktx: 54400, srt: 52900, bus: 43300, air: 70000,
       evEff: 4.3, evUnit: 326, evSpeed: 'fast', evToll: 18600, evTollAuto: true,
