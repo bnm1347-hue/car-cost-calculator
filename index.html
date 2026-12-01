@@ -780,6 +780,28 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .roundgo:active{background:linear-gradient(140deg,#F7C92F,#F58F16) !important}
 .ap-save:active{background:linear-gradient(120deg,#F7C92F,#F59816) !important}
 .maplink:active{background:linear-gradient(120deg,#F7C92F,#F59816) !important}
+
+/* ---------- 예약·길찾기 탭 ---------- */
+.book-h{padding:6px 2px 12px}
+.book-h h2{font-size:24px;font-weight:800;letter-spacing:-.03em;color:#111827}
+.book-h p{margin-top:4px;font-size:13px;font-weight:600;color:#6B7280}
+.book-list{display:grid;gap:10px}
+.bookcard{
+  display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #EEF0F3;
+  border-radius:16px;padding:15px;text-decoration:none;color:inherit;
+  box-shadow:0 10px 24px -24px rgba(17,24,39,.5);
+}
+.bookcard:active{background:#F1F3F5}
+.bookcard.is-off{opacity:.55;pointer-events:none}
+.book-ic{
+  flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:#F3F5F7;
+  display:flex;align-items:center;justify-content:center;font-size:19px;color:#C2410C;
+}
+.book-tx{flex:1 1 auto;min-width:0;display:block}
+.book-t{display:block;font-size:15.5px;font-weight:800;color:#111827;letter-spacing:-.02em}
+.book-d{display:block;font-size:12.5px;font-weight:600;color:#6B7280;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book-chev{flex:0 0 auto;color:#C3C8CF;font-size:20px;font-weight:700}
+.book-note{margin-top:14px;font-size:11.5px;line-height:1.6;color:#9CA3AF}
 </style>
 </head>
 <body>
@@ -1283,6 +1305,14 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
     </section>
     </div>
 
+    <div class="tabpane" id="paneBook" role="tabpanel" aria-labelledby="tabBook" hidden>
+      <div class="book-h">
+        <h2>바로 예약·길찾기</h2>
+        <p id="bookSub">지금 계산한 구간으로 링크를 만들어요</p>
+      </div>
+      <div class="book-list" id="bookList"></div>
+      <p class="book-note">앱이 없으면 웹으로 열려요. 출발·도착을 먼저 정하면 지도 앱 링크에 좌표가 채워집니다. 날짜·좌석·인원은 각 앱에서 골라 주세요.</p>
+    </div>
   </div>
 
   <div class="wrap site-foot">
@@ -1326,6 +1356,10 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
   <button class="tab" type="button" id="tabChoose" data-tab="paneChoose" role="tab" aria-selected="false" aria-controls="paneChoose">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="12.5" rx="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17" stroke="currentColor" stroke-width="1.8"/><circle cx="7.2" cy="15.2" r="1" fill="currentColor"/><circle cx="16.8" cy="15.2" r="1" fill="currentColor"/></svg>
     <span>뭐 타고 갈까</span>
+  </button>
+  <button class="tab" type="button" id="tabBook" data-tab="paneBook" role="tab" aria-selected="false" aria-controls="paneBook">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="14" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.5v3M16 3.5v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 14.2l2 2 4.5-4.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>예약·길찾기</span>
   </button>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1929,7 +1963,7 @@ function calcTrip(input) {
   }
 
   /* ---------- 상단 탭 ---------- */
-  var PANES = ['paneRoute', 'paneCompare', 'paneChoose'];
+  var PANES = ['paneRoute', 'paneCompare', 'paneChoose', 'paneBook'];
   var TAB_NOW = 'paneRoute';
 
   function showTab(id) {
@@ -1977,6 +2011,63 @@ function calcTrip(input) {
         btn.addEventListener('click', function () { showTab(btn.getAttribute('data-tab')); });
       })(tabs[i]);
     }
+  }
+
+  /* ---------- 예약·길찾기 (확인된 웹 링크만) ---------- */
+  function bookFrom() {
+    if (GEO.from) { return { name: GEO.from.name, lat: GEO.from.lat, lng: GEO.from.lng }; }
+    if (GEO_LBL.from) { return { name: GEO_LBL.from, lat: null, lng: null }; }
+    return null;
+  }
+
+  function bookTo() {
+    if (GEO.to) { return { name: GEO.to.name, lat: GEO.to.lat, lng: GEO.to.lng }; }
+    if (GEO_LBL.to) { return { name: GEO_LBL.to, lat: null, lng: null }; }
+    return null;
+  }
+
+  function kakaoRouteUrl(f, t) {
+    if (!f || !t || !isNum(f.lat) || !isNum(f.lng) || !isNum(t.lat) || !isNum(t.lng)) { return ''; }
+    return 'https://map.kakao.com/link/from/' + encodeURIComponent(f.name || '출발지') + ',' +
+      f.lat.toFixed(6) + ',' + f.lng.toFixed(6) +
+      '/to/' + encodeURIComponent(t.name || '도착지') + ',' + t.lat.toFixed(6) + ',' + t.lng.toFixed(6);
+  }
+
+  function renderBooking() {
+    var box = $('bookList');
+    if (!box) { return; }
+    var f = bookFrom(), t = bookTo();
+    var route = (f && t) ? (f.name + ' → ' + t.name) : '';
+    var sub = $('bookSub');
+    if (sub) {
+      sub.textContent = route
+        ? route + (GEO.via ? ' (경유 ' + GEO.via.name + ')' : '') + ' 기준으로 링크를 만들어요'
+        : '출발·도착을 먼저 정하면 좌표까지 채워서 열어요';
+    }
+    var kUrl = kakaoRouteUrl(f, t);
+    var nUrl = t ? 'https://map.naver.com/p/search/' + encodeURIComponent(t.name) : '';
+    var rows = [
+      { ic: '🗺️', t: '카카오맵 길찾기', d: kUrl ? route + ' · 좌표까지 채워서 열기' : '출발·도착을 정하면 좌표로 열려요',
+        url: kUrl || 'https://map.kakao.com/', off: false },
+      { ic: '🧭', t: '네이버지도', d: nUrl ? '도착지 "' + t.name + '" 검색으로 열기' : '도착지를 정하면 검색어가 채워져요',
+        url: nUrl || 'https://map.naver.com/', off: false },
+      { ic: '🚕', t: '티맵', d: '웹에서는 앱 안내만 · 앱에서 경로를 확인하세요', url: 'https://www.tmap.co.kr/', off: false },
+      { ic: '🚄', t: '코레일 (KTX 예매)', d: route ? route + ' · 출발역·도착역은 예매 화면에서 골라 주세요' : '예매 사이트로 이동',
+        url: 'https://www.korail.com/', off: false },
+      { ic: '🚌', t: '고속버스 예매 (티머니)', d: '출발·도착 터미널을 예매 화면에서 골라 주세요', url: 'https://www.tmoney.co.kr/', off: false },
+      { ic: '🅿️', t: '모두의주차장', d: t ? '"' + t.name + '" 주변 주차장을 찾아보세요' : '목적지 주변 주차장 검색',
+        url: 'https://www.moduparking.com/', off: false }
+    ];
+    var html = '';
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      html += '<a class="bookcard" href="' + escHtml(r.url) + '" target="_blank" rel="noopener">' +
+        '<span class="book-ic" aria-hidden="true">' + r.ic + '</span>' +
+        '<span class="book-tx"><span class="book-t">' + escHtml(r.t) + '</span>' +
+        '<span class="book-d">' + escHtml(r.d) + '</span></span>' +
+        '<span class="book-chev" aria-hidden="true">›</span></a>';
+    }
+    box.innerHTML = html;
   }
 
   /* ---------- 비교 화면 정렬 ---------- */
@@ -2299,6 +2390,7 @@ function calcTrip(input) {
     renderChoose(trip);
     syncRouteUI();
     syncTollUI();
+    renderBooking();
   }
 
   /* ---------- 뭐 타고 갈까? 4개 선택 + 상세 패널 ---------- */
@@ -2793,6 +2885,7 @@ function calcTrip(input) {
   function drawGeo() {
     updateRouteLink();
     updateMapStat();
+    renderBooking();
     if (!K.ready) { return; }
     drawMarker('from');
     drawMarker('via');
