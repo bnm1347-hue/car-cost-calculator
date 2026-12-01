@@ -1241,6 +1241,39 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
             <span class="mc-per" id="mper_ev">1인 -</span>
           </span>
         </button>
+        <button class="mcard" type="button" id="mc_taxi" data-mode="taxi" role="tab" aria-selected="false" aria-controls="panel_taxi" hidden>
+          <span class="m-ic" data-ico="taxi" style="--tile-bg:#FDF1DC;--tile-fg:#A9761F" aria-hidden="true"></span>
+          <span class="mc-body">
+            <span class="mc-title">택시<span class="mc-state" id="mstate_taxi">부산</span><span class="mc-badges" id="mbadge_taxi"></span></span>
+            <span class="mc-desc" id="mdesc_taxi">중형택시 요금 · 4인 1대</span>
+          </span>
+          <span class="mc-right">
+            <span class="mc-price" id="mcost_taxi">-</span>
+            <span class="mc-per" id="mper_taxi">1인 -</span>
+          </span>
+        </button>
+        <button class="mcard" type="button" id="mc_cbus" data-mode="cbus" role="tab" aria-selected="false" aria-controls="panel_cbus" hidden>
+          <span class="m-ic" data-ico="cbus" style="--tile-bg:#EAF4E6;--tile-fg:#3F7A33" aria-hidden="true"></span>
+          <span class="mc-body">
+            <span class="mc-title">시내버스<span class="mc-state" id="mstate_cbus">부산</span><span class="mc-badges" id="mbadge_cbus"></span></span>
+            <span class="mc-desc" id="mdesc_cbus">시내버스 요금 × 인원</span>
+          </span>
+          <span class="mc-right">
+            <span class="mc-price" id="mcost_cbus">-</span>
+            <span class="mc-per" id="mper_cbus">1인 -</span>
+          </span>
+        </button>
+        <button class="mcard" type="button" id="mc_sub" data-mode="sub" role="tab" aria-selected="false" aria-controls="panel_sub" hidden>
+          <span class="m-ic" data-ico="sub" style="--tile-bg:#E8EFFA;--tile-fg:#2F5C9E" aria-hidden="true"></span>
+          <span class="mc-body">
+            <span class="mc-title">지하철<span class="mc-state" id="mstate_sub">부산</span><span class="mc-badges" id="mbadge_sub"></span></span>
+            <span class="mc-desc" id="mdesc_sub">도시철도 운임 × 인원</span>
+          </span>
+          <span class="mc-right">
+            <span class="mc-price" id="mcost_sub">-</span>
+            <span class="mc-per" id="mper_sub">1인 -</span>
+          </span>
+        </button>
         <button class="mcard" type="button" id="mc_ktx" data-mode="ktx" role="tab" aria-selected="false" aria-controls="panel_ktx">
           <span class="m-ic" data-ico="ktx" style="--tile-bg:#EAEEF7;--tile-fg:#2F4A7C" aria-hidden="true"></span>
           <span class="mc-body">
@@ -1283,39 +1316,6 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
           <span class="mc-right">
             <span class="mc-price" id="mcost_air">-</span>
             <span class="mc-per" id="mper_air">1인 -</span>
-          </span>
-        </button>
-        <button class="mcard" type="button" id="mc_taxi" data-mode="taxi" role="tab" aria-selected="false" aria-controls="panel_taxi" hidden>
-          <span class="m-ic" data-ico="taxi" style="--tile-bg:#FDF1DC;--tile-fg:#A9761F" aria-hidden="true"></span>
-          <span class="mc-body">
-            <span class="mc-title">택시<span class="mc-state" id="mstate_taxi">부산</span><span class="mc-badges" id="mbadge_taxi"></span></span>
-            <span class="mc-desc" id="mdesc_taxi">중형택시 요금 · 4인 1대</span>
-          </span>
-          <span class="mc-right">
-            <span class="mc-price" id="mcost_taxi">-</span>
-            <span class="mc-per" id="mper_taxi">1인 -</span>
-          </span>
-        </button>
-        <button class="mcard" type="button" id="mc_cbus" data-mode="cbus" role="tab" aria-selected="false" aria-controls="panel_cbus" hidden>
-          <span class="m-ic" data-ico="cbus" style="--tile-bg:#EAF4E6;--tile-fg:#3F7A33" aria-hidden="true"></span>
-          <span class="mc-body">
-            <span class="mc-title">시내버스<span class="mc-state" id="mstate_cbus">부산</span><span class="mc-badges" id="mbadge_cbus"></span></span>
-            <span class="mc-desc" id="mdesc_cbus">시내버스 요금 × 인원</span>
-          </span>
-          <span class="mc-right">
-            <span class="mc-price" id="mcost_cbus">-</span>
-            <span class="mc-per" id="mper_cbus">1인 -</span>
-          </span>
-        </button>
-        <button class="mcard" type="button" id="mc_sub" data-mode="sub" role="tab" aria-selected="false" aria-controls="panel_sub" hidden>
-          <span class="m-ic" data-ico="sub" style="--tile-bg:#E8EFFA;--tile-fg:#2F5C9E" aria-hidden="true"></span>
-          <span class="mc-body">
-            <span class="mc-title">지하철<span class="mc-state" id="mstate_sub">부산</span><span class="mc-badges" id="mbadge_sub"></span></span>
-            <span class="mc-desc" id="mdesc_sub">도시철도 운임 × 인원</span>
-          </span>
-          <span class="mc-right">
-            <span class="mc-price" id="mcost_sub">-</span>
-            <span class="mc-per" id="mper_sub">1인 -</span>
           </span>
         </button>
       </div>
@@ -1507,7 +1507,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
           <div class="pd-line"><span>거리요금</span><em id="pdTaxiUnitSub">132m마다 100원</em><b id="pdTaxiUnit">-</b></div>
           <div class="pd-line"><span>심야 할증</span><em id="pdTaxiNightSub">주간</em><b id="pdTaxiNight">-</b></div>
           <div class="pd-line"><span>대수</span><em id="pdTaxiCarsSub">4인 1대</em><b id="pdTaxiCars">-</b></div>
-          <div class="pd-line"><span>예상 시간</span><em>시내 평균 28km/h</em><b id="pdTaxiTime">-</b></div>
+          <div class="pd-line"><span>예상 시간</span><em id="pdTaxiTimeSub">시내 평균 28km/h</em><b id="pdTaxiTime">-</b></div>
           <div class="pd-line total"><span>택시 합계</span><em id="pdTaxiPer">-</em><b id="pdTaxiTotal">-</b></div>
         </div>
         <div class="seg small grade" id="segTaxiNight" data-k="trip.taxiNight" data-type="bool" role="group" aria-label="심야 할증">
@@ -1526,7 +1526,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
             <p class="hint" id="hTaxi">거리로 계산한 값이에요. 고치면 그 값으로 계산합니다.</p>
           </div>
         </div>
-        <p class="tip" id="tipTaxi"><b>중형택시 · 4명이 1대</b> 부산 4,800원(2km)·132m마다 100원·33초당 100원, 서울 4,800원(1.6km)·131m마다 100원·30초당 100원(2023년 인상 요금)이에요. 심야는 부산 23~04시 20%(00~02시 30%), 서울 22~04시 20%(23~02시 40%)로 시간대마다 다른데, 계산은 낮은 쪽인 <b>+20%</b>로 잡았습니다. 5명부터는 택시 2대로 계산하고, 호출료·통행료·시계외 할증은 빼고 순수 미터 요금만 넣었어요.</p>
+        <p class="tip" id="tipTaxi"><b>중형택시 · 4명이 1대</b> 부산 4,800원(2km)·132m마다 100원·33초당 100원, 서울 4,800원(1.6km)·131m마다 100원·30초당 100원(2023년 인상 요금)이에요. 심야는 부산 23~04시 20%(00~02시 30%), 서울 22~04시 20%(23~02시 40%)로 시간대마다 다른데, 계산은 낮은 쪽인 <b>+20%</b>로 잡았습니다. 5명부터는 택시 2대로 계산하고, 호출료·통행료·시계외 할증은 빼고 순수 미터 요금만 넣었어요. <b>시외로 나가는 장거리는 시외할증(부산 30%·서울 20%)과 고속도로 통행료가 따로 붙을 수 있어요.</b></p>
       </div>
 
       <div class="mode-panel" id="panel_cbus" role="tabpanel" hidden>
@@ -1611,8 +1611,8 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
         <li><b>예상 이동시간</b> — 고속도로 평균 90km/h, KTX 175km/h + 역 접근·대기 50분, 버스 95km/h + 10분, 항공 200분 + 순항 같은 단순 가정값입니다. 휴게·정체·환승·대기시간에 따라 실제와 달라져요.</li>
         <li><b>결과는 참고용 추정치</b>입니다. 실제 결제 금액과 다를 수 있으니 최종 금액은 코레일·버스 예매처·항공사에서 확인하세요.</li>
         <li><b>손익분기 문장</b> — 차(내 차·전기차 중 싼 쪽) 총액을 가장 저렴한 대중교통 1인당 요금과 비교해 몇 명부터 유리한지 계산한 값입니다.</li>
-        <li><b>근거리·장거리</b> — 편도 <b>40km 이내</b>이거나 차로 <b>1시간 안</b>에 닿는 구간은 <b>근거리</b>로 보고 내 차·전기차·택시·시내버스·지하철을 비교합니다(지도에서 실측 주행시간을 받으면 그 시간을 씁니다). 그보다 멀면 장거리로 보아 KTX·SRT·고속버스·국내선 항공을 비교합니다. 근거리는 고속도로를 쓰지 않는 것으로 보아 <b>통행료를 0원</b>으로 두고(화면에서 고치면 그 값이 우선), 장거리는 전 구간 고속도로 가정(km당 46.5원)을 그대로 씁니다.</li>
-        <li><b>택시</b> — 중형택시 기준 부산 4,800원(2km)·132m당 100원·33초당 100원, 서울 4,800원(1.6km)·131m당 100원·30초당 100원이에요(2023년 조정 요금이 2026-12-01 현재 그대로). 심야 할증은 부산 23~04시 20%(00~02시 30%), 서울 22~04시 20%(23~02시 40%)인데 계산은 낮은 쪽인 +20%로 잡았습니다. 정원 4명이라 5명부터는 택시 2대로 계산하고, 호출료·통행료·시계외 할증은 넣지 않았어요.</li>
+        <li><b>근거리·장거리</b> — 편도 <b>40km 이내</b>이거나 차로 <b>1시간 안</b>에 닿는 구간은 <b>근거리</b>로 보고 내 차·전기차·택시·시내버스·지하철을 비교합니다(지도에서 실측 주행시간을 받으면 그 시간을 씁니다). 그보다 멀면 장거리로 보아 내 차·전기차·<b>택시</b>·KTX·SRT·고속버스·국내선 항공을 비교합니다. 근거리는 고속도로를 쓰지 않는 것으로 보아 <b>통행료를 0원</b>으로 두고(화면에서 고치면 그 값이 우선), 장거리는 전 구간 고속도로 가정(km당 46.5원)을 그대로 씁니다.</li>
+        <li><b>택시</b> — 중형택시 기준 부산 4,800원(2km)·132m당 100원·33초당 100원, 서울 4,800원(1.6km)·131m당 100원·30초당 100원이에요(2023년 조정 요금이 2026-12-01 현재 그대로). 심야 할증은 부산 23~04시 20%(00~02시 30%), 서울 22~04시 20%(23~02시 40%)인데 계산은 낮은 쪽인 +20%로 잡았습니다. 정원 4명이라 5명부터는 택시 2대로 계산하고, 호출료·통행료·시계외 할증은 넣지 않았어요. 장거리도 같은 미터 요금으로 계산하며, 시외할증(부산 30%·서울 20%)과 고속도로 통행료는 따로 붙을 수 있습니다.</li>
         <li><b>시내버스</b> — 교통카드 성인 기준 부산 1,550원·서울 1,500원·대구 1,500원·대전 1,500원·광주 1,250원(2026-12-01 확인)을 기본값으로 씁니다. 시간은 평균 19km/h로만 계산해 <b>정류장 정차·환승 대기</b>가 빠졌고, 8km 이상이면 환승 1회를 예상값으로 표시합니다(요금은 1회 승차 기준 단순화).</li>
         <li><b>지하철</b> — 수도권 전철 1,550원(10km까지, 10~50km는 5km마다·50km 넘으면 8km마다 100원), 부산 도시철도 1,600원(1구간 10km까지)·1,800원(2구간), 대구 1,500원(전 구간), 대전 1,550·1,650원, 광주 1,250원(전 구간)을 교통카드 성인 기준으로 넣었습니다. 시간은 표정속도 34km/h에 대기 4분을 더했고 <b>역 접근·환승 도보</b>는 빠졌습니다. 출발·도착이 모두 도시철도 권역이 아니면 해당 카드를 「이 구간엔 지하철 노선이 없어요」로 비활성 표시합니다.</li>
         <li>기본값은 국내 평균이라 내 차·충전기·할인 조건과 맞지 않을 수 있어요. 고친 값은 이 브라우저에 저장되고 아래 버튼으로 되돌릴 수 있습니다.</li>
@@ -1788,7 +1788,7 @@ function tripFareEstimate(km) {
 var NEAR_KM = 40;
 var NEAR_MIN = 60;
 /* 시내 평균 속도 km/h — 택시·시내버스·지하철(표정속도) 근사 */
-var LOCAL_SPEED = { taxi: 28, bus: 19, subway: 34 };
+var LOCAL_SPEED = { taxi: 28, taxiFar: 80, bus: 19, subway: 34 };
 /* 택시 한 대 정원 */
 var TAXI_SEATS = 4;
 
@@ -1981,6 +1981,25 @@ function calcTrip(input) {
     parts: {charge: evCharge, toll: evToll},
     kwh: evKwh, stops: evStops, chargeMin: evChargeMin
   });
+  /* ---------- 택시 — 근거리·장거리 모두 비교 (장거리는 시외 구간이라 시간을 고속 기준으로) ---------- */
+  var txIn = i.taxi || {};
+  var tKey = TAXI_REGIONS[txIn.region] ? txIn.region : 'busan';
+  var taxis = Math.ceil(people / TAXI_SEATS);
+  var tq = taxiFare(km, tKey, {night: !!txIn.night});
+  var tFix = toNum(txIn.fix, 0);
+  var tOne = tFix > 0 ? tFix : tq.fare;
+  var tCost = tOne * taxis * trips;
+  var tSpeed = (range === 'near') ? LOCAL_SPEED.taxi : LOCAL_SPEED.taxiFar;
+  options.push({
+    key: 'taxi', name: '택시', good: '중형택시',
+    cost: tCost, perPerson: tCost / people,
+    time: (km / tSpeed * 60 + 5) * trips,
+    parts: {fare: tCost}, taxiOne: tOne, taxis: taxis, taxisAuto: tFix <= 0,
+    region: tKey, regionName: tq.name, night: !!txIn.night, nightRate: tq.rate,
+    units: tq.units, base: tq.base, baseKm: tq.baseKm, distCost: tq.distCost, unitWon: tq.unitWon,
+    unitM: (TAXI_REGIONS[tKey] || TAXI_REGIONS.busan).unitM, speed: tSpeed
+  });
+
   /* 장거리 수단은 40km/1시간을 넘을 때만 — 근거리에선 작은 요금이 최저가를 흔들지 않게 뺀다 */
   if (range === 'far' && ktxFare > 0) {
     options.push({key:'ktx', name:'KTX', good:'일반실',
@@ -2007,25 +2026,8 @@ function calcTrip(input) {
       time: (200 + km / 800 * 60) * trips, parts: {fare: airFare * pA.w * trips}});
   }
 
-  /* ---------- 근거리 수단: 택시 · 시내버스 · 지하철 ---------- */
+  /* ---------- 근거리 수단: 시내버스 · 지하철 ---------- */
   if (range === 'near') {
-    /* 택시 — 4명이 1대, 넘으면 대수로 나눠 부른다 */
-    var txIn = i.taxi || {};
-    var tKey = TAXI_REGIONS[txIn.region] ? txIn.region : 'busan';
-    var taxis = Math.ceil(people / TAXI_SEATS);
-    var tq = taxiFare(km, tKey, {night: !!txIn.night});
-    var tFix = toNum(txIn.fix, 0);
-    var tOne = tFix > 0 ? tFix : tq.fare;
-    var tCost = tOne * taxis * trips;
-    options.push({
-      key: 'taxi', name: '택시', good: '중형택시',
-      cost: tCost, perPerson: tCost / people,
-      time: (km / LOCAL_SPEED.taxi * 60 + 5) * trips,
-      parts: {fare: tCost}, taxiOne: tOne, taxis: taxis, taxisAuto: tFix <= 0,
-      region: tKey, regionName: tq.name, night: !!txIn.night, nightRate: tq.rate,
-      units: tq.units, base: tq.base, baseKm: tq.baseKm, distCost: tq.distCost, unitWon: tq.unitWon, unitM: (TAXI_REGIONS[tKey] || TAXI_REGIONS.busan).unitM
-    });
-
     /* 시내버스 — 1회 승차 요금 × 인원 */
     var cbIn = i.cbus || {};
     var bKey = BUS_REGIONS[cbIn.region] ? cbIn.region : 'busan';
@@ -2725,7 +2727,7 @@ function calcTrip(input) {
     var tApp = tmapAppUrl(t);
     var near = nearNow(S.trip.km);
     var all = [
-      { key: 'kakaotaxi', sym: 'taxi', bg: '#F3D14C', fg: '#3E2A0B', near: true,
+      { key: 'kakaotaxi', sym: 'taxi', bg: '#F3D14C', fg: '#3E2A0B',
         t: '카카오 T 택시',
         d: t ? '도착지 "' + t.name + '" · 앱에서 출발지·도착지를 확인하고 호출' : '택시 호출 앱으로 이동',
         web: isMobileApp() ? (storeUrl('kakaotaxi') || 'https://www.kakaomobility.com/') : 'https://www.kakaomobility.com/', deep: '' },
@@ -2762,7 +2764,7 @@ function calcTrip(input) {
         d: t ? '"' + t.name + '" 주변 쏘카 차량을 찾아보세요' : '목적지 주변 쏘카 차량 검색',
         web: 'https://www.socar.kr/', deep: '' }
     ];
-    /* 근거리는 택시·지도·주차·쏘카, 장거리는 열차·고속버스까지 */
+    /* 근거리는 택시·지도·주차·쏘카, 장거리는 택시·지도에 열차·고속버스까지 */
     var rows = [];
     for (var q = 0; q < all.length; q++) {
       if (near ? !all[q].far : !all[q].near) { rows.push(all[q]); }
@@ -3338,6 +3340,7 @@ function calcTrip(input) {
       setTxt('pdTaxiNight', tx.night ? '+' + Math.round(tx.nightRate * 100) + '%' : '0원');
       setTxt('pdTaxiCarsSub', '정원 ' + TAXI_SEATS + '명');
       setTxt('pdTaxiCars', tx.taxis + '대');
+      setTxt('pdTaxiTimeSub', tx.speed >= 60 ? '시외 평균 ' + tx.speed + 'km/h' : '시내 평균 ' + tx.speed + 'km/h');
       setTxt('pdTaxiTime', timeText(tx.time));
       setTxt('pdTaxiPer', '1인 ' + manText1(tx.perPerson));
       setTxt('pdTaxiTotal', manText1(tx.cost));
