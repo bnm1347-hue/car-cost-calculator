@@ -10645,8 +10645,8 @@ function calcTrip(input) {
     loadState();
     MP.provider = loadMapSel();
     readUrl();
-    /* 이동 방식은 편도가 기본 — 예전에 브라우저에 남은 왕복 값이 있으면 지운다 */
-    S.trip.round = false;
+    /* 이동 방식(편도·왕복)은 마지막에 고른 값을 그대로 이어 쓴다. 처음 쓰는 사람은 편도가 기본값이고,
+       예전 버전이 브라우저에 남긴 trip.round 계열 키만 아래에서 지운다. */
     syncPaxAdults(S.trip.people);
     if (storageOk()) {
       try {
