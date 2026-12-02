@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>뭐타 — 내 차·택시·버스·지하철 vs KTX·SRT·고속버스·항공 비용·시간 비교</title>
 <meta name="description" content="뭐타 — 이번 여행, 내 차로 갈까 대중교통으로 갈까? 지도에서 출발지·도착지를 검색하면 거리에 따라 가까운 곳은 택시·시내버스·지하철, 먼 곳은 KTX·고속버스·비행기까지 총비용과 소요시간을 인원·왕복 조건에 맞춰 한 번에 비교합니다.">
@@ -38,9 +38,10 @@
   --shadow-lg:0 26px 60px -32px rgba(var(--accent-deep-rgb), .45);
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:clip;max-width:100%}
 body{
   margin:0;
+  overflow-x:clip;max-width:100%;
   background:var(--bg);
   color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
@@ -56,7 +57,7 @@ ul{padding:0;list-style:none}
 button{font-family:inherit}
 input{font-family:inherit}
 a{color:var(--brand);text-decoration:none}
-.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 16px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 16px;overflow-x:clip}
 
 /* ---------- header ---------- */
 .site-head{
@@ -489,7 +490,7 @@ details .dbody{padding-top:10px}
 }
 .basis-title{font-size:calc(14px * var(--fs,1));font-weight:800;color:var(--ink);letter-spacing:-.02em}
 .basis-chev{width:8px;height:8px;border-right:1.7px solid var(--ink3);border-bottom:1.7px solid var(--ink3);transform:rotate(45deg);margin:-4px 2px 0 0;transition:transform .25s ease}
-.basis-card.is-open .basis-chev{transform:rotate(180deg)}
+.basis-card.is-open .basis-chev{transform:rotate(225deg);margin-top:4px}
 .basis-body{max-height:0;opacity:0;overflow:hidden;transition:max-height .28s ease,opacity .2s ease;padding:0 14px}
 .basis-card.is-open .basis-body{max-height:1600px;opacity:1;padding-bottom:14px}
 .basis-reset{font-size:calc(11.5px * var(--fs,1));padding:8px 11px;border-radius:10px;margin-top:2px}
