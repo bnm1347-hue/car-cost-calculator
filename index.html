@@ -193,6 +193,35 @@ html{-webkit-tap-highlight-color:transparent}
 .mapcard .routebox{background:transparent;border:0;box-shadow:none;padding:0}
 .mapcard .rrow .iw input{background:var(--surface3)}
 
+/* ---------- 어디로 탭 맨 위 지도 (카카오 · 네이버) ---------- */
+.mapcard-top{padding:6px}
+.mapscreen{position:relative;height:200px;border-radius:15px;overflow:hidden;background:var(--surface3);border:.5px solid var(--ios-sep);isolation:isolate;-webkit-transform:translateZ(0);transform:translateZ(0)}
+@media (min-width:560px){.mapscreen{height:220px}}
+.mapscreen .mapcanvas{position:absolute;inset:0;width:100%;height:100%}
+.mapscreen .mapcanvas[hidden]{display:none !important}
+.mapseg{position:absolute;top:8px;right:8px;display:flex;gap:2px;padding:2px;border-radius:11px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 2px 8px rgba(17,24,39,.14);z-index:4}
+.mapseg[hidden]{display:none !important}
+.mapseg .mapopt{min-height:0;height:24px;padding:0 9px;border:0 !important;background:transparent !important;border-radius:9px;font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink2);box-shadow:none !important;cursor:pointer}
+.mapseg .mapopt.is-on{background:rgba(var(--accent-rgb),.22) !important;color:var(--accent-deep-ink) !important;font-weight:800}
+.mapsel-note{position:absolute;top:40px;right:8px;padding:2px 7px;border-radius:8px;background:rgba(255,255,255,.86);color:var(--ink2);font-size:calc(10px * var(--fs,1));font-weight:700;z-index:4;box-shadow:0 2px 8px rgba(17,24,39,.10)}
+.mapsel-note[hidden]{display:none !important}
+.mapctl{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:5px;z-index:3}
+.mapctl .mbtn{width:30px;height:30px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(255,255,255,.9) !important;border:.5px solid var(--ios-sep) !important;color:var(--ink2b);box-shadow:0 2px 8px rgba(17,24,39,.12);cursor:pointer}
+.mapctl .mbtn svg{width:15px;height:15px}
+.maphint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);margin:0;max-width:calc(100% - 92px);padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink2b);font-size:calc(11px * var(--fs,1));font-weight:700;line-height:1.32;text-align:center;box-shadow:0 2px 10px rgba(17,24,39,.12);z-index:2;pointer-events:none}
+.maphint[hidden]{display:none !important}
+.mapscreen .mapfail{position:absolute;inset:0;display:none;align-items:center;justify-content:center;margin:0;padding:16px;background:var(--surface3);border-radius:0;z-index:5;font-size:calc(11.5px * var(--fs,1))}
+.mapscreen .mapfail.is-on{display:flex}
+.mapscreen .mapfail[hidden]{display:none !important}
+.darea{transform:translate(-50%,-50%);background:rgba(255,255,255,.84);border:1px dashed rgba(210,150,20,.6);color:var(--accent-deep-ink);font-size:calc(10.5px * var(--fs,1));font-weight:800;letter-spacing:-.01em;padding:2px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(17,24,39,.10)}
+html[data-theme="dark"] .mapseg{background:rgba(44,44,46,.86)}
+html[data-theme="dark"] .mapseg .mapopt{color:#EBEBF5}
+html[data-theme="dark"] .mapseg .mapopt.is-on{background:rgba(var(--accent-rgb),.3) !important;color:#FFFFFF !important}
+html[data-theme="dark"] .mapsel-note{background:rgba(44,44,46,.86);color:#EBEBF5}
+html[data-theme="dark"] .mapctl .mbtn{background:rgba(44,44,46,.9) !important;border-color:rgba(255,255,255,.12) !important;color:#FFFFFF}
+html[data-theme="dark"] .maphint{background:rgba(44,44,46,.88);color:#EBEBF5}
+html[data-theme="dark"] .darea{background:rgba(44,44,46,.84);border-color:rgba(255,199,90,.5);color:#FFD76A}
+
 /* ---------- 설정 공용 (세그먼트·색 견본) ---------- */
 .uirow{margin-top:12px}
 .uirow-k{display:block;font-size:calc(13px * var(--fs,1));font-weight:800;color:var(--ink2b);margin-bottom:6px}
@@ -2110,6 +2139,24 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
 
     <div class="tabpane tabpane-map" id="paneRoute" role="tabpanel" aria-labelledby="tabRoute">
       <div class="under">
+        <div class="mapcard mapcard-top" id="mapTopCard">
+          <div class="mapscreen" id="mapScreen">
+            <div class="mapcanvas" id="kmap"></div>
+            <div class="mapcanvas" id="nmap" hidden></div>
+            <div class="mapseg" id="mapSel" role="group" aria-label="지도 종류" hidden>
+              <button class="mapopt is-on" id="mapOptKakao" type="button" aria-pressed="true">카카오</button>
+              <button class="mapopt" id="mapOptNaver" type="button" aria-pressed="false">네이버</button>
+            </div>
+            <span class="mapsel-note" id="mapSelNote" hidden></span>
+            <div class="mapctl">
+              <button class="mbtn" id="btnZoomIn" type="button" aria-label="지도 확대" title="지도 확대"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 6.5v11M6.5 12h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+              <button class="mbtn" id="btnZoomOut" type="button" aria-label="지도 축소" title="지도 축소"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 12h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+              <button class="mbtn" id="btnLocate" type="button" aria-label="현재 위치" title="현재 위치"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3.1" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="7.1" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+            </div>
+            <p class="maphint" id="mapHint">출발지·도착지를 정하면 지도에 경로가 표시돼요</p>
+            <div class="mapfail" id="mapFail">지도를 불러오지 못했어요 · 아래에서 출발지·도착지를 검색하면 거리와 요금은 그대로 계산돼요</div>
+          </div>
+        </div>
         <div class="mapcard" id="mapCard">
           <div class="msearch">
             <button class="bigsearch" id="bigSearch" type="button" aria-expanded="false" aria-controls="mRoute">
@@ -7357,14 +7404,14 @@ function calcTrip(input) {
     if (GEO.from || GEO.to) { paintGeo(true); }
     else {
       VIEW.bounds = null;
-      VIEW.center = { lat: 36.4, lng: 127.9 };
-      VIEW.level = 13;
+      VIEW.center = { lat: MAP_HOME.lat, lng: MAP_HOME.lng };
+      VIEW.level = 6;
       if (provider() === 'naver') {
-        NK.map.setCenter(new naver.maps.LatLng(36.4, 127.9));
-        NK.map.setZoom(naverZoomFromLevel(13));
+        NK.map.setCenter(new naver.maps.LatLng(MAP_HOME.lat, MAP_HOME.lng));
+        NK.map.setZoom(naverZoomFromLevel(6));
       } else {
-        K.map.setCenter(new kakao.maps.LatLng(36.4, 127.9));
-        K.map.setLevel(13);
+        K.map.setCenter(new kakao.maps.LatLng(MAP_HOME.lat, MAP_HOME.lng));
+        K.map.setLevel(6);
       }
     }
     toast('지도 위치를 맞췄어요');
@@ -8213,7 +8260,7 @@ function calcTrip(input) {
   ];
   var K = {
     ready: false, fail: false,
-    map: null, geocoder: null, places: null, line: null,
+    map: null, geocoder: null, places: null, line: null, circle: null, area: null,
     mk: { from: null, via: null, to: null }, ov: { from: null, via: null, to: null }
   };
   var AC = { from: [], via: [], to: [] };
@@ -8604,10 +8651,10 @@ function calcTrip(input) {
   var NAVER_LOADED_KEY = '';
   var MAP_SEL_KEY = 'trip.mapProvider.v1';
   var MP = { provider: 'kakao', busy: false, naverFail: '' };
-  var NK = { ready: false, map: null, line: null, mk: { from: null, via: null, to: null }, ov: { from: null, via: null, to: null } };
+  var NK = { ready: false, map: null, line: null, circle: null, area: null, mk: { from: null, via: null, to: null }, ov: { from: null, via: null, to: null } };
   var NAVER_LOAD = { state: 'idle', cb: null };
   /* 두 지도가 같이 보는 시점 — 카카오 레벨(1 가까움 ~ 14 멀리) 기준 */
-  var VIEW = { center: { lat: 36.4, lng: 127.9 }, level: 13, bounds: null };
+  var VIEW = { center: { lat: 35.1047, lng: 128.9743 }, level: 6, bounds: null };
 
   function naverKeyNow() {
     return String(NAVER_MAP_KEY || '').replace(/\s+/g, '');
@@ -8773,6 +8820,9 @@ function calcTrip(input) {
   function initNaverMap() {
     var box = $('nmap');
     if (!box || !naverSdkPresent()) { return false; }
+    /* 숨김 상태에서 만들면 크기가 0이 되므로 잠시 보이게 두고 만든다 */
+    var wasHidden = !!box.hidden;
+    box.hidden = false;
     try {
       NK.map = new naver.maps.Map(box, {
         center: new naver.maps.LatLng(VIEW.center.lat, VIEW.center.lng),
@@ -8782,8 +8832,9 @@ function calcTrip(input) {
         draggable: false, scrollWheel: false, pinchZoom: false, disableDoubleClickZoom: true
       });
       NK.ready = true;
-    } catch (e) { NK.map = null; NK.ready = false; return false; }
+    } catch (e) { NK.map = null; NK.ready = false; box.hidden = wasHidden; return false; }
     try { naver.maps.Event.addListener(NK.map, 'idle', readViewNaver); } catch (e) {}
+    try { naver.maps.Event.trigger(NK.map, 'resize'); } catch (e) {}
     applyPanMode();
     return true;
   }
@@ -8798,11 +8849,13 @@ function calcTrip(input) {
 
   /* 고른 지도에 마커·폴리라인을 그리고 시점을 맞춘다 (fit=구간에 맞추기) */
   function paintGeo(fit) {
+    syncMapHint();
     if (provider() === 'naver') {
       if (!NK.ready || !NK.map) { return; }
       ndrawMarker('from');
       ndrawMarker('via');
       ndrawMarker('to');
+      ndrawDestArea();
       if (GEO.from && GEO.to) { ndrawLine(); } else if (NK.line) { NK.line.setMap(null); }
       if (fit) { fitViewNaver(); } else { applyViewNaver(); }
       return;
@@ -8811,8 +8864,89 @@ function calcTrip(input) {
     drawMarker('from');
     drawMarker('via');
     drawMarker('to');
+    drawDestArea();
     if (GEO.from && GEO.to) { drawLine(); } else if (K.line) { K.line.setMap(null); }
     if (fit) { fitViewKakao(); } else { applyViewKakao(); }
+  }
+
+  /* 아무것도 정하지 않았을 때 보여줄 기본 시점 — 부산 사하구 */
+  var MAP_HOME = { lat: 35.1047, lng: 128.9743 };
+
+  /* 지도 위 안내 알약 — 출발·도착이 비어 있을 때만 */
+  function syncMapHint() {
+    var h = $('mapHint');
+    if (!h) { return; }
+    var empty = !GEO.from && !GEO.via && !GEO.to;
+    h.hidden = !empty;
+    if (empty) { h.textContent = '출발지·도착지를 정하면 지도에 경로가 표시돼요 · 지금은 부산 사하구 근처예요'; }
+  }
+
+  /* 도착지 주변 1km 표시 — 온은한 골드 원 + '도착지 주변' 라벨 (보조 표시) */
+  var AREA_KM = 1;
+  function areaTop(g) { return { lat: g.lat + 0.0090 * AREA_KM, lng: g.lng }; }
+
+  function drawDestArea() {
+    var g = GEO.to;
+    if (!g || !isNum(g.lat) || !isNum(g.lng)) {
+      if (K.circle) { K.circle.setMap(null); K.circle = null; }
+      if (K.area) { K.area.setMap(null); K.area = null; }
+      return;
+    }
+    var c = new kakao.maps.LatLng(g.lat, g.lng);
+    if (!K.circle) {
+      K.circle = new kakao.maps.Circle({
+        center: c, radius: 1000 * AREA_KM,
+        strokeWeight: 1, strokeColor: '#D9A21B', strokeOpacity: 0.55, strokeStyle: 'dashed',
+        fillColor: '#FFB703', fillOpacity: 0.10, zIndex: 1
+      });
+    } else {
+      K.circle.setOptions({ center: c });
+    }
+    K.circle.setMap(K.map);
+    var top = areaTop(g);
+    var html = '<div class="darea">도착지 주변</div>';
+    if (!K.area) {
+      K.area = new kakao.maps.CustomOverlay({ position: new kakao.maps.LatLng(top.lat, top.lng), content: html, xAnchor: 0, yAnchor: 0, zIndex: 5 });
+    } else {
+      K.area.setPosition(new kakao.maps.LatLng(top.lat, top.lng));
+      K.area.setContent(html);
+    }
+    K.area.setMap(K.map);
+  }
+
+  function ndrawDestArea() {
+    var g = GEO.to;
+    if (!g || !isNum(g.lat) || !isNum(g.lng)) {
+      if (NK.circle) { NK.circle.setMap(null); NK.circle = null; }
+      if (NK.area) { NK.area.setMap(null); NK.area = null; }
+      return;
+    }
+    var c = new naver.maps.LatLng(g.lat, g.lng);
+    var opt = {
+      center: c, radius: 1000 * AREA_KM,
+      strokeWeight: 1, strokeColor: '#D9A21B', strokeOpacity: 0.55, strokeStyle: 'dashed',
+      fillColor: '#FFB703', fillOpacity: 0.10, zIndex: 1
+    };
+    if (!NK.circle) {
+      opt.map = NK.map;
+      NK.circle = new naver.maps.Circle(opt);
+    } else {
+      NK.circle.setOptions(opt);
+      NK.circle.setMap(NK.map);
+    }
+    var top = areaTop(g);
+    var ll = new naver.maps.LatLng(top.lat, top.lng);
+    var html = '<div class="darea">도착지 주변</div>';
+    if (!NK.area) {
+      NK.area = new naver.maps.Marker({
+        position: ll, map: NK.map, clickable: false, zIndex: 5,
+        icon: { content: html, anchor: new naver.maps.Point(0, 0) }
+      });
+    } else {
+      NK.area.setPosition(ll);
+      NK.area.setIcon({ content: html, anchor: new naver.maps.Point(0, 0) });
+      NK.area.setMap(NK.map);
+    }
   }
 
   /* 출발·경유·도착을 모두 담는 좌표 범위 */
@@ -9001,7 +9135,14 @@ function calcTrip(input) {
       if (K.map.getLevel() > 7) { K.map.setLevel(7); }
       VIEW.center = { lat: one.lat, lng: one.lng };
       if (K.map.getLevel() <= 7) { VIEW.level = K.map.getLevel(); }
+      return;
     }
+    /* 아무 지점도 없을 때 — 부산 사하구 기본 시점 */
+    K.map.setCenter(new kakao.maps.LatLng(MAP_HOME.lat, MAP_HOME.lng));
+    if (K.map.getLevel() !== 6) { K.map.setLevel(6); }
+    VIEW.center = { lat: MAP_HOME.lat, lng: MAP_HOME.lng };
+    VIEW.level = 6;
+    VIEW.bounds = null;
   }
 
   function fitViewNaver() {
@@ -9023,7 +9164,13 @@ function calcTrip(input) {
       if (NK.map.getZoom() < naverZoomFromLevel(7)) { NK.map.setZoom(naverZoomFromLevel(7)); }
       VIEW.center = { lat: one.lat, lng: one.lng };
       VIEW.level = 7;
+      return;
     }
+    NK.map.setCenter(new naver.maps.LatLng(MAP_HOME.lat, MAP_HOME.lng));
+    NK.map.setZoom(naverZoomFromLevel(6));
+    VIEW.center = { lat: MAP_HOME.lat, lng: MAP_HOME.lng };
+    VIEW.level = 6;
+    VIEW.bounds = null;
   }
 
   /* 다른 지도로 넘어갈 때 같은 자리를 보여주기 */
@@ -9153,7 +9300,10 @@ function calcTrip(input) {
         K.places = new kakao.maps.services.Places();
         K.ready = true;
         if (box) {
-          K.map = new kakao.maps.Map(box, { center: new kakao.maps.LatLng(36.4, 127.9), level: 13 });
+          K.map = new kakao.maps.Map(box, {
+            center: new kakao.maps.LatLng(MAP_HOME.lat, MAP_HOME.lng), level: 6,
+            draggable: false, scrollwheel: false, disableDoubleClickZoom: true
+          });
           applyPanMode();
           bindKakaoView();
         }
