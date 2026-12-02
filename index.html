@@ -13,7 +13,8 @@
 <meta property="og:url" content="https://bnm1347-hue.github.io/car-cost-calculator/">
 <meta property="og:site_name" content="뭐타">
 <link rel="canonical" href="https://bnm1347-hue.github.io/car-cost-calculator/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FFD43B'/%3E%3Cstop offset='0.55' stop-color='%23FFB703'/%3E%3Cstop offset='1' stop-color='%23FF8500'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='19' y='13' width='26' height='28' rx='8' stroke='%232A1704' stroke-width='4' fill='none'/%3E%3Cpath d='M25 22h14M25 30h14' stroke='%232A1704' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M23 45l-4 7M41 45l4 7M20 51h24' stroke='%232A1704' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23FEFCFA'/%3E%3Cdefs%3E%3ClinearGradient%20id='a'%20x1='16.46'%20y1='18.94'%20x2='44'%20y2='31.14'%20gradientUnits='userSpaceOnUse'%3E%3Cstop%20offset='0'%20stop-color='%230684FD'/%3E%3Cstop%20offset='1'%20stop-color='%2305AFBC'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='b'%20x1='16.46'%20y1='44.6'%20x2='44'%20y2='31.14'%20gradientUnits='userSpaceOnUse'%3E%3Cstop%20offset='0'%20stop-color='%2304BD78'/%3E%3Cstop%20offset='1'%20stop-color='%2305B0B4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill='none'%20d='M16.46%2018.94h10.04c8%200%209%2012.2%2016.5%2012.2'%20stroke='url(%23a)'%20stroke-width='3.68'%20stroke-linecap='round'/%3E%3Cpath%20fill='none'%20d='M16.46%2044.6h10.04c8%200%209-12.2%2016.5-12.2'%20stroke='url(%23b)'%20stroke-width='3.68'%20stroke-linecap='round'/%3E%3Ccircle%20cx='16.46'%20cy='18.94'%20r='3.85'%20fill='%230684FD'/%3E%3Ccircle%20cx='16.46'%20cy='44.6'%20r='3.85'%20fill='%2304BD78'/%3E%3Ccircle%20cx='47.37'%20cy='31.14'%20r='4.85'%20fill='%2304BD78'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
 :root{
   --bg:#FFFFFF;            /* 웜 아이보리 */
@@ -963,8 +964,8 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
   align-items:center;gap:13px;padding:11px 0;text-decoration:none;color:inherit;
 }
 .book-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
-.book-t{display:block;font-size:calc(15px * var(--fs,1));line-height:1.32;font-weight:800;color:var(--ink);letter-spacing:-.02em}
-.book-d{display:block;font-size:calc(12px * var(--fs,1));line-height:1.42;font-weight:600;color:var(--ink2)}
+.book-t{display:block;font-size:calc(15px * var(--fs,1));line-height:1.32;font-weight:800;color:var(--ink);letter-spacing:-.02em;word-break:keep-all}
+.book-d{display:block;font-size:calc(12px * var(--fs,1));line-height:1.42;font-weight:600;color:var(--ink2);word-break:keep-all}
 .book-badge{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid var(--accent-line);border-radius:999px;background:var(--accent-bg);color:var(--accent-ink);font-size:calc(10px * var(--fs,1));font-weight:800;letter-spacing:0;vertical-align:2px}
 .book-d2{margin-top:2px;font-size:calc(10.5px * var(--fs,1));color:var(--ink3)}
 .book-chev{display:flex;align-items:center;color:#C7CCD3}
@@ -1816,7 +1817,8 @@ html[data-theme="dark"] .mbtn{background:rgba(44,44,46,.9);border-color:rgba(255
 .mbtn.is-on{background:rgba(var(--accent-rgb),.14);border-color:transparent;color:var(--accent-deep-ink)}
 
 /* --- 로고 · 지도 이름표 --- */
-.brand-mark{background:var(--accent);color:var(--on-accent);border-radius:11px;box-shadow:0 4px 14px -6px rgba(var(--accent-rgb),.5)}
+.brand-mark{background:#FEFCFA;color:var(--on-accent);border-radius:11px;border:.5px solid rgba(17,24,39,.09);box-shadow:0 2px 8px -4px rgba(17,24,39,.28)}
+html[data-theme="dark"] .brand-mark,html[data-theme="black"] .brand-mark{background:#FEFCFA;border-color:rgba(255,255,255,.24)}
 .kpin{background:#1C1C1E;color:#FFFFFF;border:.5px solid rgba(255,255,255,.9);box-shadow:0 4px 12px rgba(0,0,0,.18);font-weight:700}
 .kpin.to{background:var(--accent);color:var(--on-accent);border-color:rgba(255,255,255,.9)}
 
@@ -1908,10 +1910,20 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
   <div class="wrap head-row">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
-          <rect x="6" y="3.2" width="12" height="12.6" rx="3.6" stroke="currentColor" stroke-width="1.7"/>
-          <path d="M9 8h6M9 11.6h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-          <path d="M8.4 16.2l-1.6 3.2M15.6 16.2l1.6 3.2M7.6 19.4h8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <svg width="27" height="27" viewBox="12 11.5 40.5 40.5" fill="none">
+          <defs>
+            <linearGradient id="brandA" x1="16.46" y1="18.94" x2="44" y2="31.14" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#0684FD"/><stop offset="1" stop-color="#05AFBC"/>
+            </linearGradient>
+            <linearGradient id="brandB" x1="16.46" y1="44.6" x2="44" y2="31.14" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#04BD78"/><stop offset="1" stop-color="#05B0B4"/>
+            </linearGradient>
+          </defs>
+          <path fill="none" d="M16.46 18.94h10.04c8 0 9 12.2 16.5 12.2" stroke="url(#brandA)" stroke-width="3.68" stroke-linecap="round"/>
+          <path fill="none" d="M16.46 44.6h10.04c8 0 9-12.2 16.5-12.2" stroke="url(#brandB)" stroke-width="3.68" stroke-linecap="round"/>
+          <circle cx="16.46" cy="18.94" r="3.85" fill="#0684FD"/>
+          <circle cx="16.46" cy="44.6" r="3.85" fill="#04BD78"/>
+          <circle cx="47.37" cy="31.14" r="4.85" fill="#04BD78"/>
         </svg>
       </span>
       <span class="brand-txt">
@@ -3564,7 +3576,9 @@ function calcTrip(input) {
     rain: '<path d="M6.6 15.2h10a3.5 3.5 0 0 0 .4-7 4.9 4.9 0 0 0-9.4-1 3.5 3.5 0 0 0-1 8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 17.4l-.7 2.6M12 17.4l-.7 2.6M15.4 17.4l-.7 2.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
     snow: '<path d="M6.6 15.2h10a3.5 3.5 0 0 0 .4-7 4.9 4.9 0 0 0-9.4-1 3.5 3.5 0 0 0-1 8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8.6" cy="18.6" r="1" fill="currentColor"/><circle cx="12" cy="19.6" r="1" fill="currentColor"/><circle cx="15.4" cy="18.6" r="1" fill="currentColor"/>',
     storm: '<path d="M6.6 14.6h10a3.5 3.5 0 0 0 .4-7 4.9 4.9 0 0 0-9.4-1 3.5 3.5 0 0 0-1 8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12.8 15.2l-2.3 3.6h2.4l-.9 2.8 3.1-3.9h-2.5l1-2.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
-    fog: '<path d="M5.4 9.4h13.2M4.4 13.2h15.2M6.4 17h11.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+    fog: '<path d="M5.4 9.4h13.2M4.4 13.2h15.2M6.4 17h11.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    plug: '<path d="M9 3.4v3.2M15 3.4v3.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6.2 6.6h11.6v3.5a4.4 4.4 0 0 1-4.4 4.4h-2.8a4.4 4.4 0 0 1-4.4-4.4V6.6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 14.5v2.4a2.6 2.6 0 0 0 2.6 2.6h1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+    key: '<circle cx="8.4" cy="8.4" r="3.5" stroke="currentColor" stroke-width="1.8"/><path d="m10.9 10.9 8 8M15.2 15.2l1.9-1.9M17.4 17.4l1.9-1.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
   };
   function ico(name, cls) {
     var d = ICO[name];
@@ -3609,7 +3623,10 @@ function calcTrip(input) {
     parking: { ios: 'https://apps.apple.com/kr/app/id780174422', aos: 'https://play.google.com/store/apps/details?id=com.parkingshare.mobile' },
     kakaotaxi: { ios: 'https://apps.apple.com/kr/app/id981110422', aos: 'https://play.google.com/store/apps/details?id=com.kakao.taxi' },
     srt: { ios: 'https://apps.apple.com/kr/app/id1350286957', aos: 'https://play.google.com/store/apps/details?id=kr.co.srail.newapp' },
-    socar: { ios: 'https://apps.apple.com/kr/app/id515173864', aos: 'https://play.google.com/store/apps/details?id=socar.Socar' }
+    socar: { ios: 'https://apps.apple.com/kr/app/id515173864', aos: 'https://play.google.com/store/apps/details?id=socar.Socar' },
+    skyscanner: { ios: 'https://apps.apple.com/kr/app/id415458524', aos: 'https://play.google.com/store/apps/details?id=net.skyscanner.android.main' },
+    bustago: { ios: 'https://apps.apple.com/kr/app/id966782397', aos: 'https://play.google.com/store/apps/details?id=com.ebcard.bustago' },
+    greencar: { ios: 'https://apps.apple.com/kr/app/id457792991', aos: 'https://play.google.com/store/apps/details?id=com.greencar' }
   };
   function uaText() {
     return (typeof navigator !== 'undefined' && navigator.userAgent) ? String(navigator.userAgent) : '';
@@ -5365,6 +5382,14 @@ function calcTrip(input) {
           ? tmFrom + ' → ' + tmTo + ' 근처로 골라 주세요 · 날짜는 예매 화면에서'
           : '출발·도착 터미널은 예매 화면에서 골라 주세요',
         web: '', deep: '' },
+      { key: 'bustago', sym: 'bus', bg: '#1B6CA8', fg: '#FFFFFF', tab: 'ticket', far: true,
+        t: '시외버스 (버스타고)',
+        d: '출발·도착 시외버스 터미널은 예매 화면에서 골라 주세요',
+        web: 'https://www.bustago.or.kr/', deep: '' },
+      { key: 'skyscanner', sym: 'air', bg: '#0770E3', fg: '#FFFFFF', tab: 'ticket', far: true,
+        t: '국내선 항공 (스카이스캐너)',
+        d: t ? '"' + t.name + '" 항공권 최저가 비교 · 날짜·인원은 앱에서' : '출발·도착 도시를 골라 항공권 최저가 비교',
+        web: 'https://www.skyscanner.co.kr/flights', deep: '' },
       { key: 'parking', sym: 'parking', bg: '#2C6E8E', fg: '#FFFFFF', tab: 'park',
         t: '모두의주차장',
         d: t ? '"' + t.name + '" 도착지 기준 · 주변 주차장' : '도착지 주변 주차장 검색',
@@ -5372,7 +5397,15 @@ function calcTrip(input) {
       { key: 'socar', sym: 'car', bg: '#C25A54', fg: '#FFFFFF', tab: 'park',
         t: '쏘카 (카셰어링)',
         d: t ? '"' + t.name + '" 도착지 기준 · 주변 쏘카 차량' : '도착지 주변 쏘카 차량 검색',
-        web: 'https://www.socar.kr/', deep: '' }
+        web: 'https://www.socar.kr/', deep: '' },
+      { key: 'greencar', sym: 'key', bg: '#12A150', fg: '#FFFFFF', tab: 'park',
+        t: '그린카 (카셰어링)',
+        d: t ? '"' + t.name + '" 도착지 기준 · 주변 그린카(G car) 차량' : '도착지 주변 그린카(G car) 차량 검색',
+        web: 'https://www.greencar.co.kr/', deep: '' },
+      { key: 'evmap', sym: 'plug', bg: '#0D9488', fg: '#FFFFFF', tab: 'park',
+        t: '전기차 충전소',
+        d: t ? '"' + t.name + '" 주변 충전소 찾기 · 무공해차 통합누리집' : '지역을 골라 충전소 찾기 · 무공해차 통합누리집',
+        web: 'https://ev.or.kr/nportal/monitor/evMap.do', deep: '' }
     ];
     /* 탭(길찾기/예매/주차·차량) + 근거리·장거리로 거른다 */
     var rows = [];

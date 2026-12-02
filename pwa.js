@@ -41,6 +41,21 @@
   var ICON_ADD =
     '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.6" y="4.4" width="16.8" height="15.2" rx="4" stroke="currentColor" stroke-width="1.8"/>' +
     '<path d="M12 8.6v6M9 11.6h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  /* 설치 배너 타일 — 사이트 상단과 같은 3안 심볼(두 갈래가 한 점으로 합쳐진다) */
+  var BRAND_MARK =
+    '<svg viewBox="12 11.5 40.5 40.5" fill="none" aria-hidden="true">' +
+    '<defs>' +
+    '<linearGradient id="ygA" x1="16.46" y1="18.94" x2="44" y2="31.14" gradientUnits="userSpaceOnUse">' +
+    '<stop offset="0" stop-color="#0684FD"/><stop offset="1" stop-color="#05AFBC"/></linearGradient>' +
+    '<linearGradient id="ygB" x1="16.46" y1="44.6" x2="44" y2="31.14" gradientUnits="userSpaceOnUse">' +
+    '<stop offset="0" stop-color="#04BD78"/><stop offset="1" stop-color="#05B0B4"/></linearGradient>' +
+    '</defs>' +
+    '<path fill="none" d="M16.46 18.94h10.04c8 0 9 12.2 16.5 12.2" stroke="url(#ygA)" stroke-width="3.68" stroke-linecap="round"/>' +
+    '<path fill="none" d="M16.46 44.6h10.04c8 0 9-12.2 16.5-12.2" stroke="url(#ygB)" stroke-width="3.68" stroke-linecap="round"/>' +
+    '<circle cx="16.46" cy="18.94" r="3.85" fill="#0684FD"/>' +
+    '<circle cx="16.46" cy="44.6" r="3.85" fill="#04BD78"/>' +
+    '<circle cx="47.37" cy="31.14" r="4.85" fill="#04BD78"/>' +
+    '</svg>';
   var ICON_CLOSE =
     '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
 
@@ -58,8 +73,8 @@
       'font-family:inherit;text-align:left}',
       '.yg-install.is-on{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}',
       '.yg-install .yg-ic{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;',
-      'background:var(--accent,#FFC93C);color:var(--on-accent,#231402)}',
-      '.yg-install .yg-ic svg{width:19px;height:19px}',
+      'background:#FEFCFA;border:.5px solid rgba(17,24,39,.10);color:var(--on-accent,#231402)}',
+      '.yg-install .yg-ic svg{width:26px;height:26px}',
       '.yg-install .yg-tx{flex:1 1 auto;min-width:0}',
       '.yg-install b{display:block;font-size:12.8px;font-weight:800;color:var(--ink,#111827);letter-spacing:-.02em;line-height:1.35}',
       '.yg-install span{display:block;font-size:11.4px;font-weight:600;color:var(--ink2,#6B7280);letter-spacing:-.02em;line-height:1.4;margin-top:1px}',
@@ -212,7 +227,7 @@
         sub = 'Safari 공유 버튼 → 홈 화면에 추가';
       }
       el.innerHTML =
-        '<div class="yg-ic" aria-hidden="true">' + (kind === 'android' ? ICON_ADD : ICON_SHARE) + '</div>' +
+        '<div class="yg-ic" aria-hidden="true">' + BRAND_MARK + '</div>' +
         '<div class="yg-tx"><b>' + title + '</b><span>' + sub + '</span></div>' +
         action +
         '<button class="yg-x" type="button" aria-label="설치 안내 닫기">' + ICON_CLOSE + '</button>';
