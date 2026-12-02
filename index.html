@@ -2367,6 +2367,10 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.5V3.6M8.2 7.4 12 3.6l3.8 3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 13.2v5.4a1.8 1.8 0 0 0 1.8 1.8h10.4a1.8 1.8 0 0 0 1.8-1.8v-5.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             <span>친구에게 공유</span>
           </button>
+          <button class="calsave is-share" id="shareResultImg" type="button">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="currentColor" stroke-width="1.8"/><circle cx="8.8" cy="10" r="1.5" fill="currentColor"/><path d="M4.5 16.5l4.8-4.5 3.6 3.2 2.8-2.4 4.3 3.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>이미지로 저장</span>
+          </button>
         </div>
 
         <section class="cmpsec">
@@ -2793,6 +2797,10 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           <button type="button" data-val="normal" aria-pressed="true">이코노미</button>
           <button type="button" data-val="plus" aria-pressed="false">비즈니스</button>
           <button type="button" data-val="special" aria-pressed="false">퍼스트</button>
+        </div>
+        <div class="chips" style="margin-top:8px" role="group" aria-label="항공 추가 비용 선택">
+          <button class="chip" id="chipAirAccess" type="button" aria-pressed="false">+ 공항 접근비 (편도 1.5만원)</button>
+          <button class="chip" id="chipAirBag" type="button" aria-pressed="false">+ 위탁 수하물 (편도 1만원)</button>
         </div>
         <div class="pax" id="paxAir">
           <span class="pax-k">누구랑 가나요 <em class="pax-cap">최대 9명 · 위 인원과 자동 연동</em></span>
@@ -3715,10 +3723,13 @@ function calcTrip(input) {
       time: busOneMin * trips, parts: {fare: busFare * pB.w * trips}});
   }
   if (range === 'far' && airFare > 0) {
+    var airExtra = (i.airAccess ? 15000 : 0) + (i.airBag ? 10000 : 0);
+    var airUnit = airFare + airExtra;
+    var airTotal = airFare * pA.w * trips + airExtra * pA.n * trips;
     options.push({key:'air', name:'국내선 항공', good:'이코노미',
-      cost: airFare * pA.w * trips, perPerson: airFare * pA.w * trips / pA.n, fare: airFare,
+      cost: airTotal, perPerson: airTotal / pA.n, fare: airUnit,
       paxN: pA.n, paxMix: pA.mix,
-      time: (200 + km / 800 * 60) * trips, parts: {fare: airFare * pA.w * trips}});
+      time: (200 + km / 800 * 60) * trips, parts: {fare: airTotal}});
   }
 
   /* ---------- 근거리 수단: 시내버스 · 지하철 ---------- */
@@ -4009,6 +4020,7 @@ function calcTrip(input) {
       driveMin: DIST.min > 0 ? DIST.min : 0,
       range: tripRange(S.trip.km, DIST.min),
       dayType: S.trip.dayType === 'weekend' ? 'weekend' : 'weekday',
+      airAccess: !!S.trip.airAccess, airBag: !!S.trip.airBag,
       taxi: {region: S.trip.taxiRegion === 'auto' ? autoRegion() : S.trip.taxiRegion,
              night: !!S.trip.taxiNight, fix: S.trip.taxiFix},
       cbus: {region: S.trip.cbusRegion === 'auto' ? autoRegion() : S.trip.cbusRegion, fix: S.trip.cbusFix},
@@ -10867,6 +10879,92 @@ function calcTrip(input) {
           }
         };
         reader.readAsText(file);
+      });
+    }
+  })();
+
+  /* 항공 추가 비용(공항 접근비·수하물) & 비교 결과 이미지 저장/공유 */
+  (function () {
+    var aa = $('chipAirAccess'), ab = $('chipAirBag');
+    if (aa) {
+      aa.addEventListener('click', function () {
+        S.trip.airAccess = !S.trip.airAccess;
+        aa.setAttribute('aria-pressed', S.trip.airAccess ? 'true' : 'false');
+        aa.classList.toggle('is-on', !!S.trip.airAccess);
+        render();
+      });
+    }
+    if (ab) {
+      ab.addEventListener('click', function () {
+        S.trip.airBag = !S.trip.airBag;
+        ab.setAttribute('aria-pressed', S.trip.airBag ? 'true' : 'false');
+        ab.classList.toggle('is-on', !!S.trip.airBag);
+        render();
+      });
+    }
+    var btnImg = $('shareResultImg');
+    if (btnImg) {
+      btnImg.addEventListener('click', function () {
+        try {
+          var trip = calcTrip(buildTripInput());
+          var route = (GEO.from && GEO.to) ? (GEO.from.name + ' → ' + GEO.to.name) : ($('bigSearchTxt') ? $('bigSearchTxt').textContent : '부산 → 서울');
+          var w = 760, rowH = 64, topH = 190, botH = 74;
+          var h = topH + trip.options.length * rowH + botH;
+          var c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#111827';
+          ctx.font = '700 32px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.fillText('뭐타 비교 결과', 40, 62);
+          ctx.fillStyle = '#4B5563';
+          ctx.font = '600 22px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.fillText(route + ' · ' + trip.people + '명 ' + (trip.round ? '왕복' : '편도') + ' · ' + comma(trip.dist) + 'km', 40, 104);
+          ctx.fillStyle = '#FEF3C7';
+          ctx.fillRect(40, 124, w - 80, 44);
+          ctx.fillStyle = '#92400E';
+          ctx.font = '700 20px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.fillText('최저가: ' + trip.cheapestName + ' ' + manText1(trip.cheapestCost) + '  |  최단: ' + trip.fastestName + ' ' + timeText(trip.fastestTime), 56, 153);
+          var sorted = trip.options.slice().sort(function (a, b) { return a.cost - b.cost; });
+          for (var i = 0; i < sorted.length; i++) {
+            var o = sorted[i], y = topH + i * rowH;
+            ctx.fillStyle = i % 2 === 0 ? '#F9FAFB' : '#FFFFFF';
+            ctx.fillRect(40, y, w - 80, rowH - 8);
+            ctx.fillStyle = '#111827';
+            ctx.font = '700 22px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillText(o.name, 56, y + 36);
+            ctx.fillStyle = '#6B7280';
+            ctx.font = '500 18px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillText(timeText(o.time), 240, y + 36);
+            ctx.fillStyle = '#111827';
+            ctx.font = '700 22px -apple-system, BlinkMacSystemFont, sans-serif';
+            var priceStr = manText1(o.cost) + (trip.people > 1 ? ' (1인 ' + manText1(o.perPerson) + ')' : '');
+            var tw = ctx.measureText(priceStr).width;
+            ctx.fillText(priceStr, w - 56 - tw, y + 36);
+          }
+          ctx.fillStyle = '#9CA3AF';
+          ctx.font = '500 16px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.fillText('※ 2026-12-02 평균 기준 추정치 · 실제 예매 시 오차가 있을 수 있어요', 40, h - 28);
+          c.toBlob(function (blob) {
+            if (!blob) { toast('이미지를 만들지 못했어요'); return; }
+            var file = new File([blob], 'mwota-result.png', { type: 'image/png' });
+            if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+              navigator.share({ files: [file], title: '뭐타 비교 결과' }).catch(function () {});
+            } else {
+              var a = document.createElement('a');
+              a.href = URL.createObjectURL(blob);
+              a.download = 'mwota-result-' + new Date().toISOString().slice(0, 10) + '.png';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+              toast('비교 결과 이미지를 저장했어요');
+            }
+          }, 'image/png');
+        } catch (e) {
+          toast('이미지를 만들지 못했어요');
+        }
       });
     }
   })();
