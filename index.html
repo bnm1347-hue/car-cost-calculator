@@ -1362,6 +1362,13 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .calsheet{position:fixed;inset:0;z-index:130;display:flex;align-items:flex-end;justify-content:center;background:rgba(17,24,39,.45);padding:0 12px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box;overflow-x:hidden}
 .calsheet[hidden]{display:none}
 .calsheet-panel{width:100%;max-width:430px;min-width:0;background:var(--card);border-radius:22px;padding:16px;box-shadow:0 -14px 44px rgba(17,24,39,.28);box-sizing:border-box;overflow-x:hidden}
+.ressheet{position:fixed;inset:0;z-index:125;display:flex;align-items:center;justify-content:center;background:rgba(17,24,39,.48);padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box}
+.ressheet[hidden]{display:none}
+.ressheet-panel{width:100%;max-width:480px;max-height:86svh;display:flex;flex-direction:column;background:var(--card);border-radius:24px;box-shadow:0 20px 54px rgba(17,24,39,.34);overflow:hidden;box-sizing:border-box}
+.ressheet-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 12px;border-bottom:.5px solid var(--ios-sep);background:var(--card);flex:0 0 auto}
+.ressheet-h h2{margin:0;font-size:calc(16px * var(--fs,1));font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.ressheet-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 18px;background:var(--bg)}
+.ressheet-body .results{margin-top:0}
 .calsheet-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .calsheet-h h2{font-size:calc(17px * var(--fs,1));font-weight:800;letter-spacing:-.03em;color:var(--ink)}
 .calsheet-x{border:0;background:var(--surface3);color:var(--ink2b);width:30px;height:30px;border-radius:50%;font-size:calc(15px * var(--fs,1));font-weight:800;line-height:1;cursor:pointer}
@@ -2224,8 +2231,14 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
 
     </div>
 
-    <div class="tabpane" id="paneResult" role="tabpanel" aria-labelledby="tabResult" hidden>
-      <div class="results" id="resultBlock">
+    <div class="ressheet" id="paneResult" hidden>
+      <div class="ressheet-panel" role="dialog" aria-modal="true" aria-labelledby="resSheetTitle">
+        <div class="ressheet-h">
+          <h2 id="resSheetTitle">비교 결과</h2>
+          <button class="calsheet-x" id="resSheetX" type="button" aria-label="닫기">✕</button>
+        </div>
+        <div class="ressheet-body">
+          <div class="results" id="resultBlock">
         <section class="hero" id="heroTrip" aria-labelledby="resTitle">
           <h2 class="sr" id="resTitle">구간 비교 결과</h2>
           <div class="hero-top">
@@ -2274,6 +2287,8 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           <p class="card-note" id="tripNote">내 차는 기름값 + 톨비만 넣었어요. 감가상각·보험·정비·현지 주차비는 빼고 순수 이동비만 비교합니다.</p>
           <a class="maplink wide" id="kakaoRoute" href="https://map.kakao.com" target="_blank" rel="noopener" hidden><span class="maplink-tx">카카오맵 길찾기</span> <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </section>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -3077,10 +3092,6 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
   <button class="tab is-on" type="button" id="tabRoute" data-tab="paneRoute" role="tab" aria-selected="true" aria-controls="paneRoute">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.8"/></svg>
     <span>어디로</span>
-  </button>
-  <button class="tab" type="button" id="tabResult" data-tab="paneResult" role="tab" aria-selected="false" aria-controls="paneResult" hidden>
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 18.5V11M9.5 18.5V6.5M14.5 18.5v-5M19.5 18.5V9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
-    <span>결과</span>
   </button>
   <button class="tab" type="button" id="tabChoose" data-tab="paneChoose" role="tab" aria-selected="false" aria-controls="paneChoose">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="12.5" rx="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17" stroke="currentColor" stroke-width="1.8"/><circle cx="7.2" cy="15.2" r="1" fill="currentColor"/><circle cx="16.8" cy="15.2" r="1" fill="currentColor"/></svg>
@@ -4374,15 +4385,21 @@ function calcTrip(input) {
   }
 
   /* ---------- 상단 탭 ---------- */
-  var PANES = ['paneRoute', 'paneResult', 'paneChoose', 'paneCalendar', 'paneWeather', 'paneBook'];
+  var PANES = ['paneRoute', 'paneChoose', 'paneCalendar', 'paneWeather', 'paneBook'];
   var TAB_NOW = 'paneRoute';
 
-  /* 결과 블록으로 스크롤 (1번 탭 안에서 지도와 결과를 한 화면 흐름으로 쓴다) */
+  /* 결과 팝업 열기/닫기 — 어디로 화면 위에 덮어서 띄운다 */
   function goResults() {
-    /* 결과는 새 탭에서 — 확인을 누르면 결과 탭이 생기고 그쪽으로 넘어간다 */
-    var tb = $('tabResult');
-    if (tb) { tb.hidden = false; }
-    showTab('paneResult');
+    var rs = $('paneResult');
+    if (rs) {
+      rs.hidden = false;
+      var body = rs.querySelector('.ressheet-body');
+      if (body) { body.scrollTop = 0; }
+    }
+  }
+  function closeResultSheet() {
+    var rs = $('paneResult');
+    if (rs) { rs.hidden = true; }
   }
   /* 수단별 바로 예매·길찾기 링크 (각 항목에 맞게 바로 이동) */
   function modeActionOf(key) {
@@ -4402,6 +4419,7 @@ function calcTrip(input) {
   }
 
   function showTab(id) {
+    closeResultSheet();
     var t = 'paneRoute', i;
     for (i = 0; i < PANES.length; i++) { if (PANES[i] === id) { t = id; } }
     TAB_NOW = t;
@@ -4447,6 +4465,18 @@ function calcTrip(input) {
       (function (btn) {
         btn.addEventListener('click', function () { showTab(btn.getAttribute('data-tab')); });
       })(tabs[i]);
+    }
+    var rs = $('paneResult'), rx = $('resSheetX');
+    if (rx) { rx.addEventListener('click', closeResultSheet); }
+    if (rs) {
+      rs.addEventListener('click', function (ev) {
+        if (ev && ev.target === rs) { closeResultSheet(); }
+      });
+    }
+    if (document.addEventListener) {
+      document.addEventListener('keydown', function (ev) {
+        if (ev && ev.key === 'Escape') { closeResultSheet(); }
+      });
     }
   }
 
