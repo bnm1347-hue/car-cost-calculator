@@ -6057,8 +6057,10 @@ function calcTrip(input) {
     for (var i = 0; i < map.length; i++) {
       var el = $(map[i][0]);
       if (!el || el === exceptEl) { continue; }
-      var v = String(map[i][1]);
-      if (el.value !== v) { el.value = v; }
+      var v = map[i][1];
+      /* 같은 값이면 표기(13.0)를 건드리지 않는다 */
+      if (el.value !== '' && Number(el.value) === Number(v)) { continue; }
+      el.value = String(v);
     }
   }
 
