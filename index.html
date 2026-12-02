@@ -2054,6 +2054,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
             <button class="chip" id="chipRound" type="button" aria-pressed="false">→ 편도</button>
             <button class="chip" id="chipPeople" type="button" aria-pressed="false">인원 2명</button>
             <button class="chip" id="chipVia" type="button" aria-pressed="false">+ 경유지</button>
+            <button class="chip" id="chipTollFree" type="button" aria-pressed="false">고속도로 · 톨비</button>
             <button class="chip" id="btnFavQuick" type="button" hidden>+ 자주 가는 길</button>
             <span class="chip-stage" id="geoStep" hidden></span>
           </div>
@@ -2867,15 +2868,12 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           <b id="packTitle">여행 준비물 체크리스트</b>
           <span class="pack-prog" id="packProg">0 / 0 챙김</span>
         </div>
-        <p class="pack-when" id="packWhen"></p>
+        <p class="pack-when" id="packWhen" hidden></p>
         <ul class="pack-list" id="packList"></ul>
-        <p class="cal-empty" id="packEmpty">이 날 준비물을 하나씩 담아 두면 나갈 때 덜 까먹어요.</p>
+        <p class="cal-empty" id="packEmpty">필요한 준비물을 담아 두면 날짜가 바뀌어도 계속 남아 있어요.</p>
         <div class="pack-add">
           <input id="packInput" type="text" autocomplete="off" placeholder="직접 입력 (예: 충전기, 우산)" maxlength="40">
           <button type="button" id="packAdd">+ 추가</button>
-        </div>
-        <div class="pack-foot">
-          <button type="button" id="packClearDone">완료 항목 비우기</button>
         </div>
       </section>
 
@@ -3873,11 +3871,11 @@ function calcTrip(input) {
     if (he) { he.hidden = evAuto; }
     var h = $('hTollSub');
     if (h) {
-      if (auto && tripRange(S.trip.km, DIST.min) === 'near') {
-        h.innerHTML = '근거리 ' + comma(S.trip.km) + 'km · 고속도로를 쓰지 않는 것으로 보고 <b>0원</b>';
+      if (S.trip.tollFree) {
+        h.innerHTML = '무료도로 선택 · 톨비 <b>0원</b> (고속도로를 타려면 위에서 고속도로를 누르세요)';
       } else {
         h.innerHTML = auto
-          ? '고속도로 전 구간 이용 기준 자동 계산 · ' + comma(S.trip.km) + 'km × km당 ' + TOLL_PER_KM + '원 → <b>' + comma(S.trip.toll) + '원</b>'
+          ? '고속도로 이용 기준 자동 계산 · ' + comma(S.trip.km) + 'km × km당 ' + TOLL_PER_KM + '원 → <b>' + comma(S.trip.toll) + '원</b>'
           : '직접 입력한 톨비예요. 거리로 계산하려면 아래 버튼';
       }
     }
@@ -4284,10 +4282,10 @@ function calcTrip(input) {
     toast('국내 평균 기본값으로 되돌렸어요');
   }
 
-  /* 거리 기준 요금 근사 — 근거리(40km/1시간 이내)는 고속도로를 쓰지 않는 것으로 보고 톨비를 0원으로 둔다 */
+  /* 거리 기준 요금 근사 — 기본은 고속도로 톨비 포함, 무료도로를 골랐을 때만 0원 */
   function tollEstimate(km) {
     var est = tripFareEstimate(km);
-    if (tripRange(km, DIST.min) === 'near') { est.toll = 0; }
+    if (S.trip && S.trip.tollFree) { est.toll = 0; }
     return est;
   }
 
@@ -5923,6 +5921,13 @@ function calcTrip(input) {
       cv.className = 'chip' + (VIA_OPEN ? ' is-on' : '');
       cv.setAttribute('aria-pressed', VIA_OPEN ? 'true' : 'false');
     }
+    var ctf = $('chipTollFree');
+    if (ctf) {
+      var tf = !!(S.trip && S.trip.tollFree);
+      ctf.textContent = tf ? '무료도로 · 0원' : '고속도로 · 톨비';
+      ctf.className = 'chip' + (tf ? ' is-on' : '');
+      ctf.setAttribute('aria-pressed', tf ? 'true' : 'false');
+    }
     var amt = $('goCheapAmt');
     if (amt && !amt.textContent) { amt.textContent = '-'; }
 
@@ -5981,6 +5986,19 @@ function calcTrip(input) {
         setRouteOpen(true);
         if (!VIA_OPEN) { addStop(); } else { var i = $('geoVia'); if (i && i.focus) { try { i.focus(); } catch (e) {} } }
         syncRouteUI();
+      });
+    }
+    var ctfBtn = $('chipTollFree');
+    if (ctfBtn) {
+      ctfBtn.addEventListener('click', function () {
+        S.trip.tollFree = !S.trip.tollFree;
+        S.trip.tollAuto = true;
+        S.trip.evTollAuto = true;
+        applyFares(S.trip.km);
+        writeInputs();
+        render();
+        pushUrl();
+        toast(S.trip.tollFree ? '무료도로(톨비 0원)로 바꿨어요' : '고속도로(톨비 포함)로 바꿨어요');
       });
     }
     var bs = $('bigSearch');
@@ -9056,7 +9074,24 @@ function calcTrip(input) {
         '<button type="button" class="is-del" data-caldel="' + id + '">삭제</button>' +
       '</div>' +
       (compact
-        ? ('<details class="calev-budget"><summary><span class="calev-budget-tx">' + (bg.extraSum > 0 ? bgTitle : '폰 캘린더 · 숙소·식비') + '</span><span>▾</span></summary><div class="calev-budget-body">' + extraHtml + '</div></details>')
+        ? ('<details class="calev-budget"><summary><span class="calev-budget-tx">' + (bg.extraSum > 0 ? bgTitle : '폰 캘린더 · 숙소·식비') + '</span><span>▾</span></summary><div class="calev-budget-body">' +
+            '<div class="calev-ics-row">' +
+              '<button type="button" class="calev-ics" data-calics="' + id + '">' +
+                '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.6v3M16 3.6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12.4v4.2M10.2 14.8 12 16.6l1.8-1.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+                '<span>폰 캘린더에 추가</span>' +
+              '</button>' +
+              (isRail ? ('<button type="button" class="calev-alarm" data-calalarm="' + id + '">예매 알람 06:50</button>') : '') +
+            '</div>' +
+            '<div class="calev-budget-grid" style="margin-top:8px">' +
+              '<label>숙소 (원)<input type="number" inputmode="numeric" min="0" step="1000" placeholder="0" data-calbudget="stay" data-calid="' + id + '" value="' + (bg.stay || '') + '"></label>' +
+              '<label>식비 (원)<input type="number" inputmode="numeric" min="0" step="1000" placeholder="0" data-calbudget="food" data-calid="' + id + '" value="' + (bg.food || '') + '"></label>' +
+              '<label>기타 (원)<input type="number" inputmode="numeric" min="0" step="1000" placeholder="0" data-calbudget="extra" data-calid="' + id + '" value="' + (bg.extra || '') + '"></label>' +
+            '</div>' +
+            '<div class="calev-budget-sum" data-calbsum="' + id + '">' +
+              '<span>이동비 포함 총 예산</span>' +
+              '<strong>' + escHtml(manText1(bg.total)) + (bg.people >= 2 ? ' (1인 ' + escHtml(manText1(bg.per)) + ')' : '') + '</strong>' +
+            '</div>' +
+          '</div></details>')
         : extraHtml) +
     '</li>';
   }
@@ -9363,8 +9398,9 @@ function calcTrip(input) {
   }
 
   /* ---------- 여행 준비물 체크리스트 (달력에서 고른 날짜별) ---------- */
-  var PACK_KEY = 'trip.checklist.v2';      /* { 'YYYY-MM-DD': [{id, text, done}, ...] } */
-  var PACK_OLD_KEY = 'trip.checklist.v1';  /* 예전엔 한 목록이었다 — 처음 한 번 오늘 날짜로 옮긴다 */
+  var PACK_LIST_KEY = 'trip.checklist.v3'; /* [{id, text, done}, ...] — 날짜 무관 공통 저장 */
+  var PACK_KEY = 'trip.checklist.v2';      /* 예전 날짜별 저장소 (첫 1회 합치기용) */
+  var PACK_OLD_KEY = 'trip.checklist.v1';
   function packClean(arr) {
     var out = [], i;
     if (!arr || typeof arr.length !== 'number') { return out; }
@@ -9375,45 +9411,59 @@ function calcTrip(input) {
     }
     return out;
   }
-  function packWrite(obj) {
+  function packWriteList(arr) {
     if (!storageOk()) { return false; }
-    try { localStorage.setItem(PACK_KEY, JSON.stringify(obj)); return true; } catch (e) { return false; }
+    try { localStorage.setItem(PACK_LIST_KEY, JSON.stringify(packClean(arr))); return true; } catch (e) { return false; }
+  }
+  function packLoad() {
+    if (!storageOk()) { return []; }
+    var raw = null;
+    try { raw = localStorage.getItem(PACK_LIST_KEY); } catch (e) { return []; }
+    if (raw !== null) {
+      try { return packClean(JSON.parse(raw)); } catch (e) { return []; }
+    }
+    /* 기존 v2(날짜별)/v1 데이터를 공통 목록으로 1회 병합 */
+    var merged = [], seen = {}, k, i;
+    function pushArr(a) {
+      var c = packClean(a);
+      for (i = 0; i < c.length; i++) {
+        if (!seen[c[i].text]) { seen[c[i].text] = true; merged.push(c[i]); }
+      }
+    }
+    try {
+      var v2 = JSON.parse(localStorage.getItem(PACK_KEY) || 'null');
+      if (v2 && typeof v2 === 'object' && !Array.isArray(v2)) {
+        for (k in v2) { if (Object.prototype.hasOwnProperty.call(v2, k)) { pushArr(v2[k]); } }
+      }
+    } catch (e) {}
+    try { pushArr(JSON.parse(localStorage.getItem(PACK_OLD_KEY) || 'null')); } catch (e) {}
+    packWriteList(merged);
+    return merged;
   }
   function packAll() {
-    if (!storageOk()) { return {}; }
-    var raw = null;
-    try { raw = localStorage.getItem(PACK_KEY); } catch (e) { return {}; }
-    if (raw === null) {
-      var old = null;
-      try { old = JSON.parse(localStorage.getItem(PACK_OLD_KEY) || 'null'); } catch (e) { old = null; }
-      var seed = packClean(old), first = {};
-      if (seed.length) { first[calTodayStr()] = seed; }
-      packWrite(first);
-      return first;
-    }
-    var obj = null;
-    try { obj = JSON.parse(raw); } catch (e) { obj = null; }
-    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) { return {}; }
-    var out = {}, k;
-    for (k in obj) {
-      if (!Object.prototype.hasOwnProperty.call(obj, k) || !calParse(k)) { continue; }
-      var list = packClean(obj[k]);
-      if (list.length) { out[k] = list; }
-    }
-    return out;
+    var list = packLoad();
+    if (!list.length) { return {}; }
+    var obj = {};
+    obj[packDay()] = list;
+    return obj;
   }
-  /* 지금 달력에서 고른 날짜 (없으면 오늘) */
+  function packWrite(obj) {
+    var list = [], seen = {}, k, i;
+    if (Array.isArray(obj)) { return packWriteList(obj); }
+    if (obj && typeof obj === 'object') {
+      for (k in obj) {
+        if (!Object.prototype.hasOwnProperty.call(obj, k)) { continue; }
+        var a = packClean(obj[k]);
+        for (i = 0; i < a.length; i++) {
+          if (!seen[a[i].text]) { seen[a[i].text] = true; list.push(a[i]); }
+        }
+      }
+    }
+    return packWriteList(list);
+  }
   function packDay() { return CAL.sel || calTodayStr(); }
-  function packFor(ds) {
-    var all = packAll();
-    return all[ds] ? all[ds].slice() : [];
-  }
-  function packLoad() { return packFor(packDay()); }
-  function packSave(arr) {
-    var ds = packDay(), all = packAll();
-    if (arr && arr.length) { all[ds] = arr; } else { delete all[ds]; }
-    return packWrite(all);
-  }
+  function packFor() { return packLoad(); }
+  function packSave(arr) { return packWriteList(arr); }
   function packAdd(text, quiet) {
     var t = String(text || '').replace(/^\s+|\s+$/g, '').slice(0, 40);
     if (!t) { return false; }
