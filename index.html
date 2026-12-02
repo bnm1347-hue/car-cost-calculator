@@ -1178,6 +1178,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 }
 .rangebar b{color:var(--accent-ink-2);font-weight:800}
 .rangebar.is-far b{color:#2F4A7C}
+html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 .rangebar[hidden]{display:none}
 .trip-bars:not(.is-open) .trow.is-fold{display:none}
 .barmore{
@@ -9679,7 +9680,7 @@ function calcTrip(input) {
       } else if (DIST.src === 'real') {
         setDistBadge('실측');
         el.innerHTML = '실제 도로 거리 ' + kmPhrase() + driveTimePhrase() +
-          '로 계산했어요 · 요금·시간도 이 거리 기준' +
+          (driveTimePhrase() ? '으로' : '로') + ' 계산했어요 · 요금·시간도 이 거리 기준' +
           (GEO.via ? ' (경유지 포함)' : '');
       } else if (GEO.via) {
         setDistBadge('근사');
