@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <title>뭐타 — 내 차·택시·버스·지하철 vs KTX·SRT·고속버스·항공 비용·시간 비교</title>
 <meta name="description" content="뭐타 — 이번 여행, 내 차로 갈까 대중교통으로 갈까? 지도에서 출발지·도착지를 검색하면 거리에 따라 가까운 곳은 택시·시내버스·지하철, 먼 곳은 KTX·고속버스·비행기까지 총비용과 소요시간을 인원·왕복 조건에 맞춰 한 번에 비교합니다.">
-<meta name="theme-color" content="#FFC93C">
+<meta name="theme-color" content="#F2F2F7">
 <meta property="og:type" content="website">
 <meta property="og:title" content="뭐타 — 이동 비용 비교">
 <meta property="og:description" content="출발지·도착지만 고르면 가까운 곳은 택시·시내버스·지하철, 먼 곳은 KTX·고속버스·비행기까지 총비용과 소요시간을 같은 조건에서 비교합니다.">
@@ -1485,16 +1485,6 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 #uiFont{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .menu-sec-h em{font-style:normal;font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink3);white-space:nowrap}
 .mapsel-seg{margin-top:8px}
-.mapkey{margin-top:10px}
-.mapkey label{display:block;font-size:calc(12px * var(--fs,1));font-weight:800;color:var(--ink2b);margin-bottom:5px}
-.mapkey-row{display:flex;gap:6px}
-.mapkey-row input{flex:1 1 auto;min-width:0;border:1px solid var(--line2);background:var(--surface3);border-radius:10px;padding:10px 11px;font-size:calc(14px * var(--fs,1));font-weight:700;color:var(--ink);font-family:inherit}
-.mapkey-row input:focus{outline:0;border-color:var(--accent-3);background:var(--card);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
-.mapkey-row button{flex:0 0 auto;min-height:44px;border:1px solid var(--accent-3);background:var(--accent-bg);color:var(--accent-ink-2);border-radius:10px;font-size:calc(13px * var(--fs,1));font-weight:800;padding:0 12px;cursor:pointer}
-.mapkey-row button#naverKeyClear{border-color:var(--line2);background:var(--card);color:var(--ink2)}
-.mapkey-note{margin-top:6px;font-size:calc(11px * var(--fs,1));font-weight:600;color:var(--ink3);line-height:1.5}
-.mapkey-note.is-warn{color:var(--accent-deep-ink);font-weight:800}
-.mapkey.is-need input{border-color:var(--accent-3);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.2);background:var(--card)}
 .drawer-foot{margin:14px 18px 0;font-size:calc(11px * var(--fs,1));font-weight:600;color:var(--ink3);line-height:1.5}
 
 /* ================= 화면 테마 팔레트 ================= */
@@ -1628,7 +1618,7 @@ html[data-theme="blue"] .gocheap{color:#DBEAFE}
 html[data-theme="blue"] .gocheap b{color:#BFDBFE}
 html[data-theme="green"] .gocheap{color:#D1FAE5}
 html[data-theme="green"] .gocheap b{color:#A7F3D0}
-html[data-theme="dark"] .yg-install{background:#151D2C;border-color:#263247;box-shadow:0 18px 38px -22px rgba(0,0,0,.8)}
+html[data-theme="dark"] .yg-install{background:var(--glass);border-color:var(--glass-line);box-shadow:0 18px 38px -22px rgba(0,0,0,.8)}
 html[data-theme="dark"] .yg-install b{color:#F3F5F9}
 html[data-theme="dark"] .yg-install span{color:#C3CBD9}
 html[data-theme="dark"] .yg-install .yg-x{color:#94A3B8}
@@ -1638,7 +1628,7 @@ html[data-theme="dark"] .yg-offline i{background:#1A1305}
 
 .drawer-panel:focus,.sqpanel:focus{outline:0}
 
-.qempty,.sqnote,.pwa-steps li,.drawer-foot,.mapkey-note,.menu-tx b,.menu-tx em,.menu-saved button,.menu-saved button b{word-break:keep-all}
+.qempty,.sqnote,.pwa-steps li,.drawer-foot,.menu-tx b,.menu-tx em,.menu-saved button,.menu-saved button b{word-break:keep-all}
 
 /* 글꼴 · 글자 크기 */
 html[data-font="round"] body{font-family:'Jua','BMJua','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
@@ -1648,6 +1638,234 @@ html[data-font="modern"] body{font-family:'IBM Plex Sans KR','Pretendard','Apple
 html{--fs:1}
 html[data-fs="lg"]{--fs:1.12}
 html[data-fs="xl"]{--fs:1.25}
+
+/* ================= 2026-12-02 iOS 마감 (Liquid Glass) ================= */
+/* 90% 무채색 + 10% 테마 포인트. 테마색은 로고·활성 탭·주요 CTA·선택 칩에만. */
+:root{
+  --ios-bg:#F2F2F7;
+  --ios-sep:rgba(60,60,67,.10);
+  --ios-shadow:0 2px 12px rgba(0,0,0,.04),0 1px 2px rgba(0,0,0,.03);
+  --glass:rgba(255,255,255,.78);
+  --glass-line:rgba(255,255,255,.55);
+  --sheet:rgba(255,255,255,.86);
+}
+html{background:var(--ios-bg)}
+html:not([data-theme="dark"]){
+  --bg:#F2F2F7;--card:#FFFFFF;--surface2:#ECECF0;--surface3:#F7F7FA;
+  --ink:#1C1C1E;--ink2:#636366;--ink2b:#48484A;--ink3:#8E8E93;
+  --line:rgba(60,60,67,.10);--line2:rgba(60,60,67,.06);
+  --press:rgba(0,0,0,.05);--press-line:rgba(0,0,0,.08);
+  --head:rgba(255,255,255,.78);--bar:rgba(255,255,255,.78);
+}
+html[data-theme="dark"]{
+  --ios-bg:#000000;--ios-sep:rgba(255,255,255,.12);
+  --ios-shadow:0 2px 12px rgba(0,0,0,.55);
+  --glass:rgba(28,28,30,.78);--glass-line:rgba(255,255,255,.14);--sheet:rgba(28,28,30,.86);
+  --bg:#000000;--card:#1C1C1E;--surface2:#2C2C2E;--surface3:#242426;
+  --ink:#FFFFFF;--ink2:#AEAEB2;--ink2b:#C7C7CC;--ink3:#8E8E93;
+  --line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.08);
+  --press:rgba(255,255,255,.08);--press-line:rgba(255,255,255,.12);
+  --head:rgba(28,28,30,.78);--bar:rgba(28,28,30,.78);
+  --dark-chip:#2C2C2E;--on-dark:#FFFFFF;
+}
+body{background:var(--bg)}
+
+/* --- 유리: 헤더·탭바 --- */
+.site-head{
+  background:var(--head);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  border-bottom:.5px solid var(--ios-sep);
+}
+.tabbar{
+  background:var(--bar);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  border:.5px solid var(--ios-sep);
+  box-shadow:0 10px 30px -14px rgba(0,0,0,.22),0 1px 2px rgba(0,0,0,.04);
+}
+html[data-theme="dark"] .tabbar{box-shadow:0 12px 34px -16px rgba(0,0,0,.9),0 0 0 .5px rgba(255,255,255,.06)}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .site-head,.tabbar{background:rgba(255,255,255,.97)}
+  html[data-theme="dark"] .site-head,html[data-theme="dark"] .tabbar{background:rgba(28,28,30,.97)}
+  .calsheet-panel,.sqpanel,.drawer-panel,.yg-install{background:var(--card)}
+}
+
+/* --- 카드: 테두리 대신 아주 옅은 헤어라인 + 부드러운 그림자 --- */
+.card,.appcard,.mapcard,.hero,.trow,.cs-card,.mcard,#chooseCard{
+  border:.5px solid var(--ios-sep);box-shadow:var(--ios-shadow);
+}
+.card,.appcard,.mapcard,.hero,#chooseCard{border-radius:20px}
+.trow,.mcard,.cs-card{border-radius:16px}
+.calsheet-panel,.sqpanel{border-radius:24px}
+.card-h h2,.appcard-h h3,.book-h h2,.sqhead h2,.drawer-h h2,.calsheet-h h2,.brand-txt strong,.hero-num,.mc-price,.tr-cost,.cs-n{letter-spacing:-.025em}
+.mc-price,.tr-cost,.cs-n,.hero-num,.mc-desc b,.tr-sub b,.mc-per,.tr-per{font-variant-numeric:tabular-nums}
+
+/* 수단 카드·비교 줄 왼쪽 원색 막대기 제거 */
+.mcard::before,.trow::before,.cs-card::before{display:none}
+.mcard{padding-left:14px}
+.cs-card{padding-left:11px}
+.mcard .m-ic,.tr-ic{
+  background:color-mix(in srgb,var(--mode,#8E8E93) 10%,var(--card));
+  color:var(--mode,#8E8E93);border-radius:13px;
+}
+html[data-theme="dark"] .mcard .m-ic,html[data-theme="dark"] .tr-ic{background:color-mix(in srgb,var(--mode,#8E8E93) 22%,var(--card));color:color-mix(in srgb,var(--mode,#8E8E93) 55%,#FFFFFF);filter:none}
+
+/* 선택 상태 — 테마색 테두리·배경 틴트 대신 옅은 링과 무채색 카드 */
+.mcard.is-on{
+  background:var(--card) !important;border:.5px solid rgba(var(--accent-rgb),.55) !important;
+  box-shadow:0 0 0 1px rgba(var(--accent-rgb),.14),var(--ios-shadow) !important;
+}
+.mcard.is-on:hover{background:var(--card) !important}
+.mcard.is-on span{color:inherit}
+.mcard.is-on .mc-title,.mcard.is-on .mc-name{color:var(--ink)}
+.mcard.is-on .mc-desc,.mcard.is-on .mc-grade{color:var(--ink2b)}
+.mcard.is-on .mc-price,.mcard.is-on .mc-desc b{color:var(--ink) !important}
+.mcard.is-on .mc-state{background:var(--surface2) !important;color:var(--ink2b) !important}
+.mcard.is-off{background:var(--surface3) !important;border:.5px dashed var(--ios-sep) !important}
+.trow,.trow.is-best,.trow.is-fast{background:var(--card);border-color:var(--ios-sep)}
+.trow.is-best .tr-cost{color:var(--ink)}
+.cs-card{background:var(--card)}
+.tbadge.money,.tbadge.time{background:var(--surface2);color:var(--ink2b)}
+
+/* --- 세그먼트: 회색 트랙 위 흰색 알약 (UISegmentedControl) --- */
+.seg,.uiseg{background:rgba(120,120,128,.12);border:0;border-radius:12px;padding:2px;gap:2px}
+.seg button,.uiseg button{
+  border:0;background:transparent;border-radius:10px;color:var(--ink2);font-weight:600;
+  box-shadow:none;
+}
+.seg button.is-on,.uiseg button.is-on{
+  background:#FFFFFF !important;color:var(--ink) !important;font-weight:700;
+  border-color:transparent !important;
+  box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04) !important;
+}
+.seg.mode{background:rgba(120,120,128,.12);border:0;border-radius:13px;padding:2px;gap:2px}
+.seg.mode button{background:transparent;color:var(--ink2);box-shadow:none;border-radius:11px;font-weight:600}
+.seg.mode button.is-on{background:#FFFFFF !important;color:var(--ink) !important;border-color:transparent !important;box-shadow:0 1px 3px rgba(0,0,0,.12) !important;font-weight:700}
+.seg.mode button:not(.is-on):hover{background:transparent;color:var(--ink)}
+html[data-theme="dark"] .seg button.is-on,html[data-theme="dark"] .uiseg button.is-on,html[data-theme="dark"] .seg.mode button.is-on{background:#636366 !important;color:#FFFFFF !important;box-shadow:0 1px 3px rgba(0,0,0,.5) !important}
+#uiMap .mapopt{border:0;background:transparent;color:var(--ink2);min-height:40px;border-radius:10px;font-weight:600}
+#uiMap .mapopt.is-on{background:#FFFFFF !important;color:var(--ink) !important;border-color:transparent !important;box-shadow:0 1px 3px rgba(0,0,0,.12) !important;font-weight:700}
+html[data-theme="dark"] #uiMap .mapopt.is-on{background:#636366 !important;color:#FFFFFF !important}
+.choose-cond .seg.sortrun{background:transparent;gap:6px;padding:0}
+.choose-cond .seg.sortrun button{background:var(--card);border:.5px solid var(--ios-sep);color:var(--ink2);font-weight:600}
+.choose-cond .seg.sortrun button.is-on{background:var(--surface3) !important;border-color:transparent !important;color:var(--ink) !important;font-weight:700;box-shadow:none !important}
+
+/* --- 칩·보조 버튼은 무채색, 선택 칩만 테마색 --- */
+.chip{border:.5px solid var(--ios-sep);background:var(--card);color:var(--ink2b);font-weight:600}
+.chip.is-on{background:rgba(var(--accent-rgb),.13) !important;border-color:transparent !important;color:var(--accent-deep-ink) !important;box-shadow:none !important;font-weight:700}
+.filterrow .chip.is-on{background:rgba(var(--accent-rgb),.13) !important;border-color:transparent !important;color:var(--accent-deep-ink) !important;box-shadow:none !important}
+.mapopt{border:.5px solid var(--ios-sep);background:var(--card);color:var(--ink2);font-weight:600}
+.mapopt.is-on{background:rgba(var(--accent-rgb),.12) !important;border-color:transparent !important;color:var(--accent-deep-ink) !important;box-shadow:none !important}
+.sortopt.is-on{background:var(--surface2) !important;color:var(--ink) !important}
+.sortopt.is-on::after{border-color:var(--ink) !important}
+.sortlist,.picklist{border-color:var(--ios-sep) !important;box-shadow:0 10px 30px -12px rgba(0,0,0,.22)}
+.svbtn.is-on{background:var(--surface3) !important}
+.svbtn.is-on .sv-name{color:var(--ink) !important}
+.pickbtn[aria-expanded="true"],.appick.is-on{background:var(--surface3) !important;border-color:var(--ios-sep) !important;box-shadow:none !important;color:var(--ink) !important}
+.tab.is-on{background:rgba(var(--accent-rgb),.12) !important;border-color:transparent !important;color:var(--ink) !important;box-shadow:none !important;font-weight:700}
+.tab.is-on svg{color:var(--accent-strong)}
+.tab.is-on span{font-weight:700}
+.bookcard:active,.bookmain:active{background:var(--press) !important}
+.mapopt{border:.5px solid var(--ios-sep);background:var(--card);color:var(--ink2);font-weight:600}
+.bigsearch{border:.5px solid var(--ios-sep);background:var(--surface3)}
+.iw input{background:var(--surface3);border:.5px solid var(--ios-sep)}
+.calsheet-f input{border:.5px solid var(--ios-sep)}
+.hero-k{color:var(--ink2)}
+.hero-tag{background:var(--surface2);border:.5px solid var(--ios-sep)}
+.hchip{background:var(--surface3);border:.5px solid var(--ios-sep);-webkit-backdrop-filter:none;backdrop-filter:none}
+.hchip span{color:var(--ink2)}
+.hero-be{background:var(--surface3);border:.5px solid var(--ios-sep)}
+.trip-sum,.drawer-now,.sqnow,.qempty{background:var(--surface3);border:.5px solid var(--ios-sep)}
+.sqnow-k{color:var(--ink2)}
+.wx-mini{background:var(--card);border:.5px solid var(--ios-sep)}
+.wx-mini-ic{color:var(--accent-strong)}
+.wx-mini-tx,.wx-mini-go{color:var(--ink2b)}
+.wx-k{color:var(--ink2)}
+.wx-nowic{background:var(--surface2);color:var(--ink2b);border-radius:14px}
+.wx-row.is-today{background:var(--surface3);box-shadow:inset 0 0 0 1px var(--ios-sep)}
+.wx-pop{color:var(--ink2)}
+.dbadge{color:var(--ink2);background:var(--surface2);border:.5px solid var(--ios-sep)}
+.mapsel-note,.mc-note,.mc-off{color:var(--ink2)}
+.mcard.is-on .mc-tag{color:var(--ink2b)}
+.chip.sort[aria-expanded="true"]{color:var(--ink)}
+.calsheet-sum{background:var(--surface3);border:.5px solid var(--ios-sep);color:var(--ink2b)}
+.calsheet-sum b{color:var(--ink)}
+.menu-ic{background:var(--surface2);color:var(--ink2b);border-radius:10px}
+.menu-item{border-radius:12px}
+.menu-saved button{border:.5px solid var(--ios-sep)}
+.menu-sec{border-top:.5px solid var(--ios-sep)}
+
+/* --- 주요 CTA: 블랙(다크 테마는 테마색) · 보조는 무채색 --- */
+.calsave,.calsave.is-dark{background:#1C1C1E;color:#FFFFFF;border:0;border-radius:14px;box-shadow:0 6px 18px -10px rgba(0,0,0,.35)}
+.calsave.is-share{background:var(--card);color:var(--ink2b);border:.5px solid var(--ios-sep);box-shadow:none}
+html[data-theme="dark"] .calsave,html[data-theme="dark"] .calsave.is-dark{background:var(--accent);color:var(--on-accent);box-shadow:0 6px 20px -10px rgba(var(--accent-rgb),.55)}
+html[data-theme="dark"] .calsave.is-share{background:var(--surface2);color:var(--ink);border-color:transparent}
+.sqdone{background:#1C1C1E;color:#FFFFFF;border-radius:14px}
+html[data-theme="dark"] .sqdone{background:var(--accent);color:var(--on-accent)}
+.calsheet-acts .is-save{background:#1C1C1E;color:#FFFFFF}
+html[data-theme="dark"] .calsheet-acts .is-save{background:var(--accent);color:var(--on-accent)}
+.calsheet-acts .is-cancel{background:var(--surface2);color:var(--ink2b)}
+.maplink,.goldbanner,.ap-save{background:var(--card);color:var(--ink2b);border:.5px solid var(--ios-sep);box-shadow:none}
+.maplink:active,.goldbanner:active,.ap-save:active{background:var(--press) !important}
+.roundgo{background:var(--accent);color:var(--on-accent);box-shadow:0 8px 20px -10px rgba(var(--accent-rgb),.6)}
+.roundgo:active{background:var(--accent) !important}
+.gocheap{background:rgba(17,24,39,.92);color:#FFFFFF;box-shadow:0 14px 30px -16px rgba(0,0,0,.55)}
+.gocheap b{color:var(--accent-2)}
+.gocheap:active{background:rgba(17,24,39,.92) !important}
+.mbtn{background:rgba(255,255,255,.88);border:.5px solid var(--ios-sep);border-radius:12px;color:var(--ink2b);box-shadow:0 2px 10px rgba(0,0,0,.10)}
+html[data-theme="dark"] .mbtn{background:rgba(44,44,46,.9);border-color:rgba(255,255,255,.14);color:#FFFFFF}
+.mbtn.is-on{background:rgba(var(--accent-rgb),.14);border-color:transparent;color:var(--accent-deep-ink)}
+
+/* --- 유리: 시트·드로어 --- */
+.calsheet,.sheetmask,.drawer{background:rgba(0,0,0,.28)}
+html[data-theme="dark"] .calsheet,html[data-theme="dark"] .sheetmask,html[data-theme="dark"] .drawer{background:rgba(0,0,0,.62)}
+.calsheet-panel,.sqpanel{
+  background:var(--sheet);
+  -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+  border:.5px solid var(--glass-line);
+  box-shadow:0 -10px 40px rgba(0,0,0,.18);
+}
+.drawer-panel{
+  background:var(--sheet);
+  -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+  border-left:.5px solid var(--glass-line);border-radius:20px 0 0 20px;
+  box-shadow:-10px 0 40px rgba(0,0,0,.16);
+}
+.drawer-panel:focus-visible,.sqpanel:focus-visible,.calsheet-panel:focus-visible,.drawer-panel:focus,.sqpanel:focus{outline:0 !important}
+
+/* 남은 날카로운 요소 다듬기 — 점선 테두리·원색 막대기 */
+.disc{background:var(--surface3);border:.5px solid var(--ios-sep);border-radius:16px;color:var(--ink2)}
+.addroute,.cal-addbtn{border:.5px solid var(--ios-sep);background:var(--card);color:var(--ink2b);border-radius:12px}
+.calev-ics{border:.5px solid var(--ios-sep);background:var(--surface3);color:var(--ink2b)}
+.pd-line{border-bottom:.5px solid var(--ios-sep)}
+.railsum .rs-row{border-bottom:.5px solid var(--ios-sep)}
+.mcard.is-off{border:.5px solid var(--ios-sep) !important;opacity:.55}
+.barmore{border:.5px solid var(--ios-sep);background:var(--card);border-radius:14px;color:var(--ink2)}
+.tr-bar{height:3px;background:rgba(120,120,128,.16)}
+.trow .tr-bar i{opacity:.5}
+html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
+.cal-nav button{border:.5px solid var(--ios-sep)}
+.cal-nav button.is-today{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.calcell.is-today{background:rgba(var(--accent-rgb),.10);box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.35)}
+.calcell.is-sel{background:rgba(var(--accent-rgb),.14)}
+.calcell.is-sel .cal-n{color:var(--accent-deep-ink)}
+.calcell.is-today.is-sel{box-shadow:none}
+.calcell.is-sel .cal-h{color:var(--accent-deep-ink)}
+.calcell.is-sel .cal-bk{background:var(--surface2);color:var(--ink2b)}
+.cal-day-h span{color:var(--ink2)}
+.bookbtn{border:.5px solid var(--ios-sep);background:var(--card);color:var(--ink2b)}
+.bookbtn.is-app{color:var(--ink);background:var(--surface2);border-color:transparent}
+.bookweb{border:.5px solid var(--ios-sep);background:var(--card);color:var(--ink2)}
+
+.sqdone,.calsave,.tab,.chip,.menu-item,.mcard,.trow,.cs-card,.uiseg button,.uithemes button,.mapopt,.pbtn,.qchip,.qjump button,.sortopt,.pickbtn,.barmore,.ghost-btn,.mbtn{
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),background .18s cubic-bezier(.2,.8,.2,1),color .18s,border-color .18s,box-shadow .18s;
+}
+.tab:active,.chip:active,.menu-item:active,.mcard:active,.trow:active,.calsave:active,.sqdone:active,.uiseg button:active,.uithemes button:active,.mapopt:active,.pbtn:active,.qchip:active,.qjump button:active,.sortopt:active,.pickbtn:active,.barmore:active,.ghost-btn:active,.mbtn:active,.calsheet-acts button:active{transform:scale(.985)}
+.chip:active,.menu-item:active,.mcard:active,.trow:active,.uiseg button:active,.uithemes button:active,.mapopt:active,.pbtn:active,.qchip:active,.qjump button:active,.sortopt:active,.pickbtn:active,.barmore:active,.bookbtn:active,.bookweb:active,.calcell:active,.drawer-now:active{background-color:var(--press) !important}
+.calsave:active,.sqdone:active{filter:brightness(1.08)}
+
+/* 화면 설정 칩 */
+.uithemes button{border:.5px solid var(--ios-sep);background:var(--card);color:var(--ink2b);font-weight:600}
+.uithemes button.is-on{border-color:transparent;background:rgba(var(--accent-rgb),.12);color:var(--accent-deep-ink);font-weight:700;box-shadow:none}
 
 </style>
 <!-- 뭐타 PWA: 홈 화면에 추가 -->
@@ -2777,15 +2995,6 @@ html[data-fs="xl"]{--fs:1.25}
       <div class="uiseg mapsel-seg" id="uiMap" role="group" aria-label="지도 선택">
         <button type="button" data-map="kakao" aria-pressed="true">카카오맵</button>
         <button type="button" data-map="naver" aria-pressed="false">네이버지도</button>
-      </div>
-      <div class="mapkey" id="mapKeyWrap">
-        <label for="naverKeyInput">네이버 지도 Client ID</label>
-        <div class="mapkey-row">
-          <input id="naverKeyInput" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="예: abcd1234efgh">
-          <button id="naverKeySave" type="button">저장</button>
-          <button id="naverKeyClear" type="button" hidden>지우기</button>
-        </div>
-        <p class="mapkey-note" id="naverKeyNote">네이버 클라우드 플랫폼 → Maps → 인증 정보의 Client ID. 이 브라우저에만 저장돼요.</p>
       </div>
     </div>
     <div class="menu-sec">
@@ -4182,7 +4391,7 @@ function calcTrip(input) {
 
   /* ================= 상단 돋보기 · ☰ 메뉴 · 화면 설정 ================= */
   var UI_KEY = 'yeoga.ui.v1';
-  var THEME_META = { yellow: '#FFC93C', blue: '#2563EB', green: '#16A34A', pink: '#EC4899', orange: '#EA580C', purple: '#7C3AED', red: '#DC2626', white: '#F8F9FA', black: '#111827', dark: '#0B1220' };
+  var THEME_META = { yellow: '#F2F2F7', blue: '#F2F2F7', green: '#F2F2F7', pink: '#F2F2F7', orange: '#F2F2F7', purple: '#F2F2F7', red: '#F2F2F7', white: '#F2F2F7', black: '#F2F2F7', dark: '#000000' };
   var THEMES = /^(yellow|blue|green|pink|orange|purple|red|white|black|dark)$/;
   var FONTS = /^(gothic|round|serif|gowun|modern)$/;
   var UI = { fs: 'n', font: 'gothic', theme: 'yellow' };
@@ -4341,9 +4550,7 @@ function calcTrip(input) {
     return false;
   }
 
-  /* ---------- 메뉴: 지도 선택 · 네이버 Client ID ---------- */
-  var MAP_KEY_NEED = false;
-
+  /* ---------- 메뉴: 지도 선택 (카카오 / 네이버) ---------- */
   function syncMenuMap() {
     var box = $('uiMap');
     var cur = provider();
@@ -4357,82 +4564,22 @@ function calcTrip(input) {
     }
     var st = $('mapSelState');
     if (st) { st.textContent = cur === 'naver' ? '네이버지도 사용 중' : '카카오맵 사용 중'; }
-    var inp = $('naverKeyInput');
-    if (inp) {
-      inp.value = NAVER_USER_KEY || '';
-      inp.placeholder = String(NAVER_MAP_KEY || '').trim() ? '코드에 설정된 키 사용 중' : '예: abcd1234efgh';
-    }
-    var clr = $('naverKeyClear');
-    if (clr) { clr.hidden = !NAVER_USER_KEY; }
-    var note = $('naverKeyNote');
-    if (note) {
-      note.className = 'mapkey-note' + (MAP_KEY_NEED ? ' is-warn' : '');
-      note.textContent = MAP_KEY_NEED
-        ? '네이버 클라우드 플랫폼에서 발급받은 Client ID를 입력해 주세요.'
-        : '네이버 클라우드 플랫폼 → Maps → 인증 정보의 Client ID. 이 브라우저에만 저장돼요.';
-    }
-    var wrap = $('mapKeyWrap');
-    if (wrap && wrap.classList) {
-      if (MAP_KEY_NEED) { wrap.classList.add('is-need'); } else { wrap.classList.remove('is-need'); }
-    }
   }
 
   function pickMap(p) {
     if (p !== 'naver') {
-      MAP_KEY_NEED = false;
       setProvider('kakao');
       syncMenuMap();
       toast('카카오맵으로 바꿨어요');
       return;
     }
     if (!hasNaverKey()) {
-      MAP_KEY_NEED = true;
-      syncMenuMap();
-      var inp = $('naverKeyInput');
-      if (inp && inp.focus) { try { inp.focus(); } catch (e) {} }
-      var wrap = $('mapKeyWrap');
-      if (wrap && wrap.scrollIntoView) { try { wrap.scrollIntoView({ block: 'center' }); } catch (e) {} }
-      toast('네이버 클라우드 플랫폼에서 발급받은 Client ID를 입력해 주세요');
+      toast('네이버 지도는 지금 열 수 없어요');
       return;
     }
-    MAP_KEY_NEED = false;
     setProvider('naver');
     syncMenuMap();
     setTimeout(syncMenuMap, 700);
-  }
-
-  function saveNaverKey() {
-    var inp = $('naverKeyInput');
-    if (!inp) { return; }
-    var k = String(inp.value || '').replace(/\s+/g, '');
-    if (!/^[A-Za-z0-9_-]{6,64}$/.test(k)) {
-      toast('영문·숫자로 된 Client ID를 확인해 주세요');
-      if (inp.focus) { try { inp.focus(); } catch (e) {} }
-      return;
-    }
-    var needReload = naverSdkPresent() && NAVER_LOADED_KEY && NAVER_LOADED_KEY !== k;
-    NAVER_USER_KEY = k;
-    storeSet(NAVER_KEY_STORE, k);
-    MAP_KEY_NEED = false;
-    if (needReload && typeof location !== 'undefined' && location.reload) {
-      try { location.reload(); return; } catch (e) {}
-    }
-    resetNaverSdk();
-    syncMenuMap();
-    setProvider('naver');
-    syncMenuMap();
-    setTimeout(syncMenuMap, 800);
-    toast('네이버 지도 Client ID를 저장했어요');
-  }
-
-  function clearNaverKey() {
-    NAVER_USER_KEY = '';
-    storeSet(NAVER_KEY_STORE, '');
-    MAP_KEY_NEED = false;
-    resetNaverSdk();
-    setProvider('kakao');
-    syncMenuMap();
-    toast('저장한 네이버 지도 키를 지웠어요');
   }
 
   function bindMenuMap() {
@@ -4445,16 +4592,6 @@ function calcTrip(input) {
           if (p) { pickMap(p); return; }
           t = t.parentNode;
         }
-      });
-    }
-    var sv = $('naverKeySave');
-    if (sv) { sv.addEventListener('click', saveNaverKey); }
-    var cl = $('naverKeyClear');
-    if (cl) { cl.addEventListener('click', clearNaverKey); }
-    var inp = $('naverKeyInput');
-    if (inp) {
-      inp.addEventListener('keydown', function (ev) {
-        if (ev && ev.key === 'Enter') { if (ev.preventDefault) { ev.preventDefault(); } saveNaverKey(); }
       });
     }
   }
@@ -6625,14 +6762,10 @@ function calcTrip(input) {
   }
 
   /* ================= 지도 선택 (카카오 / 네이버) ================= */
-  /* 네이버 지도(NCP Maps) JavaScript Client ID.
-     이 자리에 Client ID를 넣으면 '네이버지도' 선택 알약이 나타나고, 네이버 SDK는
-     그 알약을 처음 누를 때만 내려받는다. 비어 있으면 카카오맵만 쓰이고
-     네이버 관련 스크립트는 한 줄도 내려받지 않는다. */
+  /* 네이버 지도(NCP Maps) JavaScript Client ID — 코드에 내장.
+     '네이버지도' 버튼을 처음 누를 때만 SDK를 내려받고, 실패하면 카카오맵으로 남는다. */
   var NAVER_MAP_KEY = '9933xzwly2';
   var NAVER_SDK_BASE = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=';
-  var NAVER_KEY_STORE = 'trip.naverMapKey.v1';
-  var NAVER_USER_KEY = '';
   var NAVER_LOADED_KEY = '';
   var MAP_SEL_KEY = 'trip.mapProvider.v1';
   var MP = { provider: 'kakao', busy: false, naverFail: '' };
@@ -6642,15 +6775,9 @@ function calcTrip(input) {
   var VIEW = { center: { lat: 36.4, lng: 127.9 }, level: 13, bounds: null };
 
   function naverKeyNow() {
-    var built = String(NAVER_MAP_KEY || '').replace(/\s+/g, '');
-    if (built) { return built; }
-    return String(NAVER_USER_KEY || '').replace(/\s+/g, '');
+    return String(NAVER_MAP_KEY || '').replace(/\s+/g, '');
   }
   function hasNaverKey() { return !!naverKeyNow(); }
-  function loadNaverKey() {
-    var v = storeGet(NAVER_KEY_STORE);
-    return v ? String(v).replace(/\s+/g, '') : '';
-  }
 
   /* 지금 화면에 보이는 지도 — 네이버는 키가 있고, 실패한 적이 없고, 실제로 준비된 때만.
      여는 중에는 카카오맵을 그대로 두어 구간을 고쳐도 화면이 비지 않는다. */
@@ -6790,6 +6917,7 @@ function calcTrip(input) {
     if (kmap) { kmap.hidden = (cur === 'naver'); }
     if (nmap) { nmap.hidden = (cur !== 'naver'); }
     syncMapSelUi();
+    syncMenuMap();
     if (cur === 'naver' && NK.ready) {
       try { naver.maps.Event.trigger(NK.map, 'resize'); } catch (e) {}
       paintGeo(false);
@@ -7946,7 +8074,6 @@ function calcTrip(input) {
     loadSort();
     loadBookTab();
     loadState();
-    NAVER_USER_KEY = loadNaverKey();
     MP.provider = loadMapSel();
     readUrl();
     /* 이동 방식은 편도가 기본 — 예전에 브라우저에 남은 왕복 값이 있으면 지운다 */
