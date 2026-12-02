@@ -1474,7 +1474,8 @@ html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 
 .park-list{display:grid;gap:8px}
 .park-list:empty{display:none}
-.parkrow{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px;border:1px solid var(--line2);border-radius:13px;background:var(--card)}
+.parkrow{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:10px;padding:10px;border:1px solid var(--line2);border-radius:13px;background:var(--card)}
+.parkrow .food-links{grid-column:1 / -1}
 .park-ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:calc(16px * var(--fs,1));font-weight:800;background:#EEF2FF;color:#1E40AF}
 .park-ic.is-hub{background:var(--accent-bg);color:var(--accent-deep-ink)}
 .park-tx{min-width:0}
@@ -7469,10 +7470,12 @@ function calcTrip(input) {
 
   function parkNotice(msg) {
     var list = $('parkList'), empty = $('parkEmpty');
+    WX.parkRes = null;
     if (list) { list.innerHTML = ''; }
     if (empty) { empty.textContent = msg; empty.hidden = false; }
     var sub = $('parkSub');
     if (sub) { sub.textContent = '가까운 공영주차장'; }
+    try { foodMapSync(); } catch (e) {}
   }
 
   function parkFetch(force) {
@@ -7496,6 +7499,8 @@ function calcTrip(input) {
       if (empty) { empty.hidden = !!(res && res.length); }
       var sub = $('parkSub');
       if (sub) { sub.textContent = (res && res.length ? '가까운 ' + Math.min(5, res.length) + '곳' : '가까운 공영주차장'); }
+      /* 목록이 채워지면 같은 목록으로 지도 마커도 맞춘다 */
+      try { foodMapSync(); } catch (eM) {}
     };
     var fail = function () { WX.parkKey = ''; parkNotice('도착지 주변에서 공영주차장을 찾지 못했어요.'); };
     try {
@@ -7510,37 +7515,87 @@ function calcTrip(input) {
     } catch (e) { fail(); }
   }
 
+  /* 카카오 장소 결과 하나 → 카드와 지도 마커가 같이 쓰는 항목.
+     좌표가 없는 항목은 lat/lng를 null로 두어 마커만 건너뛰고 카드에는 남긴다. */
+  function placeItem(r, kind, distM) {
+    var la = parseFloat(r && r.y), ln = parseFloat(r && r.x);
+    var nm = String((r && r.place_name) || '');
+    var id = String((r && r.id) || '');
+    var d = distM;
+    if (!isFinite(d) && isNum(la) && isNum(ln)) {
+      var p = destPlace();
+      if (p) { d = haversineKm({ lat: p.lat, lng: p.lng }, { lat: la, lng: ln }) * 1000; }
+    }
+    return {
+      id: id || nm, name: nm, kind: kind,
+      cat: kind === 'bus' ? '버스터미널' : (kind === 'rail' ? '기차역' : '주차장'),
+      addr: String((r && (r.road_address_name || r.address_name)) || ''),
+      dist: fmtDistM(d),
+      lat: isNum(la) ? la : null,
+      lng: isNum(ln) ? ln : null,
+      /* 카카오 장소 ID가 있으면 장소 페이지, 없으면 이름 검색으로 연다(없는 ID를 만들지 않는다) */
+      kUrl: id ? ('https://place.map.kakao.com/' + encodeURIComponent(id))
+        : (String((r && r.place_url) || '') || ('https://map.kakao.com/?q=' + encodeURIComponent(nm)))
+    };
+  }
+
+  /* 주차장 카드에 보이는 순서·이름 중복 제거 그대로 지도 마커도 같은 목록을 쓴다 */
+  function parkItems(res) {
+    var out = [], seen = {}, i, r;
+    for (i = 0; res && i < res.length && out.length < 5; i++) {
+      r = res[i];
+      if (!r || !r.place_name || seen[r.place_name]) { continue; }
+      seen[r.place_name] = 1;
+      out.push(placeItem(r, 'park', parseFloat(r.distance)));
+    }
+    return out;
+  }
+
+  /* 역·터미널 카드도 같은 항목으로 — 종류(기차역/버스터미널)를 구분해 둔다 */
+  function hubItems(rows) {
+    var out = [], i, row;
+    for (i = 0; rows && i < rows.length; i++) {
+      row = rows[i];
+      if (!row || !row.r) { continue; }
+      out.push(placeItem(row.r, row.term ? 'bus' : 'rail', row.km * 1000));
+    }
+    return out;
+  }
+
+  /* 카드 아래 지도 앱 3버튼 — 맛집 카드와 같은 클래스(.food-links/.food-link)와
+     같은 딥링크 규칙(naverPlaceApp·tmapPlaceApp·mapBtnAttrs)을 그대로 쓴다. */
+  function mapLinksHtml(it) {
+    var nvApp = naverPlaceApp(it), nvWeb = naverPlaceWeb(it), tmApp = tmapPlaceApp(it);
+    return '<div class="food-links">' +
+      '<a class="food-link is-kakao" href="' + escHtml(it.kUrl) + '" target="_blank" rel="noopener">카카오맵</a>' +
+      '<a class="food-link" href="' + escHtml(nvWeb) + '"' + mapBtnAttrs(nvApp, '', nvWeb) + '>네이버지도</a>' +
+      '<a class="food-link" href="' + escHtml(tmapPlaceHref()) + '"' + mapBtnAttrs(tmApp, storeUrl('tmap'), '') + '>티맵</a>' +
+      '</div>';
+  }
+
   function parkRowsHtml(res, label, icon) {
-    var out = '', n = 0, seen = {}, i;
-    for (i = 0; i < res.length && n < 5; i++) {
-      var r = res[i];
-      var nm = String(r.place_name || '');
-      if (!nm || seen[nm]) { continue; }
-      seen[nm] = 1; n++;
-      var addr = String(r.road_address_name || r.address_name || '');
-      var dist = fmtDistM(r.distance);
-      var url = mapPlaceUrl(nm, r.place_url);
+    var items = parkItems(res), out = '', i, it;
+    for (i = 0; i < items.length; i++) {
+      it = items[i];
       out += '<div class="parkrow">' +
         '<span class="park-ic' + (label === 'P' ? '' : ' is-hub') + '" aria-hidden="true">' + (icon ? ico(icon) : escHtml(label)) + '</span>' +
-        '<span class="park-tx"><b>' + escHtml(nm) + '</b>' +
-        '<span>' + (dist ? dist + ' · ' : '') + escHtml(addr) + '</span></span>' +
-        '<a class="park-go" href="' + escHtml(url) + '" target="_blank" rel="noopener" aria-label="' + escHtml(nm + ' ' + mapPlaceLabel() + '에서 보기') + '">' + escHtml(mapPlaceLabel()) + '</a>' +
+        '<span class="park-tx"><b>' + escHtml(it.name) + '</b>' +
+        '<span>' + (it.dist ? it.dist + ' · ' : '') + escHtml(it.addr) + '</span></span>' +
+        mapLinksHtml(it) +
         '</div>';
     }
     return out;
   }
 
   function hubRowsHtml(rows) {
-    var html = '', i;
-    for (i = 0; i < rows.length; i++) {
-      var rr = rows[i].r, addr = String(rr.road_address_name || rr.address_name || '');
-      var nm = String(rr.place_name || '');
-      var url = mapPlaceUrl(nm, rr.place_url);
+    var items = hubItems(rows), html = '', i, it;
+    for (i = 0; i < items.length; i++) {
+      it = items[i];
       html += '<div class="parkrow">' +
-        '<span class="park-ic is-hub" aria-hidden="true">' + ico('ktx') + '</span>' +
-        '<span class="park-tx"><b>' + escHtml(nm) + '</b>' +
-        '<span>' + fmtDistM(rows[i].km * 1000) + ' · ' + escHtml(addr) + '</span></span>' +
-        '<a class="park-go" href="' + escHtml(url) + '" target="_blank" rel="noopener" aria-label="' + escHtml(nm + ' ' + mapPlaceLabel() + '에서 보기') + '">' + escHtml(mapPlaceLabel()) + '</a>' +
+        '<span class="park-ic is-hub" aria-hidden="true">' + ico(it.kind === 'bus' ? 'bus' : 'ktx') + '</span>' +
+        '<span class="park-tx"><b>' + escHtml(it.name) + '</b>' +
+        '<span>' + (it.dist ? it.dist + ' · ' : '') + escHtml(it.addr) + '</span></span>' +
+        mapLinksHtml(it) +
         '</div>';
     }
     return html;
@@ -7550,15 +7605,19 @@ function calcTrip(input) {
     var p = destPlace();
     var list = $('hubList'), empty = $('hubEmpty'), sub = $('hubSub');
     if (!p) {
+      WX.hubRows = null;
       if (list) { list.innerHTML = ''; }
       if (empty) { empty.textContent = '도착지를 정하면 가까운 KTX역·기차역·버스터미널을 찾아 드려요.'; empty.hidden = false; }
+      try { foodMapSync(); } catch (e) {}
       return;
     }
     var key = wxKeyOf(p);
     if (!force && WX.hubKey === key) { return; }
     if (!placesReady()) {
+      WX.hubRows = null;
       if (list) { list.innerHTML = ''; }
       if (empty) { empty.textContent = '지도를 불러오면 가까운 역·터미널도 찾아볼 수 있어요.'; empty.hidden = false; }
+      try { foodMapSync(); } catch (e) {}
       return;
     }
     WX.hubKey = key;
@@ -7608,6 +7667,8 @@ function calcTrip(input) {
       if (list) { list.innerHTML = hubRowsHtml(rows); }
       if (empty) { empty.hidden = rows.length > 0; }
       if (sub) { sub.textContent = rows.length ? '가까운 ' + rows.length + '곳' : '도착지 기준'; }
+      /* 목록이 채워지면 같은 목록으로 지도 마커도 맞춘다 */
+      try { foodMapSync(); } catch (eM) {}
     };
     for (var w = 0; w < words.length; w++) {
       (function (word) {
@@ -9122,9 +9183,9 @@ function calcTrip(input) {
     toast('지도 위치를 맞췄어요');
   }
 
-  var MAP_PAN = false;
-  /* 기본은 지도 고정 — 지도 위 세로 스와이프가 페이지 스크롤로 넘어간다.
-     「지도 움직이기」를 켜면 그때만 지도를 끌어 옮길 수 있다. 두 지도 모두 같게. */
+  var MAP_PAN = true;
+  /* 기본은 지도 움직임 — 한 손가락으로 끌고 두 손가락으로 확대·축소한다.
+     고정하고 싶을 때만 setMapPan(false). 두 지도 모두 같게. */
   function applyPanMode() {
     var box = document.querySelector('.mapscreen');
     if (box) { box.className = 'mapscreen' + (MAP_PAN ? ' pan-on' : '') + (ROUTE_OPEN ? ' is-route' : ''); }
@@ -10542,7 +10603,7 @@ function calcTrip(input) {
         zoom: naverZoomFromLevel(VIEW.level),
         zoomControl: false, mapTypeControl: false, scaleControl: false,
         logoControl: true, mapDataControl: false, keyboardShortcuts: false,
-        draggable: false, scrollWheel: false, pinchZoom: false, disableDoubleClickZoom: true
+        draggable: MAP_PAN, scrollWheel: false, pinchZoom: MAP_PAN, disableDoubleClickZoom: !MAP_PAN
       });
       NK.ready = true;
     } catch (e) { NK.map = null; NK.ready = false; box.hidden = wasHidden; return false; }
@@ -10569,8 +10630,8 @@ function calcTrip(input) {
   /* 고른 지도에 마커·폴리라인을 그리고 시점을 맞춘다 (fit=구간에 맞추기) */
   function paintGeo(fit) {
     syncMapHint();
-    /* 맛집 묶음에서는 구간 전체 보기로 되돌리지 않는다 — 도착지 확대를 지킨다 */
-    if (WXSEG === 'food' && GEO.to) { fit = false; }
+    /* 맛집·주차장·역·터미널 묶음에서는 구간 전체 보기로 되돌리지 않는다 — 도착지 확대를 지킨다 */
+    if (WXSEG !== 'weather' && GEO.to) { fit = false; }
     if (provider() === 'naver') {
       if (!NK.ready || !NK.map) { return; }
       ndrawMarker('from');
@@ -10955,11 +11016,13 @@ function calcTrip(input) {
      여행 > 맛집 묶음에서 도착지 반경 1km 맛집·카페(카드 목록과 같은 최대 15곳)를
      지도에 작은 점 + 이름으로 얹는다. 목록은 다시 조회하지 않고 FOOD.shown을 쓴다. */
   var FMK = {
-    items: [], seg: '', destKey: '', sig: '', built: '', vis: false, needFocus: false, sel: '', fitFor: '',
+    items: [], seg: '', destKey: '', sig: '', built: '', vis: false, needFocus: false, sel: '', fitFor: '', retries: 0,
     kk: [], nn: [], infoK: null, infoN: null
   };
   var FMK_LEVEL = 4;      /* '맛집'을 누를 때 기본 확대 — 목록이 모여 있으면 더 당긴다 (level 3~6 사이로 맞춤) */
-  var FMK_MAXLV = 6;      /* 이 레벨까지 확대했을 때만 마커를 보여준다 */
+  var FMK_MAXLV = 6;      /* 이 레벨까지 확대했을 때만 마커를 보여준다 (맛집·카페) */
+  var FMK_PARKLV = 7;     /* 주차장은 도착지 반경 3km까지라 한 단계 더 멀리서 */
+  var FMK_HUBLV = 10;     /* 역·터미널은 6~25km 떨어진 곳도 목록에 들어온다 */
 
   function fmkShort(n) {
     n = String(n || '');
@@ -10973,9 +11036,20 @@ function calcTrip(input) {
     return (K.map && K.map.getLevel) ? K.map.getLevel() : VIEW.level;
   }
 
+  /* 마커를 보여줄 최대 확대 레벨 — 주차장·역·터미널은 목록이 넓게 퍼져 있어 더 멀리서도 보여준다 */
+  function fmkMaxLevel() {
+    if (WXSEG === 'hub') { return FMK_HUBLV; }
+    if (WXSEG === 'park') { return FMK_PARKLV; }
+    return FMK_MAXLV;
+  }
+  /* 확대 범위에 넣을 항목의 최대 거리(km) — 역·터미널은 가까운 무리(8km)에 맞춘다 */
+  function fmkFitKm() { return WXSEG === 'hub' ? 8 : 5; }
+  /* 확대 여백 — 작은 지도(200px)에서 맛집은 기존 52px, 주차장·역은 조금 좁게 */
+  function fmkPad() { return WXSEG === 'food' ? 52 : 34; }
+
   function fmkZoomOk() {
     if (!activeMapReady()) { return false; }
-    return clampNum(fmkLevel(), 1, 14) <= FMK_MAXLV;
+    return clampNum(fmkLevel(), 1, 14) <= fmkMaxLevel();
   }
 
   function fmkInfoClose() {
@@ -10984,15 +11058,29 @@ function calcTrip(input) {
     if (FMK.infoN) { try { FMK.infoN.setMap(null); } catch (e) {} FMK.infoN = null; }
   }
 
+  /* SDK가 화면 밖으로 나간 오버레이를 캐시해 두면 setMap(null) 뒤에도 DOM이 남을 때가 있다.
+     지도 판 안에 남은 이름표를 한 번 더 걷어내 마커가 겹쳐 쌓이지 않게 한다. */
+  function fmkDropDom(pre) {
+    var pane = document.querySelector(pre), ns, i, w;
+    if (!pane || !pane.querySelectorAll) { return; }
+    ns = pane.querySelectorAll('.fmk');
+    for (i = 0; i < ns.length; i++) {
+      w = ns[i].parentNode;
+      if (w && w.parentNode) { w.parentNode.removeChild(w); }
+    }
+  }
+
   function fmkClearK() {
     var i;
     for (i = 0; i < FMK.kk.length; i++) { try { FMK.kk[i].setMap(null); } catch (e) {} }
     FMK.kk = [];
+    fmkDropDom('#kmap');
   }
   function fmkClearN() {
     var i;
     for (i = 0; i < FMK.nn.length; i++) { try { FMK.nn[i].setMap(null); } catch (e) {} }
     FMK.nn = [];
+    fmkDropDom('#nmap');
   }
 
   function foodMapClear() {
@@ -11112,32 +11200,51 @@ function calcTrip(input) {
     }, 0);
   }
 
+  /* SDK가 아직 안 떴을 때 한 개도 못 붙이는 경우가 드물게 있어 한 번만 다시 시도한다 */
+  function fmkRetry(items, made) {
+    if (made || !items.length || typeof setTimeout !== 'function') { FMK.retries = 0; return; }
+    var i, has = false;
+    for (i = 0; i < items.length; i++) {
+      if (isNum(items[i].lat) && isNum(items[i].lng)) { has = true; break; }
+    }
+    if (!has || FMK.retries >= 2) { return; }
+    FMK.retries = FMK.retries + 1;
+    FMK.sig = '';
+    setTimeout(function () { try { foodMapSync(); } catch (e) {} }, 320);
+  }
+
   function fmkDrawK(items) {
     fmkClearK();
     fmkClearN();
-    var i, it, ov;
+    var i, it, ov, made = 0;
     for (i = 0; i < items.length; i++) {
       it = items[i];
       if (!isNum(it.lat) || !isNum(it.lng)) { continue; }
-      ov = new kakao.maps.CustomOverlay({
-        position: new kakao.maps.LatLng(it.lat, it.lng), content: fmkNode(it),
-        xAnchor: 0, yAnchor: 0, zIndex: 6
-      });
-      try { ov.getContent().__fmkOv = ov; } catch (e) {}
-      ov.setMap(K.map);
-      FMK.kk.push(ov);
+      try {
+        ov = new kakao.maps.CustomOverlay({
+          position: new kakao.maps.LatLng(it.lat, it.lng), content: fmkNode(it),
+          xAnchor: 0, yAnchor: 0, zIndex: 6
+        });
+        try { ov.getContent().__fmkOv = ov; } catch (e) {}
+        ov.setMap(K.map);
+        FMK.kk.push(ov);
+        made = made + 1;
+      } catch (eD) {}
     }
+    FMK.retries = 0;
     fmkFitLabelsSoon();
+    fmkRetry(items, made);
   }
 
   function fmkDrawN(items) {
     fmkClearN();
     fmkClearK();
-    var i, it, mk;
+    var i, it, made = 0;
     for (i = 0; i < items.length; i++) {
       it = items[i];
       if (!isNum(it.lat) || !isNum(it.lng)) { continue; }
       (function (item) {
+        try {
         var m = new naver.maps.Marker({
           position: new naver.maps.LatLng(item.lat, item.lng), map: NK.map, clickable: true, zIndex: 6,
           icon: {
@@ -11154,9 +11261,13 @@ function calcTrip(input) {
         });
         m.__id = item.id;
         FMK.nn.push(m);
+        made = made + 1;
+        } catch (eD) {}
       })(it);
     }
+    FMK.retries = 0;
     fmkFitLabelsSoon();
+    fmkRetry(items, made);
   }
 
   /* 이름표끼리·도착 핀과 겹치면 뒤에 오는 이름만 숨긴다(점은 그대로) — 가까운 곳이 먼저 보인다 */
@@ -11203,48 +11314,55 @@ function calcTrip(input) {
     setTimeout(function () { try { fmkFitLabels(); } catch (e) {} }, 0);
   }
 
-  /* 지도를 도착지 중심으로, 맛집이 모인 만큼 당겨서 맞춘다 (level 3~6 사이) */
+  /* 지도를 도착지 중심으로, 목록이 모인 만큼 당겨서 맞춘다 (level 3~6 사이)
+     지금 목록이 이 도착지 주변이 아니면(조회가 아직 안 끝났거나 다른 동네면) 지도를 건드리지 않는다. */
   function fmkFocus(p, items) {
-    var box = null, i, it;
+    var box = null, i, it, near = [];
     items = items || [];
-    if (items.length > 1 && typeof kakao !== 'undefined' && kakao.maps && kakao.maps.LatLngBounds) {
+    for (i = 0; i < items.length; i++) {
+      it = items[i];
+      if (!isNum(it.lat) || !isNum(it.lng)) { continue; }
+      /* 역·터미널은 25km 안까지 목록에 들어온다 — 너무 먼 곳까지 범위에 넣으면
+         확대가 풀려 가까운 마커까지 안 보이므로 가까운 곳만 범위에 넣는다 */
+      if (haversineKm({ lat: p.lat, lng: p.lng }, { lat: it.lat, lng: it.lng }) > fmkFitKm()) { continue; }
+      near.push(it);
+    }
+    if (!near.length) { return false; }
+    if (near.length > 1 && typeof kakao !== 'undefined' && kakao.maps && kakao.maps.LatLngBounds) {
       try {
         box = new kakao.maps.LatLngBounds();
         box.extend(new kakao.maps.LatLng(p.lat, p.lng));
-        for (i = 0; i < items.length; i++) {
-          it = items[i];
-          if (isNum(it.lat) && isNum(it.lng)) { box.extend(new kakao.maps.LatLng(it.lat, it.lng)); }
-        }
+        for (i = 0; i < near.length; i++) { box.extend(new kakao.maps.LatLng(near[i].lat, near[i].lng)); }
       } catch (e) { box = null; }
     }
     if (provider() === 'naver') {
-      if (!NK.ready || !NK.map) { return; }
+      if (!NK.ready || !NK.map) { return false; }
       if (box) {
         try {
           NK.map.fitBounds(new naver.maps.LatLngBounds(
             new naver.maps.LatLng(box.getSouthWest().getLat(), box.getSouthWest().getLng()),
             new naver.maps.LatLng(box.getNorthEast().getLat(), box.getNorthEast().getLng())
-          ), { top: 52, right: 46, bottom: 52, left: 46 });
+          ), { top: fmkPad(), right: 46, bottom: fmkPad(), left: 46 });
         } catch (e2) { NK.map.fitBounds ? NK.map.fitBounds(box, {}) : null; }
       } else {
         NK.map.setCenter(new naver.maps.LatLng(p.lat, p.lng));
         if (NK.map.setZoom) { NK.map.setZoom(naverZoomFromLevel(FMK_LEVEL)); }
       }
       if (NK.map.setZoom && NK.map.getZoom) {
-        var zmin = naverZoomFromLevel(6), zmax = naverZoomFromLevel(4), z = NK.map.getZoom();
+        var zmin = naverZoomFromLevel(fmkMaxLevel()), zmax = naverZoomFromLevel(4), z = NK.map.getZoom();
         if (z < zmin) { NK.map.setZoom(zmin); } else if (z > zmax) { NK.map.setZoom(zmax); }
       }
     } else {
-      if (!K.ready || !K.map) { return; }
+      if (!K.ready || !K.map) { return false; }
       if (box) {
-        try { K.map.setBounds(box, 52, 46, 52, 46); } catch (e3) {}
+        try { K.map.setBounds(box, fmkPad(), 46, fmkPad(), 46); } catch (e3) {}
       } else {
         K.map.setCenter(new kakao.maps.LatLng(p.lat, p.lng));
         if (K.map.setLevel) { K.map.setLevel(FMK_LEVEL); }
       }
       if (K.map.getLevel && K.map.setLevel) {
         var lv = K.map.getLevel();
-        if (lv > 6) { K.map.setLevel(6); } else if (lv < 4) { K.map.setLevel(4); }
+        if (lv > fmkMaxLevel()) { K.map.setLevel(fmkMaxLevel()); } else if (lv < 4) { K.map.setLevel(4); }
       }
     }
     if (!box) {
@@ -11252,25 +11370,42 @@ function calcTrip(input) {
       VIEW.level = FMK_LEVEL;
     }
     FMK.needFocus = false;
+    return true;
   }
 
-  /* 카드 목록(FOOD.shown)과 지도 마커를 맞춘다. 같은 목록·같은 지도면 다시 그리지 않는다. */
+  /* 도착지 기준으로 지도에 얹는 묶음인가 (날씨만 구간 전체 보기) */
+  function fmkNearSeg() { return WXSEG === 'food' || WXSEG === 'park' || WXSEG === 'hub'; }
+
+  /* 묶음별로 지도에 얹을 도착지 주변 항목 — 목록 카드와 같은 배열을 그대로 쓴다 */
+  function fmkSource() {
+    if (WXSEG === 'food') { return FOOD.shown || []; }
+    if (WXSEG === 'park') { return parkItems(WX.parkRes); }
+    if (WXSEG === 'hub') { return hubItems(WX.hubRows); }
+    return [];
+  }
+
+  /* 카드 목록과 지도 마커를 맞춘다. 같은 목록·같은 지도면 다시 그리지 않는다. */
   function foodMapSync() {
     try {
-      var p = destPlace(), items = FOOD.shown || [], idl = [], i, dk, sig, prov;
-      if (WXSEG !== 'food' || !p) { foodMapClear(); if (!p) { FMK.destKey = ''; FMK.fitFor = ''; } return; }
+      var p = destPlace(), items = fmkNearSeg() ? fmkSource() : [], idl = [], i, dk, fk, sig, prov;
+      if (!fmkNearSeg() || !p) { foodMapClear(); if (!p) { FMK.destKey = ''; FMK.fitFor = ''; } return; }
       if (!activeMapReady()) { return; }
       dk = wxKeyOf(p);
+      fk = WXSEG + '|' + dk;
       if (dk !== FMK.destKey) { FMK.destKey = dk; FMK.needFocus = true; FMK.sig = ''; }
-      if (items.length && (FMK.needFocus || FMK.fitFor !== dk)) {
-        FMK.fitFor = dk;
-        fmkFocus(p, items);
+      if (items.length && (FMK.needFocus || FMK.fitFor !== fk)) {
+        /* 지도를 옮기기 전에 이전 마커를 먼저 지운다 — 화면 밖으로 밀린 뒤에는 SDK가 남길 수 있다 */
+        fmkClearK();
+        fmkClearN();
+        fmkInfoClose();
+        FMK.sig = '';
+        if (fmkFocus(p, items)) { FMK.fitFor = fk; }
         try { syncToPin(); } catch (e) {}
       }
       if (!items.length) { foodMapClear(); return; }
       if (!fmkZoomOk()) { foodMapClear(); return; }
       for (i = 0; i < items.length; i++) { idl.push(items[i].id); }
-      sig = dk + '|' + FOOD.kind + '|' + fmkLevel() + '|' + idl.join(',');
+      sig = WXSEG + '|' + dk + '|' + (WXSEG === 'food' ? FOOD.kind : '') + '|' + fmkLevel() + '|' + idl.join(',');
       prov = provider();
       if (sig === FMK.sig && prov === FMK.built && FMK.vis) { return; }
       FMK.items = items;
@@ -11284,22 +11419,27 @@ function calcTrip(input) {
 
   /* 확대 수준이 바뀔 때 — 축소하면 마커를 숨기고 다시 확대하면 보인다 */
   function foodMapZoom() {
-    if (WXSEG !== 'food') { return; }
+    if (!fmkNearSeg()) { return; }
     if (!fmkZoomOk()) { foodMapClear(); return; }
     foodMapSync();
+    /* SDK가 레벨을 늦게 적용하고 idle을 한 번 더 보낼 때가 있어 한 번 더 맞춰 둔다 */
+    if (typeof setTimeout === 'function') {
+      setTimeout(function () { try { foodMapSync(); } catch (e) {} }, 280);
+    }
   }
 
-  /* 여행 탭 묶음을 바꿀 때 — 맛집이면 도착지 확대 + 마커, 나오면 구간 전체 보기 */
+  /* 여행 탭 묶음을 바꿀 때 — 맛집·주차장·역·터미널이면 도착지 확대 + 마커, 날씨면 구간 전체 보기 */
   function foodMapSeg(key) {
     var prev = FMK.seg;
     FMK.seg = key;
-    if (key === 'food') {
+    if (key === 'food' || key === 'park' || key === 'hub') {
       FMK.needFocus = true;
+      FMK.sig = '';
       foodMapSync();
       return;
     }
     foodMapClear();
-    if (prev === 'food') { try { paintGeo(true); } catch (e) {} }
+    if (prev === 'food' || prev === 'park' || prev === 'hub') { try { paintGeo(true); } catch (e) {} }
   }
 
   /* ---------- 안내 문구 · 길찾기 링크 ---------- */
@@ -11437,7 +11577,7 @@ function calcTrip(input) {
     try {
       K.map = new kakao.maps.Map(box, {
         center: new kakao.maps.LatLng(VIEW.center.lat, VIEW.center.lng), level: clampNum(VIEW.level, 1, 14),
-        draggable: false, scrollwheel: false, disableDoubleClickZoom: true
+        draggable: MAP_PAN, scrollwheel: false, disableDoubleClickZoom: !MAP_PAN
       });
       try { K.map.relayout(); } catch (e) {}
       applyPanMode();
