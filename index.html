@@ -3052,11 +3052,11 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
     </div>
 
     <div class="tabpane" id="paneWeather" role="tabpanel" aria-labelledby="tabWeather" hidden>
-      <div class="uiseg wxtabs" id="wxTabs" role="tablist" aria-label="여행 정보">
-        <button type="button" data-wxg="weather" role="tab" class="is-on" aria-selected="true">날씨</button>
-        <button type="button" data-wxg="food" role="tab" aria-selected="false">맛집</button>
-        <button type="button" data-wxg="park" role="tab" aria-selected="false">주차장</button>
-        <button type="button" data-wxg="hub" role="tab" aria-selected="false">역·터미널</button>
+      <div class="uiseg wxtabs" id="wxTabs" role="group" aria-label="여행 정보">
+        <button type="button" data-wxg="weather" class="is-on" aria-pressed="true">날씨</button>
+        <button type="button" data-wxg="food" aria-pressed="false">맛집</button>
+        <button type="button" data-wxg="park" aria-pressed="false">주차장</button>
+        <button type="button" data-wxg="hub" aria-pressed="false">역·터미널</button>
       </div>
 
       <div class="wxgrp" data-wxgrp="weather">
@@ -6269,7 +6269,7 @@ function calcTrip(input) {
       for (j = 0; j < bs.length; j++) {
         var on = bs[j].getAttribute('data-wxg') === key;
         bs[j].className = on ? 'is-on' : '';
-        bs[j].setAttribute('aria-selected', on ? 'true' : 'false');
+        bs[j].setAttribute('aria-pressed', on ? 'true' : 'false');
       }
     }
   }
