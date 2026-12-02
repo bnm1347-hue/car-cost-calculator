@@ -2055,7 +2055,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
             <button class="chip" id="chipPeople" type="button" aria-pressed="false">인원 2명</button>
             <button class="chip" id="chipVia" type="button" aria-pressed="false">+ 경유지</button>
             <button class="chip" id="chipTollFree" type="button" aria-pressed="false">고속도로 · 톨비</button>
-            <button class="chip" id="btnFavQuick" type="button" hidden>+ 자주 가는 길</button>
+            <button class="chip" id="btnFavQuick" type="button">+ 자주 가는 길</button>
             <span class="chip-stage" id="geoStep" hidden></span>
           </div>
           <div class="rangebar" id="rangeChip" hidden></div>
@@ -2115,7 +2115,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
                             <p class="hint" id="hTo" hidden>동·구 이름이나 장소를 검색하세요</p>
                           </div>
                         </div>
-                        <div class="addstop-wrap" id="favInFormWrap" hidden>
+                        <div class="addstop-wrap" id="favInFormWrap">
                           <button class="addstop" id="btnFavInForm" type="button">+ 자주 가는 길 추가</button>
                         </div>
                       </div>
@@ -4282,10 +4282,27 @@ function calcTrip(input) {
     toast('국내 평균 기본값으로 되돌렸어요');
   }
 
+  /* 알려진 민자·주요 구간 공시 톨비(1종 승용·편도) — 거리 비례보다 비싼 민자 구간을 보정 */
+  function knownRouteToll(km) {
+    if (!(GEO && GEO.from && GEO.to)) { return null; }
+    var a = String((GEO.from.name || '') + ' ' + (GEO.from.addr || ''));
+    var b = String((GEO.to.name || '') + ' ' + (GEO.to.addr || ''));
+    function hasPair(x, y) {
+      return (a.indexOf(x) >= 0 && b.indexOf(y) >= 0) || (a.indexOf(y) >= 0 && b.indexOf(x) >= 0);
+    }
+    if (hasPair('부산', '울산')) { return 4000; }
+    if (hasPair('부산', '대구')) { return 7100; }
+    return null;
+  }
   /* 거리 기준 요금 근사 — 기본은 고속도로 톨비 포함, 무료도로를 골랐을 때만 0원 */
   function tollEstimate(km) {
     var est = tripFareEstimate(km);
-    if (S.trip && S.trip.tollFree) { est.toll = 0; }
+    if (S.trip && S.trip.tollFree) {
+      est.toll = 0;
+    } else {
+      var kt = knownRouteToll(km);
+      if (kt !== null) { est.toll = kt; }
+    }
     return est;
   }
 
@@ -7954,8 +7971,8 @@ function calcTrip(input) {
     var name = nowRouteName();
     if (nm) { nm.textContent = name || '위에서 구간을 먼저 골라 주세요'; }
     if (btn) { btn.disabled = !name; }
-    if (qk) { qk.hidden = !name; qk.disabled = !name; }
-    if (fi) { fi.hidden = !name; }
+    if (qk) { qk.hidden = false; qk.disabled = false; }
+    if (fi) { fi.hidden = false; }
   }
 
   function hasSavedId(id) {
