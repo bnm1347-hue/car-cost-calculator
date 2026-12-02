@@ -196,7 +196,7 @@ html{-webkit-tap-highlight-color:transparent}
 /* ---------- 어디로 탭 맨 위 지도 (카카오 · 네이버) ---------- */
 .mapcard-top{padding:6px}
 .mapcard .cheapbar{margin-top:10px;box-shadow:none;background:var(--surface3);border-color:var(--ios-sep)}
-.mapcard .mapfoot{margin:10px 2px 2px}
+.mapcard .mapfoot{margin:10px 2px 0}
 .mapscreen{position:relative;height:200px;border-radius:15px;overflow:hidden;background:var(--surface3);border:.5px solid var(--ios-sep);isolation:isolate;-webkit-transform:translateZ(0);transform:translateZ(0)}
 @media (min-width:560px){.mapscreen{height:220px}}
 .mapscreen .mapcanvas{position:absolute;inset:0;width:100%;height:100%}
@@ -2168,17 +2168,6 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
             <button class="chip" id="chipDoor" type="button" aria-pressed="false">문 앞까지: 끔</button>
             <button class="chip" id="btnFavQuick" type="button">+ 자주 가는 길</button>
           </div>
-          <button class="cheapbar" id="btnGoCompare" type="button">
-            <span class="cheapbar-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M13 3L5 14h5l-1 7 8-11h-5l1-7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
-            <span class="cheapbar-tx">가장 저렴한 방법</span>
-            <b id="goCheapAmt">-</b>
-          </button>
-
-          <div class="mapfoot">
-            <p class="mapstat" id="mapStat">출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
-            <span class="dbadge" id="distBadge" hidden></span>
-            <span class="dbadge" style="background:var(--bg2);color:var(--ink2)">요금 2026-12-02 기준</span>
-          </div>
           <div class="calsaverow" id="whereShareRow" hidden>
             <button class="calsave" id="calAddWhere" type="button">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.6v3M16 3.6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.2 13.4h7.6M8.2 16.4h4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -2249,6 +2238,17 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
                         </div>
                       </div>
             </div>
+          </div>
+          <button class="cheapbar" id="btnGoCompare" type="button">
+            <span class="cheapbar-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M13 3L5 14h5l-1 7 8-11h-5l1-7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+            <span class="cheapbar-tx">가장 저렴한 방법</span>
+            <b id="goCheapAmt">-</b>
+          </button>
+
+          <div class="mapfoot">
+            <p class="mapstat" id="mapStat">출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
+            <span class="dbadge" id="distBadge" hidden></span>
+            <span class="dbadge" style="background:var(--bg2);color:var(--ink2)">요금 2026-12-02 기준</span>
           </div>
         </div>
 
