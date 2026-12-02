@@ -666,6 +666,7 @@ a.acrow{text-decoration:none;color:inherit}
 }
 .hint{font-size:calc(11px * var(--fs,1));color:var(--ink3);margin-top:5px;line-height:1.4}
 .hint b{color:var(--ink2);font-weight:700}
+.hint .geo-acc{display:block;margin-top:2px;color:#C2410C;font-weight:700}
 .hint.strong b{color:var(--brand)}
 
 /* segmented */
@@ -11020,10 +11021,19 @@ function calcTrip(input) {
       if (inp) { inp.value = g ? g.name : (GEO_LBL[r.k] || ''); }
       if (clr) { clr.className = 'gclear' + ((g ? g.name : GEO_LBL[r.k]) ? ' is-on' : ''); }
       if (h) {
-        if (!g || !g.addr || g.addr === g.name) { h.hidden = true; h.innerHTML = ''; }
+        /* 내 위치는 이름이 도로명+번지라 부제에 동 이름을, 정확도가 나쁘면 한 줄 더 보여 준다 */
+        var sub = '';
+        if (g) {
+          if (g.kind === '내 위치') {
+            if (g.dong && String(g.name).indexOf(g.dong) !== 0) { sub = g.dong; }
+          } else if (g.addr && g.addr !== g.name) { sub = g.addr; }
+        }
+        var warn = (r.k === 'from' && g && g.kind === '내 위치' && HOME.acc && HOME.acc > 500) ? '위치 정확도 낮음 · 대략적인 위치예요' : '';
+        if (!g || (!sub && !warn)) { h.hidden = true; h.innerHTML = ''; }
         else {
           h.hidden = false;
-          h.innerHTML = '<b>' + escHtml(g.name) + '</b> · ' + escHtml(g.addr);
+          h.innerHTML = (sub ? ('<b>' + escHtml(g.name) + '</b> · ' + escHtml(sub)) : ('<b>' + escHtml(g.name) + '</b>'))
+            + (warn ? '<span class="geo-acc">' + escHtml(warn) + '</span>' : '');
         }
       }
     }
@@ -11206,13 +11216,13 @@ function calcTrip(input) {
 
   /* ---------- 내 위치 (기본 출발지 · 따라가기) 2026-12-03 ---------- */
   var HOME_KEY = 'trip.homePos.v1';
-  var HOME = { watchId: null, last: null, pending: null, following: false };
+  var HOME = { watchId: null, last: null, pending: null, following: false, acc: null };
   function homePosLoad() {
     try {
       var raw = localStorage.getItem(HOME_KEY);
       var d = raw ? JSON.parse(raw) : null;
       if (!d || !isFinite(d.lat) || !isFinite(d.lng)) { return null; }
-      return { name: String(d.name || '현재 위치'), addr: String(d.addr || ''), lat: Number(d.lat), lng: Number(d.lng), savedAt: d.savedAt || 0 };
+      return { name: String(d.name || '현재 위치'), addr: String(d.addr || ''), dong: String(d.dong || ''), lat: Number(d.lat), lng: Number(d.lng), savedAt: d.savedAt || 0 };
     } catch (e) { return null; }
   }
   function homePosSave(o) {
@@ -11223,7 +11233,7 @@ function calcTrip(input) {
   }
   function homeIsFromMine() { return !!(GEO.from && GEO.from.kind === '내 위치'); }
   function homeApplyFrom(hp) {
-    GEO.from = { name: hp.name || '현재 위치', addr: hp.addr || '', lat: hp.lat, lng: hp.lng, kind: '내 위치' };
+    GEO.from = { name: hp.name || '현재 위치', addr: hp.addr || '', dong: hp.dong || '', lat: hp.lat, lng: hp.lng, kind: '내 위치' };
     GEO_LBL.from = '';
     if (GEO_FOCUS === 'from') { GEO_FOCUS = ''; }
     syncGeoInputs();
@@ -11232,48 +11242,87 @@ function calcTrip(input) {
     pushUrl();
     syncRouteUI();
   }
-  /* 좌표 → 동 단위 이름 (카카오 역지오코딩, 못 찾으면 빈 문자열) */
+  /* 좌표 → 도로명 주소 이름 (카카오 역지오코딩, 못 찾으면 빈 문자열)
+     이름은 도로명+건물번호(예: 용원로 123), 부제는 동 이름(예: 진해구 용원동).
+     addr에는 전체 주소를 그대로 두고, 부제용 dong을 덧붙인다(trip.homePos.v1 구조 유지). */
+  /* '부산광역시 서구 부민동3가 76-2' → '서구 부민동3가 76-2' (시·도 이름만 뗀다) */
+  function homeAddrShort(t, city) {
+    var parts = String(t || '').replace(/\s+/g, ' ').trim().split(' ');
+    if (parts.length > 1 && (/(시|도)$/.test(parts[0]) || (city && String(city).indexOf(parts[0]) === 0))) { parts.shift(); }
+    return parts.join(' ');
+  }
+  function homeNameShort(t) {
+    var v = String(t || '').replace(/\s+/g, ' ').trim();
+    return (v.length > 40) ? (v.slice(0, 40) + '…') : v;
+  }
   function homeNameFromGeo(lat, lng, cb) {
     var done = false;
-    function fin(name, addr) { if (done) { return; } done = true; cb(name || '', addr || ''); }
+    function fin(name, addr, dong) { if (done) { return; } done = true; cb(homeNameShort(name), addr || '', dong || ''); }
     try {
       if (K.ready && K.geocoder && K.geocoder.coord2Address) {
         K.geocoder.coord2Address(lng, lat, function (res, st) {
           var r = (res && res.length) ? res[0] : null;
-          if (!r) { fin('', ''); return; }
+          if (!r) { fin('', '', ''); return; }
           var a = r.address || {};
-          var dongName = [a.region_2depth_name, a.region_3depth_name].filter(Boolean).join(' ');
-          var full = a.address_name || (r.road_address && r.road_address.address_name) || '';
-          fin(dongName || (full ? shortAddr(full) : ''), full);
+          var ra = r.road_address || null;   /* 산·들처럼 도로명 주소가 없는 좌표는 null */
+          var dong = [a.region_2depth_name, a.region_3depth_name].filter(Boolean).join(' ');
+          var roadName = (ra && ra.road_name) ? String(ra.road_name) : '';
+          var main = (ra && ra.main_building_no) ? String(ra.main_building_no) : '';
+          var sub = (ra && ra.sub_building_no) ? String(ra.sub_building_no) : '';
+          var num = main ? (main + (sub ? '-' + sub : '')) : '';
+          var roadAddr = (ra && ra.address_name) ? String(ra.address_name) : '';
+          var jibun = a.address_name ? String(a.address_name) : '';
+          var under = (ra && String(ra.underground_yn || '').toUpperCase() === 'Y') ? '지하 ' : '';
+          /* 도로명+번지 → 없으면 지번(시·도 이름은 떼고) → 없으면 동 이름 */
+          var nm = (roadName && num) ? (roadName + ' ' + under + num) : (roadName || homeAddrShort(jibun, a.region_1depth_name) || dong);
+          fin(nm, roadAddr || jibun || dong, dong);
         });
-      } else { fin('', ''); }
-    } catch (e) { fin('', ''); }
-    if (typeof setTimeout === 'function') { setTimeout(function () { fin('', ''); }, 2600); }
+      } else { fin('', '', ''); }
+    } catch (e) { fin('', '', ''); }
+    if (typeof setTimeout === 'function') { setTimeout(function () { fin('', '', ''); }, 2600); }
   }
-  function homeOnPos(pos, follow) {
+  /* 위치 한 건 반영. follow(따라가기)일 때는 100m 이상 움직였을 때만 이름을 새로 찾는다.
+     좌표가 바뀌면 이전 이름을 재사용하지 않고 그 자리에서 다시 역지오코딩한다. */
+  function homeOnPos(pos, follow, done) {
     if (!pos || !pos.coords) { return; }
     var lat = Number(pos.coords.latitude), lng = Number(pos.coords.longitude);
     if (!isFinite(lat) || !isFinite(lng)) { return; }
+    var acc = Number(pos.coords.accuracy);
+    var accWasRough = !!(HOME.acc && HOME.acc > 500);
+    if (isFinite(acc) && acc > 0) { HOME.acc = Math.round(acc); }
+    /* 정확도 안내가 켜지거나 꺼지는 순간에는 부제를 다시 그린다 */
+    if (follow && homeIsFromMine() && accWasRough !== !!(HOME.acc && HOME.acc > 500)) { syncGeoInputs(); }
     var prev = HOME.last;
     if (prev && follow) {
       var moved = haversineKm({ lat: lat, lng: lng }, { lat: prev.lat, lng: prev.lng }) * 1000;
-      if (moved < 250) { return; }   /* 250m 미만 변화는 무시 — 배터리·통신 아끼기 */
+      if (moved < 100) { return; }   /* 100m 미만 변화는 무시 — 배터리·통신 아끼기 */
     }
     HOME.last = { lat: lat, lng: lng };
-    var commit = function (name, addr) {
+    var commit = function (name, addr, dong) {
       var hp = {
-        name: name || (prev && prev.name) || '현재 위치', addr: addr || (prev && prev.addr) || '',
+        name: name || (prev && prev.name) || '현재 위치',
+        addr: addr || (prev && prev.addr) || '',
+        dong: dong || (prev && prev.dong) || '',
         lat: lat, lng: lng, savedAt: Date.now()
       };
       homePosSave(hp);
       HOME.last = hp;
       HOME.pending = hp;
-      if (!follow) { return; }
-      if (!homeIsFromMine()) { HOME.following = false; return; }
-      homeApplyFrom(hp);
+      if (follow) {
+        if (!homeIsFromMine()) { HOME.following = false; }
+        else { homeApplyFrom(hp); }
+      }
+      if (typeof done === 'function') { done(hp); }
     };
-    if (prev && prev.name && prev.name !== '현재 위치') { commit(prev.name, prev.addr || ''); }
-    else { homeNameFromGeo(lat, lng, commit); }
+    /* SDK(지오코더)가 아직 준비 전이면 잠깐 뒤 한두 번 더 시도한다 */
+    var geoTries = 0;
+    function lookup() {
+      homeNameFromGeo(lat, lng, function (name, addr, dong) {
+        if (!name && geoTries < 2 && !(K.ready && K.geocoder) && typeof setTimeout === 'function') { geoTries++; setTimeout(lookup, 1200); return; }
+        commit(name, addr, dong);
+      });
+    }
+    lookup();
   }
   function homeWatchStart() {
     if (HOME.watchId !== null) { return; }
@@ -11292,30 +11341,53 @@ function calcTrip(input) {
     }
     HOME.watchId = null;
   }
-  function homeRequestOnce() {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) { return; }
-    try {
-      navigator.geolocation.getCurrentPosition(
-        function (pos) {
-          homeOnPos(pos, false);
-          var hp = HOME.pending;
-          if (hp && homeIsDefaultFrom()) { homeApplyFrom(hp); homeWatchStart(); }
-        },
-        function () {},
-        { enableHighAccuracy: false, maximumAge: 60000, timeout: 12000 }
-      );
-    } catch (e) {}
+  /* 정확도 높은 위치를 한 번 — 정확도가 300m보다 나쁘면 짧게 두 번 더 시도한다.
+     실패해도 조용히 넘어간다(권한 팝업·오류 안내 없음). */
+  function homeRequestOnce(force, done) {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) { if (done) { done(null); } return; }
+    var tries = 0;
+    function attempt() {
+      tries++;
+      try {
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            var acc = Number(pos.coords.accuracy);
+            if (isFinite(acc) && acc > 300 && tries < 3 && typeof setTimeout === 'function') { setTimeout(attempt, 1200); return; }
+            homeOnPos(pos, false, function (hp) {
+              if (hp && (force || homeIsFromMine() || homeIsDefaultFrom())) { homeApplyFrom(hp); homeWatchStart(); }
+              if (done) { done(hp); }
+            });
+          },
+          function () {
+            if (tries < 2 && typeof setTimeout === 'function') { setTimeout(attempt, 1000); return; }
+            if (done) { done(null); }
+          },
+          { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+        );
+      } catch (e) { if (done) { done(null); } }
+    }
+    attempt();
   }
+  /* '내 위치로' — 누를 때마다 새 좌표를 새로 역지오코딩한다(저장된 이름 재사용 안 함) */
   function homeUseNow() {
+    if (typeof navigator !== 'undefined' && navigator.geolocation) {
+      homeRequestOnce(true, function (hp) {
+        if (hp) { return; }
+        var saved = homePosLoad();
+        if (saved) { homeApplyFrom(saved); homeWatchStart(); }
+      });
+      return;
+    }
     var hp = homePosLoad();
-    if (hp) { homeApplyFrom(hp); homeWatchStart(); return; }
-    homeRequestOnce();
+    if (hp) { homeApplyFrom(hp); homeWatchStart(); }
   }
   function homeInit() {
     var saved = homePosLoad();
     if (saved) { HOME.last = saved; }
     if (saved && homeIsDefaultFrom()) { homeApplyFrom(saved); homeWatchStart(); return; }
-    if (!saved && homeIsDefaultFrom()) { homeRequestOnce(); }
+    if (!saved && homeIsDefaultFrom()) { homeRequestOnce(); return; }
+    /* 저장된 이름이 동 단위던 시절 값이면 한 번 새로 찾아 도로명+번지로 맞춘다 */
+    if (homeIsFromMine()) { homeRequestOnce(); }
   }
 
   /* ---------- 실제 도로 거리 (브라우저에서 바로 부를 수 있는 경로 조회, 실패하면 근사치) ---------- */
