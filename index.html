@@ -1279,12 +1279,16 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .empty p{font-size:calc(14px * var(--fs,1));color:var(--ink2)}
 .lede{font-size:calc(13.5px * var(--fs,1));color:var(--ink2b)}
 
-/* ---------- 날씨·주차 탭 ---------- */
+/* ---------- 여행 탭 (날씨 · 맛집 · 주차장 · 역·터미널) ---------- */
 .tabbar{gap:2px;padding:5px}
 .tab{padding:7px 2px 6px;font-size:calc(10px * var(--fs,1))}
 .tab svg{width:19px;height:19px}
 #paneWeather{display:grid;gap:12px}
 #paneWeather[hidden]{display:none}
+/* 여행 탭 안 4개 묶음(날씨·맛집·주차장·역·터미널) */
+#paneWeather .wxgrp{display:grid;gap:12px}
+#paneWeather .wxgrp[hidden]{display:none}
+#paneWeather .wxtabs button{font-size:calc(13px * var(--fs,1));padding:0 2px;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
 .wxcard{padding:16px;border:1px solid var(--line2);border-radius:20px;background:var(--card);box-shadow:0 10px 26px -30px rgba(17,24,39,.55)}
 .wx-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .wx-head-tx{min-width:0}
@@ -2220,7 +2224,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
         <button class="wx-mini" id="wxBadge" type="button" hidden>
           <span class="wx-mini-ic" id="wxBadgeIc" aria-hidden="true"></span>
           <span class="wx-mini-tx" id="wxBadgeTx">도착지 날씨</span>
-          <span class="wx-mini-go">날씨·주차 ›</span>
+          <span class="wx-mini-go">여행 ›</span>
         </button>
 
         <section class="appcard savedblock" aria-labelledby="savedTitle">
@@ -3048,6 +3052,14 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
     </div>
 
     <div class="tabpane" id="paneWeather" role="tabpanel" aria-labelledby="tabWeather" hidden>
+      <div class="uiseg wxtabs" id="wxTabs" role="tablist" aria-label="여행 정보">
+        <button type="button" data-wxg="weather" role="tab" class="is-on" aria-selected="true">날씨</button>
+        <button type="button" data-wxg="food" role="tab" aria-selected="false">맛집</button>
+        <button type="button" data-wxg="park" role="tab" aria-selected="false">주차장</button>
+        <button type="button" data-wxg="hub" role="tab" aria-selected="false">역·터미널</button>
+      </div>
+
+      <div class="wxgrp" data-wxgrp="weather">
       <section class="wxcard" aria-labelledby="wxTitle">
         <div class="wx-head">
           <div class="wx-head-tx">
@@ -3061,7 +3073,9 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
         <p class="wx-note" id="wxNote" hidden></p>
         <button class="linkbtn" id="btnWxRetry" type="button" hidden>다시 불러오기</button>
       </section>
+      </div>
 
+      <div class="wxgrp" data-wxgrp="food" hidden>
       <section class="appcard foodcard" id="foodCard" aria-labelledby="foodTitle">
         <div class="appcard-h">
           <h3 id="foodTitle">도착지 주변 맛집</h3>
@@ -3084,7 +3098,9 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
         <div class="food-list" id="favList"></div>
         <p class="card-note" id="favNote" hidden></p>
       </section>
+      </div>
 
+      <div class="wxgrp" data-wxgrp="park" hidden>
       <section class="appcard" aria-labelledby="parkTitle">
         <div class="appcard-h">
           <h3 id="parkTitle">도착지 공영주차장</h3>
@@ -3098,7 +3114,9 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
         </div>
         <p class="card-note">요금·영업시간·만차 여부는 현장에서 확인하세요. 거리는 도착지에서 직선으로 잰 값이에요.</p>
       </section>
+      </div>
 
+      <div class="wxgrp" data-wxgrp="hub" hidden>
       <section class="appcard" aria-labelledby="hubTitle">
         <div class="appcard-h">
           <h3 id="hubTitle">가까운 역·터미널</h3>
@@ -3108,6 +3126,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
         <p class="wx-skel" id="hubEmpty">도착지를 정하면 가까운 KTX역·기차역·버스터미널을 찾아 드려요.</p>
         <p class="card-note">역·터미널까지의 거리는 도착지에서 직선으로 잰 값이에요. 예매는 「예약·길찾기」에서 앱으로 열 수 있어요.</p>
       </section>
+      </div>
     </div>
 
     <div class="tabpane acct-pane" id="paneAccount" role="tabpanel" aria-labelledby="tabAccount" hidden>
@@ -3379,7 +3398,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
   </button>
   <button class="tab" type="button" id="tabWeather" data-tab="paneWeather" role="tab" aria-selected="false" aria-controls="paneWeather">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M9 3.3v1.7M3.3 9H5M4.7 4.7l1.2 1.2M13.3 4.7l-1.2 1.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M10.6 19.2h6.2a2.9 2.9 0 0 0 .3-5.8 3.9 3.9 0 0 0-7.4-1 2.9 2.9 0 0 0-.4 5.8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-    <span>날씨·주차</span>
+    <span>여행</span>
   </button>
   <button class="tab" type="button" id="tabAccount" data-tab="paneAccount" role="tab" aria-selected="false" aria-controls="paneAccount">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7" stroke="currentColor" stroke-width="1.8"/><path d="M4.6 20.2c.7-3.6 3.7-5.8 7.4-5.8s6.7 2.2 7.4 5.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -4987,7 +5006,7 @@ function calcTrip(input) {
     if (pane) {
       pane.className = 'tabpane' + (t === 'paneRoute' ? ' tabpane-map' : (t === 'paneAccount' ? ' acct-pane' : '')) + ' is-in';
     }
-    if (t === 'paneWeather') { refreshDest(false); }
+    if (t === 'paneWeather') { wxSegSet('weather'); refreshDest(false); }
     if (t === 'paneCalendar') { calRender(); }
     if (t === 'paneAccount') { acPaneRender(); }
     saveUiState();
@@ -6230,6 +6249,41 @@ function calcTrip(input) {
     try { foodFetch(force); } catch (e6) {}
     try { parkFetch(force); } catch (e3) {}
     try { hubFetch(force); } catch (e4) {}
+  }
+
+  /* 여행 탭 안 4개 묶음 — 날씨 · 맛집 · 주차장 · 역·터미널 */
+  var WXSEG = 'weather';
+  function wxSegSet(key) {
+    if (key !== 'food' && key !== 'park' && key !== 'hub') { key = 'weather'; }
+    WXSEG = key;
+    var pane = $('paneWeather');
+    if (pane) {
+      var gs = pane.querySelectorAll('[data-wxgrp]'), i;
+      for (i = 0; i < gs.length; i++) {
+        gs[i].hidden = gs[i].getAttribute('data-wxgrp') !== key;
+      }
+    }
+    var seg = $('wxTabs');
+    if (seg) {
+      var bs = seg.querySelectorAll('[data-wxg]'), j;
+      for (j = 0; j < bs.length; j++) {
+        var on = bs[j].getAttribute('data-wxg') === key;
+        bs[j].className = on ? 'is-on' : '';
+        bs[j].setAttribute('aria-selected', on ? 'true' : 'false');
+      }
+    }
+  }
+
+  function bindWxSeg() {
+    var seg = $('wxTabs');
+    if (!seg) { return; }
+    seg.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-wxg]') : null;
+      if (!b) { return; }
+      wxSegSet(b.getAttribute('data-wxg'));
+      /* 도착지가 그대로면 즉시 돌아오고, 카드만 다시 그려 빈 화면이 안 보이게 */
+      try { refreshDest(false); } catch (e) {}
+    });
   }
 
   function bindWeatherTab() {
@@ -9993,6 +10047,7 @@ function calcTrip(input) {
     bindAccountPane();
     bindOverlays();
     bindWeatherTab();
+    bindWxSeg();
     bindFood();
     bindCalendar();
     if (S.trip.basisOpen) {
