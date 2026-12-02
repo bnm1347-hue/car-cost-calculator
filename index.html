@@ -8261,7 +8261,7 @@ function calcTrip(input) {
   var K = {
     ready: false, fail: false,
     map: null, geocoder: null, places: null, line: null, circle: null, area: null,
-    mk: { from: null, via: null, to: null }, ov: { from: null, via: null, to: null }
+    mk: { from: null, via: null, to: null }, ov: { from: null, via: null, to: null }, ovBelow: {}
   };
   var AC = { from: [], via: [], to: [] };
   var AC_CUR = { from: -1, via: -1, to: -1 };
@@ -8651,7 +8651,7 @@ function calcTrip(input) {
   var NAVER_LOADED_KEY = '';
   var MAP_SEL_KEY = 'trip.mapProvider.v1';
   var MP = { provider: 'kakao', busy: false, naverFail: '' };
-  var NK = { ready: false, map: null, line: null, circle: null, area: null, mk: { from: null, via: null, to: null }, ov: { from: null, via: null, to: null } };
+  var NK = { ready: false, map: null, line: null, circle: null, area: null, mk: { from: null, via: null, to: null }, ov: { from: null, via: null, to: null }, ovBelow: {} };
   var NAVER_LOAD = { state: 'idle', cb: null };
   /* 두 지도가 같이 보는 시점 — 카카오 레벨(1 가까움 ~ 14 멀리) 기준 */
   var VIEW = { center: { lat: 35.1047, lng: 128.9743 }, level: 6, bounds: null };
@@ -8864,6 +8864,7 @@ function calcTrip(input) {
       ndrawDestArea();
       if (GEO.from && GEO.to) { ndrawLine(); } else if (NK.line) { NK.line.setMap(null); }
       if (fit) { fitViewNaver(); } else { applyViewNaver(); }
+      syncToPin();
       return;
     }
     if (!K.ready || !K.map) { return; }
@@ -8873,6 +8874,31 @@ function calcTrip(input) {
     drawDestArea();
     if (GEO.from && GEO.to) { drawLine(); } else if (K.line) { K.line.setMap(null); }
     if (fit) { fitViewKakao(); } else { applyViewKakao(); }
+    syncToPin();
+  }
+
+  /* 출발지·도착지 이름표 — 도착지가 지도 위쪽에 붙을 때는 핀을 가리지 않게 아래로 내린다 */
+  var PIN_BELOW_TO = false;
+  function kpinHtml(w) {
+    var below = (w === 'to') && PIN_BELOW_TO;
+    return '<div style="transform:translate(-50%,' + (below ? '0' : '-100%') + ');' +
+      (below ? 'padding-top:22px;' : '') + '">' +
+      '<div class="kpin' + (w === 'to' ? ' to' : '') + '">' + postLabel(w) + '</div></div>';
+  }
+
+  function syncToPin() {
+    var sc = $('mapScreen');
+    if (!sc || !GEO.to) { return; }
+    var pre = (provider() === 'naver') ? '#nmap' : '#kmap';
+    var el = document.querySelector(pre + ' .kpin.to');
+    if (!el) { return; }
+    var top = Math.round(el.getBoundingClientRect().top - sc.getBoundingClientRect().top);
+    var want = PIN_BELOW_TO;
+    if (!want && top < 2) { want = true; }
+    else if (want && top > 60) { want = false; }
+    if (want === PIN_BELOW_TO) { return; }
+    PIN_BELOW_TO = want;
+    if (provider() === 'naver') { ndrawMarker('to'); } else { drawMarker('to'); }
   }
 
   /* 아무것도 정하지 않았을 때 보여줄 기본 시점 — 부산 사하구 */
@@ -9036,13 +9062,15 @@ function calcTrip(input) {
       NK.mk[w].setMap(NK.map);
     }
     /* 이름표는 카카오 CustomOverlay와 같은 모양(.kpin)으로 얹는다 */
-    var html = '<div style="transform:translate(-50%,-100%)"><div class="kpin' +
-      (w === 'to' ? ' to' : '') + '">' + postLabel(w) + '</div></div>';
+    var nbelow = (w === 'to') && PIN_BELOW_TO;
+    var html = kpinHtml(w);
+    if (NK.ov[w] && NK.ovBelow[w] !== nbelow) { NK.ov[w].setMap(null); NK.ov[w] = null; }
     if (!NK.ov[w]) {
       NK.ov[w] = new naver.maps.Marker({
         position: ll, map: NK.map, clickable: false,
         icon: { content: html, anchor: new naver.maps.Point(0, 0) }
       });
+      NK.ovBelow[w] = nbelow;
     } else {
       NK.ov[w].setPosition(ll);
       NK.ov[w].setMap(NK.map);
@@ -9103,9 +9131,12 @@ function calcTrip(input) {
     } else {
       K.mk[w].setPosition(ll); K.mk[w].setMap(K.map);
     }
-    var html = '<div class="kpin' + (w === 'to' ? ' to' : '') + '">' + postLabel(w) + '</div>';
+    var below = (w === 'to') && PIN_BELOW_TO;
+    if (K.ov[w] && K.ovBelow[w] !== below) { K.ov[w].setMap(null); K.ov[w] = null; }
+    var html = kpinHtml(w);
     if (!K.ov[w]) {
-      K.ov[w] = new kakao.maps.CustomOverlay({ position: ll, content: html, xAnchor: 0.5, yAnchor: 1, zIndex: 4 });
+      K.ov[w] = new kakao.maps.CustomOverlay({ position: ll, content: html, xAnchor: 0, yAnchor: 0, zIndex: 4 });
+      K.ovBelow[w] = below;
     } else {
       K.ov[w].setPosition(ll); K.ov[w].setContent(html);
     }
