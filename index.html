@@ -2106,23 +2106,6 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
 
     <div class="tabpane tabpane-map" id="paneRoute" role="tabpanel" aria-labelledby="tabRoute">
       <div class="under">
-        <button class="cheapbar" id="btnGoCompare" type="button">
-          <span class="cheapbar-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M13 3L5 14h5l-1 7 8-11h-5l1-7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
-          <span class="cheapbar-tx">가장 저렴한 방법</span>
-          <b id="goCheapAmt">-</b>
-        </button>
-
-        <div class="mapfoot">
-          <p class="mapstat" id="mapStat">출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
-          <span class="dbadge" id="distBadge" hidden></span>
-          <span class="dbadge" style="background:var(--bg2);color:var(--ink2)">요금 2026-12-02 기준</span>
-        </div>
-        <button class="wx-mini" id="wxBadge" type="button" hidden>
-          <span class="wx-mini-ic" id="wxBadgeIc" aria-hidden="true"></span>
-          <span class="wx-mini-tx" id="wxBadgeTx">도착지 날씨</span>
-          <span class="wx-mini-go">날씨·주차 ›</span>
-        </button>
-
         <div class="mapcard" id="mapCard">
           <div class="msearch">
             <button class="bigsearch" id="bigSearch" type="button" aria-expanded="false" aria-controls="mRoute">
@@ -2222,6 +2205,23 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
             </div>
           </div>
         </div>
+
+        <button class="cheapbar" id="btnGoCompare" type="button">
+          <span class="cheapbar-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M13 3L5 14h5l-1 7 8-11h-5l1-7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <span class="cheapbar-tx">가장 저렴한 방법</span>
+          <b id="goCheapAmt">-</b>
+        </button>
+
+        <div class="mapfoot">
+          <p class="mapstat" id="mapStat">출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
+          <span class="dbadge" id="distBadge" hidden></span>
+          <span class="dbadge" style="background:var(--bg2);color:var(--ink2)">요금 2026-12-02 기준</span>
+        </div>
+        <button class="wx-mini" id="wxBadge" type="button" hidden>
+          <span class="wx-mini-ic" id="wxBadgeIc" aria-hidden="true"></span>
+          <span class="wx-mini-tx" id="wxBadgeTx">도착지 날씨</span>
+          <span class="wx-mini-go">날씨·주차 ›</span>
+        </button>
 
         <section class="appcard savedblock" aria-labelledby="savedTitle">
           <div class="appcard-h">
