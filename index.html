@@ -349,7 +349,7 @@ a.acrow{text-decoration:none;color:inherit}
 /* 내 계정 > 찜 — 이름은 줄바꿈 허용(아주 크게에서도 잘리지 않게), 오른쪽에 찜 해제 ✕ */
 .acitem.wishitem{padding:0;gap:0;align-items:stretch}
 .acitem.wishitem:active{background:var(--card)}
-.acitem.wishitem .wish-open{display:block;flex:1 1 auto;min-width:0;padding:8px 6px 8px 10px;text-decoration:none;color:inherit}
+.acitem.wishitem .wish-open{display:block;flex:1 1 auto;min-width:0;padding:8px 6px 8px 10px;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer;text-decoration:none;color:inherit}
 .acitem.wishitem .acitem-tx{display:block}
 .acitem.wishitem .acitem-tx b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;word-break:keep-all}
 .wish-cat{display:inline-block;font-style:normal;font-size:calc(10.5px * var(--fs,1));font-weight:800;color:var(--accent-ink-2);background:var(--accent-bg);border-radius:6px;padding:1px 5px;margin-left:5px;vertical-align:1px;white-space:nowrap}
@@ -358,6 +358,13 @@ a.acrow{text-decoration:none;color:inherit}
 .wishitem .wish-x:active{background:var(--press)}
 .acwish-go{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:40px;margin-top:2px;padding:8px 10px;border:1px solid var(--line2);border-radius:11px;background:var(--card);color:var(--accent-deep-ink);font-size:calc(12px * var(--fs,1));font-weight:800;cursor:pointer}
 .acwish-go:active{background:var(--surface2)}
+/* 찜 상세(하위 화면) */
+.wishd-rows .acrow-tx em{word-break:keep-all;line-height:1.4}
+.wishd-rows .acrow[hidden]{display:none}
+.wishd-actions{display:flex;flex-direction:column;gap:9px;padding:2px 2px 4px}
+.wishd-actions .maplink.wide{margin-top:0}
+.wishd-remove{width:100%;min-height:48px;border:1px solid var(--line2);border-radius:14px;background:var(--card);color:var(--ink2b);font-size:calc(14px * var(--fs,1));font-weight:800;cursor:pointer}
+.wishd-remove:active{background:var(--surface2)}
 .acct-foot{display:flex;flex-direction:column;gap:9px;align-items:center;padding:2px 2px 4px}
 .acct-logout{width:100%;min-height:48px;border:1px solid var(--line2);border-radius:14px;background:var(--card);color:var(--ink2b);font-size:calc(14px * var(--fs,1));font-weight:800;cursor:pointer}
 .acct-logout:active{background:var(--surface2)}
@@ -3421,6 +3428,35 @@ button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:act
       <p class="book-empty" id="bookEmpty" hidden>이 구간엔 해당 항목이 없어요</p>
       <p class="book-note">카드를 누르면 앱이 열려요. 앱이 설치돼 있지 않으면 앱스토어 화면으로 넘어가고, 웹으로 보려면 오른쪽 「웹」을 눌러 주세요. 출발·도착을 정하면 지도 앱 링크에 좌표가 채워지고, 날짜·좌석·인원은 각 앱에서 골라 주세요.</p>
     </div>
+
+    <div class="tabpane acct-pane" id="paneWishDetail" role="tabpanel" aria-labelledby="tabAccount" hidden>
+      <div class="subhead">
+        <button class="subback" id="wishBack" type="button" aria-label="내 계정으로 돌아가기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>내 계정</button>
+      </div>
+      <div class="book-h">
+        <h2 id="wishDName">찜한 곳</h2>
+        <p id="wishDSub">—</p>
+      </div>
+      <section class="appcard acct-list wishd-rows">
+        <div class="acrow" id="wishDAddrRow" style="cursor:default">
+          <span class="acrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.8"/></svg></span>
+          <span class="acrow-tx"><b>주소</b><em id="wishDAddr">—</em></span>
+        </div>
+        <a class="acrow" id="wishDTelRow" href="tel:" hidden>
+          <span class="acrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6.2 3.6h3l1.6 4-2 1.4a11.4 11.4 0 0 0 5.2 5.2l1.4-2 4 1.6v3a2.2 2.2 0 0 1-2.4 2.2C11.4 18.4 5.6 12.6 4 6A2.2 2.2 0 0 1 6.2 3.6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <span class="acrow-tx"><b>전화</b><em id="wishDTel">—</em></span>
+          <span class="acrow-chev" aria-hidden="true">›</span>
+        </a>
+        <div class="acrow" id="wishDDestRow" style="cursor:default">
+          <span class="acrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.8"/><path d="M15.4 8.6 13 13l-4.4 2.4L11 11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <span class="acrow-tx"><b>담은 도착지</b><em id="wishDDest">—</em></span>
+        </div>
+      </section>
+      <div class="wishd-actions">
+        <a class="maplink wide" id="wishDMap" href="https://map.kakao.com/" target="_blank" rel="noopener">카카오맵에서 보기<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <button class="wishd-remove" id="wishDRemove" type="button">찜 해제</button>
+      </div>
+    </div>
   </div>
 
   <div class="wrap site-foot">
@@ -5067,7 +5103,7 @@ function calcTrip(input) {
   }
 
   /* ---------- 상단 탭 ---------- */
-  var PANES = ['paneRoute', 'paneChoose', 'paneCalendar', 'paneWeather', 'paneAccount', 'paneBook'];
+  var PANES = ['paneRoute', 'paneChoose', 'paneCalendar', 'paneWeather', 'paneAccount', 'paneBook', 'paneWishDetail'];
   var TAB_NOW = 'paneRoute';
 
   /* 결과 팝업 열기/닫기 — 어디로 화면 위에 덮어서 띄운다 */
@@ -5160,7 +5196,7 @@ function calcTrip(input) {
     if (UI_RESTORING || !storageOk()) { return; }
     try {
       localStorage.setItem(UI_STATE_KEY, JSON.stringify({
-        tab: (TAB_NOW === 'paneBook') ? 'paneAccount' : (TAB_NOW || 'paneRoute'),
+        tab: (TAB_NOW === 'paneBook' || TAB_NOW === 'paneWishDetail') ? 'paneAccount' : (TAB_NOW || 'paneRoute'),
         calY: (typeof CAL !== 'undefined' && CAL.y) ? CAL.y : 0,
         calM: (typeof CAL !== 'undefined' && CAL.m) ? CAL.m : 0,
         calSel: (typeof CAL !== 'undefined' && CAL.sel) ? CAL.sel : '',
@@ -5187,7 +5223,7 @@ function calcTrip(input) {
         if (PANES[i] !== t && p.classList) { p.classList.remove('is-in'); p.classList.remove('is-back'); }
       }
     }
-    var tabKey = (t === 'paneBook') ? 'paneAccount' : t;
+    var tabKey = (t === 'paneBook' || t === 'paneWishDetail') ? 'paneAccount' : t;
     var tabs = document.querySelectorAll('.tabbar [data-tab]');
     for (i = 0; i < tabs.length; i++) {
       var on = tabs[i].getAttribute('data-tab') === tabKey;
@@ -5198,10 +5234,10 @@ function calcTrip(input) {
     if (t === 'paneWeather') { wakeMap(false); }
     var pane = $(t);
     if (pane) {
-      pane.className = 'tabpane' + (t === 'paneRoute' ? ' tabpane-map' : (t === 'paneAccount' ? ' acct-pane' : ''));
+      pane.className = 'tabpane' + (t === 'paneRoute' ? ' tabpane-map' : ((t === 'paneAccount' || t === 'paneWishDetail') ? ' acct-pane' : ''));
       /* 하위 화면(예약 등)에서 돌아올 때는 반대로 살짝 내려오게 */
       if (pane.classList) {
-        if (t === 'paneAccount' && prev === 'paneBook') { pane.classList.add('is-back'); }
+        if (t === 'paneAccount' && (prev === 'paneBook' || prev === 'paneWishDetail')) { pane.classList.add('is-back'); }
         pane.classList.add('is-in');
       } else {
         pane.className += ' is-in';
@@ -5516,12 +5552,10 @@ function calcTrip(input) {
         (function (f) {
           var row = document.createElement('div');
           row.className = 'acitem wishitem';
-          var a = document.createElement('a');
+          var a = document.createElement('button');
+          a.type = 'button';
           a.className = 'wish-open';
-          /* 여행 탭의 '카카오맵에서 보기'와 같은 주소 규칙 */
-          a.href = 'https://place.map.kakao.com/' + encodeURIComponent(f.id);
-          a.target = '_blank';
-          a.rel = 'noopener';
+          a.setAttribute('aria-label', f.name + ' 자세히 보기');
           var tx = document.createElement('span');
           tx.className = 'acitem-tx';
           var t1 = document.createElement('b');
@@ -5538,6 +5572,7 @@ function calcTrip(input) {
             tx.appendChild(t2);
           }
           a.appendChild(tx);
+          a.addEventListener('click', function () { acWishOpen(f.id); });
           row.appendChild(a);
           var x = document.createElement('button');
           x.type = 'button';
@@ -5582,6 +5617,75 @@ function calcTrip(input) {
     setTxt('acRowWishSub', n ? ('찜한 곳 ' + n + '곳 · 눌러서 보기') : '찜한 곳이 없어요');
     var box = $('acWishList');
     if (box && !box.hidden) { acWishRender(); }
+  }
+
+  /* ---------- 찜 상세 (하위 화면 · 예약 화면과 같은 방식) ---------- */
+  var WISH_SEL = '';
+  var WISH_HIST = false;
+
+  function acWishFind(id) {
+    var arr = acWishList(), i;
+    for (i = 0; i < arr.length; i++) { if (arr[i].id === String(id)) { return arr[i]; } }
+    return null;
+  }
+
+  function acWishDetailRender(f) {
+    if (!f) { return; }
+    setTxt('wishDName', f.name || '찜한 곳');
+    var lbl = (f.kind === 'cafe') ? '카페' : (f.cat || '맛집');
+    setTxt('wishDSub', (f.cat && f.cat !== lbl) ? (lbl + ' · ' + f.cat) : lbl);
+    var addrRow = $('wishDAddrRow');
+    if (addrRow) { addrRow.hidden = !f.addr; }
+    setTxt('wishDAddr', f.addr || '');
+    var telRow = $('wishDTelRow'), tel = String(f.tel || '');
+    if (telRow) {
+      telRow.hidden = !tel;
+      if (tel) {
+        telRow.setAttribute('href', 'tel:' + tel.replace(/[^0-9+]/g, ''));
+        setTxt('wishDTel', tel);
+      }
+    }
+    var destRow = $('wishDDestRow');
+    if (destRow) { destRow.hidden = !f.dest; }
+    setTxt('wishDDest', f.dest || '');
+    var map = $('wishDMap');
+    /* 여행 탭의 '카카오맵에서 보기'와 같은 주소 규칙 */
+    if (map) { map.href = 'https://place.map.kakao.com/' + encodeURIComponent(f.id); }
+  }
+
+  function acWishOpen(id) {
+    var f = acWishFind(id);
+    if (!f) { return; }
+    WISH_SEL = f.id;
+    acWishDetailRender(f);
+    /* 브라우저 뒤로가기가 상세에서 계정 화면으로 돌아오게 한 단계만 쌓는다 */
+    WISH_HIST = false;
+    try {
+      if (typeof history !== 'undefined' && history.pushState) {
+        history.pushState({ mwotaWish: 1 }, '');
+        WISH_HIST = true;
+      }
+    } catch (e) { WISH_HIST = false; }
+    showTab('paneWishDetail');
+  }
+
+  /* 상세 → 내 계정(찜 목록은 펼친 상태로) */
+  function acWishBackToList() {
+    var box = $('acWishList'), wi = $('acRowWish');
+    if (box) { box.hidden = false; }
+    if (wi) { wi.setAttribute('aria-expanded', 'true'); }
+    showTab('paneAccount');
+    if (box) { acWishRender(); }
+    if (WISH_HIST) {
+      WISH_HIST = false;
+      try { if (typeof history !== 'undefined' && history.back) { history.back(); } } catch (e) {}
+    }
+  }
+
+  function acWishRemoveHere() {
+    if (!WISH_SEL) { return; }
+    acWishRemove(WISH_SEL);
+    acWishBackToList();
   }
 
   function acPaneRender() {
@@ -6131,6 +6235,15 @@ function calcTrip(input) {
         box.hidden = !open;
         wi.setAttribute('aria-expanded', open ? 'true' : 'false');
         if (open) { acWishRender(); }
+      });
+    }
+    var wb = $('wishBack');
+    if (wb) { wb.addEventListener('click', function () { acWishBackToList(); }); }
+    var wr = $('wishDRemove');
+    if (wr) { wr.addEventListener('click', function () { acWishRemoveHere(); }); }
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('popstate', function () {
+        if (TAB_NOW === 'paneWishDetail') { WISH_HIST = false; acWishBackToList(); }
       });
     }
     if (document.addEventListener) {
