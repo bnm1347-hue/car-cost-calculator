@@ -3278,7 +3278,7 @@ button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:act
 
       <section class="appcard acct-list" aria-labelledby="acToolTitle">
         <div class="appcard-h"><h3 id="acToolTitle">도구</h3><span class="appcard-sub">차·백업·안내</span></div>
-        <button class="acrow" id="toolCar" type="button">
+        <button class="acrow" id="toolCar" type="button" aria-expanded="false" aria-controls="carSheet">
           <span class="acrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.4 16.2v-3.1l1.9-4.4A2.2 2.2 0 0 1 8.3 7.4h7.4a2.2 2.2 0 0 1 2 1.3l1.9 4.4v3.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.4 13h15.2" stroke="currentColor" stroke-width="1.8"/><circle cx="7.4" cy="16.6" r="1.5" stroke="currentColor" stroke-width="1.7"/><circle cx="16.6" cy="16.6" r="1.5" stroke="currentColor" stroke-width="1.7"/></svg></span>
           <span class="acrow-tx"><b>내 차 · 유종 기본 설정</b><em id="toolCarSub">휘발유 · 연비 10.4km/L</em></span>
           <span class="acrow-chev" aria-hidden="true">›</span>
@@ -3447,6 +3447,42 @@ button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:act
       <button class="ap-cancel" id="profCancel" type="button">취소</button>
       <button class="ap-save" id="profSave" type="button">저장</button>
     </div>
+  </div>
+</div>
+
+<!-- 내 차 · 유종 기본 설정 (내 계정 > 도구) -->
+<div class="sheetmask" id="carSheet" hidden>
+  <div class="sqpanel" id="carPanel" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="carTitle">
+    <div class="sqhead">
+      <div>
+        <h2 id="carTitle">내 차 · 유종 기본 설정</h2>
+        <p class="sqsub">계산에 쓰는 기본값이에요</p>
+      </div>
+      <button class="sqx" id="carX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="seg small grade" id="segFuelSheet" data-k="trip.fuel" role="group" aria-label="연료 종류" style="margin-top:14px">
+      <button type="button" data-val="gasoline" aria-pressed="true">휘발유</button>
+      <button type="button" data-val="diesel" aria-pressed="false">경유</button>
+      <button type="button" data-val="lpg" aria-pressed="false">LPG</button>
+    </div>
+    <div class="fields" style="margin-top:9px">
+      <div class="field">
+        <label for="sheetEff">내 차 연비</label>
+        <div class="iw"><input id="sheetEff" type="number" inputmode="decimal" min="1" max="40" step="0.1" value="10.4" data-k="trip.eff"><span class="unit">km/L</span></div>
+        <div class="chips" style="margin-top:6px" role="group" aria-label="차종별 평균 연비 선택">
+          <button class="chip" type="button" data-eff="14.5">경차 14.5</button>
+          <button class="chip" type="button" data-eff="13.0">준중형 13.0</button>
+          <button class="chip" type="button" data-eff="10.4">중형 10.4</button>
+          <button class="chip" type="button" data-eff="9.5">SUV 9.5</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="sheetUnit">유가</label>
+        <div class="iw"><input id="sheetUnit" type="number" inputmode="numeric" min="0" max="5000" step="10" value="1853" data-k="trip.unit"><span class="unit">원/L</span></div>
+      </div>
+    </div>
+    <p class="sqnote">바꾸면 바로 저장돼요. 뭐타 탭 계산과 같은 값을 써요.</p>
+    <button class="sqdone" id="carDone" type="button">완료</button>
   </div>
 </div>
 
@@ -5472,7 +5508,7 @@ function calcTrip(input) {
     if (sl && !sl.hidden) { acSavedRender(); }
     if (rl && !rl.hidden) { acRecentRender(); }
     acmeSyncRender(window.__mwotaCloud);
-    setTxt('toolCarSub', fuelName() + ' · 연비 ' + S.trip.eff + 'km/L · 유가 ' + comma(S.trip.unit) + '원/L');
+    syncToolCarSub();
     notifyRender();
     setFsRender();
   }
@@ -5884,7 +5920,7 @@ function calcTrip(input) {
         trm.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
     }
-    var tc = $('toolCar'); if (tc) { tc.addEventListener('click', function () { goCarSettings(); }); }
+    var tc = $('toolCar'); if (tc) { tc.addEventListener('click', function () { openCarSheet(); }); }
     var tsh = $('toolShare'); if (tsh) { tsh.addEventListener('click', function () { share(); }); }
     var ti = $('toolInstall'); if (ti) { ti.addEventListener('click', function () { openPwa(); }); }
     var tb = $('toolBasis'); if (tb) { tb.addEventListener('click', function () { openBasis(); }); }
@@ -6009,6 +6045,35 @@ function calcTrip(input) {
     if (card && card.scrollIntoView) { try { card.scrollIntoView({ block: 'start' }); } catch (e) {} }
   }
 
+  /* ---------- 내 차 · 유종 설정 시트 (내 계정 탭에서 바로) ---------- */
+  function syncToolCarSub() {
+    setTxt('toolCarSub', fuelName() + ' · 연비 ' + S.trip.eff + 'km/L · 유가 ' + comma(S.trip.unit) + '원/L');
+  }
+
+  function openCarSheet() {
+    closeQuick(); closePwa();
+    writeInputs();
+    syncToolCarSub();
+    var s = $('carSheet');
+    if (!s) { return; }
+    s.hidden = false;
+    var tc = $('toolCar');
+    if (tc) { tc.setAttribute('aria-expanded', 'true'); }
+    var pan = $('carPanel');
+    if (pan) {
+      if (pan.scrollTop) { pan.scrollTop = 0; }
+      if (pan.focus) { try { pan.focus(); } catch (e) {} }
+    }
+  }
+
+  function closeCarSheet() {
+    var s = $('carSheet');
+    if (s) { s.hidden = true; }
+    var tc = $('toolCar');
+    if (tc) { tc.setAttribute('aria-expanded', 'false'); }
+    syncToolCarSub();
+  }
+
   function openQuick() {
     closePwa();
     fillQuick();
@@ -6090,6 +6155,27 @@ function calcTrip(input) {
         }
       });
     }
+    /* 내 차 · 유종 설정 시트 — 닫기 · 바깥 탭 · 차종 칩 · 값이 바뀌면 자막 즉시 갱신 */
+    var cx = $('carX'); if (cx) { cx.addEventListener('click', closeCarSheet); }
+    var cdn = $('carDone'); if (cdn) { cdn.addEventListener('click', closeCarSheet); }
+    var csh = $('carSheet');
+    if (csh) {
+      csh.addEventListener('click', function (ev) {
+        if (ev.target === csh) { closeCarSheet(); return; }
+        var t = ev.target;
+        while (t && t !== csh) {
+          var dv = t.getAttribute && t.getAttribute('data-eff');
+          if (dv) {
+            var si = $('sheetEff');
+            if (si) { si.value = dv; si.dispatchEvent(new Event('input', { bubbles: true })); }
+            return;
+          }
+          t = t.parentNode;
+        }
+        setTimeout(syncToolCarSub, 0);
+      });
+      csh.addEventListener('input', function () { syncToolCarSub(); });
+    }
     var px = $('pwaX'); if (px) { px.addEventListener('click', closePwa); }
     var po = $('pwaOk'); if (po) { po.addEventListener('click', closePwa); }
     var ps = $('pwaSheet');
@@ -6097,7 +6183,8 @@ function calcTrip(input) {
     if (typeof document !== 'undefined' && document.addEventListener) {
       document.addEventListener('keydown', function (ev) {
         if (!ev || ev.key !== 'Escape') { return; }
-        var q = $('quickSheet'), w = $('pwaSheet'), pr = $('profSheet');
+        var q = $('quickSheet'), w = $('pwaSheet'), pr = $('profSheet'), cr = $('carSheet');
+        if (cr && !cr.hidden) { closeCarSheet(); return; }
         if (q && !q.hidden) { closeQuick(); return; }
         if (pr && !pr.hidden) { closeProf(); return; }
         if (w && !w.hidden) { closePwa(); }
