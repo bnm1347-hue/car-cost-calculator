@@ -1827,6 +1827,15 @@ html[data-theme="dark"] .tabbar{box-shadow:0 12px 34px -16px rgba(0,0,0,.9),0 0 
 }
 html[data-theme="dark"] .mcard .m-ic,html[data-theme="dark"] .tr-ic{background:color-mix(in srgb,var(--mode,#8E8E93) 22%,var(--card));color:color-mix(in srgb,var(--mode,#8E8E93) 55%,#FFFFFF);filter:none}
 
+/* 수단 아이콘 — B안 PNG(파랑→민트 그라데이션 + 흰 테두리). 흰 테두리가 보이도록 타일 배경(파스텔)은 그대로 둔다 */
+.mi{display:inline-block;object-fit:contain;image-rendering:auto;flex:0 0 auto;background:none;border:0}
+.m-ic .mi{width:30px;height:30px;vertical-align:middle}
+.tr-ic .mi{width:26px;height:26px;vertical-align:middle}
+.hero-sub .mi{width:16px;height:16px;margin-right:4px;vertical-align:-3px}
+.hchip b .mi{width:15px;height:15px;margin-right:4px;vertical-align:-2px}
+/* 단색 SVG용 색 반전 필터가 PNG 아이콘에 걸리지 않게 (다크 테마) */
+html[data-theme="dark"] .m-ic:has(.mi),html[data-theme="dark"] .tr-ic:has(.mi){filter:none}
+
 /* 선택 상태 — 테마색 테두리·배경 틴트 대신 옅은 링과 무채색 카드 */
 .mcard.is-on{
   background:rgba(var(--accent-rgb),.09) !important;border:.5px solid transparent !important;
@@ -3979,6 +3988,18 @@ function calcTrip(input) {
     plug: '<path d="M9 3.4v3.2M15 3.4v3.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6.2 6.6h11.6v3.5a4.4 4.4 0 0 1-4.4 4.4h-2.8a4.4 4.4 0 0 1-4.4-4.4V6.6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 14.5v2.4a2.6 2.6 0 0 0 2.6 2.6h1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
     key: '<circle cx="8.4" cy="8.4" r="3.5" stroke="currentColor" stroke-width="1.8"/><path d="m10.9 10.9 8 8M15.2 15.2l1.9-1.9M17.4 17.4l1.9-1.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
   };
+  /* 수단 아이콘은 B안 PNG로 그린다(ICO의 SVG 정의는 되돌리기 쉽게 그대로 남겨 둔다) */
+  var MODE_IMG = {
+    car: 'img/modes/car.png', ev: 'img/modes/ev.png', taxi: 'img/modes/taxi.png',
+    cbus: 'img/modes/cbus.png', bus: 'img/modes/bus.png', sub: 'img/modes/sub.png',
+    ktx: 'img/modes/ktx.png', srt: 'img/modes/srt.png', air: 'img/modes/air.png'
+  };
+  function modeIco(name, cls) {
+    var src = MODE_IMG[name];
+    if (!src) { return ''; }
+    return '<img class="mi' + (cls ? ' ' + cls : '') + '" src="' + src + '" alt="" aria-hidden="true" width="30" height="30" decoding="async">';
+  }
+  function kIco(name, cls) { return MODE_IMG[name] ? modeIco(name, cls) : ico(name, cls); }
   function ico(name, cls) {
     var d = ICO[name];
     if (!d) { return ''; }
@@ -3990,7 +4011,8 @@ function calcTrip(input) {
     var nodes = host.querySelectorAll('[data-ico]');
     for (var i = 0; i < nodes.length; i++) {
       var k = nodes[i].getAttribute('data-ico');
-      if (k && ICO[k]) { nodes[i].innerHTML = ico(k, 'ic'); }
+      if (k && MODE_IMG[k]) { nodes[i].innerHTML = modeIco(k); }
+      else if (k && ICO[k]) { nodes[i].innerHTML = ico(k, 'ic'); }
     }
   }
 
@@ -7027,10 +7049,10 @@ function calcTrip(input) {
       $('heroUnit').textContent = '원';
     }
     $('heroTag').textContent = trip.people + '명 ' + (trip.round ? '왕복' : '편도') + ' · ' + comma(trip.dist) + 'km';
-    $('heroSub').innerHTML = ico(cheap.key) + escHtml(cheap.name) + ' · ' + trip.people + '명 ' +
+    $('heroSub').innerHTML = kIco(cheap.key) + escHtml(cheap.name) + ' · ' + trip.people + '명 ' +
       (trip.round ? '왕복' : '편도') + (trip.people > 1 ? ' · 1인 ' + manText1(cheap.perPerson) : '');
-    $('heroCheap').innerHTML = ico(cheap.key) + escHtml(cheap.name) + ' ' + manText1(cheap.cost);
-    $('heroFast').innerHTML = ico(fast.key) + escHtml(fast.name) + ' ' + timeText(fast.time);
+    $('heroCheap').innerHTML = kIco(cheap.key) + escHtml(cheap.name) + ' ' + manText1(cheap.cost);
+    $('heroFast').innerHTML = kIco(fast.key) + escHtml(fast.name) + ' ' + timeText(fast.time);
     /* 내 차가 가장 저렴할 때는 같은 값이 두 번 보이지 않도록 다음 후보(KTX→버스→항공)를 보여준다 */
     var alt = car;
     if (cheap.key === 'car') {
@@ -7043,7 +7065,7 @@ function calcTrip(input) {
       }
     }
     $('heroAltK').textContent = (alt.key === 'car') ? '내 차' : alt.name;
-    $('heroCar').innerHTML = ico(alt.key) + manText1(alt.cost);
+    $('heroCar').innerHTML = kIco(alt.key) + manText1(alt.cost);
     if ($('heroPerK')) { $('heroPerK').textContent = trip.round ? '1인 환산' : '왕복이면'; }
     $('heroPer').textContent = manText1(trip.round ? cheap.perPerson : cheap.cost * 2);
     if ($('goCheapAmt')) {
@@ -7137,7 +7159,7 @@ function calcTrip(input) {
       html += '<div class="trow' + fold + ' mode-' + o.key + (o.isCheapest ? ' is-best' : '') + (o.isFastest && !o.isCheapest ? ' is-fast' : '') + '"' +
         ' data-pick="' + o.key + '" role="button" tabindex="0" aria-label="' + escHtml(o.name) + ' 상세 보기">' +
         '<div class="tr-main">' +
-        '<span class="tr-ic" style="--tile-bg:' + tile.bg + ';--tile-fg:' + tile.fg + '" aria-hidden="true">' + ico(o.key) + '</span>' +
+        '<span class="tr-ic" style="--tile-bg:' + tile.bg + ';--tile-fg:' + tile.fg + '" aria-hidden="true">' + kIco(o.key) + '</span>' +
         '<div class="tr-body">' +
         '<span class="tr-name">' + escHtml(o.name) + '<span class="tr-badges">' + badges + '</span></span>' +
         '<span class="tr-sub"><b>' + timeText(o.time) + '</b>' + doorBadge(o) + '<i class="dot" aria-hidden="true"></i>' +

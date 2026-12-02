@@ -3,7 +3,7 @@
  * HTML은 네트워크 우선(3.5초) → 실패하면 캐시로 폴백. 배포하면 아래 VERSION을 올리면
  * 이전 캐시가 지워지고 새 셸이 설치됩니다.
  */
-const VERSION = '2026-12-02-70';
+const VERSION = '2026-12-02-71';
 const CACHE = 'yeoga-shell-' + VERSION;
 const SHELL = [
   './',
@@ -15,7 +15,16 @@ const SHELL = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './img/modes/car.png',
+  './img/modes/ev.png',
+  './img/modes/taxi.png',
+  './img/modes/cbus.png',
+  './img/modes/bus.png',
+  './img/modes/sub.png',
+  './img/modes/ktx.png',
+  './img/modes/srt.png',
+  './img/modes/air.png'
 ];
 const NAV_TIMEOUT = 3500;
 // pwa.js 가 실제 연결 여부를 확인할 때 부르는 가벼운 경로 (항상 200, 본문의 online 값으로 판단)
