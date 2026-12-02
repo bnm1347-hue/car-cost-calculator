@@ -2111,11 +2111,14 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           <div class="chips" role="group" aria-label="이동 조건">
             <button class="chip" id="chipRound" type="button" aria-pressed="false">→ 편도</button>
             <button class="chip" id="chipPeople" type="button" aria-pressed="false">인원 2명</button>
+            <button class="chip" id="btnChipsMore" type="button" aria-expanded="false" aria-controls="chipsExtra" onclick="var ex=document.getElementById('chipsExtra');if(!ex)return;var open=ex.hidden;ex.hidden=!open;this.setAttribute('aria-expanded',open?'true':'false');this.textContent=open?'상세 설정 ▴':'상세 설정 ▾';">상세 설정 ▾</button>
+            <span class="chip-stage" id="geoStep" hidden></span>
+          </div>
+          <div class="chips" id="chipsExtra" role="group" aria-label="상세 이동 조건" style="margin-top:6px" hidden>
             <button class="chip" id="chipVia" type="button" aria-pressed="false">+ 경유지</button>
             <button class="chip" id="chipTollFree" type="button" aria-pressed="false">고속도로 · 톨비</button>
             <button class="chip" id="chipDayType" type="button" aria-pressed="false">평일 요금</button>
             <button class="chip" id="btnFavQuick" type="button">+ 자주 가는 길</button>
-            <span class="chip-stage" id="geoStep" hidden></span>
           </div>
           <div class="calsaverow" id="whereShareRow" hidden>
             <button class="calsave" id="calAddWhere" type="button">
