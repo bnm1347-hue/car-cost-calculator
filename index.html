@@ -1361,14 +1361,37 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .calsave.is-share:active{background:var(--press)}
 .calsheet{position:fixed;inset:0;z-index:130;display:flex;align-items:flex-end;justify-content:center;background:rgba(17,24,39,.45);padding:0 12px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box;overflow-x:hidden}
 .calsheet[hidden]{display:none}
-.calsheet-panel{width:100%;max-width:430px;min-width:0;background:var(--card);border-radius:22px;padding:16px;box-shadow:0 -14px 44px rgba(17,24,39,.28);box-sizing:border-box;overflow-x:hidden}
+.calsheet-panel{width:100%;max-width:430px;max-height:88svh;overflow-y:auto;-webkit-overflow-scrolling:touch;min-width:0;background:var(--card);border-radius:22px;padding:16px;box-shadow:0 -14px 44px rgba(17,24,39,.28);box-sizing:border-box;overflow-x:hidden}
+.calac-wrap{position:relative;margin-top:4px}
+.calac-wrap input{margin-top:0}
+.calac{top:calc(100% + 4px);z-index:20}
+.calpack-pick{margin-top:4px;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.calpack-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:calc(12px * var(--fs,1));font-weight:800;color:var(--ink2);margin-bottom:7px}
+.calpack-h span{font-weight:600;color:var(--muted);font-size:calc(11px * var(--fs,1))}
+.calpack-chips{display:flex;flex-wrap:wrap;gap:6px}
+.calpack-chip{border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:999px;padding:6px 11px;font-size:calc(12px * var(--fs,1));font-weight:700;cursor:pointer;font-family:inherit;line-height:1.2}
+.calpack-chip.is-on{background:var(--accent-bg);border-color:var(--accent-3);color:var(--accent-ink);font-weight:800}
+.calpack-empty{margin:0;font-size:calc(11.5px * var(--fs,1));color:var(--muted);line-height:1.45}
+.picksheet{position:fixed;inset:0;z-index:140;display:flex;align-items:flex-end;justify-content:center;background:rgba(17,24,39,.48);padding:0 12px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box}
+.picksheet[hidden]{display:none}
+.picksheet-panel{width:100%;max-width:430px;background:var(--card);border-radius:22px;padding:16px;box-shadow:0 -14px 44px rgba(17,24,39,.3);box-sizing:border-box}
+.picksheet-list{display:grid;gap:8px;margin-top:12px}
+.picksheet-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:13px 14px;font-size:calc(14px * var(--fs,1));font-weight:800;color:var(--ink);cursor:pointer;font-family:inherit}
+.picksheet-opt:active{background:var(--press)}
+.picksheet-opt small{font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--muted)}
 .ressheet{position:fixed;inset:0;z-index:125;display:flex;align-items:center;justify-content:center;background:rgba(17,24,39,.48);padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box}
 .ressheet[hidden]{display:none}
-.ressheet-panel{width:100%;max-width:480px;max-height:86svh;display:flex;flex-direction:column;background:var(--card);border-radius:24px;box-shadow:0 20px 54px rgba(17,24,39,.34);overflow:hidden;box-sizing:border-box}
-.ressheet-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 12px;border-bottom:.5px solid var(--ios-sep);background:var(--card);flex:0 0 auto}
+.ressheet-panel{width:100%;max-width:480px;max-height:86svh;min-width:0;display:flex;flex-direction:column;background:var(--card);border-radius:24px;box-shadow:0 20px 54px rgba(17,24,39,.34);overflow:hidden;box-sizing:border-box}
+.ressheet-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 12px;border-bottom:.5px solid var(--ios-sep);background:var(--card);flex:0 0 auto;min-width:0}
 .ressheet-h h2{margin:0;font-size:calc(16px * var(--fs,1));font-weight:800;letter-spacing:-.02em;color:var(--ink)}
-.ressheet-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 18px;background:var(--bg)}
-.ressheet-body .results{margin-top:0}
+.ressheet-body{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:12px 14px 18px;background:var(--bg);min-width:0;box-sizing:border-box}
+.ressheet-body .results{margin-top:0;min-width:0;max-width:100%}
+.ressheet-body .hero,.ressheet-body .card{min-width:0;max-width:100%;box-sizing:border-box}
+.ressheet-body .hero-chips{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ressheet-body .hchip{min-width:0}
+.ressheet-body .hchip b{white-space:normal;word-break:keep-all}
+.ressheet-body .calsaverow{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.ressheet-body .calsaverow .calsave{flex:1 1 140px;min-width:0}
 .calsheet-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .calsheet-h h2{font-size:calc(17px * var(--fs,1));font-weight:800;letter-spacing:-.03em;color:var(--ink)}
 .calsheet-x{border:0;background:var(--surface3);color:var(--ink2b);width:30px;height:30px;border-radius:50%;font-size:calc(15px * var(--fs,1));font-weight:800;line-height:1;cursor:pointer}
@@ -2057,8 +2080,9 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
                           </div>
                         </div>
 
-                        <div class="addstop-wrap" id="addStopWrap">
+                        <div class="addstop-wrap" id="addStopWrap" style="display:flex;gap:6px;flex-wrap:wrap">
                           <button class="addstop" id="btnAddStop" type="button">+ 경유지 추가</button>
+                          <button class="addstop" id="btnFavQuick" type="button">+ 자주 가는 길 추가</button>
                         </div>
 
                         <div class="rrow" id="stopRow" hidden>
@@ -3119,9 +3143,24 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
     <div class="calsheet-sum" id="calSheetSum" hidden></div>
     <div class="calsheet-f">
       <label for="calDate">날짜<input type="date" id="calDate"></label>
-      <label for="calFrom">출발지 (비워도 돼요)<input type="text" id="calFrom" maxlength="40" placeholder="예: 부산 사하구"></label>
-      <label for="calTo">도착지 (비워도 돼요)<input type="text" id="calTo" maxlength="40" placeholder="예: 서울 강남구"></label>
-      <label for="calName">이름 (비워도 돼요)<input type="text" id="calName" maxlength="40" placeholder="예: 부산 → 서울"></label>
+      <label for="calFrom">출발지 (비워도 돼요)
+        <div class="calac-wrap">
+          <input type="text" id="calFrom" maxlength="40" placeholder="예: 부산 사하구" autocomplete="off">
+          <div class="ac calac" id="calFromAc" role="listbox" aria-label="출발지 추천" hidden></div>
+        </div>
+      </label>
+      <label for="calTo">도착지 (비워도 돼요)
+        <div class="calac-wrap">
+          <input type="text" id="calTo" maxlength="40" placeholder="예: 서울 강남구" autocomplete="off">
+          <div class="ac calac" id="calToAc" role="listbox" aria-label="도착지 추천" hidden></div>
+        </div>
+      </label>
+      <label for="calName">이름 (비워도 돼요)<input type="text" id="calName" maxlength="40" placeholder="예: 부산여행"></label>
+      <div class="calpack-pick" id="calSheetPackWrap">
+        <div class="calpack-h"><b>여행 준비물</b><span>눌러서 선택</span></div>
+        <div class="calpack-chips" id="calSheetPackChips"></div>
+        <p class="calpack-empty" id="calSheetPackEmpty" hidden>아래 여행 준비물 체크리스트에 항목을 추가하면 여기서 바로 골라 넣을 수 있어요.</p>
+      </div>
     </div>
     <div class="calsheet-acts">
       <button class="is-cancel" id="calCancel" type="button">취소</button>
@@ -3130,6 +3169,16 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
     <p class="calsheet-note">지금 고른 구간·인원·수단·예상 금액이 같이 저장돼요.</p>
   </div>
 </div>
+<div class="picksheet" id="pickSheet" hidden>
+  <div class="picksheet-panel" role="dialog" aria-modal="true" aria-labelledby="pickSheetTitle">
+    <div class="calsheet-h">
+      <h2 id="pickSheetTitle">어디서 볼까요?</h2>
+      <button class="calsheet-x" id="pickSheetX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="picksheet-list" id="pickSheetList"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <noscript>
@@ -4401,20 +4450,67 @@ function calcTrip(input) {
     var rs = $('paneResult');
     if (rs) { rs.hidden = true; }
   }
-  /* 수단별 바로 예매·길찾기 링크 (각 항목에 맞게 바로 이동) */
+  /* 수단별 바로 예매·길찾기 링크 (여러 선택지가 있는 수단은 고르는 창을 띄운다) */
+  function modeOptionsOf(key) {
+    var f = bookFrom(), t = bookTo();
+    var kUrl = kakaoRouteUrl(f, t) || 'https://map.kakao.com/';
+    var nUrl = naverRouteWebUrl(f, t) || 'https://map.naver.com/';
+    if (key === 'car' || key === 'ev') {
+      return [
+        { name: '카카오맵 길찾기', sub: '지도 · 경로 안내', url: kUrl },
+        { name: '네이버지도 길찾기', sub: '지도 · 경로 안내', url: nUrl },
+        { name: '티맵(TMAP) 길찾기', sub: '앱 열기 · 미설치 시 스토어', app: 'tmap', url: storeUrl('tmap') || 'https://www.tmap.co.kr/' }
+      ];
+    }
+    if (key === 'cbus' || key === 'sub') {
+      return [
+        { name: '카카오맵 대중교통', sub: '버스 · 지하철 노선', url: kUrl },
+        { name: '네이버지도 대중교통', sub: '버스 · 지하철 노선', url: nUrl }
+      ];
+    }
+    if (key === 'bus') {
+      return [
+        { name: '고속버스 티머니', sub: '고속버스 공식 예매', url: 'https://www.kobus.co.kr/' },
+        { name: '버스타고', sub: '시외버스 공식 예매', url: 'https://www.bustago.or.kr/' }
+      ];
+    }
+    if (key === 'air') {
+      return [
+        { name: '스카이스캐너', sub: '항공사 최저가 비교', url: 'https://www.skyscanner.co.kr/flights' },
+        { name: '네이버 항공권', sub: '국내선 가격 비교', url: 'https://flight.naver.com/' }
+      ];
+    }
+    return null;
+  }
+  function closePickSheet() {
+    var ps = $('pickSheet');
+    if (ps) { ps.hidden = true; }
+  }
+  function openModePicker(key) {
+    var opts = modeOptionsOf(key), ps = $('pickSheet'), list = $('pickSheetList'), ttl = $('pickSheetTitle');
+    if (!opts || !ps || !list) { return; }
+    var titles = { car: '길찾기 앱 고르기', ev: '길찾기 앱 고르기', cbus: '대중교통 앱 고르기', sub: '지하철 노선 앱 고르기', bus: '버스 예매처 고르기', air: '항공권 예매처 고르기' };
+    if (ttl) { ttl.textContent = titles[key] || '어디서 볼까요?'; }
+    var html = [], i;
+    for (i = 0; i < opts.length; i++) {
+      var o = opts[i];
+      if (o.app) {
+        html.push('<button type="button" class="picksheet-opt" data-pickapp="' + escHtml(o.app) + '"><span>' + escHtml(o.name) + '</span><small>' + escHtml(o.sub) + ' ↗</small></button>');
+      } else {
+        html.push('<a class="picksheet-opt" style="text-decoration:none" href="' + escHtml(o.url) + '" target="_blank" rel="noopener" data-pickgo="1"><span>' + escHtml(o.name) + '</span><small>' + escHtml(o.sub) + ' ↗</small></a>');
+      }
+    }
+    list.innerHTML = html.join('');
+    ps.hidden = false;
+  }
   function modeActionOf(key) {
     if (key === 'ktx') { return { label: '코레일 예매', url: 'https://www.korail.com/' }; }
     if (key === 'srt') { return { label: 'SRT 예매', url: 'https://etk.srail.kr/main.do' }; }
-    if (key === 'bus') { return { label: '고속버스 예매', url: 'https://www.kobus.co.kr/' }; }
-    if (key === 'air') { return { label: '항공권 예매', url: 'https://www.skyscanner.co.kr/flights' }; }
     if (key === 'taxi') { return { label: '카카오 T', url: storeUrl('kakaotaxi') || 'https://apps.apple.com/kr/app/id981110422' }; }
-    var f = bookFrom(), t = bookTo();
-    var mapUrl = (mapProviderNow() === 'naver')
-      ? (naverRouteWebUrl(f, t) || 'https://map.naver.com/')
-      : (kakaoRouteUrl(f, t) || 'https://map.kakao.com/');
-    if (key === 'car') { return { label: '길찾기', url: mapUrl }; }
-    if (key === 'ev') { return { label: '길찾기', url: mapUrl }; }
-    if (key === 'cbus' || key === 'sub') { return { label: '노선 보기', url: mapUrl }; }
+    if (key === 'bus') { return { label: '버스 예매', multi: true }; }
+    if (key === 'air') { return { label: '항공권 예매', multi: true }; }
+    if (key === 'car' || key === 'ev') { return { label: '길찾기', multi: true }; }
+    if (key === 'cbus' || key === 'sub') { return { label: '노선 보기', multi: true }; }
     return null;
   }
 
@@ -6112,7 +6208,7 @@ function calcTrip(input) {
         '</div>' +
         '<div class="tr-right"><span class="tr-cost">' + manText1(o.cost) + '</span>' +
         (trip.people > 1 ? '<span class="tr-per">1인 ' + manText1(o.perPerson) + '</span>' : '') +
-        (act ? '<a class="tr-book" href="' + escHtml(act.url) + '" target="_blank" rel="noopener" data-bookgo="' + o.key + '">' + escHtml(act.label) + '</a>' : '') +
+        (act ? (act.multi ? '<button type="button" class="tr-book" data-modepick="' + o.key + '">' + escHtml(act.label) + '</button>' : '<a class="tr-book" href="' + escHtml(act.url) + '" target="_blank" rel="noopener" data-bookgo="' + o.key + '">' + escHtml(act.label) + '</a>') : '') +
         '</div>' +
         '</div>' +
         '<div class="tr-bar"><i class="bar-fill" style="width:' + Math.max(4, Math.round(o.barPct)) + '%"></i></div>' +
@@ -6320,7 +6416,9 @@ function calcTrip(input) {
               pwrap.className = 'panel-book-wrap';
               panel.appendChild(pwrap);
             }
-            pwrap.innerHTML = '<a class="panel-book" href="' + escHtml(pact.url) + '" target="_blank" rel="noopener">' + escHtml(pact.label + ' 바로가기 ↗') + '</a>';
+            pwrap.innerHTML = pact.multi
+              ? '<button type="button" class="panel-book" data-modepick="' + k + '">' + escHtml(pact.label + ' · 앱 선택 ↗') + '</button>'
+              : '<a class="panel-book" href="' + escHtml(pact.url) + '" target="_blank" rel="noopener">' + escHtml(pact.label + ' 바로가기 ↗') + '</a>';
           } else if (pwrap) {
             pwrap.innerHTML = '';
           }
@@ -7828,10 +7926,11 @@ function calcTrip(input) {
   }
 
   function syncSaveNow() {
-    var btn = $('btnSaveNow'), nm = $('apNowName');
+    var btn = $('btnSaveNow'), nm = $('apNowName'), qk = $('btnFavQuick');
     var name = nowRouteName();
     if (nm) { nm.textContent = name || '위에서 구간을 먼저 골라 주세요'; }
     if (btn) { btn.disabled = !name; }
+    if (qk) { qk.disabled = !name; }
   }
 
   function hasSavedId(id) {
@@ -8112,6 +8211,45 @@ function calcTrip(input) {
     if (save) { save.addEventListener('click', saveAr); }
     var now = $('btnSaveNow');
     if (now) { now.addEventListener('click', function () { saveNow(); }); }
+    var favQ = $('btnFavQuick');
+    if (favQ) {
+      favQ.addEventListener('click', function () {
+        if (!nowRouteName()) { toast('출발지·도착지를 먼저 골라 주세요'); return; }
+        saveNow();
+      });
+    }
+    var ps = $('pickSheet'), px = $('pickSheetX'), pl = $('pickSheetList');
+    if (px) { px.addEventListener('click', closePickSheet); }
+    if (ps) { ps.addEventListener('click', function (ev) { if (ev.target === ps) { closePickSheet(); } }); }
+    if (pl) {
+      pl.addEventListener('click', function (ev) {
+        var t = ev.target;
+        while (t && t !== pl && t.getAttribute) {
+          var app = t.getAttribute('data-pickapp');
+          if (app) {
+            closePickSheet();
+            openBookApp(app, bookFrom(), bookTo());
+            return;
+          }
+          if (t.getAttribute('data-pickgo')) { closePickSheet(); return; }
+          t = t.parentNode;
+        }
+      });
+    }
+    if (document.addEventListener) {
+      document.addEventListener('click', function (ev) {
+        var t = ev.target;
+        while (t && t !== document && t.getAttribute) {
+          var mp = t.getAttribute('data-modepick');
+          if (mp) {
+            if (ev.stopPropagation) { ev.stopPropagation(); }
+            openModePicker(mp);
+            return;
+          }
+          t = t.parentNode;
+        }
+      }, true);
+    }
     var man = $('btnApManual');
     if (man) {
       man.addEventListener('click', function () {
@@ -8491,18 +8629,111 @@ function calcTrip(input) {
   }
 
   /* ---------- 담기 시트 ---------- */
+  var CAL_SHEET_PACK = [];
+  var CAL_AC_PICK = { from: null, to: null };
+  var CAL_AC_ITEMS = { from: [], to: [] };
+  function calSheetPackPool(ds) {
+    var all = packAll(), seen = {}, out = [], i, k;
+    function pushList(arr) {
+      if (!arr) { return; }
+      for (i = 0; i < arr.length; i++) {
+        var tx = arr[i] && arr[i].text ? String(arr[i].text) : '';
+        if (tx && !seen[tx]) { seen[tx] = true; out.push(tx); }
+      }
+    }
+    if (ds && all[ds]) { pushList(all[ds]); }
+    for (k in all) {
+      if (Object.prototype.hasOwnProperty.call(all, k) && k !== ds) { pushList(all[k]); }
+    }
+    return out;
+  }
+  function calSheetRenderPack(ds) {
+    var box = $('calSheetPackChips'), em = $('calSheetPackEmpty');
+    if (!box) { return; }
+    var pool = calSheetPackPool(ds), i;
+    for (i = 0; i < CAL_SHEET_PACK.length; i++) {
+      if (pool.indexOf(CAL_SHEET_PACK[i]) < 0) { pool.push(CAL_SHEET_PACK[i]); }
+    }
+    if (!pool.length) {
+      box.innerHTML = '';
+      if (em) { em.hidden = false; }
+      return;
+    }
+    if (em) { em.hidden = true; }
+    var html = [];
+    for (i = 0; i < pool.length; i++) {
+      var tx = pool[i], on = CAL_SHEET_PACK.indexOf(tx) >= 0;
+      html.push('<button type="button" class="calpack-chip' + (on ? ' is-on' : '') + '" data-calpack="' + escHtml(tx) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + (on ? '✓ ' : '') + escHtml(tx) + '</button>');
+    }
+    box.innerHTML = html.join('');
+  }
+  function calAcClose(side) {
+    var box = $(side === 'from' ? 'calFromAc' : 'calToAc');
+    if (box) { box.hidden = true; box.innerHTML = ''; }
+    CAL_AC_ITEMS[side] = [];
+  }
+  function calAcRender(side, items) {
+    var box = $(side === 'from' ? 'calFromAc' : 'calToAc');
+    if (!box) { return; }
+    CAL_AC_ITEMS[side] = (items || []).slice(0, 6);
+    if (!CAL_AC_ITEMS[side].length) { calAcClose(side); return; }
+    var html = [], i;
+    for (i = 0; i < CAL_AC_ITEMS[side].length; i++) {
+      var it = CAL_AC_ITEMS[side][i];
+      html.push('<div class="ac-it" role="option" data-calac-i="' + i + '">' +
+        '<div><b>' + escHtml(it.name) + '</b><small>' + escHtml(it.addr || '') + '</small></div>' +
+        '<span class="ac-tag">' + escHtml(it.kind || '장소') + '</span></div>');
+    }
+    box.innerHTML = html.join('');
+    box.hidden = false;
+  }
+  function calAcFallback(q) {
+    var base = [
+      { name: '부산역', addr: '부산광역시 동구 중앙대로 206', kind: '기차역', lat: 35.1152, lng: 129.0422 },
+      { name: '부산 사하구', addr: '부산광역시 사하구', kind: '지역', lat: 35.1045, lng: 128.9748 },
+      { name: '부산 해운대', addr: '부산광역시 해운대구', kind: '지역', lat: 35.1631, lng: 129.1636 },
+      { name: '부산 서면', addr: '부산광역시 부산진구', kind: '지역', lat: 35.1578, lng: 129.0592 },
+      { name: '서울역', addr: '서울특별시 용산구 한강대로 405', kind: '기차역', lat: 37.5547, lng: 126.9707 },
+      { name: '서울 강남구', addr: '서울특별시 강남구', kind: '지역', lat: 37.5172, lng: 127.0473 },
+      { name: '대구 동대구역', addr: '대구광역시 동구 동대구로 550', kind: '기차역', lat: 35.8774, lng: 128.6285 },
+      { name: '대전역', addr: '대전광역시 동구 중앙로 215', kind: '기차역', lat: 36.3325, lng: 127.4342 },
+      { name: '광주송정역', addr: '광주광역시 광산구 상무대로 201', kind: '기차역', lat: 35.1376, lng: 126.7908 },
+      { name: '제주공항', addr: '제주특별자치도 제주시 공항로 2', kind: '공항', lat: 33.5066, lng: 126.4929 }
+    ];
+    var out = [], i;
+    for (i = 0; i < base.length; i++) {
+      if (base[i].name.indexOf(q) >= 0 || base[i].addr.indexOf(q) >= 0) { out.push(base[i]); }
+    }
+    return out;
+  }
+  function calAcChoose(side, idx) {
+    var list = CAL_AC_ITEMS[side] || [], it = list[idx];
+    if (!it) { return; }
+    var inp = $(side === 'from' ? 'calFrom' : 'calTo');
+    if (inp) { inp.value = it.name; }
+    CAL_AC_PICK[side] = { name: it.name, addr: it.addr || '', lat: it.lat, lng: it.lng };
+    calAcClose(side);
+  }
   function calSheetOpen(id, ds, withSnap) {
     var sheet = $('calSheet');
     if (!sheet) { return; }
     var ev = id ? calFind(id) : null;
     CAL.editId = ev ? ev.id : '';
     CAL.snap = ev ? null : (withSnap ? calSnap() : null);
+    CAL_AC_PICK = {
+      from: ev && ev.from ? ev.from : (CAL.snap && CAL.snap.from ? CAL.snap.from : null),
+      to: ev && ev.to ? ev.to : (CAL.snap && CAL.snap.to ? CAL.snap.to : null)
+    };
+    calAcClose('from'); calAcClose('to');
     setTxt('calSheetTitle', ev ? '일정 고치기' : '캘린더에 담기');
     var dEl = $('calDate'), fEl = $('calFrom'), tEl = $('calTo'), nEl = $('calName'), sum = $('calSheetSum');
-    if (dEl) { dEl.value = ev ? ev.date : (ds || CAL.sel || calTodayStr()); }
+    var targetDs = ev ? ev.date : (ds || CAL.sel || calTodayStr());
+    if (dEl) { dEl.value = targetDs; }
     if (fEl) { fEl.value = ev ? ((ev.from && ev.from.name) || '') : (CAL.snap && CAL.snap.from ? CAL.snap.from.name : ''); }
     if (tEl) { tEl.value = ev ? ((ev.to && ev.to.name) || '') : (CAL.snap && CAL.snap.to ? CAL.snap.to.name : ''); }
     if (nEl) { nEl.value = ev ? (ev.title || '') : (CAL.snap ? CAL.snap.label : ''); }
+    CAL_SHEET_PACK = (ev && ev.packs && ev.packs.length) ? ev.packs.slice() : [];
+    calSheetRenderPack(targetDs);
     if (sum) {
       var s = CAL.snap;
       if (ev && ev.from && ev.to) {
@@ -8545,20 +8776,23 @@ function calcTrip(input) {
     if (ev) {
       ev.date = ds;
       if (fromTxt) {
-        if (!ev.from || ev.from.name !== fromTxt) { ev.from = { name: fromTxt }; }
+        if (CAL_AC_PICK.from && CAL_AC_PICK.from.name === fromTxt) { ev.from = CAL_AC_PICK.from; }
+        else if (!ev.from || ev.from.name !== fromTxt) { ev.from = { name: fromTxt }; }
       } else { ev.from = null; }
       if (toTxt) {
-        if (!ev.to || ev.to.name !== toTxt) { ev.to = { name: toTxt }; }
+        if (CAL_AC_PICK.to && CAL_AC_PICK.to.name === toTxt) { ev.to = CAL_AC_PICK.to; }
+        else if (!ev.to || ev.to.name !== toTxt) { ev.to = { name: toTxt }; }
       } else { ev.to = null; }
       ev.title = title || routeTitle || ev.title || '일정';
+      ev.packs = CAL_SHEET_PACK.slice();
       ev.updated = Date.now();
       for (var i = 0; i < arr.length; i++) {
         if (String(arr[i].id) === String(ev.id)) { arr[i] = ev; }
       }
     } else {
       var snap = CAL.snap || {};
-      var fObj = fromTxt ? ((snap.from && snap.from.name === fromTxt) ? snap.from : { name: fromTxt }) : (snap.from || null);
-      var tObj = toTxt ? ((snap.to && snap.to.name === toTxt) ? snap.to : { name: toTxt }) : (snap.to || null);
+      var fObj = fromTxt ? ((CAL_AC_PICK.from && CAL_AC_PICK.from.name === fromTxt) ? CAL_AC_PICK.from : ((snap.from && snap.from.name === fromTxt) ? snap.from : { name: fromTxt })) : (snap.from || null);
+      var tObj = toTxt ? ((CAL_AC_PICK.to && CAL_AC_PICK.to.name === toTxt) ? CAL_AC_PICK.to : ((snap.to && snap.to.name === toTxt) ? snap.to : { name: toTxt })) : (snap.to || null);
       ev = {
         id: calNewId(),
         date: ds,
@@ -8570,10 +8804,23 @@ function calcTrip(input) {
         mode: snap.mode || '',
         cost: (snap.cost === undefined) ? null : snap.cost,
         fares: snap.fares || null,
+        packs: CAL_SHEET_PACK.slice(),
         checks: { ticket: false, park: false },
         createdAt: Date.now()
       };
       arr.push(ev);
+    }
+    if (CAL_SHEET_PACK.length) {
+      var pAll = packAll(), dPack = pAll[ds] ? pAll[ds].slice() : [], pi, pj;
+      for (pi = 0; pi < CAL_SHEET_PACK.length; pi++) {
+        var ptxt = CAL_SHEET_PACK[pi], pExists = false;
+        for (pj = 0; pj < dPack.length; pj++) { if (dPack[pj].text === ptxt) { pExists = true; break; } }
+        if (!pExists) {
+          dPack.push({ id: 'p' + Date.now().toString(36) + pi + Math.floor(Math.random() * 100).toString(36), text: ptxt, done: false });
+        }
+      }
+      pAll[ds] = dPack;
+      packWrite(pAll);
     }
     arr.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
     if (!calPersist(arr.slice(0, CAL_MAX))) {
@@ -9287,6 +9534,66 @@ function calcTrip(input) {
     if (save) { save.addEventListener('click', calSaveNow); }
     if (cancel) { cancel.addEventListener('click', calSheetClose); }
     if (x) { x.addEventListener('click', calSheetClose); }
+    var spw = $('calSheetPackChips');
+    if (spw) {
+      spw.addEventListener('click', function (ev) {
+        var t = ev.target;
+        while (t && t !== spw && t.getAttribute) {
+          var tx = t.getAttribute('data-calpack');
+          if (tx !== null) {
+            var idx = CAL_SHEET_PACK.indexOf(tx);
+            if (idx >= 0) { CAL_SHEET_PACK.splice(idx, 1); } else { CAL_SHEET_PACK.push(tx); }
+            var dEl = $('calDate');
+            calSheetRenderPack(dEl ? String(dEl.value || '') : packDay());
+            return;
+          }
+          t = t.parentNode;
+        }
+      });
+    }
+    var calAcTimers = { from: 0, to: 0 };
+    ['from', 'to'].forEach(function (side) {
+      var inp = $(side === 'from' ? 'calFrom' : 'calTo');
+      var box = $(side === 'from' ? 'calFromAc' : 'calToAc');
+      if (inp) {
+        inp.addEventListener('input', function () {
+          CAL_AC_PICK[side] = null;
+          var q = String(inp.value || '').replace(/^\s+|\s+$/g, '');
+          if (calAcTimers[side] && typeof clearTimeout === 'function') { clearTimeout(calAcTimers[side]); }
+          if (q.length < 2) { calAcClose(side); return; }
+          calAcTimers[side] = setTimeout(function () {
+            if (K.ready && typeof searchWhich === 'function') {
+              searchWhich(side, q, function (items) {
+                if (String(inp.value || '').replace(/^\s+|\s+$/g, '') !== q) { return; }
+                calAcRender(side, (items && items.length) ? items : calAcFallback(q));
+              });
+            } else {
+              calAcRender(side, calAcFallback(q));
+            }
+          }, 260);
+        });
+        inp.addEventListener('blur', function () {
+          if (typeof setTimeout === 'function') { setTimeout(function () { calAcClose(side); }, 200); }
+          else { calAcClose(side); }
+        });
+      }
+      if (box) {
+        var pickAc = function (ev) {
+          var t = ev.target;
+          while (t && t !== box && t.getAttribute) {
+            var ii = t.getAttribute('data-calac-i');
+            if (ii !== null) {
+              if (ev.preventDefault) { ev.preventDefault(); }
+              calAcChoose(side, parseInt(ii, 10));
+              return;
+            }
+            t = t.parentNode;
+          }
+        };
+        box.addEventListener('mousedown', pickAc);
+        box.addEventListener('click', pickAc);
+      }
+    });
     var sheet = $('calSheet');
     if (sheet) {
       sheet.addEventListener('click', function (e) { if (e.target === sheet) { calSheetClose(); } });
