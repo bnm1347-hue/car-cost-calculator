@@ -2113,6 +2113,9 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
                             <p class="hint" id="hTo" hidden>동·구 이름이나 장소를 검색하세요</p>
                           </div>
                         </div>
+                        <div class="addstop-wrap" id="favInFormWrap" hidden>
+                          <button class="addstop" id="btnFavInForm" type="button">+ 자주 가는 길 추가</button>
+                        </div>
                       </div>
             </div>
           </div>
@@ -7928,11 +7931,12 @@ function calcTrip(input) {
   }
 
   function syncSaveNow() {
-    var btn = $('btnSaveNow'), nm = $('apNowName'), qk = $('btnFavQuick');
+    var btn = $('btnSaveNow'), nm = $('apNowName'), qk = $('btnFavQuick'), fi = $('favInFormWrap');
     var name = nowRouteName();
     if (nm) { nm.textContent = name || '위에서 구간을 먼저 골라 주세요'; }
     if (btn) { btn.disabled = !name; }
     if (qk) { qk.hidden = !name; qk.disabled = !name; }
+    if (fi) { fi.hidden = !name; }
   }
 
   function hasSavedId(id) {
@@ -8213,9 +8217,15 @@ function calcTrip(input) {
     if (save) { save.addEventListener('click', saveAr); }
     var now = $('btnSaveNow');
     if (now) { now.addEventListener('click', function () { saveNow(); }); }
-    var favQ = $('btnFavQuick');
+    var favQ = $('btnFavQuick'), favF = $('btnFavInForm');
     if (favQ) {
       favQ.addEventListener('click', function () {
+        if (!nowRouteName()) { toast('출발지·도착지를 먼저 골라 주세요'); return; }
+        saveNow();
+      });
+    }
+    if (favF) {
+      favF.addEventListener('click', function () {
         if (!nowRouteName()) { toast('출발지·도착지를 먼저 골라 주세요'); return; }
         saveNow();
       });
