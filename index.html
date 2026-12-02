@@ -433,6 +433,87 @@ a.acrow{text-decoration:none;color:inherit}
 .plan-save{flex:1 1 0;min-width:0;min-height:44px;border:0;border-radius:12px;padding:0 10px;background:var(--accent);color:var(--on-accent);font-size:calc(13.5px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit}
 .plan-save:active{background:var(--accent-deep)}
 .plan-save.is-ghost{flex:0 0 auto;background:var(--surface2);color:var(--ink2b)}
+
+/* ---------- 내 계정 > 예산 ---------- */
+.bud-wrap{display:flex;flex-direction:column;gap:12px;min-width:0}
+.bud-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px}
+.bud-h h2{font-size:calc(24px * var(--fs,1));font-weight:800;letter-spacing:-.03em;color:var(--ink);line-height:1.2}
+.bud-seg{flex:0 0 auto;width:108px}
+.bud-seg button{padding:8px 4px;font-size:calc(12px * var(--fs,1));font-weight:800}
+.bud-cardh{flex-wrap:wrap;row-gap:2px}
+.bud-cardh h3{flex:0 0 auto;white-space:nowrap}
+.bud-cardh .appcard-sub{flex:1 1 auto;min-width:0;text-align:right;line-height:1.35}
+.bud-nav{display:flex;align-items:center;gap:4px;background:var(--surface2);border-radius:13px;padding:4px}
+.bud-nav .bud-now{flex:1 1 auto;min-width:0;border:0;background:transparent;border-radius:9px;padding:8px 4px;font-size:calc(14px * var(--fs,1));font-weight:800;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bud-nav .bud-now:active{background:var(--press)}
+.bud-nav .bud-arw{flex:0 0 auto;width:40px;height:38px;border:0;background:transparent;border-radius:9px;color:var(--ink2b);font-size:calc(19px * var(--fs,1));font-weight:800;line-height:1;cursor:pointer}
+.bud-nav .bud-arw:active{background:var(--press)}
+.bud-sum{text-align:center}
+.bud-k{font-size:calc(12.5px * var(--fs,1));font-weight:800;color:var(--ink2)}
+.bud-big{margin-top:1px;font-size:calc(31px * var(--fs,1));font-weight:900;letter-spacing:-.035em;color:var(--ink);line-height:1.2;font-variant-numeric:tabular-nums}
+.bud-big small{margin-left:2px;font-size:calc(16px * var(--fs,1));font-weight:800;color:var(--ink2)}
+.bud-ring{position:relative;width:150px;max-width:58%;aspect-ratio:1/1;margin:12px auto 2px}
+.bud-ring svg{display:block;width:100%;height:100%}
+.bud-ring .trk{stroke:var(--surface2)}
+.bud-ring .val{stroke:var(--accent-3);transform:rotate(-90deg);transform-origin:75px 75px;transition:stroke-dashoffset .45s ease}
+.bud-ring.is-over .val{stroke:var(--coral)}
+.bud-ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.bud-ring-c b{font-size:calc(26px * var(--fs,1));font-weight:900;letter-spacing:-.03em;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums}
+.bud-ring-c span{font-size:calc(11px * var(--fs,1));font-weight:800;color:var(--ink3)}
+.bud-ring.is-over .bud-ring-c b{color:var(--coral)}
+.bud-duo{display:flex;gap:8px;margin-top:10px;text-align:left}
+.bud-duo>div{flex:1 1 0;min-width:0;background:var(--surface3);border-radius:12px;padding:9px 11px}
+.bud-duo span{display:block;font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink3)}
+.bud-duo b{display:block;margin-top:1px;font-size:calc(15px * var(--fs,1));font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.bud-duo b.is-over{color:var(--coral)}
+.bud-cta{display:block;width:100%;min-height:44px;margin-top:11px;border:1px solid var(--accent-line);background:var(--accent-bg);color:var(--accent-ink);border-radius:12px;font-size:calc(13.5px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit}
+.bud-cta:active{background:var(--accent-bg2)}
+.bud-edit{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;margin-top:10px;text-align:left}
+.bud-edit[hidden]{display:none}
+.bud-edit input{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line2);background:var(--surface3);border-radius:10px;padding:10px 11px;font-size:calc(15px * var(--fs,1));font-weight:800;color:var(--ink);font-family:inherit;text-align:right;font-variant-numeric:tabular-nums}
+.bud-edit input:focus{outline:0;border-color:var(--accent-3);background:var(--card);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.bud-edit button{flex:0 0 auto;min-height:44px;border-radius:10px;padding:0 12px;font-size:calc(12.5px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+.bud-edit .bud-save{border:1px solid var(--accent-line);background:var(--accent-bg);color:var(--accent-ink)}
+.bud-edit .bud-cancel{border:1px solid var(--line2);background:var(--card);color:var(--ink2b)}
+.bud-edit-note{margin-top:6px;font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink3);text-align:left}
+.bud-foot{margin-top:9px;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink3);line-height:1.5;word-break:keep-all}
+.bud-cats{display:grid;gap:2px}
+.bud-catwrap{min-width:0}
+.bud-catrow{display:block;width:100%;border:0;background:transparent;border-radius:12px;padding:9px 6px;text-align:left;cursor:pointer;font-family:inherit}
+.bud-catrow:active{background:var(--press)}
+.bud-cat-top{display:flex;align-items:center;gap:9px;min-width:0}
+.bud-cat-ic{flex:0 0 auto;width:30px;height:30px;border-radius:9px;background:var(--accent-bg);color:var(--accent-ink-2);display:flex;align-items:center;justify-content:center}
+.bud-cat-ic svg{width:17px;height:17px}
+.bud-cat-n{flex:1 1 auto;min-width:0;font-size:calc(14.5px * var(--fs,1));font-weight:800;color:var(--ink);letter-spacing:-.02em;word-break:keep-all}
+.bud-cat-a{flex:0 0 auto;font-size:calc(14.5px * var(--fs,1));font-weight:900;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bud-catrow.is-over .bud-cat-a{color:var(--coral)}
+.bud-cat-bar{display:block;height:7px;margin:8px 0 0 39px;border-radius:999px;background:var(--surface2);overflow:hidden}
+.bud-cat-bar i{display:block;height:100%;border-radius:999px;background:var(--accent-3)}
+.bud-catrow.is-over .bud-cat-bar i{background:var(--coral)}
+.bud-cat-sub{display:block;margin:5px 0 0 39px;font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink3);word-break:keep-all;line-height:1.45}
+.bud-cat-sub.is-go{color:var(--accent-ink-2);font-weight:800}
+.bud-cat-sub .bud-over{color:var(--coral);font-weight:900}
+.bud-catwrap .bud-edit{margin-left:39px;margin-right:2px}
+.bud-nbs{display:grid;gap:6px;margin-top:2px}
+.bud-nb{display:flex;align-items:center;gap:10px;width:100%;min-width:0;border:1px solid var(--line2);border-radius:12px;background:var(--card);padding:10px 11px;text-align:left;cursor:pointer;font-family:inherit}
+.bud-nb:active{background:var(--press)}
+.bud-nb-l{flex:1 1 auto;min-width:0}
+.bud-nb-l b{display:block;font-size:calc(13.5px * var(--fs,1));font-weight:800;color:var(--ink);letter-spacing:-.01em;word-break:keep-all}
+.bud-nb-l em{display:block;margin-top:2px;font-style:normal;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink2);word-break:keep-all;line-height:1.4}
+.bud-nb-r{flex:0 0 auto;text-align:right}
+.bud-nb-r b{display:block;font-size:calc(14px * var(--fs,1));font-weight:900;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bud-nb-r em{display:block;margin-top:2px;font-style:normal;font-size:calc(11px * var(--fs,1));font-weight:800;color:var(--accent-ink-2);white-space:nowrap}
+.bud-more{width:100%;min-height:40px;border:1px dashed var(--line2);background:var(--surface3);color:var(--ink2);border-radius:11px;font-size:calc(12px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit}
+.bud-more:active{background:var(--press)}
+.bud-empty{margin:0;padding:18px 12px;border-radius:13px;background:var(--surface3);font-size:calc(12.5px * var(--fs,1));font-weight:700;color:var(--ink3);text-align:center;line-height:1.6;word-break:keep-all}
+.bud-empty[hidden]{display:none}
+.bud-nb-foot{margin-top:8px;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink2);line-height:1.5;word-break:keep-all}
+.bud-nb-foot[hidden]{display:none}
+.bud-note{margin-top:2px;font-size:calc(11.5px * var(--fs,1));font-weight:600;color:var(--ink3);line-height:1.65;word-break:keep-all}
+@media (max-width:360px){
+  .bud-seg{width:96px}
+  .bud-big{font-size:calc(28px * var(--fs,1))}
+}
 .plan-note{margin:7px 0 0;font-size:calc(11.5px * var(--fs,1));font-weight:600;color:var(--ink3);line-height:1.45}
 .plan-mini{margin-top:8px;border:1px dashed var(--line2);background:var(--card);color:var(--accent-ink-2);border-radius:10px;padding:9px 12px;font-size:calc(12.5px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit}
 .plan-mini[hidden]{display:none}
@@ -3374,6 +3455,11 @@ button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:act
           <span class="acrow-tx"><b>내 일정</b><em id="acRowPlanSub">저장한 일정이 없어요</em></span>
           <span class="acrow-chev" aria-hidden="true">›</span>
         </button>
+        <button class="acrow" id="acRowBudget" type="button">
+          <span class="acrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.8"/><path d="M12 12V3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12l7.3 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <span class="acrow-tx"><b>예산</b><em id="acRowBudgetSub">예산 미설정 · 눌러서 관리</em></span>
+          <span class="acrow-chev" aria-hidden="true">›</span>
+        </button>
         <button class="acrow" id="acRowBook" type="button">
           <span class="acrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5.5" width="17" height="14" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.5v3M16 3.5v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 14.2l2 2 4.5-4.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span class="acrow-tx"><b>예약</b><em>항공·숙소·렌터카·액티비티 바로 가기</em></span>
@@ -3633,6 +3719,54 @@ button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:act
         </div>
       </section>
       <p class="acct-note">가계부는 캘린더 탭과 같은 저장소를 써서 한쪽에서 고치면 다른 쪽에도 그대로 보여요. 여행 준비 리스트는 이 일정에만 붙어요.</p>
+    </div>
+
+    <div class="tabpane acct-pane" id="paneBudget" role="tabpanel" aria-labelledby="tabAccount" hidden>
+      <div class="bud-wrap">
+      <div class="subhead">
+        <button class="subback" id="budgetBack" type="button" aria-label="내 계정으로 돌아가기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>내 계정</button>
+      </div>
+      <div class="bud-h">
+        <h2>예산</h2>
+        <div class="seg small bud-seg" id="budViewSeg" role="group" aria-label="보기 기간">
+          <button type="button" id="budViewWeek" data-budview="week" aria-pressed="false">주</button>
+          <button type="button" id="budViewMonth" data-budview="month" aria-pressed="true">월</button>
+        </div>
+      </div>
+      <div class="bud-nav">
+        <button type="button" class="bud-arw" id="budPrev" data-budnav="prev" aria-label="이전 기간">‹</button>
+        <button type="button" class="bud-now" id="budNow" data-budnav="now" aria-label="이번 기간으로 이동"><b id="budPeriod">12월</b></button>
+        <button type="button" class="bud-arw" id="budNext" data-budnav="next" aria-label="다음 기간">›</button>
+      </div>
+
+      <section class="appcard bud-sum" aria-labelledby="budSumT">
+        <p class="bud-k" id="budSumT">이번 달 지출</p>
+        <p class="bud-big"><b id="budSpent">0</b><small>원</small></p>
+        <div id="budGauge"></div>
+        <div class="bud-duo" id="budDuo"></div>
+        <button class="bud-cta" id="budSetTotal" type="button" data-budedit="total">예산 입력</button>
+        <div class="bud-edit" id="budTotalEdit" hidden>
+          <input class="bud-input" id="budTotalIn" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="예: 1,000,000" aria-label="한 달 예산">
+          <button type="button" class="bud-save" id="budTotalSave" data-budsave="total">저장</button>
+          <button type="button" class="bud-cancel" data-budcancel="1">취소</button>
+        </div>
+        <p class="bud-edit-note" id="budTotalNote" hidden>비우고 저장하면 예산이 없어져요.</p>
+        <p class="bud-foot" id="budFoot"></p>
+      </section>
+
+      <section class="appcard" aria-labelledby="budCatT">
+        <div class="appcard-h"><h3 id="budCatT">카테고리별 예산</h3><span class="appcard-sub" id="budCatSub">이번 달</span></div>
+        <div class="bud-cats" id="budCats"></div>
+      </section>
+
+      <section class="appcard" aria-labelledby="budNbT">
+        <div class="appcard-h bud-cardh"><h3 id="budNbT">N빵 정산</h3><span class="appcard-sub" id="budNbSub"></span></div>
+        <div class="bud-nbs" id="budNbs"></div>
+        <p class="bud-empty" id="budNbEmpty" hidden>이 기간에 정산할 내역이 없어요.<br>가계부에 금액을 적으면 여기에서 바로 나눌 수 있어요.</p>
+        <div class="bud-nb-foot" id="budNbFoot" hidden></div>
+      </section>
+      <p class="bud-note">예산은 이 기기에만 저장돼요. 지출은 캘린더 탭 가계부에서 수입을 뺀 금액이고, 일정에 적은 기름값·톨비·주차비는 가계부에서 체크된 대로 교통비에 넣었어요.</p>
+      </div>
     </div>
   </div>
 
@@ -5280,7 +5414,7 @@ function calcTrip(input) {
   }
 
   /* ---------- 상단 탭 ---------- */
-  var PANES = ['paneRoute', 'paneChoose', 'paneCalendar', 'paneWeather', 'paneAccount', 'paneWish', 'paneBook', 'paneWishDetail', 'panePlan', 'panePlanDetail'];
+  var PANES = ['paneRoute', 'paneChoose', 'paneCalendar', 'paneWeather', 'paneAccount', 'paneWish', 'paneBook', 'paneWishDetail', 'panePlan', 'panePlanDetail', 'paneBudget'];
   var TAB_NOW = 'paneRoute';
 
   /* 결과 팝업 열기/닫기 — 어디로 화면 위에 덮어서 띄운다 */
@@ -5373,7 +5507,7 @@ function calcTrip(input) {
     if (UI_RESTORING || !storageOk()) { return; }
     try {
       localStorage.setItem(UI_STATE_KEY, JSON.stringify({
-        tab: (TAB_NOW === 'paneBook' || TAB_NOW === 'paneWish' || TAB_NOW === 'paneWishDetail' || TAB_NOW === 'panePlan' || TAB_NOW === 'panePlanDetail') ? 'paneAccount' : (TAB_NOW || 'paneRoute'),
+        tab: (TAB_NOW === 'paneBook' || TAB_NOW === 'paneWish' || TAB_NOW === 'paneWishDetail' || TAB_NOW === 'panePlan' || TAB_NOW === 'panePlanDetail' || TAB_NOW === 'paneBudget') ? 'paneAccount' : (TAB_NOW || 'paneRoute'),
         calY: (typeof CAL !== 'undefined' && CAL.y) ? CAL.y : 0,
         calM: (typeof CAL !== 'undefined' && CAL.m) ? CAL.m : 0,
         calSel: (typeof CAL !== 'undefined' && CAL.sel) ? CAL.sel : '',
@@ -5400,7 +5534,7 @@ function calcTrip(input) {
         if (PANES[i] !== t && p.classList) { p.classList.remove('is-in'); p.classList.remove('is-back'); }
       }
     }
-    var tabKey = (t === 'paneBook' || t === 'paneWish' || t === 'paneWishDetail' || t === 'panePlan' || t === 'panePlanDetail') ? 'paneAccount' : t;
+    var tabKey = (t === 'paneBook' || t === 'paneWish' || t === 'paneWishDetail' || t === 'panePlan' || t === 'panePlanDetail' || t === 'paneBudget') ? 'paneAccount' : t;
     var tabs = document.querySelectorAll('.tabbar [data-tab]');
     for (i = 0; i < tabs.length; i++) {
       var on = tabs[i].getAttribute('data-tab') === tabKey;
@@ -5411,10 +5545,10 @@ function calcTrip(input) {
     if (t === 'paneWeather') { wakeMap(false); }
     var pane = $(t);
     if (pane) {
-      pane.className = 'tabpane' + (t === 'paneRoute' ? ' tabpane-map' : ((t === 'paneAccount' || t === 'paneWish' || t === 'paneWishDetail' || t === 'panePlan' || t === 'panePlanDetail') ? ' acct-pane' : ''));
+      pane.className = 'tabpane' + (t === 'paneRoute' ? ' tabpane-map' : ((t === 'paneAccount' || t === 'paneWish' || t === 'paneWishDetail' || t === 'panePlan' || t === 'panePlanDetail' || t === 'paneBudget') ? ' acct-pane' : ''));
       /* 하위 화면(예약·찜·내 일정)에서 돌아올 때는 반대로 살짝 내려오게 */
       if (pane.classList) {
-        if ((t === 'paneAccount' || t === 'paneWish' || t === 'panePlan') && (prev === 'paneBook' || prev === 'paneWish' || prev === 'paneWishDetail' || prev === 'panePlan' || prev === 'panePlanDetail')) { pane.classList.add('is-back'); }
+        if ((t === 'paneAccount' || t === 'paneWish' || t === 'panePlan') && (prev === 'paneBook' || prev === 'paneWish' || prev === 'paneWishDetail' || prev === 'panePlan' || prev === 'panePlanDetail' || prev === 'paneBudget')) { pane.classList.add('is-back'); }
         pane.classList.add('is-in');
       } else {
         pane.className += ' is-in';
@@ -5425,6 +5559,7 @@ function calcTrip(input) {
     if (t === 'paneAccount') { acPaneRender(); }
     if (t === 'paneWish') { acWishSync(); }
     if (t === 'panePlan' || t === 'panePlanDetail') { acPlanSync(); }
+    if (t === 'paneBudget') { budgetSync(); }
     saveUiState();
   }
 
@@ -6052,6 +6187,509 @@ function calcTrip(input) {
     showTab('panePlan');
   }
 
+  /* ---------- 내 계정 > 예산 ----------
+     지출은 캘린더 탭 가계부(trip.ledger.v1)를 읽기만 한다.
+     예산·N빵 인원만 새 키 trip.budget.v1에 저장한다. */
+  var BUDGET_KEY = 'trip.budget.v1';
+  var BUDGET_CATS = ['식비', '교통비', '여가/취미', '생활용품', '쇼핑', '기타'];
+  var BUD_VIEW = { view: 'month', y: 0, m: 0, wk: '', edit: '', nbAll: false };
+  var BUDGET_PUSH = 0;
+  var BUDGET_QUIET = 0;
+
+  function budgetLoad() {
+    var o = {};
+    try {
+      var raw = storeGet(BUDGET_KEY);
+      var p = raw ? JSON.parse(raw) : null;
+      if (p && typeof p === 'object' && !Array.isArray(p)) { o = p; }
+    } catch (e) { o = {}; }
+    o.monthTotal = Math.max(0, Math.round(Number(o.monthTotal) || 0));
+    if (!o.cats || typeof o.cats !== 'object' || Array.isArray(o.cats)) { o.cats = {}; }
+    if (!o.split || typeof o.split !== 'object' || Array.isArray(o.split)) { o.split = {}; }
+    if (o.view !== 'week') { o.view = 'month'; }
+    return o;
+  }
+  function budgetSave(o) {
+    try { localStorage.setItem(BUDGET_KEY, JSON.stringify(o)); } catch (e) {}
+  }
+
+  function acBudgetPushState() {
+    try {
+      if (typeof history !== 'undefined' && history.pushState) {
+        history.pushState({ mwotaBudget: 1 }, '');
+        BUDGET_PUSH++;
+      }
+    } catch (e) {}
+  }
+  function acBudgetPopQuiet() {
+    if (BUDGET_PUSH <= 0) { return; }
+    BUDGET_PUSH--;
+    BUDGET_QUIET++;
+    try {
+      if (typeof history !== 'undefined' && history.back) { history.back(); }
+      else { BUDGET_QUIET--; }
+    } catch (e) { BUDGET_QUIET--; }
+  }
+  function budgetOpen() {
+    acBudgetPushState();
+    showTab('paneBudget');
+  }
+  function budgetBack() {
+    acBudgetPopQuiet();
+    showTab('paneAccount');
+  }
+
+  /* ---- 날짜·기간 도우미 ---- */
+  function budAddDays(ds, n) {
+    var p = calParse(ds);
+    if (!p) { return ds; }
+    var d = new Date(p.y, p.m - 1, p.d + (Number(n) || 0));
+    return d.getFullYear() + '-' + calPad(d.getMonth() + 1) + '-' + calPad(d.getDate());
+  }
+  function budDiff(a, b) {
+    var pa = calParse(a), pb = calParse(b);
+    if (!pa || !pb) { return 0; }
+    return Math.round((new Date(pb.y, pb.m - 1, pb.d) - new Date(pa.y, pa.m - 1, pa.d)) / 86400000);
+  }
+  function budWeekStart(ds) {
+    var p = calParse(ds);
+    if (!p) { return ds; }
+    return budAddDays(ds, -((calDow(p.y, p.m, p.d) + 6) % 7)); /* 월요일 시작 */
+  }
+  function budWeekLabel(from) {
+    var p = calParse(from), q = calParse(budAddDays(from, 6));
+    if (!p || !q) { return ''; }
+    return p.m + '.' + p.d + ' – ' + (q.m === p.m ? String(q.d) : (q.m + '.' + q.d));
+  }
+  function budPeriodRange(isWeek, y, m, wk) {
+    if (isWeek) {
+      var from = wk || budWeekStart(calTodayStr());
+      return { from: from, to: budAddDays(from, 6), label: budWeekLabel(from) };
+    }
+    var f = y + '-' + calPad(m) + '-01';
+    var t = y + '-' + calPad(m) + '-' + calPad(calDaysInMonth(y, m));
+    var tp = calTodayParts();
+    return { from: f, to: t, label: (y !== tp.y ? y + '년 ' : '') + m + '월' };
+  }
+  function budEachDay(from, to, fn) {
+    var ds = from, n = 0;
+    while (ds <= to && n < 400) { fn(ds); ds = budAddDays(ds, 1); n++; }
+  }
+  function budDigits(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, '').slice(0, 12); }
+  function budInt(v) { var d = budDigits(v); return d ? Math.min(999999999999, Math.round(Number(d))) : 0; }
+  function budPct(n) { return Math.max(0, Math.min(999, Math.round(Number(n) || 0))); }
+
+  /* ---- 가계부 읽기 (trip.ledger.v1 — 쓰지 않는다) ---- */
+  function budLedgerAll() {
+    try {
+      var raw = storeGet('trip.ledger.v1');
+      var d = raw ? JSON.parse(raw) : {};
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+  /* 하루 지출: 지출 항목(수입 제외·체크 해제 제외) + 일정의 기름값·톨비·주차비(교통비) */
+  function budDaySpend(ds, all) {
+    var out = [], i, raw = all ? all[ds] : null, items = [], autoOff = {};
+    if (Array.isArray(raw)) {
+      items = raw;
+    } else if (raw && typeof raw === 'object') {
+      if (Array.isArray(raw.items)) { items = raw.items; }
+      if (raw.autoOff && typeof raw.autoOff === 'object') { autoOff = raw.autoOff; }
+    }
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (!it || typeof it !== 'object') { continue; }
+      if (it.type === 'income') { continue; }
+      if (it.checked === false) { continue; }
+      var amt = Math.max(0, Math.round(Number(it.amount) || 0));
+      if (!amt) { continue; }
+      out.push({ cat: String(it.cat || '').trim() || '기타', amount: amt });
+    }
+    var autos = [];
+    try { autos = (typeof ledgerAutoItems === 'function') ? (ledgerAutoItems(ds) || []) : []; } catch (e) { autos = []; }
+    for (i = 0; i < autos.length; i++) {
+      var au = autos[i];
+      if (!au || autoOff[au.key]) { continue; }
+      var a2 = Math.max(0, Math.round(Number(au.amount) || 0));
+      if (!a2) { continue; }
+      out.push({ cat: '교통비', amount: a2 });
+    }
+    return out;
+  }
+  function budAgg(from, to) {
+    var all = budLedgerAll(), byCat = {}, total = 0, days = 0;
+    budEachDay(from, to, function (ds) {
+      var items = budDaySpend(ds, all);
+      if (items.length) { days++; }
+      for (var i = 0; i < items.length; i++) {
+        total += items[i].amount;
+        byCat[items[i].cat] = (byCat[items[i].cat] || 0) + items[i].amount;
+      }
+    });
+    return { total: total, byCat: byCat, days: days };
+  }
+
+  /* ---- 화면 ---- */
+  function budgetRowSync() {
+    var el = $('acRowBudgetSub');
+    if (!el) { return; }
+    try {
+      var o = budgetLoad(), tp = calTodayParts();
+      var r = budPeriodRange(false, tp.y, tp.m, '');
+      var total = budAgg(r.from, r.to).total;
+      var b = Number(o.monthTotal) || 0;
+      if (!b) {
+        el.textContent = total ? ('이번 달 ' + comma(total) + '원') : '예산 미설정 · 눌러서 관리';
+        return;
+      }
+      var left = b - total;
+      el.textContent = '이번 달 ' + comma(total) + '원 · ' + (left < 0 ? '예산 초과' : budPct(left / b * 100) + '% 남음');
+    } catch (e) {}
+  }
+
+  function budgetSync() {
+    var o = budgetLoad();
+    if (!BUD_VIEW.y) {
+      var tp = calTodayParts();
+      BUD_VIEW.y = tp.y;
+      BUD_VIEW.m = tp.m;
+      BUD_VIEW.wk = budWeekStart(calTodayStr());
+      BUD_VIEW.view = o.view === 'week' ? 'week' : 'month';
+    }
+    budgetRender();
+  }
+
+  function budGaugeHtml(spent, budget) {
+    var R = 62, C = 2 * Math.PI * R;
+    if (!budget) {
+      return '<div class="bud-ring is-empty"><svg viewBox="0 0 150 150" aria-hidden="true"><circle class="trk" cx="75" cy="75" r="' + R + '" fill="none" stroke-width="12"/></svg>' +
+        '<div class="bud-ring-c"><b>—</b><span>예산 없음</span></div></div>';
+    }
+    var left = budget - spent, over = left < 0;
+    var ratio = over ? 1 : Math.max(0, Math.min(1, left / budget));
+    var dash = C * ratio;
+    var pct = over ? budPct((-left) / budget * 100) : budPct(left / budget * 100);
+    return '<div class="bud-ring' + (over ? ' is-over' : '') + '">' +
+      '<svg viewBox="0 0 150 150" aria-hidden="true">' +
+        '<circle class="trk" cx="75" cy="75" r="' + R + '" fill="none" stroke-width="12"/>' +
+        '<circle class="val" cx="75" cy="75" r="' + R + '" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C - dash).toFixed(1) + '"/>' +
+      '</svg>' +
+      '<div class="bud-ring-c"><b>' + pct + '%</b><span>' + (over ? '초과' : '남음') + '</span></div></div>';
+  }
+
+  function budCatIcon(cat) {
+    var open = '<svg viewBox="0 0 24 24" fill="none">', close = '</svg>';
+    if (cat === '식비') {
+      return open + '<path d="M6.4 3.6v6.2a2 2 0 0 0 4 0V3.6M8.4 3.6v16.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M16.6 3.6c1.6 1.2 2.4 3 2.4 5.2 0 1.6-.9 2.6-2.4 2.9v8.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' + close;
+    }
+    if (cat === '교통비') {
+      return open + '<rect x="3.6" y="4.4" width="16.8" height="12.4" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M3.6 11h16.8" stroke="currentColor" stroke-width="1.7"/><circle cx="7.2" cy="14.2" r="1" fill="currentColor"/><circle cx="16.8" cy="14.2" r="1" fill="currentColor"/><path d="M7 19.6v1M17 19.6v1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>' + close;
+    }
+    if (cat === '여가/취미') {
+      return open + '<rect x="3.4" y="6.6" width="17.2" height="13" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M8.4 6.6l1.2-2.4h4.8l1.2 2.4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" stroke="currentColor" stroke-width="1.7"/>' + close;
+    }
+    if (cat === '생활용품') {
+      return open + '<path d="M5.6 8.4h12.8l-1 10.2a2.2 2.2 0 0 1-2.2 2H8.8a2.2 2.2 0 0 1-2.2-2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8.4V6.6a3 3 0 0 1 6 0v1.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>' + close;
+    }
+    if (cat === '쇼핑') {
+      return open + '<path d="M4.6 8h14.8l-1.2 11.2a1.8 1.8 0 0 1-1.8 1.6H7.6a1.8 1.8 0 0 1-1.8-1.6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.8 8V6.2a3.2 3.2 0 0 1 6.4 0V8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>' + close;
+    }
+    return open + '<circle cx="6.4" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="17.6" cy="12" r="1.3" fill="currentColor"/>' + close;
+  }
+
+  function budgetRender() {
+    var pane = $('paneBudget');
+    if (!pane) { return; }
+    var o = budgetLoad();
+    var isWeek = BUD_VIEW.view === 'week';
+    var r = budPeriodRange(isWeek, BUD_VIEW.y, BUD_VIEW.m, BUD_VIEW.wk);
+    var agg = budAgg(r.from, r.to);
+    var budget = isWeek ? Math.round((Number(o.monthTotal) || 0) / 4) : (Number(o.monthTotal) || 0);
+    var today = calTodayStr();
+    var inPeriod = today >= r.from && today <= r.to;
+    var label = r.label;
+
+    /* 기간·보기 토글 */
+    setTxt('budPeriod', label);
+    var wb = $('budViewWeek'), mb = $('budViewMonth');
+    if (wb) { wb.className = isWeek ? 'is-on' : ''; wb.setAttribute('aria-pressed', isWeek ? 'true' : 'false'); }
+    if (mb) { mb.className = isWeek ? '' : 'is-on'; mb.setAttribute('aria-pressed', isWeek ? 'false' : 'true'); }
+
+    /* 지출 요약 */
+    setTxt('budSumT', inPeriod ? (isWeek ? '이번 주 지출' : '이번 달 지출') : (label + ' 지출'));
+    setTxt('budSpent', comma(agg.total));
+    var g = $('budGauge');
+    if (g) { g.innerHTML = budGaugeHtml(agg.total, budget); }
+
+    var left = budget - agg.total, over = budget > 0 && left < 0;
+    var duo = $('budDuo');
+    if (duo) {
+      duo.innerHTML =
+        '<div><span>' + (isWeek ? '주 기준 예산' : '예산') + '</span><b>' + (budget ? comma(budget) + '원' : '미설정') + '</b></div>' +
+        '<div><span>' + (over ? '넘은 돈' : '남은 예산') + '</span><b' + (over ? ' class="is-over"' : '') + '>' + (budget ? comma(Math.abs(left)) + '원' : '—') + '</b></div>';
+    }
+
+    var cta = $('budSetTotal');
+    if (cta) {
+      cta.textContent = budget ? (isWeek ? '월 예산 수정' : '예산 수정') : (isWeek ? '월 예산 입력' : '예산 입력');
+    }
+    var editTotal = BUD_VIEW.edit === 'total';
+    var te = $('budTotalEdit'), tn = $('budTotalNote'), ti = $('budTotalIn');
+    if (te) { te.hidden = !editTotal; }
+    if (tn) { tn.hidden = !editTotal; }
+    if (ti && editTotal && document.activeElement !== ti) { ti.value = o.monthTotal ? comma(o.monthTotal) : ''; }
+
+    /* 주 평균 · 하루 평균 */
+    var foot = '';
+    if (!budget) {
+      foot = isWeek ? '한 달 예산을 정하면 주 기준으로 나눠 남은 돈을 보여 드려요.' : '예산을 정하면 남은 돈과 쓸 수 있는 비율을 보여 드려요.';
+    } else if (over) {
+      foot = '예산을 ' + comma(-left) + '원 넘었어요.';
+    } else {
+      var endDs = r.to < today ? r.to : (r.from > today ? r.from : today);
+      var elapsed = Math.max(1, budDiff(r.from, endDs) + 1);
+      if (isWeek) {
+        var perDay = Math.round(agg.total / elapsed);
+        var remain = (today >= r.from && today < r.to) ? (budDiff(today, r.to)) : 0;
+        foot = agg.total ? ('하루 평균 ' + comma(perDay) + '원' + (remain > 0 ? (' · 남은 ' + remain + '일') : '')) : '이번 주에 적은 지출이 아직 없어요.';
+      } else {
+        var perWeek = Math.round(agg.total / (elapsed / 7));
+        foot = agg.total ? ('주 평균 ' + comma(perWeek) + '원 · ' + agg.days + '일 기록') : '이번 기간에 적은 지출이 아직 없어요.';
+      }
+    }
+    setTxt('budFoot', foot);
+
+    /* 카테고리별 예산 */
+    setTxt('budCatSub', inPeriod ? (isWeek ? '이번 주' : '이번 달') : label);
+    var cats = BUDGET_CATS.slice(), k;
+    for (k in agg.byCat) {
+      if (BUDGET_CATS.indexOf(k) < 0) { cats.push(k); }
+    }
+    var html = [], i;
+    for (i = 0; i < cats.length; i++) {
+      var cat = cats[i];
+      var spent = agg.byCat[cat] || 0;
+      var cb = Math.max(0, Math.round(Number(o.cats[cat]) || 0));
+      var tgt = isWeek ? Math.round(cb / 4) : cb;
+      var isOver = tgt > 0 && spent > tgt;
+      var pct = tgt > 0 ? budPct(spent / tgt * 100) : 0;
+      var editing = BUD_VIEW.edit === ('cat:' + cat);
+      var sub = tgt > 0
+        ? ('예산 ' + comma(tgt) + '원 · ' + (isOver ? ('<span class="bud-over">' + comma(spent - tgt) + '원 초과</span>') : (comma(tgt - spent) + '원 남음')))
+        : '예산 정하기 ›';
+      html.push('<div class="bud-catwrap">');
+      html.push('<button type="button" class="bud-catrow' + (isOver ? ' is-over' : '') + '" data-budcat="' + escHtml(cat) + '" aria-label="' + escHtml(cat) + ' 예산 ' + (tgt ? '수정' : '정하기') + '">');
+      html.push('<span class="bud-cat-top"><span class="bud-cat-ic" aria-hidden="true">' + budCatIcon(cat) + '</span>' +
+        '<span class="bud-cat-n">' + escHtml(cat) + '</span>' +
+        '<span class="bud-cat-a">' + comma(spent) + '원</span></span>');
+      if (tgt > 0) {
+        html.push('<span class="bud-cat-bar"><i style="width:' + Math.min(100, pct) + '%"></i></span>');
+      }
+      html.push('<span class="bud-cat-sub' + (tgt > 0 ? '' : ' is-go') + '">' + sub + '</span>');
+      html.push('</button>');
+      if (editing) {
+        html.push('<div class="bud-edit">' +
+          '<input class="bud-input" id="budCatIn" type="text" inputmode="numeric" autocomplete="off" maxlength="14" value="' + (cb ? comma(cb) : '') + '" placeholder="예: 300,000" aria-label="' + escHtml(cat) + ' 한 달 예산">' +
+          '<button type="button" class="bud-save" data-budsave="cat:' + escHtml(cat) + '">저장</button>' +
+          '<button type="button" class="bud-cancel" data-budcancel="1">취소</button></div>');
+        html.push('<p class="bud-edit-note">비우고 저장하면 이 카테고리 예산이 없어져요.</p>');
+      }
+      html.push('</div>');
+    }
+    var catBox = $('budCats');
+    if (catBox) { catBox.innerHTML = html.join(''); }
+
+    /* N빵 정산 — 실제 가계부·일정 금액만 */
+    var rows = [], sumPer = 0;
+    budEachDay(r.from, r.to, function (ds) {
+      var built;
+      try { built = (typeof nbreadBuildItems === 'function') ? nbreadBuildItems(ds) : null; } catch (e) { built = null; }
+      if (!built || !built.items) { return; }
+      var sum = 0, j;
+      for (j = 0; j < built.items.length; j++) {
+        var it = built.items[j];
+        if (it.checked !== false && it.amount > 0) { sum += it.amount; }
+      }
+      if (!sum) { return; }
+      var ppl = Math.max(1, Math.min(50, Math.round(Number(o.split[ds]) || Number(built.people) || 2)));
+      var per = Math.round(sum / ppl);
+      rows.push({ ds: ds, total: sum, ppl: ppl, per: per });
+      sumPer += per;
+    });
+    rows.sort(function (a, b) { return a.ds < b.ds ? 1 : (a.ds > b.ds ? -1 : 0); });
+    setTxt('budNbSub', rows.length ? (rows.length + '일 · 1인 몫 합계 ' + comma(sumPer) + '원') : '정산할 내역 없음');
+    var show = BUD_VIEW.nbAll ? rows : rows.slice(0, 8);
+    var nh = [], n;
+    for (n = 0; n < show.length; n++) {
+      var row = show[n];
+      nh.push('<button type="button" class="bud-nb" data-budnb="' + escHtml(row.ds) + '" aria-label="' + escHtml(calDateText(row.ds, true)) + ' N빵 정산 열기">' +
+        '<span class="bud-nb-l"><b>' + escHtml(calMonthDayText(row.ds)) + '</b><em>' + row.ppl + '명 · 1인 ' + comma(row.per) + '원</em></span>' +
+        '<span class="bud-nb-r"><b>' + comma(row.total) + '원</b><em>정산 ›</em></span></button>');
+    }
+    if (rows.length > show.length) {
+      nh.push('<button type="button" class="bud-more" data-budnbmore="1">' + (rows.length - show.length) + '일 더 보기</button>');
+    }
+    var nbBox = $('budNbs');
+    if (nbBox) { nbBox.innerHTML = nh.join(''); }
+    var nbEmpty = $('budNbEmpty');
+    if (nbEmpty) { nbEmpty.hidden = rows.length > 0; }
+    var nbFoot = $('budNbFoot');
+    if (nbFoot) {
+      nbFoot.hidden = rows.length === 0;
+      nbFoot.textContent = '인원은 N빵 창에서 바꿀 수 있어요. 바꾼 인원은 이 기기에 기억해 둬요.';
+    }
+  }
+
+  function budNav(dir) {
+    if (BUD_VIEW.view === 'week') {
+      var base = BUD_VIEW.wk || budWeekStart(calTodayStr());
+      if (dir === 'prev') { BUD_VIEW.wk = budAddDays(base, -7); }
+      else if (dir === 'next') { BUD_VIEW.wk = budAddDays(base, 7); }
+      else { BUD_VIEW.wk = budWeekStart(calTodayStr()); }
+    } else {
+      if (dir === 'prev') { BUD_VIEW.m--; if (BUD_VIEW.m < 1) { BUD_VIEW.m = 12; BUD_VIEW.y--; } }
+      else if (dir === 'next') { BUD_VIEW.m++; if (BUD_VIEW.m > 12) { BUD_VIEW.m = 1; BUD_VIEW.y++; } }
+      else { var tp = calTodayParts(); BUD_VIEW.y = tp.y; BUD_VIEW.m = tp.m; }
+    }
+    BUD_VIEW.edit = '';
+    BUD_VIEW.nbAll = false;
+    budgetRender();
+  }
+
+  function budSetView(v) {
+    var nv = v === 'week' ? 'week' : 'month';
+    if (nv === BUD_VIEW.view) { return; }
+    BUD_VIEW.view = nv;
+    var o = budgetLoad();
+    o.view = nv;
+    budgetSave(o);
+    if (nv === 'week') {
+      var tp = calTodayParts();
+      var ds = (BUD_VIEW.y === tp.y && BUD_VIEW.m === tp.m) ? calTodayStr() : (BUD_VIEW.y + '-' + calPad(BUD_VIEW.m) + '-01');
+      BUD_VIEW.wk = budWeekStart(ds);
+    } else {
+      var p = calParse(BUD_VIEW.wk || calTodayStr());
+      if (p) { BUD_VIEW.y = p.y; BUD_VIEW.m = p.m; }
+    }
+    BUD_VIEW.edit = '';
+    BUD_VIEW.nbAll = false;
+    budgetRender();
+  }
+
+  function budgetOpenEdit(kind) {
+    if (BUD_VIEW.edit === kind) { BUD_VIEW.edit = ''; budgetRender(); return; }
+    BUD_VIEW.edit = kind;
+    budgetRender();
+    var inp = (kind.indexOf('cat:') === 0) ? $('budCatIn') : $('budTotalIn');
+    if (inp) {
+      inp.focus();
+      try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {}
+    }
+  }
+
+  function budSaveEdit(kind) {
+    var o = budgetLoad();
+    if (kind === 'total') {
+      var v = budInt($('budTotalIn') ? $('budTotalIn').value : '');
+      o.monthTotal = v;
+      budgetSave(o);
+      BUD_VIEW.edit = '';
+      budgetRender();
+      budgetRowSync();
+      toast(v ? ('예산을 ' + comma(v) + '원으로 저장했어요') : '예산을 지웠어요');
+      return;
+    }
+    if (kind.indexOf('cat:') === 0) {
+      var cat = kind.slice(4);
+      if (!cat) { return; }
+      var v2 = budInt($('budCatIn') ? $('budCatIn').value : '');
+      if (v2) { o.cats[cat] = v2; } else { delete o.cats[cat]; }
+      budgetSave(o);
+      BUD_VIEW.edit = '';
+      budgetRender();
+      budgetRowSync();
+      toast(v2 ? (cat + ' 예산을 ' + comma(v2) + '원으로 저장했어요') : (cat + ' 예산을 지웠어요'));
+    }
+  }
+
+  function budOpenNbread(ds) {
+    if (typeof nbreadOpen !== 'function') { return; }
+    try {
+      nbreadOpen(ds);
+      var o = budgetLoad();
+      var p = Math.round(Number(o.split[ds]) || 0);
+      if (p >= 1) {
+        NB_STATE.people = p;
+        nbreadRender();
+      }
+    } catch (e) {}
+  }
+
+  /* N빵 창에서 바꾼 인원을 trip.budget.v1에 기억한다 */
+  function budPersistSplit() {
+    /* N빵 창의 인원 버튼 처리가 끝난 뒤에 읽는다 */
+    setTimeout(function () {
+      try {
+        if (!NB_STATE || !NB_STATE.ds) { return; }
+        var p = Math.max(1, Math.min(50, Math.round(Number(NB_STATE.people) || 1)));
+        var o = budgetLoad();
+        o.split[NB_STATE.ds] = p;
+        budgetSave(o);
+        if (TAB_NOW === 'paneBudget') { budgetRender(); }
+      } catch (e) {}
+    }, 0);
+  }
+
+  function bindBudget() {
+    var row = $('acRowBudget');
+    if (row) { row.addEventListener('click', budgetOpen); }
+    var back = $('budgetBack');
+    if (back) { back.addEventListener('click', budgetBack); }
+    var pane = $('paneBudget');
+    if (pane) {
+      pane.addEventListener('click', function (ev) {
+        var t = ev.target;
+        while (t && t !== pane && t.getAttribute) {
+          if (t.getAttribute('data-budnav')) { budNav(t.getAttribute('data-budnav')); return; }
+          if (t.getAttribute('data-budview')) { budSetView(t.getAttribute('data-budview')); return; }
+          if (t.getAttribute('data-budedit')) { budgetOpenEdit(t.getAttribute('data-budedit')); return; }
+          if (t.getAttribute('data-budcat')) { budgetOpenEdit('cat:' + t.getAttribute('data-budcat')); return; }
+          if (t.getAttribute('data-budsave')) { budSaveEdit(t.getAttribute('data-budsave')); return; }
+          if (t.getAttribute('data-budcancel')) { BUD_VIEW.edit = ''; budgetRender(); return; }
+          if (t.getAttribute('data-budnb')) { budOpenNbread(t.getAttribute('data-budnb')); return; }
+          if (t.getAttribute('data-budnbmore')) { BUD_VIEW.nbAll = true; budgetRender(); return; }
+          t = t.parentNode;
+        }
+      });
+      pane.addEventListener('input', function (ev) {
+        var t = ev.target;
+        if (!t || !t.className || String(t.className).indexOf('bud-input') < 0) { return; }
+        var d = budDigits(t.value);
+        var shown = d ? comma(Number(d)) : '';
+        if (t.value !== shown) { t.value = shown; }
+      });
+      pane.addEventListener('keydown', function (ev) {
+        var t = ev.target;
+        if (!t || !t.className || String(t.className).indexOf('bud-input') < 0) { return; }
+        if (ev.key === 'Enter' || ev.keyCode === 13) {
+          ev.preventDefault();
+          if (BUD_VIEW.edit) { budSaveEdit(BUD_VIEW.edit); }
+        } else if (ev.key === 'Escape' || ev.keyCode === 27) {
+          BUD_VIEW.edit = '';
+          budgetRender();
+        }
+      });
+    }
+    /* N빵 창 인원 변경 → 이 기기에 저장 */
+    var ppl = $('nbPeople'), mi = $('nbPplMinus'), pl = $('nbPplPlus');
+    if (ppl) {
+      ppl.addEventListener('input', budPersistSplit);
+      ppl.addEventListener('change', budPersistSplit);
+    }
+    if (mi) { mi.addEventListener('click', budPersistSplit); }
+    if (pl) { pl.addEventListener('click', budPersistSplit); }
+  }
+
   /* ---- 일정 상세 ---- */
   function planRenderDetail() {
     var ev = calFind(PLAN_SEL);
@@ -6511,6 +7149,7 @@ function calcTrip(input) {
     setTxt('acRowRecentSub', rc.length ? rc.length + '개 · 눌러서 다시 계산' : '최근 검색이 없어요');
     acWishSync();
     acPlanSync();
+    budgetRowSync();
     var sl = $('acSavedList'), rl = $('acRecentList');
     if (sl && !sl.hidden) { acSavedRender(); }
     if (rl && !rl.hidden) { acRecentRender(); }
@@ -7006,6 +7645,7 @@ function calcTrip(input) {
     var wi = $('acRowWish');
     if (wi) { wi.addEventListener('click', function () { acWishOpenList(); }); }
     bindPlan();
+    bindBudget();
     var wlb = $('wishListBack');
     if (wlb) { wlb.addEventListener('click', function () { acWishListBack(); }); }
     var wb = $('wishBack');
@@ -7017,6 +7657,7 @@ function calcTrip(input) {
         /* 앱이 스스로 되돌린 단계는 이미 화면을 옮겼으니 건너뛴다 */
         if (WISH_QUIET > 0) { WISH_QUIET--; return; }
         if (PLAN_QUIET > 0) { PLAN_QUIET--; return; }
+        if (BUDGET_QUIET > 0) { BUDGET_QUIET--; return; }
         if (TAB_NOW === 'paneWishDetail') {
           if (WISH_PUSH > 0) { WISH_PUSH--; }
           showTab('paneWish');
@@ -7035,6 +7676,11 @@ function calcTrip(input) {
         }
         if (TAB_NOW === 'panePlan') {
           PLAN_PUSH = 0;
+          showTab('paneAccount');
+          return;
+        }
+        if (TAB_NOW === 'paneBudget') {
+          BUDGET_PUSH = 0;
           showTab('paneAccount');
         }
       });
@@ -12526,7 +13172,7 @@ function calcTrip(input) {
       if (savedUi.calSel) { CAL.sel = savedUi.calSel; }
       if (savedUi.tab && savedUi.tab !== 'paneRoute') {
         /* 예약(하위 화면)은 시작 화면으로 복원하지 않고 계정 화면으로 연다 */
-        showTab((savedUi.tab === 'paneBook' || savedUi.tab === 'paneWish' || savedUi.tab === 'paneWishDetail' || savedUi.tab === 'panePlan' || savedUi.tab === 'panePlanDetail') ? 'paneAccount' : savedUi.tab, true);
+        showTab((savedUi.tab === 'paneBook' || savedUi.tab === 'paneWish' || savedUi.tab === 'paneWishDetail' || savedUi.tab === 'panePlan' || savedUi.tab === 'panePlanDetail' || savedUi.tab === 'paneBudget') ? 'paneAccount' : savedUi.tab, true);
       }
       if (savedUi.scrollY > 0 && typeof setTimeout === 'function' && window.scrollTo) {
         setTimeout(function () {
@@ -13890,6 +14536,7 @@ function calcTrip(input) {
     var ld = ledgerGetDay(ds);
     for (i = 0; i < ld.items.length; i++) {
       var li = ld.items[i], amt = Math.max(0, Math.round(Number(li.amount) || 0));
+      if (li && li.type === 'income') { continue; }
       if (amt > 0) {
         items.push({ key: 'lg:' + li.id, name: li.name, sub: '가계부', amount: amt, checked: li.checked !== false });
       }
