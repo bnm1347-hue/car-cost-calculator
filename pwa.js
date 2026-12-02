@@ -159,12 +159,16 @@
     pill.setAttribute('role', 'status');
     pill.setAttribute('aria-live', 'polite');
     pill.innerHTML = '<i aria-hidden="true"></i><span>오프라인 · 저장된 화면을 보여드려요</span>';
+    /* 온라인일 때는 화면에 보이지 않는 것과 같이 읽기 도구에도 숨긴다 */
+    pill.setAttribute('aria-hidden', 'true');
     document.body.appendChild(pill);
 
     var probeOk = true;
 
     function apply() {
-      pill.classList.toggle('is-on', navigator.onLine === false || probeOk === false);
+      var off = (navigator.onLine === false) || (probeOk === false);
+      pill.classList.toggle('is-on', off);
+      pill.setAttribute('aria-hidden', off ? 'false' : 'true');
     }
 
     // 실제 연결 확인: 서비스 워커가 있으면 이 경로에서 온라인 여부(JSON)를 받습니다.
@@ -190,7 +194,17 @@
     }
 
     function runProbe() {
-      probe().then(function (ok) { probeOk = ok; apply(); });
+      probe().then(function (ok) {
+        /* 연결은 살아 있는데 한 번 실패했다고 바로 오프라인으로 단정하지 않고 한 번 더 확인한다 */
+        if (!ok && navigator.onLine !== false) {
+          window.setTimeout(function () {
+            probe().then(function (ok2) { probeOk = ok2; apply(); });
+          }, 1200);
+          return;
+        }
+        probeOk = ok;
+        apply();
+      });
     }
 
     window.addEventListener('online', function () { apply(); runProbe(); });
