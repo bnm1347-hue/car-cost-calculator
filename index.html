@@ -9767,11 +9767,34 @@ function calcTrip(input) {
   }
   function ledgerGetDay(ds) {
     var all = ledgerLoadAll(), d = all[ds];
-    if (!d || typeof d !== 'object') { return { people: 2, items: [] }; }
+    if (!d || typeof d !== 'object') { return { people: 2, items: [], autoOff: {} }; }
     return {
       people: Math.max(1, Math.min(50, Math.round(Number(d.people) || 2))),
-      items: Array.isArray(d.items) ? d.items : []
+      items: Array.isArray(d.items) ? d.items : [],
+      autoOff: (d.autoOff && typeof d.autoOff === 'object') ? d.autoOff : {}
     };
+  }
+  function ledgerAutoItems(ds) {
+    var out = [], arr = calLoad(), i;
+    for (i = 0; i < arr.length; i++) {
+      var ev = arr[i];
+      if (ev.date !== ds) { continue; }
+      var label = ev.title || ((ev.from && ev.to) ? (ev.from.name + ' → ' + ev.to.name) : '일정');
+      var modeTxt = (ev.mode && CAL_MODE_NAME[ev.mode]) ? CAL_MODE_NAME[ev.mode] : '';
+      if (ev.mode === 'car' && ev.fuelName) { modeTxt = '내 차(' + ev.fuelName + ')'; }
+      var hasFuel = calNum(ev.fuelCost) && ev.fuelCost > 0;
+      var hasToll = calNum(ev.tollCost) && ev.tollCost > 0;
+      if (hasFuel) {
+        out.push({ key: 'auto:fuel:' + ev.id, name: (ev.mode === 'ev' ? '충전비' : '기름값') + (modeTxt ? (' · ' + modeTxt) : '') + ' (' + label + ')', amount: Math.round(ev.fuelCost) });
+      }
+      if (hasToll) {
+        out.push({ key: 'auto:toll:' + ev.id, name: '톨비 (' + label + ')', amount: Math.round(ev.tollCost) });
+      }
+      if (!hasFuel && !hasToll && calNum(ev.cost) && ev.cost > 0) {
+        out.push({ key: 'auto:move:' + ev.id, name: (modeTxt || '이동비') + ' (' + label + ')', amount: Math.round(ev.cost) });
+      }
+    }
+    return out;
   }
   function ledgerSetDay(ds, data) {
     var all = ledgerLoadAll();
@@ -9794,8 +9817,12 @@ function calcTrip(input) {
   }
   function ledgerToggleItem(id) {
     var ds = packDay(), d = ledgerGetDay(ds), i;
-    for (i = 0; i < d.items.length; i++) {
-      if (String(d.items[i].id) === String(id)) { d.items[i].checked = (d.items[i].checked === false); break; }
+    if (String(id).indexOf('auto:') === 0) {
+      d.autoOff[id] = !d.autoOff[id];
+    } else {
+      for (i = 0; i < d.items.length; i++) {
+        if (String(d.items[i].id) === String(id)) { d.items[i].checked = (d.items[i].checked === false); break; }
+      }
     }
     ledgerSetDay(ds, d);
     ledgerRender();
@@ -9820,7 +9847,16 @@ function calcTrip(input) {
     if (!list) { return; }
     var badge = $('ledgerDateBadge');
     if (badge) { badge.textContent = calDateText(ds, true); }
+    var autos = ledgerAutoItems(ds);
     var html = [], i, total = 0;
+    for (i = 0; i < autos.length; i++) {
+      var au = autos[i], achk = !d.autoOff[au.key];
+      if (achk) { total += au.amount; }
+      html.push('<li class="' + (achk ? '' : 'is-off') + '">' +
+        '<label><input type="checkbox" data-ledgerchk="' + escHtml(au.key) + '"' + (achk ? ' checked' : '') + '><span>' + escHtml(au.name) + '</span></label>' +
+        '<em>' + escHtml(comma(au.amount) + '원') + '</em>' +
+        '</li>');
+    }
     for (i = 0; i < d.items.length; i++) {
       var it = d.items[i], chk = it.checked !== false, amt = Math.max(0, Math.round(Number(it.amount) || 0));
       if (chk) { total += amt; }
@@ -9832,7 +9868,7 @@ function calcTrip(input) {
     }
     list.innerHTML = html.join('');
     var em = $('ledgerEmpty');
-    if (em) { em.hidden = d.items.length > 0; }
+    if (em) { em.hidden = (autos.length + d.items.length) > 0; }
     setTxt('ledgerTotal', comma(total) + '원');
   }
   function nbreadBuildItems(ds) {
