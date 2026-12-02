@@ -2153,7 +2153,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
               <button class="mbtn" id="btnZoomOut" type="button" aria-label="지도 축소" title="지도 축소"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 12h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
               <button class="mbtn" id="btnLocate" type="button" aria-label="현재 위치" title="현재 위치"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3.1" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="7.1" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
             </div>
-            <p class="maphint" id="mapHint">출발지·도착지를 정하면 지도에 경로가 표시돼요</p>
+            <p class="maphint" id="mapHint">출발지·도착지를 정하면 경로가 표시돼요</p>
             <div class="mapfail" id="mapFail">지도를 불러오지 못했어요 · 아래에서 출발지·도착지를 검색하면 거리와 요금은 그대로 계산돼요</div>
           </div>
         </div>
@@ -8878,7 +8878,7 @@ function calcTrip(input) {
     if (!h) { return; }
     var empty = !GEO.from && !GEO.via && !GEO.to;
     h.hidden = !empty;
-    if (empty) { h.textContent = '출발지·도착지를 정하면 지도에 경로가 표시돼요 · 지금은 부산 사하구 근처예요'; }
+    if (empty) { h.textContent = '출발지·도착지를 정하면 경로가 표시돼요'; }
   }
 
   /* 도착지 주변 1km 표시 — 온은한 골드 원 + '도착지 주변' 라벨 (보조 표시) */
@@ -9173,33 +9173,15 @@ function calcTrip(input) {
     VIEW.bounds = null;
   }
 
-  /* 다른 지도로 넘어갈 때 같은 자리를 보여주기 */
+  /* 다른 지도로 넘어갈 때 같은 자리를 보여주기 — 지금 보던 중심·축척을 그대로 옮긴다 */
   function applyViewKakao() {
     if (!K.ready || !K.map) { return; }
-    if (VIEW.bounds) {
-      try {
-        K.map.setBounds(new kakao.maps.LatLngBounds(
-          new kakao.maps.LatLng(VIEW.bounds.minLat, VIEW.bounds.minLng),
-          new kakao.maps.LatLng(VIEW.bounds.maxLat, VIEW.bounds.maxLng)
-        ), 56, 66, 56, 56);
-        return;
-      } catch (e) {}
-    }
     K.map.setCenter(new kakao.maps.LatLng(VIEW.center.lat, VIEW.center.lng));
     K.map.setLevel(clampNum(VIEW.level, 1, 14));
   }
 
   function applyViewNaver() {
     if (!NK.ready || !NK.map) { return; }
-    if (VIEW.bounds) {
-      try {
-        NK.map.fitBounds(new naver.maps.LatLngBounds(
-          new naver.maps.LatLng(VIEW.bounds.minLat, VIEW.bounds.minLng),
-          new naver.maps.LatLng(VIEW.bounds.maxLat, VIEW.bounds.maxLng)
-        ), { top: 56, right: 56, bottom: 66, left: 56 });
-        return;
-      } catch (e) {}
-    }
     NK.map.setCenter(new naver.maps.LatLng(VIEW.center.lat, VIEW.center.lng));
     if (NK.map.setZoom) { NK.map.setZoom(naverZoomFromLevel(VIEW.level)); }
   }
