@@ -2409,7 +2409,7 @@ button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:act
           </div>
           <div class="fields" style="margin-top:11px">
           <div class="field full">
-          <label for="tKm">편도 거리</label>
+          <label for="tKm" id="tKmLabel">편도 거리</label>
           <div class="iw"><input id="tKm" type="number" inputmode="numeric" min="5" max="1200" step="10" value="400" data-k="trip.km"><span class="unit">km</span></div>
           <p class="hint" id="hToll">왕복 톨비 3.7만원 (1종 승용, 편도 18,600원)</p>
           </div>
@@ -4704,6 +4704,7 @@ function calcTrip(input) {
         eff: t.eff, unit: t.unit, fuel: t.fuel, toll: t.toll, tollAuto: t.tollAuto !== false,
         evEff: t.evEff, evUnit: t.evUnit, evSpeed: t.evSpeed, evToll: t.evToll, evTollAuto: t.evTollAuto !== false,
         park: t.park, door: !!t.door,
+        round: !!t.round,
         people: t.people, pax: t.pax, paxAuto: t.paxAuto,
         gKtx: t.gKtx, gSrt: t.gSrt, gBus: t.gBus, gAir: t.gAir,
         taxiRegion: t.taxiRegion, taxiNight: !!t.taxiNight, taxiFix: t.taxiFix,
@@ -4742,6 +4743,7 @@ function calcTrip(input) {
     t.evTollAuto = (o.evTollAuto === false) ? false : true;
     t.park = numOr(o.park, 0, 200000, 0);
     t.door = !!o.door;
+    t.round = !!o.round;
     var modes = { ktx: 'ktx', srt: 'srt', bus: 'bus', air: 'air' };
     for (var m in modes) {
       if (!modes.hasOwnProperty(m)) { continue; }
@@ -7587,15 +7589,24 @@ function calcTrip(input) {
     syncSortLabel();
   }
 
-  /* 상단에 작게 — 근거리/장거리와 거리·예상 시간 */
+  /* 상단에 작게 — 근거리/장거리와 거리·예상 시간
+     S.trip.km은 언제나 '편도' 기준이다. 왕복을 고르면 표시에서만 두 배로 보여 준다.
+     (금액과 소요 시간은 calcTrip이 이미 왕복을 곱해 계산하므로 여기서는 계산을 건드리지 않는다) */
   function syncRangeChip() {
     var el = $('rangeChip');
     if (!el) { return; }
     var near = nearNow(S.trip.km);
+    var round = !!S.trip.round;
+    var one = Math.max(0, Math.round(toNum(S.trip.km, 0)));
     var mins = DIST.min > 0 ? Math.round(DIST.min) : driveMinOf(S.trip.km);
-    el.innerHTML = (near ? '근거리' : '장거리') + ' · 약 <b>' + comma(S.trip.km) + 'km</b> · ' + timeText(mins);
+    if (round) { mins = mins * 2; }
+    el.innerHTML = (near ? '근거리' : '장거리') + ' · ' + (round ? '왕복' : '편도') +
+      ' 약 <b>' + comma(round ? one * 2 : one) + 'km</b> · ' + timeText(mins);
     el.className = 'rangebar' + (near ? '' : ' is-far');
     el.hidden = false;
+    /* 이동 조건의 거리 입력칸은 편도 기준이므로, 왕복일 때 왕복 총거리를 라벨에 같이 적는다 */
+    var lb = $('tKmLabel');
+    if (lb) { lb.textContent = '편도 거리' + (round ? ' (왕복 총 ' + comma(one * 2) + 'km)' : ''); }
   }
 
   function setRouteOpen(v) {
@@ -7958,7 +7969,7 @@ function calcTrip(input) {
       ? '지금 설정은 항공 요금 ' + comma(fareOf('air')) + '원으로 계산해요. 0원이면 비교에서 빠집니다.'
       : '300km 미만 구간은 항공이 빠져요. 직접 넣으면 다시 포함됩니다.';
     if ($('hEv')) {
-      $('hEv').textContent = '왕복 ' + comma(trip.dist) + 'km ÷ ' + S.trip.evEff + 'km/kWh × ' + comma(S.trip.evUnit) + '원';
+      $('hEv').textContent = (trip.round ? '왕복 ' : '편도 ') + comma(trip.dist) + 'km ÷ ' + S.trip.evEff + 'km/kWh × ' + comma(S.trip.evUnit) + '원';
     }
     var setSrc = function (id, isCustom) {
       var el = $(id);
@@ -8043,6 +8054,7 @@ function calcTrip(input) {
     syncRouteUI();
     syncTollUI();
     syncGoCheap();
+    updateMapStat();
     renderBooking();
     refreshDest(false);
   }
@@ -8343,7 +8355,7 @@ function calcTrip(input) {
 
   /* ---------- URL state ---------- */
   var QMAP = {
-    tp: ['trip.preset', 's'], tkm: ['trip.km', 'n'], pp: ['trip.people', 'n'],
+    tp: ['trip.preset', 's'], rd: ['trip.round', 'b'], tkm: ['trip.km', 'n'], pp: ['trip.people', 'n'],
     te: ['trip.eff', 'n'], tu: ['trip.unit', 'n'],
     tt: ['trip.toll', 'n'],
     pk: ['trip.park', 'n'], dr: ['trip.door', 'b'],
@@ -8468,9 +8480,10 @@ function calcTrip(input) {
     var round = (typeof S !== 'undefined' && S && S.trip) ? !!S.trip.round : false;
     var cond = [];
     if (km > 0) {
-      var dStr = comma(km) + 'km';
+      /* 공유 문구도 지금 고른 편도/왕복 기준의 거리로 적는다 */
+      var dStr = comma(round ? km * 2 : km) + 'km';
       if (typeof DIST !== 'undefined' && DIST && DIST.min > 0 && typeof timeText === 'function') {
-        dStr += ' (자차 약 ' + timeText(DIST.min) + ')';
+        dStr += ' (자차 약 ' + timeText(round ? DIST.min * 2 : DIST.min) + ')';
       }
       cond.push(dStr);
     }
@@ -9539,6 +9552,19 @@ function calcTrip(input) {
   }
 
   /* ---------- 안내 문구 · 길찾기 링크 ---------- */
+  /* 지도 아래 거리 문구 — 왕복이면 왕복 총거리와 편도 거리를 같이 적는다 (S.trip.km은 편도 기준) */
+  function kmPhrase(approx) {
+    var one = Math.max(0, Math.round(toNum(S.trip.km, 0)));
+    if (!S.trip.round) { return (approx ? '약 ' : '') + '<b>' + comma(one) + 'km</b>'; }
+    return '왕복 ' + (approx ? '약 ' : '') + '<b>' + comma(one * 2) + 'km</b> (편도 ' + comma(one) + 'km)';
+  }
+  /* 자차 예상 시간 — 편도 소식을 왕복일 때만 두 배로 (calcTrip의 소요 시간 규칙과 같게) */
+  function driveTimePhrase() {
+    if (!(DIST.min > 0)) { return ''; }
+    var m = Math.round(DIST.min);
+    return ' · 약 ' + timeText(S.trip.round ? m * 2 : m);
+  }
+
   function updateMapStat() {
     var el = $('mapStat');
     if (!el) { return; }
@@ -9547,24 +9573,24 @@ function calcTrip(input) {
       var p = TRIP_PRESETS[S.trip.preset];
       if (p && p.from && p.to && S.trip.preset !== 'custom') {
         setDistBadge('공시');
-        el.innerHTML = '<b>' + escHtml(p.name) + '</b> 예시 구간 · 공시 거리 ' + comma(S.trip.km) + 'km로 계산 중 (직선 ' + Math.round(g.sum) + 'km) — 출발지·도착지를 검색하면 바뀝니다';
+        el.innerHTML = '<b>' + escHtml(p.name) + '</b> 예시 구간 · 공시 거리 ' + kmPhrase() + '로 계산 중 (직선 ' + Math.round(g.sum) + 'km) — 출발지·도착지를 검색하면 바뀝니다';
       } else if (DIST.src === 'real') {
         setDistBadge('실측');
-        el.innerHTML = '실제 도로 거리 <b>' + comma(S.trip.km) + 'km</b>' +
-          (DIST.min > 0 ? ' · 약 ' + timeText(DIST.min) : '') + '로 계산했어요 · 요금·시간도 이 거리 기준' +
+        el.innerHTML = '실제 도로 거리 ' + kmPhrase() + driveTimePhrase() +
+          '로 계산했어요 · 요금·시간도 이 거리 기준' +
           (GEO.via ? ' (경유지 포함)' : '');
       } else if (GEO.via) {
         setDistBadge('근사');
-        el.innerHTML = '출발→경유→도착 직선 ' + g.sum.toFixed(1) + 'km × 1.28 → <b>도로 약 ' + comma(S.trip.km) + 'km</b> (근사치)';
+        el.innerHTML = '출발→경유→도착 직선 ' + g.sum.toFixed(1) + 'km × 1.28 → <b>도로 ' + kmPhrase(true) + '</b> (근사치)';
       } else {
         setDistBadge('근사');
-        el.innerHTML = '직선 ' + g.sum.toFixed(1) + 'km × 1.28 → <b>도로 약 ' + comma(S.trip.km) + 'km</b> (근사치)';
+        el.innerHTML = '직선 ' + g.sum.toFixed(1) + 'km × 1.28 → <b>도로 ' + kmPhrase(true) + '</b> (근사치)';
       }
       return;
     }
     if (GEO_LBL.from && GEO_LBL.to) {
       setDistBadge('입력 거리');
-      el.innerHTML = '<b>' + escHtml(GEO_LBL.from) + ' → ' + escHtml(GEO_LBL.to) + '</b> · 입력한 거리 ' + comma(S.trip.km) + 'km로 계산 중 (지도 위치 없음)';
+      el.innerHTML = '<b>' + escHtml(GEO_LBL.from) + ' → ' + escHtml(GEO_LBL.to) + '</b> · 입력한 거리 ' + kmPhrase() + '로 계산 중 (지도 위치 없음)';
       return;
     }
     if (GEO.from || GEO.via || GEO.to) {
