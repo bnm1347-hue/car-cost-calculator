@@ -464,6 +464,10 @@ a.acrow{text-decoration:none;color:inherit}
 .bud-k{font-size:calc(12.5px * var(--fs,1));font-weight:800;color:var(--ink2)}
 .bud-big{margin-top:1px;font-size:calc(31px * var(--fs,1));font-weight:900;letter-spacing:-.035em;color:var(--ink);line-height:1.2;font-variant-numeric:tabular-nums}
 .bud-big small{margin-left:2px;font-size:calc(16px * var(--fs,1));font-weight:800;color:var(--ink2)}
+.bud-gross{margin-top:2px;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--ink3);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.bud-gross[hidden]{display:none}
+.bud-nb-line{margin-top:7px;padding:7px 10px;border-radius:10px;background:var(--surface3);font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink2);line-height:1.5;word-break:keep-all}
+.bud-nb-line[hidden]{display:none}
 .bud-ring{position:relative;width:150px;max-width:58%;aspect-ratio:1/1;margin:12px auto 2px}
 .bud-ring svg{display:block;width:100%;height:100%}
 .bud-ring .trk{stroke:var(--surface2)}
@@ -497,8 +501,10 @@ a.acrow{text-decoration:none;color:inherit}
 .bud-cat-ic{flex:0 0 auto;width:30px;height:30px;border-radius:9px;background:var(--accent-bg);color:var(--accent-ink-2);display:flex;align-items:center;justify-content:center}
 .bud-cat-ic svg{width:17px;height:17px}
 .bud-cat-n{flex:1 1 auto;min-width:0;font-size:calc(14.5px * var(--fs,1));font-weight:800;color:var(--ink);letter-spacing:-.02em;word-break:keep-all}
-.bud-cat-a{flex:0 0 auto;font-size:calc(14.5px * var(--fs,1));font-weight:900;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bud-cat-a{flex:0 0 auto;font-size:calc(14.5px * var(--fs,1));font-weight:900;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.bud-cat-a small{display:block;margin-top:1px;font-size:calc(10px * var(--fs,1));font-weight:700;color:var(--ink3);letter-spacing:0}
 .bud-catrow.is-over .bud-cat-a{color:var(--coral)}
+.bud-catrow.is-over .bud-cat-a small{color:var(--ink3)}
 .bud-cat-bar{display:block;height:7px;margin:8px 0 0 39px;border-radius:999px;background:var(--surface2);overflow:hidden}
 .bud-cat-bar i{display:block;height:100%;border-radius:999px;background:var(--accent-3)}
 .bud-catrow.is-over .bud-cat-bar i{background:var(--coral)}
@@ -515,6 +521,10 @@ a.acrow{text-decoration:none;color:inherit}
 .bud-nb-r{flex:0 0 auto;text-align:right}
 .bud-nb-r b{display:block;font-size:calc(14px * var(--fs,1));font-weight:900;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
 .bud-nb-r em{display:block;margin-top:2px;font-style:normal;font-size:calc(11px * var(--fs,1));font-weight:800;color:var(--accent-ink-2);white-space:nowrap}
+.bud-nb.is-off{background:var(--surface3);border-style:dashed}
+.bud-nb.is-off .bud-nb-l em{color:var(--ink3)}
+.bud-nb.is-off .bud-nb-r b{color:var(--ink2)}
+.bud-nb.is-off .bud-nb-r em{color:var(--ink2)}
 .bud-more{width:100%;min-height:40px;border:1px dashed var(--line2);background:var(--surface3);color:var(--ink2);border-radius:11px;font-size:calc(12px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit}
 .bud-more:active{background:var(--press)}
 .bud-empty{margin:0;padding:18px 12px;border-radius:13px;background:var(--surface3);font-size:calc(12.5px * var(--fs,1));font-weight:700;color:var(--ink3);text-align:center;line-height:1.6;word-break:keep-all}
@@ -1782,9 +1792,25 @@ html[data-theme="dark"] .calev-acts button.is-del{color:#FF8A8A;border-color:#5A
 .nb-ppl-ctrl{display:flex;align-items:center;gap:6px}
 .nb-ppl-ctrl button{width:34px;height:34px;border:1px solid var(--line2);background:var(--card);border-radius:9px;font-size:17px;font-weight:800;color:var(--ink);cursor:pointer}
 .nb-ppl-ctrl input{width:46px;border:1px solid var(--line2);background:var(--card);border-radius:9px;padding:6px;text-align:center;font-size:calc(15px * var(--fs,1));font-weight:900;color:var(--ink);font-family:inherit}
-.nb-total-box{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--accent-bg);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nb-total-box{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--accent-bg);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.nb-total-box strong{white-space:nowrap}
 .nb-total-box span{font-size:calc(12.5px * var(--fs,1));font-weight:800;color:var(--ink2b)}
 .nb-total-box strong{font-size:calc(16px * var(--fs,1));font-weight:900;color:var(--accent-ink)}
+.nb-switch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:11px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line2)}
+.nb-switch-tx{min-width:0}
+.nb-switch-tx b{display:block;font-size:calc(13.5px * var(--fs,1));font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.nb-switch-tx span{display:block;margin-top:2px;font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink3);line-height:1.45;word-break:keep-all}
+.nb-switch{flex:0 0 auto;position:relative;width:52px;height:32px;border:0;border-radius:999px;background:var(--surface2);cursor:pointer;transition:background .18s ease;padding:0}
+.nb-switch i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(17,24,39,.25);transition:transform .18s ease}
+.nb-switch[aria-checked="true"]{background:var(--accent-3)}
+.nb-switch[aria-checked="true"] i{transform:translateX(20px)}
+.nb-switch:active{opacity:.85}
+.nb-row-amt{flex:0 0 auto;text-align:right}
+.nb-row-amt b{display:block;font-size:calc(14px * var(--fs,1));font-weight:900;color:var(--ink);white-space:nowrap}
+.nb-row-amt em{display:block;margin-top:1px;font-style:normal;font-size:calc(10.5px * var(--fs,1));font-weight:800;color:var(--accent-ink-2);white-space:nowrap}
+.nb-rule{margin:7px 2px 0;font-size:calc(10.5px * var(--fs,1));font-weight:700;color:var(--ink3);line-height:1.5;word-break:keep-all}
+html[data-theme="dark"] .nb-switch{background:var(--surface2)}
+html[data-theme="dark"] .nb-switch i{background:#f2f5fa}
 
 .calev-packs{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px}
 .calev-packs-lbl{font-size:calc(11px * var(--fs,1));font-weight:800;color:var(--muted);margin-right:2px}
@@ -2412,6 +2438,7 @@ html[data-theme="dark"]{--amt-out:#FF8087;--amt-in:#4ADE80}
 .lg-sum-i.is-in b{color:var(--amt-in)}
 .lg-sum-i.is-out b{color:var(--amt-out)}
 .lg-sum-i.is-net b.is-neg{color:var(--amt-out)}
+.lg-sum-i b .lg-sum-g{display:block;margin-top:1px;font-size:calc(9.5px * var(--fs,1));font-weight:700;color:var(--ink3);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cal-amts{display:flex;flex-direction:column;align-items:center;gap:0;max-width:100%;line-height:1.05;margin-top:1px}
 .cal-amt{display:block;max-width:100%;font-size:calc(8.5px * var(--fs,1));font-weight:800;letter-spacing:-.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--amt-out);font-variant-numeric:tabular-nums}
 .cal-amt.is-in{color:var(--amt-in)}
@@ -2421,6 +2448,10 @@ html[data-theme="dark"]{--amt-out:#FF8087;--amt-in:#4ADE80}
 .cal-daysum[hidden]{display:none}
 .cal-daysum b{font-weight:900;color:var(--amt-out)}
 .cal-daysum b.is-in{color:var(--amt-in)}
+.cal-daysum .cal-dayg{margin-left:5px;font-size:calc(10px * var(--fs,1));font-weight:700;color:var(--ink3);letter-spacing:0}
+.ledger-gross{color:var(--ink3)!important}
+.ledger-list em small{display:block;margin-top:1px;font-size:calc(10px * var(--fs,1));font-weight:700;color:var(--ink3);text-decoration:none;letter-spacing:0}
+.ledger-list li.is-off em small{color:var(--ink3)}
 .lg-fab{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:55;width:54px;height:54px;border:0;border-radius:50%;background:var(--accent-3);color:var(--on-accent);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px -10px rgba(var(--accent-deep-rgb),.62),0 2px 6px rgba(17,24,39,.16);cursor:pointer}
 .lg-fab svg{width:26px;height:26px}
 .lg-fab[hidden]{display:none}
@@ -2438,6 +2469,7 @@ html[data-theme="dark"] .lg-fab{box-shadow:0 12px 26px -10px rgba(0,0,0,.85)}
 .ledger-list .lg-i-tags{display:flex;align-items:center;gap:4px;min-width:0;white-space:nowrap;overflow:hidden}
 .ledger-list .lg-i-chip{flex:0 0 auto;font-size:calc(10px * var(--fs,1));font-weight:800;line-height:1.25;color:var(--ink2);background:var(--surface2);border-radius:999px;padding:1px 6px;white-space:nowrap}
 .ledger-list .lg-i-chip.is-in{background:rgba(14,159,110,.14);color:var(--amt-in)}
+.ledger-list .lg-i-chip.is-nb{background:var(--accent-bg);color:var(--accent-ink-2);border:.5px solid var(--accent-line)}
 html[data-theme="dark"] .ledger-list .lg-i-chip.is-in{background:rgba(74,222,128,.16)}
 .ledger-list .lg-i-pay{font-size:calc(10px * var(--fs,1));font-weight:700;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ledger-list em.is-in{color:var(--amt-in)}
@@ -3597,6 +3629,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
           <div class="ledger-sum">
             <span>이 날 지출</span>
             <b id="ledgerTotal">0원</b>
+            <span class="ledger-insum ledger-gross" id="ledgerGross" hidden>총 0원</span>
             <span class="ledger-insum" id="ledgerInSum" hidden>수입 0원</span>
           </div>
           <button type="button" class="ledger-nbread-btn" id="openNbreadBtn">N빵 정산</button>
@@ -3975,7 +4008,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
         <ul class="ledger-list" id="planLedgerList"></ul>
         <p class="cal-empty" id="planLedgerEmpty">이 날 가계부에 담긴 항목이 없어요.</p>
         <div class="ledger-foot">
-          <div class="ledger-sum"><span>이 날 합계</span><b id="planLedgerTotal">0원</b></div>
+          <div class="ledger-sum"><span>이 날 합계</span><b id="planLedgerTotal">0원</b><span class="ledger-insum ledger-gross" id="planLedgerNb" hidden></span></div>
         </div>
       </section>
 
@@ -4014,6 +4047,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
       <section class="appcard bud-sum" aria-labelledby="budSumT">
         <p class="bud-k" id="budSumT">이번 달 지출</p>
         <p class="bud-big"><b id="budSpent">0</b><small>원</small></p>
+        <p class="bud-gross" id="budGross" hidden></p>
         <div id="budGauge"></div>
         <div class="bud-duo" id="budDuo"></div>
         <button class="bud-cta" id="budSetTotal" type="button" data-budedit="total">예산 입력</button>
@@ -4024,6 +4058,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
         </div>
         <p class="bud-edit-note" id="budTotalNote" hidden>비우고 저장하면 예산이 없어져요.</p>
         <p class="bud-foot" id="budFoot"></p>
+        <p class="bud-nb-line" id="budNbHint" hidden>N빵 정산한 항목은 내 몫으로 계산해요 · 총액은 항목 옆에 작게 표시돼요</p>
       </section>
 
       <section class="appcard" aria-labelledby="budCatT">
@@ -4037,7 +4072,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
         <p class="bud-empty" id="budNbEmpty" hidden>이 기간에 정산할 내역이 없어요.<br>가계부에 금액을 적으면 여기에서 바로 나눌 수 있어요.</p>
         <div class="bud-nb-foot" id="budNbFoot" hidden></div>
       </section>
-      <p class="bud-note">예산은 이 기기에만 저장돼요. 지출은 캘린더 탭 가계부에서 수입을 뺀 금액이고, 일정에 적은 기름값·톨비·주차비는 가계부에서 체크된 대로 교통비에 넣었어요.</p>
+      <p class="bud-note">예산은 이 기기에만 저장돼요. 지출은 캘린더 탭 가계부에서 수입을 뺀 금액이고, 일정에 적은 기름값·톨비·주차비는 가계부에서 체크된 대로 교통비에 넣었어요. N빵 정산을 켠 날은 그 날 지출을 내 몫으로 계산하고, 총액은 항목 옆에 작게 표시해요.</p>
       </div>
     </div>
   </div>
@@ -4346,16 +4381,22 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
       <button class="calsheet-x" id="nbreadX" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="calsheet-sum" id="nbreadDateLabel"></div>
+    <div class="nb-switch-row">
+      <div class="nb-switch-tx"><b>N빵 정산</b><span id="nbSwitchSub">켜면 예산·가계부 합계가 내 몫으로 바뀌어요</span></div>
+      <button type="button" class="nb-switch" id="nbSwitch" role="switch" aria-checked="false" aria-label="N빵 정산 켜기"><i></i></button>
+    </div>
     <div class="nb-list" id="nbreadList"></div>
     <p class="cal-empty" id="nbreadEmpty" hidden>이 날 정산할 금액이 없어요. 가계부나 캘린더에 금액을 먼저 담아 주세요.</p>
     <div class="nb-ppl-row">
       <span>나눌 인원</span>
       <div class="nb-ppl-ctrl">
         <button type="button" id="nbPplMinus" aria-label="인원 줄이기">−</button>
-        <input type="number" id="nbPeople" inputmode="numeric" min="1" max="50" value="2">
+        <input type="number" id="nbPeople" inputmode="numeric" min="2" max="50" value="2">
         <button type="button" id="nbPplPlus" aria-label="인원 늘리기">＋</button>
       </div>
     </div>
+    <p class="nb-rule">일정 이동비는 그 일정 인원이 2명 이상일 때만 나눠요 · 1~2원 차이는 마지막 사람 몫으로 맞춰요</p>
+    <p class="nb-rule nb-off-note" id="nbOffNote" hidden></p>
     <div class="nb-total-box">
       <span id="nbTotalLabel">선택 합계 0원</span>
       <strong id="nbPerLabel">1인 0원</strong>
@@ -6651,6 +6692,7 @@ function calcTrip(input) {
     o.monthTotal = Math.max(0, Math.round(Number(o.monthTotal) || 0));
     if (!o.cats || typeof o.cats !== 'object' || Array.isArray(o.cats)) { o.cats = {}; }
     if (!o.split || typeof o.split !== 'object' || Array.isArray(o.split)) { o.split = {}; }
+    if (!o.nb || typeof o.nb !== 'object' || Array.isArray(o.nb)) { o.nb = {}; }
     if (o.view !== 'week') { o.view = 'month'; }
     return o;
   }
@@ -6730,8 +6772,32 @@ function calcTrip(input) {
       return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
     } catch (e) { return {}; }
   }
+  /* ---- N빵 정산 상태 (trip.budget.v1.nb{날짜:{on, ppl, off}}) ----
+     on: 그 날 N빵으로 정산했는지 · ppl: 나눌 인원 · off: 정산에서 뺀 항목 키.
+     항목 키는 가계부 'lg:<id>', 일정 이동비 'auto:fuel:<일정id>'처럼 가계부와 같은 값을 쓴다.
+     예전 저장값에는 nb가 없으므로 '정산 안 함'(총액 기준)으로 읽는다. */
+  function nbStateOf(ds, o) {
+    o = o || budgetLoad();
+    var nb = (o.nb && typeof o.nb === 'object' && !Array.isArray(o.nb)) ? o.nb[ds] : null;
+    if (!nb || typeof nb !== 'object') { return { on: false, has: false, ppl: 0, off: {} }; }
+    var ppl = Math.round(Number(nb.ppl) || Number((o.split || {})[ds]) || 2);
+    if (!(ppl >= 2)) { ppl = 2; }
+    return { on: !!nb.on, has: true, ppl: Math.min(50, ppl), off: (nb.off && typeof nb.off === 'object' && !Array.isArray(nb.off)) ? nb.off : {} };
+  }
+  /* 한 항목이 예산·가계부에 들어갈 내 몫 — 정산 안 한 날, 뺀 항목, 일정 인원 1명은 총액 그대로 */
+  function nbMineWith(st, key, amount, evPeople) {
+    var a = Math.max(0, Math.round(Number(amount) || 0));
+    if (!st || !st.on || a <= 0) { return a; }
+    if (key && st.off && st.off[key]) { return a; }
+    if (evPeople != null && !(Number(evPeople) >= 2)) { return a; }
+    return Math.round(a / Math.max(2, Math.min(50, Math.round(Number(st.ppl) || 2))));
+  }
+  function nbMine(ds, key, amount, evPeople, o) {
+    return nbMineWith(nbStateOf(ds, o), key, amount, evPeople);
+  }
   /* 하루 지출: 지출 항목(수입 제외·체크 해제 제외) + 일정의 기름값·톨비·주차비(교통비) */
-  function budDaySpend(ds, all) {
+  function budDaySpend(ds, all, o) {
+    o = o || budgetLoad();
     var out = [], i, raw = all ? all[ds] : null, items = [], autoOff = {};
     if (Array.isArray(raw)) {
       items = raw;
@@ -6746,7 +6812,8 @@ function calcTrip(input) {
       if (it.checked === false) { continue; }
       var amt = Math.max(0, Math.round(Number(it.amount) || 0));
       if (!amt) { continue; }
-      out.push({ cat: String(it.cat || '').trim() || '기타', amount: amt });
+      var ikey = 'lg:' + String(it.id || '');
+      out.push({ cat: String(it.cat || '').trim() || '기타', amount: amt, key: ikey, mine: nbMine(ds, ikey, amt, null, o) });
     }
     var autos = [];
     try { autos = (typeof ledgerAutoItems === 'function') ? (ledgerAutoItems(ds) || []) : []; } catch (e) { autos = []; }
@@ -6755,21 +6822,27 @@ function calcTrip(input) {
       if (!au || autoOff[au.key]) { continue; }
       var a2 = Math.max(0, Math.round(Number(au.amount) || 0));
       if (!a2) { continue; }
-      out.push({ cat: '교통비', amount: a2 });
+      out.push({ cat: '교통비', amount: a2, key: au.key, mine: nbMine(ds, au.key, a2, au.evPeople, o) });
     }
     return out;
   }
+  /* 예산 합계 — total은 내 몫 합계, gross는 총액 합계 (N빵 정산한 항목만 작아진다) */
   function budAgg(from, to) {
-    var all = budLedgerAll(), byCat = {}, total = 0, days = 0;
+    var all = budLedgerAll(), o = budgetLoad(), byCat = {}, grossByCat = {};
+    var total = 0, gross = 0, days = 0, nbDays = 0, nbItems = 0;
     budEachDay(from, to, function (ds) {
-      var items = budDaySpend(ds, all);
+      var items = budDaySpend(ds, all, o), dayNb = false, i;
       if (items.length) { days++; }
-      for (var i = 0; i < items.length; i++) {
-        total += items[i].amount;
-        byCat[items[i].cat] = (byCat[items[i].cat] || 0) + items[i].amount;
+      for (i = 0; i < items.length; i++) {
+        total += items[i].mine;
+        gross += items[i].amount;
+        byCat[items[i].cat] = (byCat[items[i].cat] || 0) + items[i].mine;
+        grossByCat[items[i].cat] = (grossByCat[items[i].cat] || 0) + items[i].amount;
+        if (items[i].mine > 0 && items[i].mine < items[i].amount) { dayNb = true; nbItems++; }
       }
+      if (dayNb) { nbDays++; }
     });
-    return { total: total, byCat: byCat, days: days };
+    return { total: total, gross: gross, byCat: byCat, grossByCat: grossByCat, days: days, nbDays: nbDays, nbItems: nbItems };
   }
 
   /* ---- 화면 ---- */
@@ -6861,6 +6934,11 @@ function calcTrip(input) {
     /* 지출 요약 */
     setTxt('budSumT', inPeriod ? (isWeek ? '이번 주 지출' : '이번 달 지출') : (label + ' 지출'));
     setTxt('budSpent', comma(agg.total));
+    var grossEl = $('budGross');
+    if (grossEl) {
+      grossEl.hidden = !(agg.gross > agg.total);
+      grossEl.textContent = agg.gross > agg.total ? ('총 ' + comma(agg.gross) + '원 · N빵 정산 전 금액') : '';
+    }
     var g = $('budGauge');
     if (g) { g.innerHTML = budGaugeHtml(agg.total, budget); }
 
@@ -6901,6 +6979,8 @@ function calcTrip(input) {
       }
     }
     setTxt('budFoot', foot);
+    var nbHintEl = $('budNbHint');
+    if (nbHintEl) { nbHintEl.hidden = !(agg.nbItems > 0); }
 
     /* 카테고리별 예산 */
     setTxt('budCatSub', inPeriod ? (isWeek ? '이번 주' : '이번 달') : label);
@@ -6912,6 +6992,7 @@ function calcTrip(input) {
     for (i = 0; i < cats.length; i++) {
       var cat = cats[i];
       var spent = agg.byCat[cat] || 0;
+      var catGross = agg.grossByCat[cat] || 0;
       var cb = Math.max(0, Math.round(Number(o.cats[cat]) || 0));
       var tgt = isWeek ? Math.round(cb / 4) : cb;
       var isOver = tgt > 0 && spent > tgt;
@@ -6924,7 +7005,8 @@ function calcTrip(input) {
       html.push('<button type="button" class="bud-catrow' + (isOver ? ' is-over' : '') + '" data-budcat="' + escHtml(cat) + '" aria-label="' + escHtml(cat) + ' 예산 ' + (tgt ? '수정' : '정하기') + '">');
       html.push('<span class="bud-cat-top"><span class="bud-cat-ic" aria-hidden="true">' + budCatIcon(cat) + '</span>' +
         '<span class="bud-cat-n">' + escHtml(cat) + '</span>' +
-        '<span class="bud-cat-a">' + comma(spent) + '원</span></span>');
+        '<span class="bud-cat-a">' + comma(spent) + '원' +
+          (catGross > spent ? ('<small>총 ' + comma(catGross) + '원</small>') : '') + '</span></span>');
       if (tgt > 0) {
         html.push('<span class="bud-cat-bar"><i style="width:' + Math.min(100, pct) + '%"></i></span>');
       }
@@ -6942,32 +7024,41 @@ function calcTrip(input) {
     var catBox = $('budCats');
     if (catBox) { catBox.innerHTML = html.join(''); }
 
-    /* N빵 정산 — 실제 가계부·일정 금액만 */
-    var rows = [], sumPer = 0;
+    /* N빵 정산 — 정산한 날은 내 몫, 정산 전 날은 총액 */
+    var rows = [], sumPer = 0, settled = 0;
     budEachDay(r.from, r.to, function (ds) {
       var built;
-      try { built = (typeof nbreadBuildItems === 'function') ? nbreadBuildItems(ds) : null; } catch (e) { built = null; }
-      if (!built || !built.items) { return; }
-      var sum = 0, j;
+      try { built = (typeof nbreadBuildItems === 'function') ? nbreadBuildItems(ds, o) : null; } catch (e) { built = null; }
+      if (!built || !built.items || !built.items.length) { return; }
+      var st = nbStateOf(ds, o), sum = 0, per = 0, cnt = 0, j;
       for (j = 0; j < built.items.length; j++) {
         var it = built.items[j];
-        if (it.checked !== false && it.amount > 0) { sum += it.amount; }
+        if (!(it.amount > 0)) { continue; }
+        sum += it.amount;
+        /* 뺀 항목은 내가 다 낸 것으로 보고, 내 몫에는 그대로 더한다 */
+        per += nbMineWith(st, it.key, it.amount, it.evPeople);
+        cnt++;
       }
-      if (!sum) { return; }
-      var ppl = Math.max(1, Math.min(50, Math.round(Number(o.split[ds]) || Number(built.people) || 2)));
-      var per = Math.round(sum / ppl);
-      rows.push({ ds: ds, total: sum, ppl: ppl, per: per });
-      sumPer += per;
+      if (!cnt || !sum) { return; }
+      var ppl = st.on ? st.ppl : Math.max(2, Math.min(50, Math.round(Number(o.split[ds]) || Number(built.people) || 2)));
+      rows.push({ ds: ds, total: sum, ppl: ppl, per: per, on: st.on });
+      if (st.on) { settled++; sumPer += per; }
     });
     rows.sort(function (a, b) { return a.ds < b.ds ? 1 : (a.ds > b.ds ? -1 : 0); });
-    setTxt('budNbSub', rows.length ? (rows.length + '일 · 1인 몫 합계 ' + comma(sumPer) + '원') : '정산할 내역 없음');
+    setTxt('budNbSub', rows.length
+      ? ((settled ? (rows.length + '일 중 ' + settled + '일 정산 · ') : '') + (settled ? ('내 몫 합계 ' + comma(sumPer) + '원') : '아직 정산 안 함'))
+      : '정산할 내역 없음');
     var show = BUD_VIEW.nbAll ? rows : rows.slice(0, 8);
     var nh = [], n;
     for (n = 0; n < show.length; n++) {
       var row = show[n];
-      nh.push('<button type="button" class="bud-nb" data-budnb="' + escHtml(row.ds) + '" aria-label="' + escHtml(calDateText(row.ds, true)) + ' N빵 정산 열기">' +
-        '<span class="bud-nb-l"><b>' + escHtml(calMonthDayText(row.ds)) + '</b><em>' + row.ppl + '명 · 1인 ' + comma(row.per) + '원</em></span>' +
-        '<span class="bud-nb-r"><b>' + comma(row.total) + '원</b><em>정산 ›</em></span></button>');
+      nh.push('<button type="button" class="bud-nb' + (row.on ? '' : ' is-off') + '" data-budnb="' + escHtml(row.ds) + '" aria-label="' + escHtml(calDateText(row.ds, true)) + ' N빵 정산 열기">' +
+        (row.on
+          ? ('<span class="bud-nb-l"><b>' + escHtml(calMonthDayText(row.ds)) + '</b><em>' + row.ppl + '명 · 내 몫 ' + comma(row.per) + '원</em></span>' +
+             '<span class="bud-nb-r"><b>총 ' + comma(row.total) + '원</b><em>정산됨 ›</em></span>')
+          : ('<span class="bud-nb-l"><b>' + escHtml(calMonthDayText(row.ds)) + '</b><em>정산 전 · 누르면 나눠요</em></span>' +
+             '<span class="bud-nb-r"><b>' + comma(row.total) + '원</b><em>정산하기 ›</em></span>')) +
+        '</button>');
     }
     if (rows.length > show.length) {
       nh.push('<button type="button" class="bud-more" data-budnbmore="1">' + (rows.length - show.length) + '일 더 보기</button>');
@@ -6979,7 +7070,7 @@ function calcTrip(input) {
     var nbFoot = $('budNbFoot');
     if (nbFoot) {
       nbFoot.hidden = rows.length === 0;
-      nbFoot.textContent = '인원은 N빵 창에서 바꿀 수 있어요. 바꾼 인원은 이 기기에 기억해 둬요.';
+      nbFoot.textContent = 'N빵 창에서 정산을 켜면 그 날 지출이 내 몫으로 예산에 들어가요. 인원·뺄 항목도 함께 기억해 둬요.';
     }
   }
 
@@ -7057,30 +7148,39 @@ function calcTrip(input) {
 
   function budOpenNbread(ds) {
     if (typeof nbreadOpen !== 'function') { return; }
-    try {
-      nbreadOpen(ds);
-      var o = budgetLoad();
-      var p = Math.round(Number(o.split[ds]) || 0);
-      if (p >= 1) {
-        NB_STATE.people = p;
-        nbreadRender();
-      }
-    } catch (e) {}
+    try { nbreadOpen(ds); } catch (e) {}
   }
 
-  /* N빵 창에서 바꾼 인원을 trip.budget.v1에 기억한다 */
+  /* N빵 창의 정산 여부·인원·뺀 항목을 trip.budget.v1에 저장하고 화면을 맞춘다 */
+  function nbPersistNow() {
+    try {
+      if (!NB_STATE || !NB_STATE.ds) { return; }
+      var ds = NB_STATE.ds, i, off = {};
+      for (i = 0; i < NB_STATE.items.length; i++) {
+        var it = NB_STATE.items[i];
+        if (it && it.key && it.checked === false) { off[it.key] = 1; }
+      }
+      var p = Math.max(2, Math.min(50, Math.round(Number(NB_STATE.people) || 2)));
+      var o = budgetLoad();
+      if (!o.nb || typeof o.nb !== 'object' || Array.isArray(o.nb)) { o.nb = {}; }
+      o.nb[ds] = { on: NB_STATE.on ? 1 : 0, ppl: p, off: off };
+      o.split[ds] = p;
+      budgetSave(o);
+      nbRefreshViews();
+    } catch (e) {}
+  }
+  /* N빵 상태가 바뀌면 예산·달력·가계부 숫자를 다시 그린다 */
+  function nbRefreshViews() {
+    try { if (TAB_NOW === 'paneBudget') { budgetRender(); } } catch (e) {}
+    try { budgetRowSync(); } catch (e) {}
+    try { calRenderGrid(); } catch (e) {}
+    try { calRenderDay(); } catch (e) {}
+    try { calRenderSummary(); } catch (e) {}
+    try { ledgerRender(); } catch (e) {}
+  }
   function budPersistSplit() {
     /* N빵 창의 인원 버튼 처리가 끝난 뒤에 읽는다 */
-    setTimeout(function () {
-      try {
-        if (!NB_STATE || !NB_STATE.ds) { return; }
-        var p = Math.max(1, Math.min(50, Math.round(Number(NB_STATE.people) || 1)));
-        var o = budgetLoad();
-        o.split[NB_STATE.ds] = p;
-        budgetSave(o);
-        if (TAB_NOW === 'paneBudget') { budgetRender(); }
-      } catch (e) {}
-    }, 0);
+    setTimeout(nbPersistNow, 0);
   }
 
   function bindBudget() {
@@ -7264,23 +7364,25 @@ function calcTrip(input) {
     var ev = calFind(PLAN_SEL);
     if (!ev) { return; }
     var ds = ev.date, d = ledgerGetDay(ds), autos = ledgerAutoItems(ds);
-    var list = $('planLedgerList'), html = [], total = 0, i;
+    var st = nbStateOf(ds);
+    var list = $('planLedgerList'), html = [], total = 0, mine = 0, i;
     setTxt('planLedgerDate', calDateText(ds, true));
     if (!list) { return; }
     for (i = 0; i < autos.length; i++) {
       var au = autos[i], on = !d.autoOff[au.key];
-      if (on) { total += au.amount; }
+      if (on) { total += au.amount; mine += nbMineWith(st, au.key, au.amount, au.evPeople); }
       html.push('<li class="' + (on ? '' : 'is-off') + '">' +
         '<label><input type="checkbox" data-planled-chk="' + escHtml(au.key) + '"' + (on ? ' checked' : '') + '><span>' + escHtml(au.name) + '</span></label>' +
-        '<em>' + escHtml(comma(au.amount) + '원') + '</em>' +
+        '<em>' + escHtml(comma(au.amount) + '원') + (on && nbMineWith(st, au.key, au.amount, au.evPeople) < au.amount ? ('<small>내 몫 ' + escHtml(comma(nbMineWith(st, au.key, au.amount, au.evPeople)) + '원') + '</small>') : '') + '</em>' +
         '</li>');
     }
     for (i = 0; i < d.items.length; i++) {
       var it = d.items[i], chk = it.checked !== false, amt = Math.max(0, Math.round(Number(it.amount) || 0));
-      if (chk) { total += amt; }
+      var iMine = nbMineWith(st, 'lg:' + it.id, amt, null);
+      if (chk) { total += amt; mine += iMine; }
       html.push('<li class="' + (chk ? '' : 'is-off') + '">' +
         '<label><input type="checkbox" data-planled-chk="' + escHtml(it.id) + '"' + (chk ? ' checked' : '') + '><span>' + escHtml(it.name) + '</span></label>' +
-        '<em>' + escHtml(comma(amt) + '원') + '</em>' +
+        '<em>' + escHtml(comma(amt) + '원') + (chk && iMine < amt ? ('<small>내 몫 ' + escHtml(comma(iMine) + '원') + '</small>') : '') + '</em>' +
         '<button type="button" class="pack-del" data-planled-del="' + escHtml(it.id) + '" aria-label="' + escHtml(it.name) + ' 지우기">×</button>' +
         '</li>');
     }
@@ -7288,6 +7390,11 @@ function calcTrip(input) {
     var empty = $('planLedgerEmpty');
     if (empty) { empty.hidden = (autos.length + d.items.length) > 0; }
     setTxt('planLedgerTotal', comma(total) + '원');
+    var nbEl = $('planLedgerNb');
+    if (nbEl) {
+      nbEl.hidden = !(st.on && mine < total);
+      nbEl.textContent = (st.on && mine < total) ? ('· 내 몫 ' + comma(mine) + '원') : '';
+    }
   }
   /* 가계부 저장값이 바뀌면 캘린더 탭 화면도 같이 맞춘다 (읽기 방식 그대로 재렌더만) */
   function planRefreshCalendar() {
@@ -15678,7 +15785,10 @@ function calcTrip(input) {
     if (sumEl) {
       if (dTot.out > 0 || dTot.inc > 0) {
         var sums = [];
-        if (dTot.out > 0) { sums.push('지출 <b>' + escHtml(comma(dTot.out) + '원') + '</b>'); }
+        if (dTot.out > 0) {
+          sums.push('지출 <b>' + escHtml(comma(dTot.out) + '원') + '</b>' +
+            (dTot.gross > dTot.out ? (' <span class="cal-dayg">총 ' + escHtml(comma(dTot.gross) + '원') + ' · N빵 내 몫</span>') : ''));
+        }
         if (dTot.inc > 0) { sums.push('수입 <b class="is-in">' + escHtml(comma(dTot.inc) + '원') + '</b>'); }
         sumEl.innerHTML = sums.join(' · ');
         sumEl.hidden = false;
@@ -15998,7 +16108,7 @@ function calcTrip(input) {
 
   /* ---------- 날짜별 가계부 + N빵 정산 ---------- */
   var LEDGER_KEY = 'trip.ledger.v1';
-  var NB_STATE = { ds: '', items: [], people: 2 };
+  var NB_STATE = { ds: '', items: [], people: 2, on: false };
   var LG_CUSTOM = '직접 입력';
   var LG_CATS = { expense: ['식비', '교통비', '여가/취미', '생활용품', '쇼핑', LG_CUSTOM], income: ['월급', '용돈', '부수입', LG_CUSTOM] };
   var LG_PAYS = ['카드', '체크카드', '현금'];
@@ -16036,17 +16146,18 @@ function calcTrip(input) {
       if (ev.mode === 'car' && ev.fuelName) { modeTxt = '내 차(' + ev.fuelName + ')'; }
       var hasFuel = calNum(ev.fuelCost) && ev.fuelCost > 0;
       var hasToll = calNum(ev.tollCost) && ev.tollCost > 0;
+      var evPpl = (calNum(ev.people) && ev.people > 0) ? Math.round(ev.people) : 1;
       if (hasFuel) {
-        out.push({ key: 'auto:fuel:' + ev.id, name: (ev.mode === 'ev' ? '충전비' : '기름값') + (modeTxt ? (' · ' + modeTxt) : '') + ' (' + label + ')', amount: Math.round(ev.fuelCost) });
+        out.push({ key: 'auto:fuel:' + ev.id, name: (ev.mode === 'ev' ? '충전비' : '기름값') + (modeTxt ? (' · ' + modeTxt) : '') + ' (' + label + ')', amount: Math.round(ev.fuelCost), evPeople: evPpl });
       }
       if (hasToll) {
-        out.push({ key: 'auto:toll:' + ev.id, name: '톨비 (' + label + ')', amount: Math.round(ev.tollCost) });
+        out.push({ key: 'auto:toll:' + ev.id, name: '톨비 (' + label + ')', amount: Math.round(ev.tollCost), evPeople: evPpl });
       }
       if (calNum(ev.parkCost) && ev.parkCost > 0) {
-        out.push({ key: 'auto:park:' + ev.id, name: '주차비 (' + label + ')', amount: Math.round(ev.parkCost) });
+        out.push({ key: 'auto:park:' + ev.id, name: '주차비 (' + label + ')', amount: Math.round(ev.parkCost), evPeople: evPpl });
       }
       if (!hasFuel && !hasToll && calNum(ev.cost) && ev.cost > 0) {
-        out.push({ key: 'auto:move:' + ev.id, name: (modeTxt || '이동비') + ' (' + label + ')', amount: Math.round(ev.cost) });
+        out.push({ key: 'auto:move:' + ev.id, name: (modeTxt || '이동비') + ' (' + label + ')', amount: Math.round(ev.cost), evPeople: evPpl });
       }
     }
     return out;
@@ -16057,13 +16168,19 @@ function calcTrip(input) {
     all[ds] = data;
     ledgerSaveAll(all);
   }
-  /* 한 날의 지출·수입 합계 (체크된 항목만, 일정에서 따라온 이동비 포함) */
+  /* 한 날의 지출·수입 합계 (체크된 항목만, 일정에서 따라온 이동비 포함)
+     out은 N빵 정산한 항목의 내 몫, gross는 총액, inc는 수입 */
   function ledgerDayTotals(all, ds) {
     var d = (all && all[ds] && typeof all[ds] === 'object') ? all[ds] : null;
     var autoOff = (d && d.autoOff && typeof d.autoOff === 'object') ? d.autoOff : {};
-    var out = 0, inc = 0, i, autos = ledgerAutoItemsOf(calLoad(), ds);
+    var bo = budgetLoad(), st = nbStateOf(ds, bo);
+    var out = 0, gross = 0, inc = 0, i, autos = ledgerAutoItemsOf(calLoad(), ds);
     for (i = 0; i < autos.length; i++) {
-      if (!autoOff[autos[i].key]) { out += Math.max(0, Math.round(Number(autos[i].amount) || 0)); }
+      if (!autoOff[autos[i].key]) {
+        var aa = Math.max(0, Math.round(Number(autos[i].amount) || 0));
+        gross += aa;
+        out += nbMineWith(st, autos[i].key, aa, autos[i].evPeople);
+      }
     }
     if (d && Array.isArray(d.items)) {
       for (i = 0; i < d.items.length; i++) {
@@ -16071,42 +16188,48 @@ function calcTrip(input) {
         if (!it || it.checked === false) { continue; }
         var amt = Math.max(0, Math.round(Number(it.amount) || 0));
         if (!amt) { continue; }
-        if (ledgerTypeOf(it) === 'income') { inc += amt; } else { out += amt; }
+        if (ledgerTypeOf(it) === 'income') { inc += amt; }
+        else { gross += amt; out += nbMineWith(st, 'lg:' + it.id, amt, null); }
       }
     }
-    return { out: out, inc: inc, total: out + inc };
+    return { out: out, gross: gross, inc: inc, total: out + inc };
   }
   /* 달력 한 달치 — { 'YYYY-MM-DD': {out, inc} } */
   function ledgerMonthMap(y, m) {
-    var all = ledgerLoadAll(), pre = y + '-' + calPad(m) + '-';
-    var map = {}, k, i, seen = {};
+    var all = ledgerLoadAll(), bo = budgetLoad(), pre = y + '-' + calPad(m) + '-';
+    var map = {}, k, i;
     for (k in all) {
       if (!Object.prototype.hasOwnProperty.call(all, k) || k.indexOf(pre) !== 0) { continue; }
       var d = all[k];
       if (!d || !Array.isArray(d.items)) { continue; }
+      var st = nbStateOf(k, bo);
       for (i = 0; i < d.items.length; i++) {
         var it = d.items[i];
         if (!it || it.checked === false) { continue; }
         var amt = Math.max(0, Math.round(Number(it.amount) || 0));
         if (!amt) { continue; }
-        var rec = map[k] || (map[k] = { out: 0, inc: 0 });
-        if (ledgerTypeOf(it) === 'income') { rec.inc += amt; } else { rec.out += amt; }
+        var rec = map[k] || (map[k] = { out: 0, gross: 0, inc: 0 });
+        if (ledgerTypeOf(it) === 'income') { rec.inc += amt; }
+        else {
+          rec.gross += amt;
+          rec.out += nbMineWith(st, 'lg:' + it.id, amt, null);
+        }
       }
-      seen[k] = true;
     }
     var evs = calLoad(), autoOffBy = {};
     for (i = 0; i < evs.length; i++) {
       var ds = evs[i] && evs[i].date;
       if (!ds || ds.indexOf(pre) !== 0 || autoOffBy[ds]) { continue; }
       autoOffBy[ds] = true;
-      var autos = ledgerAutoItemsOf(evs, ds);
+      var autos = ledgerAutoItemsOf(evs, ds), st2 = nbStateOf(ds, bo);
       var dd = all[ds], off = (dd && dd.autoOff && typeof dd.autoOff === 'object') ? dd.autoOff : {};
       for (k = 0; k < autos.length; k++) {
         if (off[autos[k].key]) { continue; }
         var a2 = Math.max(0, Math.round(Number(autos[k].amount) || 0));
         if (!a2) { continue; }
-        var r2 = map[ds] || (map[ds] = { out: 0, inc: 0 });
-        r2.out += a2;
+        var r2 = map[ds] || (map[ds] = { out: 0, gross: 0, inc: 0 });
+        r2.gross += a2;
+        r2.out += nbMineWith(st2, autos[k].key, a2, autos[k].evPeople);
       }
     }
     return map;
@@ -16171,29 +16294,34 @@ function calcTrip(input) {
     var badge = $('ledgerDateBadge');
     if (badge) { badge.textContent = calDateText(ds, true); }
     var autos = ledgerAutoItems(ds);
-    var html = [], i, tout = 0, tinc = 0;
+    var html = [], i, tout = 0, tinc = 0, tgross = 0;
+    var st = nbStateOf(ds);
     for (i = 0; i < autos.length; i++) {
       var au = autos[i], achk = !d.autoOff[au.key];
-      if (achk) { tout += au.amount; }
+      var aMine = nbMineWith(st, au.key, au.amount, au.evPeople);
+      if (achk) { tout += aMine; tgross += au.amount; }
       html.push('<li class="' + (achk ? '' : 'is-off') + '">' +
         '<label><input type="checkbox" data-ledgerchk="' + escHtml(au.key) + '"' + (achk ? ' checked' : '') + '>' +
         '<span class="lg-i-main"><span class="lg-i-name">' + escHtml(au.name) + '</span>' +
-        '<span class="lg-i-tags"><span class="lg-i-chip">일정</span><span class="lg-i-pay">이동비</span></span></span></label>' +
-        '<em>' + escHtml(comma(au.amount) + '원') + '</em>' +
+        '<span class="lg-i-tags"><span class="lg-i-chip">일정</span><span class="lg-i-pay">이동비</span>' + (achk && aMine < au.amount ? '<span class="lg-i-chip is-nb">N빵 ' + st.ppl + '명</span>' : '') + '</span></span></label>' +
+        '<em>' + escHtml(comma(au.amount) + '원') + (achk && aMine < au.amount ? ('<small>내 몫 ' + escHtml(comma(aMine) + '원') + '</small>') : '') + '</em>' +
         '</li>');
     }
     for (i = 0; i < d.items.length; i++) {
       var it = d.items[i], chk = it.checked !== false, amt = Math.max(0, Math.round(Number(it.amount) || 0));
       var isIn = ledgerTypeOf(it) === 'income';
-      if (isIn) { tinc += amt; } else { tout += amt; }
+      var iMine = isIn ? amt : nbMineWith(st, 'lg:' + it.id, amt, null);
+      if (chk) { if (isIn) { tinc += amt; } else { tout += iMine; tgross += amt; } }
       var meta = [];
       if (it.cat) { meta.push('<span class="lg-i-chip' + (isIn ? ' is-in' : '') + '">' + escHtml(it.cat) + '</span>'); }
       if (it.pay) { meta.push('<span class="lg-i-pay">' + escHtml(it.pay) + '</span>'); }
+      if (chk && !isIn && iMine < amt) { meta.push('<span class="lg-i-chip is-nb">N빵 ' + st.ppl + '명</span>'); }
       html.push('<li class="' + (chk ? '' : 'is-off') + '">' +
         '<label><input type="checkbox" data-ledgerchk="' + escHtml(it.id) + '"' + (chk ? ' checked' : '') + '>' +
         '<span class="lg-i-main"><span class="lg-i-name">' + escHtml(it.name) + '</span>' +
         (meta.length ? ('<span class="lg-i-tags">' + meta.join('') + '</span>') : '') + '</span></label>' +
-        '<em' + (isIn ? ' class="is-in"' : '') + '>' + escHtml((isIn ? '+' : '') + comma(amt) + '원') + '</em>' +
+        '<em' + (isIn ? ' class="is-in"' : '') + '>' + escHtml((isIn ? '+' : '') + comma(amt) + '원') +
+          (chk && !isIn && iMine < amt ? ('<small>내 몫 ' + escHtml(comma(iMine) + '원') + '</small>') : '') + '</em>' +
         '<button type="button" class="pack-del" data-ledgerdel="' + escHtml(it.id) + '" aria-label="' + escHtml(it.name) + ' 지우기">×</button>' +
         '</li>');
     }
@@ -16201,6 +16329,11 @@ function calcTrip(input) {
     var em = $('ledgerEmpty');
     if (em) { em.hidden = (autos.length + d.items.length) > 0; }
     setTxt('ledgerTotal', comma(tout) + '원');
+    var grossEl = $('ledgerGross');
+    if (grossEl) {
+      grossEl.hidden = !(tgross > tout);
+      grossEl.textContent = '· 총 ' + comma(tgross) + '원';
+    }
     var inEl = $('ledgerInSum');
     if (inEl) {
       inEl.textContent = '· 수입 ' + comma(tinc) + '원';
@@ -16476,14 +16609,19 @@ function calcTrip(input) {
     toast('되돌렸어요');
   }
   function calRenderSummary() {
-    var map = ledgerMonthMap(CAL.y, CAL.m), k, inc = 0, out = 0;
+    var map = ledgerMonthMap(CAL.y, CAL.m), k, inc = 0, out = 0, gross = 0;
     for (k in map) {
       if (!Object.prototype.hasOwnProperty.call(map, k)) { continue; }
       inc += map[k].inc;
       out += map[k].out;
+      gross += map[k].gross || 0;
     }
     setTxt('lgSumIn', comma(inc) + '원');
-    setTxt('lgSumOut', comma(out) + '원');
+    var outEl = $('lgSumOut');
+    if (outEl) {
+      outEl.innerHTML = escHtml(comma(out) + '원') +
+        (gross > out ? ('<em class="lg-sum-g">총 ' + escHtml(comma(gross) + '원') + '</em>') : '');
+    }
     var net = inc - out, netEl = $('lgSumNet');
     if (netEl) {
       netEl.textContent = (net > 0 ? '+' : (net < 0 ? '-' : '')) + comma(net) + '원';
@@ -16521,63 +16659,87 @@ function calcTrip(input) {
     calPopClose();
   }
 
-  function nbreadBuildItems(ds) {
+  function nbreadBuildItems(ds, o) {
+    o = o || budgetLoad();
     var items = [], arr = calLoad(), i, ppl = 0;
+    var ld = ledgerGetDay(ds), st = nbStateOf(ds, o);
     for (i = 0; i < arr.length; i++) {
       var ev = arr[i];
       if (ev.date !== ds) { continue; }
-      if (calNum(ev.people) && ev.people > ppl) { ppl = Math.round(ev.people); }
+      var evPpl = (calNum(ev.people) && ev.people > 0) ? Math.round(ev.people) : 1;
+      if (evPpl > ppl) { ppl = evPpl; }
       var label = ev.title || ((ev.from && ev.to) ? (ev.from.name + ' → ' + ev.to.name) : '일정');
-      if (calNum(ev.fuelCost) && ev.fuelCost > 0) {
-        items.push({ key: 'fuel:' + ev.id, name: '기름비 (충전비)', sub: label, amount: Math.round(ev.fuelCost), checked: true });
-      }
-      if (calNum(ev.tollCost) && ev.tollCost > 0) {
-        items.push({ key: 'toll:' + ev.id, name: '톨비', sub: label, amount: Math.round(ev.tollCost), checked: true });
-      }
-      if (calNum(ev.parkCost) && ev.parkCost > 0) {
-        items.push({ key: 'park:' + ev.id, name: '주차비', sub: label, amount: Math.round(ev.parkCost), checked: true });
-      }
+      var add = function (key, name, amount) {
+        if (ld.autoOff[key]) { return; }
+        items.push({ key: key, name: name, sub: label, amount: Math.round(amount), evPeople: evPpl, checked: !st.off[key] });
+      };
+      if (calNum(ev.fuelCost) && ev.fuelCost > 0) { add('auto:fuel:' + ev.id, '기름비 (충전비)', ev.fuelCost); }
+      if (calNum(ev.tollCost) && ev.tollCost > 0) { add('auto:toll:' + ev.id, '톨비', ev.tollCost); }
+      if (calNum(ev.parkCost) && ev.parkCost > 0) { add('auto:park:' + ev.id, '주차비', ev.parkCost); }
       if ((!calNum(ev.fuelCost) || ev.fuelCost <= 0) && (!calNum(ev.tollCost) || ev.tollCost <= 0) && calNum(ev.cost) && ev.cost > 0) {
-        items.push({ key: 'move:' + ev.id, name: label + ' 이동비', sub: (ev.mode && CAL_MODE_NAME[ev.mode]) ? CAL_MODE_NAME[ev.mode] : '캘린더 일정', amount: Math.round(ev.cost), checked: true });
+        add('auto:move:' + ev.id, label + ' 이동비', ev.cost);
       }
     }
-    var ld = ledgerGetDay(ds);
     for (i = 0; i < ld.items.length; i++) {
       var li = ld.items[i], amt = Math.max(0, Math.round(Number(li.amount) || 0));
       if (ledgerTypeOf(li) === 'income') { continue; }
+      if (li.checked === false) { continue; } /* 가계부에서 뺀 항목은 정산 대상도 아니다 */
       if (amt > 0) {
-        items.push({ key: 'lg:' + li.id, name: li.name, sub: '가계부', amount: amt, checked: li.checked !== false });
+        var lk = 'lg:' + li.id;
+        items.push({ key: lk, name: li.name, sub: '가계부', amount: amt, evPeople: null, checked: !st.off[lk] });
       }
     }
     var budPpl = 0;
-    try { var bo = budgetLoad(); budPpl = Math.round(Number((bo.split || {})[ds]) || 0); } catch (e) { budPpl = 0; }
-    return { items: items, people: budPpl >= 2 ? budPpl : (ppl >= 2 ? ppl : (ld.people >= 2 ? ld.people : ((S && S.trip && S.trip.people >= 2) ? S.trip.people : 2))) };
+    try { budPpl = Math.round(Number((o.split || {})[ds]) || 0); } catch (e) { budPpl = 0; }
+    return { items: items, people: (st.has ? st.ppl : (budPpl >= 2 ? budPpl : (ppl >= 2 ? ppl : (ld.people >= 2 ? ld.people : ((S && S.trip && S.trip.people >= 2) ? S.trip.people : 2))))) };
   }
   function nbreadRender() {
     var box = $('nbreadList'), em = $('nbreadEmpty'), pIn = $('nbPeople');
     if (!box) { return; }
     var html = [], i, total = 0;
+    var ppl = Math.max(2, Math.min(50, Math.round(Number(NB_STATE.people) || 2)));
+    var st = { on: !!NB_STATE.on, ppl: ppl, off: {} };
+    var per = 0;
     for (i = 0; i < NB_STATE.items.length; i++) {
       var it = NB_STATE.items[i];
-      if (it.checked) { total += it.amount; }
+      var mine = NB_STATE.on ? nbMineWith(st, it.key, it.amount, it.evPeople)
+        : ((it.evPeople != null && !(Number(it.evPeople) >= 2)) ? it.amount : Math.round(it.amount / ppl));
+      if (it.checked) { total += it.amount; per += mine; }
       html.push('<label class="nb-row' + (it.checked ? '' : ' is-off') + '">' +
         '<span class="nb-row-l"><input type="checkbox" data-nbidx="' + i + '"' + (it.checked ? ' checked' : '') + '><span>' + escHtml(it.name) + (it.sub ? (' <small>(' + escHtml(it.sub) + ')</small>') : '') + '</span></span>' +
-        '<b>' + escHtml(comma(it.amount) + '원') + '</b>' +
+        '<span class="nb-row-amt"><b>' + escHtml(comma(it.amount) + '원') + '</b>' +
+          (it.checked && mine < it.amount ? ('<em>내 몫 ' + escHtml(comma(mine) + '원') + '</em>') : '') + '</span>' +
         '</label>');
     }
     box.innerHTML = html.join('');
     if (em) { em.hidden = NB_STATE.items.length > 0; }
-    var ppl = Math.max(1, Math.min(50, Math.round(Number(NB_STATE.people) || 1)));
     if (pIn && document.activeElement !== pIn) { pIn.value = String(ppl); }
     setTxt('nbTotalLabel', '선택 합계 ' + comma(total) + '원');
-    setTxt('nbPerLabel', ppl >= 2 ? (ppl + '명 N빵 · 1인 ' + comma(Math.round(total / ppl)) + '원') : ('1인 ' + comma(total) + '원'));
+    setTxt('nbPerLabel', (NB_STATE.on ? (ppl + '명 N빵 · 내 몫 ') : (ppl + '명으로 나누면 · 1인 ')) + comma(per) + '원');
+    var offCnt = 0, k;
+    for (k = 0; k < NB_STATE.items.length; k++) { if (NB_STATE.items[k].checked === false) { offCnt++; } }
+    var offNote = $('nbOffNote');
+    if (offNote) {
+      offNote.hidden = !offCnt;
+      offNote.textContent = offCnt ? ('뺀 항목 ' + offCnt + '건은 내가 다 낸 것으로 보고 총액 그대로 예산에 들어가요') : '';
+    }
+    var sw = $('nbSwitch'), swSub = $('nbSwitchSub');
+    if (sw) {
+      sw.setAttribute('aria-checked', NB_STATE.on ? 'true' : 'false');
+      sw.setAttribute('aria-label', NB_STATE.on ? 'N빵 정산 끄기' : 'N빵 정산 켜기');
+    }
+    if (swSub) {
+      swSub.textContent = NB_STATE.on
+        ? '이 날 지출을 내 몫으로 예산·가계부에 넣고 있어요'
+        : '켜면 예산·가계부 합계가 내 몫으로 바뀌어요';
+    }
   }
   function nbreadOpen(ds) {
     var sheet = $('nbreadSheet');
     if (!sheet) { return; }
     var targetDs = ds || packDay();
     var built = nbreadBuildItems(targetDs);
-    NB_STATE = { ds: targetDs, items: built.items, people: built.people };
+    NB_STATE = { ds: targetDs, items: built.items, people: built.people, on: nbStateOf(targetDs).on };
     setTxt('nbreadDateLabel', calDateText(targetDs, true) + ' · 캘린더·가계부 항목 선택');
     nbreadRender();
     sheet.hidden = false;
@@ -16588,16 +16750,20 @@ function calcTrip(input) {
   }
   function nbreadShare() {
     var i, total = 0, lines = [];
+    var ppl = Math.max(2, Math.min(50, Math.round(Number(NB_STATE.people) || 2)));
+    var st = { on: !!NB_STATE.on, ppl: ppl, off: {} }, per = 0;
     for (i = 0; i < NB_STATE.items.length; i++) {
       var it = NB_STATE.items[i];
       if (it.checked) {
         total += it.amount;
+        per += NB_STATE.on ? nbMineWith(st, it.key, it.amount, it.evPeople)
+          : ((it.evPeople != null && !(Number(it.evPeople) >= 2)) ? it.amount : Math.round(it.amount / ppl));
         var subTx = it.sub ? (' (' + it.sub + ')') : '';
         lines.push('• ' + it.name + subTx + ': ' + comma(it.amount) + '원');
       }
     }
     if (!lines.length) { toast('정산할 항목을 선택해 주세요'); return; }
-    var ppl = Math.max(1, Math.min(50, Math.round(Number(NB_STATE.people) || 1)));
+    try { nbPersistNow(); } catch (e) {}
     var evs = calLoad(), evInfo = [], ri;
     for (ri = 0; ri < evs.length; ri++) {
       var ev = evs[ri];
@@ -16621,7 +16787,8 @@ function calcTrip(input) {
     msgParts.push(lines.join('\n'));
     msgParts.push('');
     msgParts.push('💰 총합: ' + comma(total) + '원');
-    if (ppl >= 2) { msgParts.push('👥 ' + ppl + '명 N빵: 1인 ' + comma(Math.round(total / ppl)) + '원'); }
+    msgParts.push('👥 ' + ppl + '명 N빵: ' + (NB_STATE.on ? '내 몫 ' : '1인 ') + comma(per) + '원');
+    if (NB_STATE.on) { msgParts.push('📊 예산·가계부 합계에 내 몫으로 들어가 있어요.'); }
     msgParts.push('');
     msgParts.push('※ 금액과 소요시간은 평균 기준 추정치라 실제와 오차가 있을 수 있어요.');
     var msg = msgParts.join('\n');
@@ -17234,26 +17401,38 @@ function calcTrip(input) {
           if (idx !== null && NB_STATE.items[Number(idx)]) {
             NB_STATE.items[Number(idx)].checked = !!el.checked;
             nbreadRender();
+            if (typeof budPersistSplit === 'function') { budPersistSplit(); }
           }
         }
       });
     }
+    var nbSwitch = $('nbSwitch');
+    if (nbSwitch) {
+      nbSwitch.addEventListener('click', function () {
+        NB_STATE.on = !NB_STATE.on;
+        nbreadRender();
+        try { nbPersistNow(); } catch (e) {}
+      });
+    }
     if (nbPpl) {
       nbPpl.addEventListener('input', function () {
-        NB_STATE.people = Math.max(1, Math.min(50, Math.round(Number(nbPpl.value) || 1)));
+        NB_STATE.people = Math.max(2, Math.min(50, Math.round(Number(nbPpl.value) || 2)));
         nbreadRender();
+        if (typeof budPersistSplit === 'function') { budPersistSplit(); }
       });
     }
     if (nbMinus) {
       nbMinus.addEventListener('click', function () {
-        NB_STATE.people = Math.max(1, (Number(NB_STATE.people) || 1) - 1);
+        NB_STATE.people = Math.max(2, (Number(NB_STATE.people) || 2) - 1);
         nbreadRender();
+        if (typeof budPersistSplit === 'function') { budPersistSplit(); }
       });
     }
     if (nbPlus) {
       nbPlus.addEventListener('click', function () {
-        NB_STATE.people = Math.min(50, (Number(NB_STATE.people) || 1) + 1);
+        NB_STATE.people = Math.min(50, (Number(NB_STATE.people) || 2) + 1);
         nbreadRender();
+        if (typeof budPersistSplit === 'function') { budPersistSplit(); }
       });
     }
     if (nbShare) { nbShare.addEventListener('click', nbreadShare); }
