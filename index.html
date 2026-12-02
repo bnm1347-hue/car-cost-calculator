@@ -2556,6 +2556,12 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           <div class="field">
             <label for="tEff">내 차 연비</label>
             <div class="iw"><input id="tEff" type="number" inputmode="decimal" min="1" max="40" step="0.1" value="10.4" data-k="trip.eff"><span class="unit">km/L</span></div>
+            <div class="chips" style="margin-top:6px" role="group" aria-label="차종별 평균 연비 선택">
+              <button class="chip" type="button" onclick="var i=document.getElementById('tEff');if(i){i.value='14.5';i.dispatchEvent(new Event('input',{bubbles:true}));}">경차 14.5</button>
+              <button class="chip" type="button" onclick="var i=document.getElementById('tEff');if(i){i.value='13.0';i.dispatchEvent(new Event('input',{bubbles:true}));}">준중형 13.0</button>
+              <button class="chip" type="button" onclick="var i=document.getElementById('tEff');if(i){i.value='10.4';i.dispatchEvent(new Event('input',{bubbles:true}));}">중형 10.4</button>
+              <button class="chip" type="button" onclick="var i=document.getElementById('tEff');if(i){i.value='9.5';i.dispatchEvent(new Event('input',{bubbles:true}));}">SUV 9.5</button>
+            </div>
           </div>
           <div class="field">
             <label for="tUnit">유가</label>
@@ -2589,6 +2595,11 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           <div class="field">
             <label for="tEvEff">전비</label>
             <div class="iw"><input id="tEvEff" type="number" inputmode="decimal" min="1" max="20" step="0.1" value="4.3" data-k="trip.evEff"><span class="unit">km/kWh</span></div>
+            <div class="chips" style="margin-top:6px" role="group" aria-label="전기차 차종별 전비 선택">
+              <button class="chip" type="button" onclick="var i=document.getElementById('tEvEff');if(i){i.value='5.5';i.dispatchEvent(new Event('input',{bubbles:true}));}">소형 5.5</button>
+              <button class="chip" type="button" onclick="var i=document.getElementById('tEvEff');if(i){i.value='4.8';i.dispatchEvent(new Event('input',{bubbles:true}));}">세단 4.8</button>
+              <button class="chip" type="button" onclick="var i=document.getElementById('tEvEff');if(i){i.value='4.3';i.dispatchEvent(new Event('input',{bubbles:true}));}">SUV 4.3</button>
+            </div>
           </div>
           <div class="field">
             <label for="tEvUnit">충전 단가</label>
@@ -3614,7 +3625,7 @@ function subwayFare(km, zoneKey, fix) {
 function calcTrip(input) {
   var i = input || {};
   var km = clampNum(toNum(i.km, 400), 5, 1200);
-  var people = clampNum(Math.round(toNum(i.people, 2)), 1, 8);
+  var people = clampNum(Math.round(toNum(i.people, 2)), 1, 9);
   var round = i.round === false ? false : (i.round === 0 ? false : true);
   var trips = round ? 2 : 1;
   /* 근거리 / 장거리 — 화면에서 계산한 값이 있으면 그대로, 없으면 거리·주행시간으로 판단 */
@@ -6364,7 +6375,11 @@ function calcTrip(input) {
     $('heroCar').innerHTML = ico(alt.key) + manText1(alt.cost);
     if ($('heroPerK')) { $('heroPerK').textContent = trip.round ? '1인 환산' : '왕복이면'; }
     $('heroPer').textContent = manText1(trip.round ? cheap.perPerson : cheap.cost * 2);
-    if ($('goCheapAmt')) { $('goCheapAmt').textContent = manText1(cheap.cost); }
+    if ($('goCheapAmt')) {
+      $('goCheapAmt').textContent = trip.people > 1
+        ? ('전체 ' + manText1(cheap.cost) + ' (1인 ' + manText1(cheap.perPerson) + ')')
+        : manText1(cheap.cost);
+    }
     if ($('breakEven')) { $('breakEven').textContent = breakEvenText(trip); }
   }
 
