@@ -1776,9 +1776,24 @@ html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 .pack-list li{display:flex;align-items:center;gap:8px;min-width:0;border:1px solid var(--line2);border-radius:11px;background:var(--card);padding:4px 8px 4px 6px;box-sizing:border-box}
 .pack-list label{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;min-height:40px;font-size:calc(13px * var(--fs,1));font-weight:700;color:var(--ink);cursor:pointer}
 .pack-list label span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pack-list input{flex:0 0 auto;width:19px;height:19px;margin:0;accent-color:var(--accent-3)}
+.pack-list input[type="checkbox"]{flex:0 0 auto;width:19px;height:19px;margin:0;accent-color:var(--accent-3)}
 .pack-list li.is-done{background:var(--surface3);border-color:var(--line)}
 .pack-list li.is-done label{color:var(--ink3);text-decoration:line-through}
+.pack-txt{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:7px;min-height:40px;padding:0;border:0;background:none;text-align:left;font-family:inherit;font-size:calc(13px * var(--fs,1));font-weight:700;color:var(--ink);cursor:pointer}
+.pack-txt>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-bottom:1px dashed rgba(var(--accent-rgb),.38);padding-bottom:1px}
+.pack-txt:active>span{border-bottom-color:var(--accent-3)}
+.pack-txt svg{flex:0 0 auto;width:12px;height:12px;fill:currentColor;color:var(--ink3);opacity:.55}
+.pack-list li.is-done .pack-txt{color:var(--ink3)}
+.pack-list li.is-done .pack-txt>span{text-decoration:line-through}
+.pack-list .plan-chk{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:30px;min-height:40px;margin:-6px 0 -6px -4px;cursor:pointer}
+.pack-list li.is-editing{border-color:var(--accent-3);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.16);background:var(--card)}
+.pack-edit-in{flex:1 1 auto;min-width:0;width:100%;border:0;background:transparent;padding:9px 2px;font-family:inherit;font-size:calc(16px * var(--fs,1));font-weight:700;color:var(--ink)}
+.pack-edit-in:focus{outline:0}
+.pack-edit-cancel{flex:0 0 auto;min-height:34px;border:1px solid var(--line2);background:var(--surface3);color:var(--ink2b);border-radius:9px;padding:0 10px;font-family:inherit;font-size:calc(11.5px * var(--fs,1));font-weight:800;cursor:pointer;white-space:nowrap}
+.pack-edit-cancel:active{background:var(--press)}
+.pack-hint{margin:8px 0 0;font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--muted);line-height:1.45;word-break:keep-all}
+.pack-hint b{color:var(--accent-ink-2);font-weight:800}
+.pack-hint[hidden]{display:none}
 .pack-del{flex:0 0 auto;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--ink3);font-size:calc(15px * var(--fs,1));font-weight:800;line-height:1;cursor:pointer}
 .pack-del:active{background:var(--press)}
 .pack-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:9px;box-sizing:border-box}
@@ -3485,6 +3500,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
           <span class="pack-prog" id="packProg">0개</span>
         </div>
         <p class="pack-when" id="packWhen" hidden></p>
+        <p class="pack-hint" id="packHint" hidden><b>항목을 눌러</b> 이름을 고칠 수 있어요</p>
         <ul class="pack-list" id="packList"></ul>
         <p class="cal-empty" id="packEmpty">필요한 준비물을 담아 두면 날짜가 바뀌어도 계속 남아 있어요.</p>
         <div class="pack-add">
@@ -3856,6 +3872,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
 
       <section class="appcard" aria-labelledby="planPrepT">
         <div class="cal-day-h"><b id="planPrepT">여행 준비 리스트</b><span class="pack-prog" id="planPrepProg">0/0</span></div>
+        <p class="pack-hint" id="planPrepHint" hidden><b>항목을 눌러</b> 이름을 고칠 수 있어요</p>
         <ul class="pack-list" id="planPrepList"></ul>
         <p class="cal-empty" id="planPrepEmpty">이 일정에 챙길 것을 적어 두세요.</p>
         <button class="plan-mini" id="planPrepDefault" type="button">기본 항목 넣기</button>
@@ -7156,18 +7173,25 @@ function calcTrip(input) {
   function planPrepRender() {
     var ev = calFind(PLAN_SEL);
     if (!ev) { return; }
+    if (PACK_EDIT) { PACK_EDIT = null; }
     var arr = planPrepList(ev.id), list = $('planPrepList'), html = [], done = 0, i;
     for (i = 0; i < arr.length; i++) {
       var it = arr[i];
       if (it.done) { done++; }
-      html.push('<li class="' + (it.done ? 'is-done' : '') + '">' +
-        '<label><input type="checkbox" data-planprep-chk="' + escHtml(it.id) + '"' + (it.done ? ' checked' : '') + '><span>' + escHtml(it.text) + '</span></label>' +
+      html.push('<li class="' + (it.done ? 'is-done' : '') + '" data-planprepid="' + escHtml(it.id) + '">' +
+        '<label class="plan-chk"><input type="checkbox" data-planprep-chk="' + escHtml(it.id) + '"' + (it.done ? ' checked' : '') + ' aria-label="' + escHtml(it.text) + ' 챙김"></label>' +
+        '<button type="button" class="pack-txt" data-planprep-edit="' + escHtml(it.id) + '" aria-label="' + escHtml(it.text) + ' 고치기">' +
+        '<span>' + escHtml(it.text) + '</span>' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.2V20h2.8L17 9.8l-2.8-2.8L4 17.2Zm14.9-9.6 1.4-1.4a1.3 1.3 0 0 0 0-1.9l-.6-.6a1.3 1.3 0 0 0-1.9 0l-1.4 1.4 2.5 2.5Z"/></svg>' +
+        '</button>' +
         '<button type="button" class="pack-del" data-planprep-del="' + escHtml(it.id) + '" aria-label="' + escHtml(it.text) + ' 지우기">×</button>' +
         '</li>');
     }
     if (list) { list.innerHTML = html.join(''); }
     var empty = $('planPrepEmpty');
     if (empty) { empty.hidden = arr.length > 0; }
+    var hint = $('planPrepHint');
+    if (hint) { hint.hidden = arr.length === 0; }
     var dflt = $('planPrepDefault');
     if (dflt) { dflt.hidden = arr.length > 0; }
     setTxt('planPrepProg', done + '/' + arr.length);
@@ -7198,6 +7222,30 @@ function calcTrip(input) {
     for (i = 0; i < arr.length; i++) { if (arr[i].id !== String(id)) { out.push(arr[i]); } }
     planPrepWrite(ev.id, out);
     planPrepRender();
+  }
+  /* 이름 고치기 — 체크박스는 토글, 글자를 눌러 고치기 */
+  function planPrepRename(id, text) {
+    var ev = calFind(PLAN_SEL);
+    if (!ev) { return 'gone'; }
+    var t = String(text == null ? '' : text).replace(/^\s+|\s+$/g, '').slice(0, 40);
+    var arr = planPrepList(ev.id), i, idx = -1;
+    for (i = 0; i < arr.length; i++) { if (arr[i].id === String(id)) { idx = i; } }
+    if (idx < 0) { return 'gone'; }
+    if (!t) { return 'empty'; }
+    if (arr[idx].text === t) { return 'same'; }
+    for (i = 0; i < arr.length; i++) { if (i !== idx && arr[i].text === t) { return 'dup'; } }
+    arr[idx].text = t;
+    planPrepWrite(ev.id, arr);
+    return 'ok';
+  }
+  function planPrepBeginEdit(id) {
+    var ev = calFind(PLAN_SEL);
+    if (!ev) { return; }
+    var arr = planPrepList(ev.id), old = null, i;
+    for (i = 0; i < arr.length; i++) { if (arr[i].id === String(id)) { old = arr[i].text; } }
+    var row = packElRow('planPrepList', 'data-planprepid', id);
+    if (old === null || !row) { return; }
+    packEditStart({ row: row, old: old, apply: function (v) { return planPrepRename(id, v); }, redraw: planPrepRender });
   }
   function planPrepDefaults() {
     var ev = calFind(PLAN_SEL);
@@ -7253,6 +7301,8 @@ function calcTrip(input) {
           if (ld !== null) { planLedgerDel(ld); return; }
           var pd = t.getAttribute('data-planprep-del');
           if (pd !== null) { planPrepDel(pd); return; }
+          var pe = t.getAttribute('data-planprep-edit');
+          if (pe !== null) { planPrepBeginEdit(pe); return; }
           t = t.parentNode;
         }
       });
@@ -15622,6 +15672,7 @@ function calcTrip(input) {
   function packRender() {
     var list = $('packList');
     if (!list) { return; }
+    if (PACK_EDIT) { PACK_EDIT = null; } /* 다시 그리면 편집 중이던 입력칸은 사라진다 */
     var ds = packDay();
     var when = $('packWhen');
     if (when) {
@@ -15630,16 +15681,154 @@ function calcTrip(input) {
     }
     var arr = packLoad(), html = [], i;
     for (i = 0; i < arr.length; i++) {
-      html.push('<li>' +
-        '<label style="cursor:default"><span>' + escHtml(arr[i].text) + '</span></label>' +
+      html.push('<li data-packid="' + escHtml(arr[i].id) + '">' +
+        '<button type="button" class="pack-txt" data-packed="' + escHtml(arr[i].id) + '" aria-label="' + escHtml(arr[i].text) + ' 고치기">' +
+        '<span>' + escHtml(arr[i].text) + '</span>' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.2V20h2.8L17 9.8l-2.8-2.8L4 17.2Zm14.9-9.6 1.4-1.4a1.3 1.3 0 0 0 0-1.9l-.6-.6a1.3 1.3 0 0 0-1.9 0l-1.4 1.4 2.5 2.5Z"/></svg>' +
+        '</button>' +
         '<button type="button" class="pack-del" data-packdel="' + escHtml(arr[i].id) + '" aria-label="' + escHtml(arr[i].text) + ' 지우기">×</button>' +
         '</li>');
     }
     list.innerHTML = html.join('');
     var em = $('packEmpty');
     if (em) { em.hidden = arr.length > 0; }
+    var hint = $('packHint');
+    if (hint) { hint.hidden = arr.length === 0; }
     var pr = $('packProg');
     if (pr) { pr.textContent = arr.length + '개'; }
+  }
+
+  /* ---------- 준비물 이름 고치기 (인라인 편집) ---------- */
+  var PACK_EDIT = null; /* {row, input, old, apply, redraw, cancel, done} */
+  function packElRow(boxId, attr, id) {
+    var box = $(boxId);
+    if (!box) { return null; }
+    var rows = box.querySelectorAll('li'), i;
+    for (i = 0; i < rows.length; i++) {
+      if (rows[i].getAttribute(attr) === String(id)) { return rows[i]; }
+    }
+    return null;
+  }
+  function packEditStart(o) {
+    if (!o || !o.row) { return; }
+    if (PACK_EDIT) { packEditClose(); }
+    var row = o.row;
+    row.className = ((row.className || '') + ' is-editing').replace(/^\s+/, '');
+    row.innerHTML = '<input type="text" class="pack-edit-in" maxlength="40" autocomplete="off" enterkeyhint="done" aria-label="이름 고치기">' +
+      '<button type="button" class="pack-edit-cancel" aria-label="고치기 취소">취소</button>';
+    var inp = row.querySelector('.pack-edit-in');
+    var can = row.querySelector('.pack-edit-cancel');
+    if (!inp) { return; }
+    PACK_EDIT = { row: row, input: inp, old: String(o.old == null ? '' : o.old), apply: o.apply, redraw: o.redraw, cancel: false, done: false };
+    inp.value = PACK_EDIT.old;
+    try { inp.focus(); inp.setSelectionRange(0, inp.value.length); } catch (e) {}
+    /* 키보드가 올라온 뒤 입력칸이 가려지지 않게 가운데로 */
+    setTimeout(function () {
+      if (!PACK_EDIT || PACK_EDIT.input !== inp) { return; }
+      try { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { try { inp.scrollIntoView(); } catch (e2) {} }
+    }, 320);
+    inp.addEventListener('keydown', function (e) {
+      if (!e) { return; }
+      if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); packEditCommit(true); }
+      else if (e.key === 'Escape' || e.keyCode === 27) { e.preventDefault(); packEditClose(); }
+    });
+    inp.addEventListener('blur', function () {
+      /* 바깥을 누르면 저장 — 취소 버튼을 누른 경우는 빼고 */
+      setTimeout(function () {
+        if (PACK_EDIT && PACK_EDIT.input === inp && !PACK_EDIT.cancel) { packEditCommit(false); }
+      }, 0);
+    });
+    if (can) {
+      can.addEventListener('pointerdown', function (e) { if (PACK_EDIT) { PACK_EDIT.cancel = true; } if (e && e.preventDefault) { e.preventDefault(); } });
+      can.addEventListener('click', function (e) { if (e && e.preventDefault) { e.preventDefault(); } packEditClose(); });
+    }
+  }
+  function packEditClose() {
+    var ed = PACK_EDIT;
+    if (!ed) { return; }
+    PACK_EDIT = null;
+    if (ed.redraw) { ed.redraw(); }
+  }
+  function packEditCommit(fromEnter) {
+    var ed = PACK_EDIT;
+    if (!ed || ed.done) { return; }
+    var st = ed.apply ? ed.apply(ed.input ? ed.input.value : '') : 'ok';
+    if (st === 'dup') {
+      toast('이미 목록에 있어요');
+      if (fromEnter) {
+        try { ed.input.focus(); ed.input.setSelectionRange(0, ed.input.value.length); } catch (e) {}
+        return;
+      }
+    } else if (st === 'empty') {
+      toast('이름이 비어 있어 그대로 뒀어요');
+    }
+    ed.done = true;
+    PACK_EDIT = null;
+    if (ed.redraw) { ed.redraw(); }
+    if (st === 'ok') { toast('이름을 고쳤어요'); }
+  }
+  function packRename(id, text) {
+    var t = String(text == null ? '' : text).replace(/^\s+|\s+$/g, '').slice(0, 40);
+    var arr = packLoad(), i, idx = -1;
+    for (i = 0; i < arr.length; i++) { if (arr[i].id === String(id)) { idx = i; } }
+    if (idx < 0) { return 'gone'; }
+    if (!t) { return 'empty'; }
+    if (arr[idx].text === t) { return 'same'; }
+    for (i = 0; i < arr.length; i++) { if (i !== idx && arr[i].text === t) { return 'dup'; } }
+    var oldText = arr[idx].text;
+    arr[idx].text = t;
+    packSave(arr);
+    packRenameInCal(oldText, t);
+    /* '캘린더에 담기' 시트가 열려 있으면 그 칩도 새 이름으로 */
+    try {
+      if (CAL_SHEET_PACK && CAL_SHEET_PACK.length) {
+        var si = CAL_SHEET_PACK.indexOf(oldText), k, seenS = {}, outS = [];
+        if (si >= 0) {
+          CAL_SHEET_PACK[si] = t;
+          for (k = 0; k < CAL_SHEET_PACK.length; k++) {
+            if (!seenS[CAL_SHEET_PACK[k]]) { seenS[CAL_SHEET_PACK[k]] = true; outS.push(CAL_SHEET_PACK[k]); }
+          }
+          CAL_SHEET_PACK = outS;
+          var shEl = $('calSheet');
+          if (shEl && !shEl.hidden) { calSheetRenderPack($('calDate') ? $('calDate').value : packDay()); }
+        }
+      }
+    } catch (e) {}
+    return 'ok';
+  }
+  /* 담아 둔 일정의 준비물 이름도 같이 바꿔, 일정 카드에 옛 이름이 남지 않게 */
+  function packRenameInCal(oldText, newText) {
+    if (!oldText || !newText || oldText === newText) { return; }
+    var arr = calLoad(), changed = false, i, j;
+    for (i = 0; i < arr.length; i++) {
+      var ev = arr[i];
+      if (ev.packs && ev.packs.length) {
+        var np = [], seen = {}, hit = false;
+        for (j = 0; j < ev.packs.length; j++) {
+          var tx = String(ev.packs[j]);
+          if (tx === oldText) { tx = newText; hit = true; }
+          if (!seen[tx]) { seen[tx] = true; np.push(tx); }
+        }
+        if (hit) { ev.packs = np; changed = true; }
+      }
+      if (ev.packDone && typeof ev.packDone === 'object' && Object.prototype.hasOwnProperty.call(ev.packDone, oldText)) {
+        var was = ev.packDone[oldText];
+        delete ev.packDone[oldText];
+        if (!Object.prototype.hasOwnProperty.call(ev.packDone, newText)) { ev.packDone[newText] = was; }
+        changed = true;
+      }
+    }
+    if (!changed) { return; }
+    calPersist(arr);
+    try { calRenderDay(); } catch (e) {}
+    try { calRenderUpcoming(); } catch (e) {}
+  }
+  function packBeginEdit(id) {
+    var arr = packLoad(), old = null, i;
+    for (i = 0; i < arr.length; i++) { if (arr[i].id === String(id)) { old = arr[i].text; } }
+    var row = packElRow('packList', 'data-packid', id);
+    if (old === null || !row) { return; }
+    packEditStart({ row: row, old: old, apply: function (v) { return packRename(id, v); }, redraw: packRender });
   }
 
   /* ---------- 이벤트 ---------- */
@@ -15685,6 +15874,8 @@ function calcTrip(input) {
       if (al) { calAlarmDownload(al); return; }
       var pdel = t.getAttribute('data-packdel');
       if (pdel) { packRemove(pdel); return; }
+      var ped = t.getAttribute('data-packed');
+      if (ped) { packBeginEdit(ped); return; }
       var iadd = t.getAttribute('data-calitem-add');
       if (iadd) { calAddItem(iadd, t); return; }
       var idel = t.getAttribute('data-calitem-del');
