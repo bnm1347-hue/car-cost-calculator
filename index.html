@@ -4985,7 +4985,7 @@ function calcTrip(input) {
     }
     var pane = $(t);
     if (pane) {
-      pane.className = 'tabpane' + (t === 'paneRoute' ? ' tabpane-map' : '') + ' is-in';
+      pane.className = 'tabpane' + (t === 'paneRoute' ? ' tabpane-map' : (t === 'paneAccount' ? ' acct-pane' : '')) + ' is-in';
     }
     if (t === 'paneWeather') { refreshDest(false); }
     if (t === 'paneCalendar') { calRender(); }
