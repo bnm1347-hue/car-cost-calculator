@@ -1602,6 +1602,8 @@ html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 .food-link{flex:1 1 0;min-width:0;text-align:center;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--ink2b);background:var(--surface2);border-radius:9px;padding:8px 4px;white-space:nowrap;text-decoration:none;line-height:1.2}
 .food-link.is-kakao{background:var(--accent-bg);color:var(--accent-ink-2)}
 .food-link:active{background:var(--press)}
+/* 주차장 카드는 버튼이 4개 — 375px에서 '모두의주차장'이 넘치지 않게 2×2로 놓는다 */
+.food-links.is-four{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .food-empty{margin-top:2px}
 
 .wx-mini{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:10px 12px;border:1px solid var(--accent-line);border-radius:13px;background:var(--accent-bg);text-align:left}
@@ -8436,14 +8438,25 @@ function calcTrip(input) {
     return out;
   }
 
-  /* 카드 아래 지도 앱 3버튼 — 맛집 카드와 같은 클래스(.food-links/.food-link)와
-     같은 딥링크 규칙(naverPlaceApp·tmapPlaceApp·mapBtnAttrs)을 그대로 쓴다. */
-  function mapLinksHtml(it) {
+  /* 모두의주차장 — 공식 딥링크(URI 스킴)가 공개돼 있지 않고 app.modu.kr 에도
+     유니버설 링크가 걸려 있지 않아(apple-app-site-association 404) HTTPS 지도 주소로 보낸다.
+     app.modu.kr/map 은 lat·lng 를 받아 그 지점을 중심으로 지도를 연다.
+     zoom·q·keyword 는 넣어도 화면이 같아 무시되므로 붙이지 않는다. */
+  function moduMapHref(it) {
+    if (!it || !isNum(it.lat) || !isNum(it.lng)) { return 'https://app.modu.kr/map'; }
+    return 'https://app.modu.kr/map?lat=' + it.lat.toFixed(6) + '&lng=' + it.lng.toFixed(6);
+  }
+
+  /* 카드 아래 지도 앱 버튼 — 맛집 카드와 같은 클래스(.food-links/.food-link)와
+     같은 딥링크 규칙(naverPlaceApp·tmapPlaceApp·mapBtnAttrs)을 그대로 쓴다.
+     주차장 카드만 모두의주차장 버튼을 하나 더 붙인다(4개 → 2×2). */
+  function mapLinksHtml(it, withModu) {
     var nvApp = naverPlaceApp(it), nvWeb = naverPlaceWeb(it), tmApp = tmapPlaceApp(it);
-    return '<div class="food-links">' +
+    return '<div class="food-links' + (withModu ? ' is-four' : '') + '">' +
       '<a class="food-link is-kakao" href="' + escHtml(it.kUrl) + '" target="_blank" rel="noopener">카카오맵</a>' +
       '<a class="food-link" href="' + escHtml(nvWeb) + '"' + mapBtnAttrs(nvApp, '', nvWeb) + '>네이버지도</a>' +
       '<a class="food-link" href="' + escHtml(tmapPlaceHref()) + '"' + mapBtnAttrs(tmApp, storeUrl('tmap'), '') + '>티맵</a>' +
+      (withModu ? ('<a class="food-link" href="' + escHtml(moduMapHref(it)) + '" target="_blank" rel="noopener">모두의주차장</a>') : '') +
       '</div>';
   }
 
@@ -8455,7 +8468,7 @@ function calcTrip(input) {
         '<span class="park-ic' + (label === 'P' ? '' : ' is-hub') + '" aria-hidden="true">' + (icon ? ico(icon) : escHtml(label)) + '</span>' +
         '<span class="park-tx"><b>' + escHtml(it.name) + '</b>' +
         '<span>' + (it.dist ? it.dist + ' · ' : '') + escHtml(it.addr) + '</span></span>' +
-        mapLinksHtml(it) +
+        mapLinksHtml(it, true) +
         '</div>';
     }
     return out;
@@ -8570,7 +8583,7 @@ function calcTrip(input) {
       k.textContent = naver ? '네이버지도에서 보기' : '카카오맵에서 보기';
     }
     var w = $('parkWeb');
-    if (w) { w.href = 'https://www.moduparking.com/'; }
+    if (w) { w.href = moduMapHref(p); }
   }
 
   /* 지도를 바꾸면 화면 밖으로 나가는 지도·길찾기 버튼을 한 번에 다시 맞춘다 */
