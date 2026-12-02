@@ -3258,8 +3258,8 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           <p class="set-note" id="setNotifyNote">웹에서는 브라우저 알림으로 알려 드려요.</p>
           <div class="uiseg setseg" id="setNotifyWhen" role="group" aria-label="알림 시점">
             <button type="button" data-when="1d" aria-pressed="true">하루 전</button>
-            <button type="button" data-when="3h" aria-pressed="false">3시간 전</button>
-            <button type="button" data-when="1h" aria-pressed="false">1시간 전</button>
+            <button type="button" data-when="3d" aria-pressed="false">3일 전</button>
+            <button type="button" data-when="7d" aria-pressed="false">1주일 전</button>
           </div>
         </div>
 
@@ -5387,7 +5387,23 @@ function calcTrip(input) {
   /* ---------- 계정 탭 · 설정 ---------- */
   var NOTIFY_KEY = 'trip.notify.v1';
   var APP_VER = '2026.12.2';
+  /* 알림 시점은 '며칠 전'만 쓴다 — 하루 전(1) / 3일 전(3) / 1주일 전(7) */
+  var NOTIFY_LEAD_DAYS = { '1d': 1, '3d': 3, '7d': 7 };
+  var NOTIFY_WHEN_LABEL = { '1d': '하루 전', '3d': '3일 전', '7d': '1주일 전' };
 
+  function notifyLeadDays(when) {
+    return NOTIFY_LEAD_DAYS[when] || NOTIFY_LEAD_DAYS['1d'];
+  }
+  /* 출발 시각(departMs)에서 설정한 만큼 앞당긴 알림 시각 — 같은 시각의 D-1·D-3·D-7 */
+  function notifyAt(departMs, when) {
+    var t = Number(departMs);
+    if (!isFinite(t) || !t) { return null; }
+    var d = new Date(t);
+    d.setDate(d.getDate() - notifyLeadDays(when));
+    return d.getTime();
+  }
+  /* 알림 시점을 저장하는 곳이 여기 하나라서, 옛 값(3시간 전·1시간 전·1달 전 등)은
+     '하루 전'으로 정규화하고 저장값도 새 형식으로 다시 써 둔다. */
   function notifyLoad() {
     var o = { on: false, when: '1d' };
     try {
@@ -5395,12 +5411,21 @@ function calcTrip(input) {
       var p = raw ? JSON.parse(raw) : null;
       if (p && typeof p === 'object') {
         o.on = !!p.on;
-        if (p.when === '1d' || p.when === '3h' || p.when === '1h') { o.when = p.when; }
+        if (Object.prototype.hasOwnProperty.call(NOTIFY_LEAD_DAYS, p.when)) {
+          o.when = p.when;
+        } else if (p.when) {
+          try { storeSet(NOTIFY_KEY, JSON.stringify({ on: o.on, when: o.when })); } catch (e2) {}
+        }
       }
     } catch (e) {}
     return o;
   }
-  function notifySave(o) { storeSet(NOTIFY_KEY, JSON.stringify(o)); }
+  function notifySave(o) {
+    var when = Object.prototype.hasOwnProperty.call(NOTIFY_LEAD_DAYS, o && o.when) ? o.when : '1d';
+    storeSet(NOTIFY_KEY, JSON.stringify({ on: !!(o && o.on), when: when }));
+  }
+  /* 앱 빌드·다른 화면에서도 같은 계산을 쓰도록 노출 */
+  window.mwotaNotifyAt = notifyAt;
 
   function setSegRender(box, attr, val) {
     if (!box || !box.querySelectorAll) { return; }
@@ -5423,7 +5448,7 @@ function calcTrip(input) {
     if (!o.on) {
       note.textContent = '출발 전에 알려 드려요. 켜 두면 저장한 일정이 있을 때 알림을 보내요.';
     } else if (perm === 'granted') {
-      note.textContent = '켜져 있어요 · 브라우저 알림으로 알려 드려요.';
+      note.textContent = '켜져 있어요 · 출발 ' + (NOTIFY_WHEN_LABEL[o.when] || '하루 전') + '에 브라우저 알림으로 알려 드려요.';
     } else if (perm === 'denied') {
       note.textContent = '브라우저에서 알림이 차단돼 있어요. 설정을 저장해 두고, 알림은 앱 빌드 때 붙일 예정이에요.';
     } else if (perm === 'unsupported') {
@@ -5632,7 +5657,7 @@ function calcTrip(input) {
         o.on = true;
         notifySave(o);
         notifyRender();
-        toast('알림 시점을 바꿨어요');
+        toast('출발 ' + (NOTIFY_WHEN_LABEL[o.when] || '하루 전') + '에 알려 드릴게요');
       });
     }
     var fsel = $('setFs');
