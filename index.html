@@ -7946,7 +7946,7 @@ function calcTrip(input) {
     var inp = geoInput(w);
     var q = ((inp && inp.value) || '').trim();
     if (!q) { return; }
-    if (!K.ready) { toast('지도를 불러오지 못해 검색할 수 없어요. 거리를 직접 입력해 주세요.'); return; }
+    if (!K.ready) { toast('장소 검색을 불러오지 못했어요. 아래에서 거리를 직접 입력해 주세요.'); return; }
     showAcMsg(w, '찾는 중…');
     searchWhich(w, q, function (items) { renderAc(w, items); });
   }
@@ -8644,20 +8644,27 @@ function calcTrip(input) {
     var f = $('mapFail'), m = $('kmap');
     if (m) { m.style.display = 'none'; }
     if (f) { f.className = 'mapfail is-on'; }
-    var ws = ['from', 'via', 'to'];
-    for (var i = 0; i < ws.length; i++) {
-      var inp = geoInput(ws[i]);
-      if (inp) { inp.readOnly = true; inp.placeholder = '지도 미연결 · 거리 직접 입력'; }
-      closeAc(ws[i]);
+    /* 지도 화면이 없어졌으니 입력을 막지 않는다 — 검색만 안 되고 거리는 직접 넣을 수 있다 */
+    if (!K.places) {
+      var stp = $('geoStep');
+      if (stp) { stp.textContent = '거리 직접 입력'; stp.hidden = false; }
+      var ms = $('mapStat');
+      if (ms) { ms.textContent = '장소 검색을 불러오지 못했어요 · 아래에서 편도 거리를 직접 넣어 계산할 수 있어요.'; }
     }
-    var stp = $('geoStep');
-    if (stp) { stp.textContent = '거리 직접 입력'; }
   }
 
   function initMap() {
     /* 지도 화면은 걷어냈지만, 장소 검색·지오코딩은 같은 SDK를 쓰므로 서비스는 그대로 준비한다. */
     var box = $('kmap');
+    var svcTries = 0;
     var go = function () {
+      /* SDK는 떴는데 services 라이브러리가 늦게 붙는 경우가 있어 잠깐 기다린다 */
+      if (!(kakao.maps && kakao.maps.services)) {
+        svcTries = svcTries + 1;
+        if (svcTries > 25) { mapFail(); return; }
+        if (typeof setTimeout === 'function') { setTimeout(go, 200); }
+        return;
+      }
       try {
         K.geocoder = new kakao.maps.services.Geocoder();
         K.places = new kakao.maps.services.Places();
