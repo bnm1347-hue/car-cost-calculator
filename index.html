@@ -1711,10 +1711,11 @@ html[data-theme="dark"] .mcard .m-ic,html[data-theme="dark"] .tr-ic{background:c
 
 /* 선택 상태 — 테마색 테두리·배경 틴트 대신 옅은 링과 무채색 카드 */
 .mcard.is-on{
-  background:var(--card) !important;border:.5px solid rgba(var(--accent-rgb),.55) !important;
-  box-shadow:0 0 0 1px rgba(var(--accent-rgb),.14),var(--ios-shadow) !important;
+  background:rgba(var(--accent-rgb),.09) !important;border:.5px solid transparent !important;
+  box-shadow:var(--ios-shadow) !important;
 }
-.mcard.is-on:hover{background:var(--card) !important}
+.mcard.is-on:hover{background:rgba(var(--accent-rgb),.09) !important}
+html[data-theme="dark"] .mcard.is-on,html[data-theme="dark"] .mcard.is-on:hover{background:rgba(var(--accent-rgb),.14) !important}
 .mcard.is-on span{color:inherit}
 .mcard.is-on .mc-title,.mcard.is-on .mc-name{color:var(--ink)}
 .mcard.is-on .mc-desc,.mcard.is-on .mc-grade{color:var(--ink2b)}
