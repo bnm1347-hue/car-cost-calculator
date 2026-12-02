@@ -1231,6 +1231,108 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .wx-mini-ic svg{width:22px;height:22px}
 .wx-mini-tx{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;color:#78350F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wx-mini-go{flex:0 0 auto;font-size:12px;font-weight:800;color:#B45309}
+
+/* ---------- 캘린더 탭 ---------- */
+#paneCalendar{display:grid;gap:12px}
+#paneCalendar[hidden]{display:none}
+.calcard{padding:14px;border:1px solid #E6E9ED;border-radius:20px;background:#fff;box-shadow:0 10px 26px -30px rgba(17,24,39,.55)}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cal-title{min-width:0}
+.cal-title b{display:block;font-size:19px;font-weight:800;letter-spacing:-.03em;color:#111827;line-height:1.25;font-variant-numeric:tabular-nums}
+.cal-title span{display:block;font-size:12px;font-weight:700;color:#6B7280;margin-top:1px}
+.cal-nav{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.cal-nav button{border:1px solid #E5E8EC;background:#fff;color:#111827;font-size:15px;font-weight:800;border-radius:10px;padding:7px 10px;line-height:1;cursor:pointer}
+.cal-nav button:active{transform:scale(.96)}
+.cal-nav button.is-today{background:#111827;color:#fff;border-color:#111827;font-size:12.5px;padding:8px 10px}
+.cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:12px 0 3px}
+.cal-week span{text-align:center;font-size:11.5px;font-weight:800;color:#6B7280;white-space:nowrap}
+.cal-week span.is-sun{color:#DC2626}
+.cal-week span.is-sat{color:#2563EB}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.calcell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;min-width:0;min-height:50px;border:0;background:transparent;border-radius:11px;padding:5px 1px 3px;color:#111827;font-family:inherit;cursor:pointer}
+.calcell:active{background:#F1F3F5}
+.calcell.is-out{opacity:.3}
+.cal-n{font-size:13px;font-weight:700;line-height:1.15;color:#111827;font-variant-numeric:tabular-nums}
+.calcell.is-sun .cal-n{color:#DC2626}
+.calcell.is-sat .cal-n{color:#2563EB}
+.calcell.is-hol .cal-n{color:#DC2626}
+.calcell.is-today{background:#FFF8E1;box-shadow:inset 0 0 0 1.5px #FFC93C}
+.calcell.is-sel{background:#111827}
+.calcell.is-sel .cal-n{color:#fff}
+.calcell.is-sel .cal-h{color:#FFD43B}
+.cal-h{display:block;max-width:100%;font-size:8.5px;font-weight:800;line-height:1.15;letter-spacing:-.05em;color:#B45309;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calcell.is-hol .cal-h{color:#DC2626}
+.cal-marks{display:flex;align-items:center;justify-content:center;gap:2px;max-width:100%;min-height:9px}
+.cal-e{width:5px;height:5px;border-radius:50%;background:#F59E0B;display:block}
+.calcell.is-sel .cal-e{background:#FFD43B}
+.cal-bk{font-style:normal;font-size:7.5px;font-weight:800;line-height:1.25;color:#1D4ED8;background:#EFF6FF;border-radius:4px;padding:0 2px;white-space:nowrap}
+.calcell.is-sel .cal-bk{background:#1D4ED8;color:#fff}
+.cal-legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:9px;font-size:11px;font-weight:700;color:#6B7280}
+.cal-legend i{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:4px}
+.cal-legend i.is-sun{background:#DC2626}
+.cal-legend i.is-sat{background:#2563EB}
+.cal-legend i.is-ev{background:#F59E0B}
+.cal-day-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.cal-day-h b{font-size:16px;font-weight:800;letter-spacing:-.02em;color:#111827}
+.cal-day-h span{font-size:12px;font-weight:800;color:#B45309;white-space:nowrap}
+.cal-holname{margin-top:3px;font-size:12.5px;font-weight:800;color:#DC2626}
+.cal-evlist{display:grid;gap:8px;margin-top:10px}
+.cal-empty{margin-top:8px;font-size:13px;font-weight:700;color:#6B7280;line-height:1.5}
+.cal-addbtn{width:100%;margin-top:10px;border:1px dashed #E5E8EC;background:#fff;color:#B45309;font-size:13px;font-weight:800;padding:11px 8px;border-radius:12px;cursor:pointer}
+.cal-addbtn:hover{border-color:#FFB703;background:#FFFBEB}
+.calev{border:1px solid #E9ECF0;border-radius:14px;padding:10px;background:#fff}
+.calev.is-today{border-color:#FFE4A8;background:#FFFDF6}
+.calev-top{display:flex;align-items:flex-start;gap:8px}
+.calev-date{flex:0 0 auto;font-size:11.5px;font-weight:800;color:#92400E;background:#FFF3D6;border-radius:8px;padding:4px 7px;white-space:nowrap;line-height:1.3;font-variant-numeric:tabular-nums}
+.calev-main{flex:1 1 auto;min-width:0}
+.calev-main b{display:block;font-size:14.5px;font-weight:800;color:#111827;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calev-main span{display:block;font-size:11.5px;font-weight:700;color:#6B7280;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calev-book{display:flex;align-items:center;gap:6px;margin-top:8px;padding:7px 9px;border-radius:10px;background:#EFF6FF;font-size:11.5px;font-weight:800;color:#1D4ED8;line-height:1.3}
+.calev-book.is-today{background:#FFE4E6;color:#BE123C}
+.calev-book.is-done{background:#F3F4F6;color:#6B7280}
+.calev-book em{font-style:normal;margin-left:auto;font-size:10.5px;font-weight:700;color:#3B82F6;white-space:nowrap}
+.calev-book.is-today em,.calev-book.is-done em{color:inherit}
+.calev-chk{display:flex;gap:5px;margin-top:8px}
+.calev-chk label{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:5px;border:1px solid #E9ECF0;border-radius:9px;padding:6px 7px;font-size:11.5px;font-weight:800;color:#4B5563;background:#FAFBFC;cursor:pointer}
+.calev-chk label.is-on{background:#FFFBEB;border-color:#FFE4A8;color:#92400E}
+.calev-chk input{flex:0 0 auto;width:14px;height:14px;margin:0;accent-color:#F59E0B}
+.calev-acts{display:flex;gap:5px;margin-top:8px}
+.calev-acts button{flex:1 1 0;min-width:0;border:1px solid #E5E8EC;background:#fff;border-radius:9px;padding:8px 3px;font-size:11.5px;font-weight:800;color:#374151;white-space:nowrap;cursor:pointer}
+.calev-acts button.is-go{background:#111827;color:#fff;border-color:#111827}
+.calev-acts button.is-del{flex:0 0 auto;color:#B91C1C;border-color:#FECACA;padding:8px 9px}
+.cal-note{margin-top:2px;padding:11px 12px;border-radius:12px;background:#F1F5F9;font-size:11.5px;font-weight:700;color:#475569;line-height:1.55}
+.cal-note b{color:#334155}
+.calsaverow{display:flex;margin-top:10px}
+.calsave{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #FFD9A8;background:#FFFBEB;color:#92400E;font-size:13.5px;font-weight:800;padding:12px 10px;border-radius:13px;cursor:pointer}
+.calsave svg{width:18px;height:18px;flex:0 0 auto}
+.calsave:active{transform:scale(.985)}
+.calsave.is-dark{background:#111827;border-color:#111827;color:#fff}
+.calsheet{position:fixed;inset:0;z-index:130;display:flex;align-items:flex-end;justify-content:center;background:rgba(17,24,39,.45);padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+.calsheet[hidden]{display:none}
+.calsheet-panel{width:100%;max-width:430px;background:#fff;border-radius:22px;padding:16px;box-shadow:0 -14px 44px rgba(17,24,39,.28)}
+.calsheet-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.calsheet-h h2{font-size:17px;font-weight:800;letter-spacing:-.03em;color:#111827}
+.calsheet-x{border:0;background:#F3F4F6;color:#4B5563;width:30px;height:30px;border-radius:50%;font-size:15px;font-weight:800;line-height:1;cursor:pointer}
+.calsheet-sum{margin-top:10px;padding:10px 12px;border-radius:12px;background:#FFFBEB;border:1px solid #FFE4A8;font-size:12px;font-weight:700;color:#78350F;line-height:1.5}
+.calsheet-sum b{display:block;font-size:13.5px;font-weight:800;color:#92400E;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calsheet-sum[hidden]{display:none}
+.calsheet-f{display:grid;gap:9px;margin-top:12px}
+.calsheet-f label{display:block;font-size:12px;font-weight:800;color:#6B7280}
+.calsheet-f input{width:100%;margin-top:4px;border:1px solid #E5E8EC;background:#F9FAFB;border-radius:11px;padding:11px 12px;font-size:16px;font-weight:700;color:#111827;font-family:inherit}
+.calsheet-f input:focus{outline:0;border-color:#FFB703;background:#fff;box-shadow:0 0 0 3px rgba(255,185,3,.18)}
+.calsheet-acts{display:flex;gap:7px;margin-top:14px}
+.calsheet-acts button{flex:1 1 0;border-radius:12px;padding:12px 8px;font-size:14px;font-weight:800;cursor:pointer}
+.calsheet-acts .is-save{background:linear-gradient(150deg,#FFD43B,#FFA92E);color:#111827;border:0}
+.calsheet-acts .is-cancel{background:#F3F4F6;color:#4B5563;border:0}
+.calsheet-note{margin-top:9px;font-size:11px;font-weight:700;color:#6B7280;line-height:1.5}
+@media (max-width:420px){
+  .tabbar{gap:1px;padding:5px}
+  .tab{padding:7px 1px 6px}
+  .tab span{font-size:9.5px;letter-spacing:-.06em}
+  .calcard{padding:12px}
+  .calcell{min-height:48px}
+  .cal-n{font-size:12.5px}
+}
 </style>
 <!-- 뭐타 PWA: 홈 화면에 추가 -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -1538,6 +1640,13 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
           <p class="hero-be" id="breakEven" aria-live="polite"></p>
         </section>
 
+        <div class="calsaverow">
+          <button class="calsave" id="calAddRoute" type="button">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.6v3M16 3.6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.2 13.4h7.6M8.2 16.4h4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>캘린더에 담기</span>
+          </button>
+        </div>
+
         <section class="cmpsec">
           <div class="cmpsec-h">
             <h2>뭐가 얼마나 들어요?</h2>
@@ -1595,6 +1704,12 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
       </div>
       <div class="choose-sum" id="chooseSum"></div>
       <p class="cs-basis" id="chooseBasis">1명 편도 기준 · 평균 요금</p>
+      <div class="calsaverow">
+        <button class="calsave is-dark" id="calAddChoose" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.6v3M16 3.6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.2 13.4h7.6M8.2 16.4h4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>캘린더에 담기</span>
+        </button>
+      </div>
       <div class="mode-grid" id="modeGrid" role="tablist" aria-label="이동 수단 선택">
         <button class="mcard mode-car is-on" type="button" id="mc_car" data-mode="car" role="tab" aria-selected="true" aria-controls="panel_car">
           <span class="m-ic" data-ico="car" aria-hidden="true"></span>
@@ -2052,6 +2167,51 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
     </section>
     </div>
 
+    <div class="tabpane" id="paneCalendar" role="tabpanel" aria-labelledby="tabCalendar" hidden>
+      <section class="calcard" aria-labelledby="calYm">
+        <div class="cal-head">
+          <div class="cal-title">
+            <b id="calYm">2026년 12월</b>
+            <span id="calSub">오늘 일정을 골라 담을 수 있어요</span>
+          </div>
+          <div class="cal-nav">
+            <button id="calPrev" type="button" aria-label="이전 달">‹</button>
+            <button id="calToday" class="is-today" type="button">오늘</button>
+            <button id="calNext" type="button" aria-label="다음 달">›</button>
+          </div>
+        </div>
+        <div class="cal-week" aria-hidden="true">
+          <span class="is-sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="is-sat">토</span>
+        </div>
+        <div class="cal-grid" id="calGrid" role="grid" aria-label="월간 달력"></div>
+        <p class="cal-legend"><span><i class="is-sun"></i>일요일·공휴일</span><span><i class="is-sat"></i>토요일</span><span><i class="is-ev"></i>저장한 일정</span></p>
+      </section>
+
+      <section class="calcard" aria-labelledby="calDayTitle">
+        <div class="cal-day-h">
+          <b id="calDayTitle">오늘</b>
+          <span id="calDayDday"></span>
+        </div>
+        <p class="cal-holname" id="calHolName" hidden></p>
+        <ul class="cal-evlist" id="calDayList"></ul>
+        <p class="cal-empty" id="calDayEmpty">이 날 담긴 일정이 없어요.</p>
+        <button class="cal-addbtn" id="calAddDay" type="button">+ 이 날 일정 추가</button>
+      </section>
+
+      <section class="calcard" aria-labelledby="calUpTitle">
+        <div class="cal-day-h">
+          <b id="calUpTitle">다가오는 일정</b>
+          <span id="calUpCount"></span>
+        </div>
+        <ul class="cal-evlist" id="calUpList"></ul>
+        <p class="cal-empty" id="calUpEmpty">아직 담은 일정이 없어요. 「어디로」나 「뭐타」 탭에서 캘린더에 담아 보세요.</p>
+      </section>
+
+      <p class="cal-note">
+        <b>KTX·SRT 예매</b>는 출발 <b>1개월 전 오전 7시</b>부터 열려요(2026-09 코레일+ 통합 기준). 담은 일정의 출발일로 예매 오픈일을 자동 계산해 표시합니다. 설·추석 명절 표는 이 규칙과 별개로 코레일이 따로 공지한 일정에 맞춰 판매되니, 명절엔 코레일 공지도 함께 확인하세요. 저장한 일정은 이 브라우저(localStorage)에만 남습니다.
+      </p>
+    </div>
+
     <div class="tabpane" id="paneWeather" role="tabpanel" aria-labelledby="tabWeather" hidden>
       <section class="wxcard" aria-labelledby="wxTitle">
         <div class="wx-head">
@@ -2147,11 +2307,15 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 <nav class="tabbar" role="tablist" aria-label="화면 이동">
   <button class="tab is-on" type="button" id="tabRoute" data-tab="paneRoute" role="tab" aria-selected="true" aria-controls="paneRoute">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.8"/></svg>
-    <span>어디서 어디로</span>
+    <span>어디로</span>
   </button>
   <button class="tab" type="button" id="tabChoose" data-tab="paneChoose" role="tab" aria-selected="false" aria-controls="paneChoose">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="12.5" rx="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17" stroke="currentColor" stroke-width="1.8"/><circle cx="7.2" cy="15.2" r="1" fill="currentColor"/><circle cx="16.8" cy="15.2" r="1" fill="currentColor"/></svg>
-    <span>뭐 타고 갈까</span>
+    <span>뭐타</span>
+  </button>
+  <button class="tab" type="button" id="tabCalendar" data-tab="paneCalendar" role="tab" aria-selected="false" aria-controls="paneCalendar">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.6v3M16 3.6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8.4" cy="13" r="1.05" fill="currentColor"/><circle cx="12" cy="13" r="1.05" fill="currentColor"/><circle cx="15.6" cy="13" r="1.05" fill="currentColor"/><circle cx="8.4" cy="16.6" r="1.05" fill="currentColor"/><circle cx="12" cy="16.6" r="1.05" fill="currentColor"/></svg>
+    <span>캘린더</span>
   </button>
   <button class="tab" type="button" id="tabWeather" data-tab="paneWeather" role="tab" aria-selected="false" aria-controls="paneWeather">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M9 3.3v1.7M3.3 9H5M4.7 4.7l1.2 1.2M13.3 4.7l-1.2 1.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M10.6 19.2h6.2a2.9 2.9 0 0 0 .3-5.8 3.9 3.9 0 0 0-7.4-1 2.9 2.9 0 0 0-.4 5.8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
@@ -2159,9 +2323,27 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
   </button>
   <button class="tab" type="button" id="tabBook" data-tab="paneBook" role="tab" aria-selected="false" aria-controls="paneBook">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="14" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.5v3M16 3.5v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 14.2l2 2 4.5-4.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>예약·길찾기</span>
+    <span>예약</span>
   </button>
 </nav>
+<div class="calsheet" id="calSheet" hidden>
+  <div class="calsheet-panel" role="dialog" aria-modal="true" aria-labelledby="calSheetTitle">
+    <div class="calsheet-h">
+      <h2 id="calSheetTitle">캘린더에 담기</h2>
+      <button class="calsheet-x" id="calSheetX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="calsheet-sum" id="calSheetSum" hidden></div>
+    <div class="calsheet-f">
+      <label for="calDate">날짜<input type="date" id="calDate"></label>
+      <label for="calName">이름 (비워도 돼요)<input type="text" id="calName" maxlength="40" placeholder="예: 부산 → 서울"></label>
+    </div>
+    <div class="calsheet-acts">
+      <button class="is-cancel" id="calCancel" type="button">취소</button>
+      <button class="is-save" id="calSave" type="button">저장</button>
+    </div>
+    <p class="calsheet-note">지금 고른 구간·인원·수단·예상 금액이 같이 저장돼요.</p>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <noscript>
@@ -3412,7 +3594,7 @@ function calcTrip(input) {
   }
 
   /* ---------- 상단 탭 ---------- */
-  var PANES = ['paneRoute', 'paneChoose', 'paneWeather', 'paneBook'];
+  var PANES = ['paneRoute', 'paneChoose', 'paneCalendar', 'paneWeather', 'paneBook'];
   var TAB_NOW = 'paneRoute';
 
   /* 결과 블록으로 스크롤 (1번 탭 안에서 지도와 결과를 한 화면 흐름으로 쓴다) */
@@ -3449,6 +3631,7 @@ function calcTrip(input) {
       pane.className = 'tabpane' + (t === 'paneRoute' ? ' tabpane-map' : '') + ' is-in';
     }
     if (t === 'paneWeather') { refreshDest(false); }
+    if (t === 'paneCalendar') { calRender(); }
     if (typeof window !== 'undefined' && window.scrollTo) {
       try { window.scrollTo(0, 0); } catch (e) {}
     }
@@ -6760,6 +6943,7 @@ function calcTrip(input) {
     bindToll();
     bindBasis();
   bindWeatherTab();
+    bindCalendar();
     if (S.trip.basisOpen) {
       var bc = $('basisCard'), bt = $('basisToggle');
       if (bc) { bc.className = 'foot-card basis-card is-open'; }
@@ -6785,6 +6969,508 @@ function calcTrip(input) {
     pushUrl();
     drawGeo();
     bootMap();
+  }
+
+  /* ================= 캘린더 · 일정 저장 (localStorage) ================= */
+  var CAL_KEY = 'trip.calendar.v1';
+  var CAL_MAX = 60;
+  var CAL_WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  var CAL = { y: 0, m: 0, sel: '', editId: '', snap: null };
+  var CAL_MODE_NAME = {
+    car: '내 차', ev: '전기차', ktx: 'KTX', srt: 'SRT', bus: '고속버스',
+    air: '비행기', taxi: '택시', cbus: '시내버스', sub: '지하철'
+  };
+
+  /* 2026년 12월 ~ 2027년 대한민국 공휴일·대체공휴일 (짧은 이름 / 달력 표시용) */
+  var CAL_HOL = {
+    '2026-12-25': ['성탄절', '성탄절'],
+    '2027-01-01': ['신정', '신정'],
+    '2027-02-06': ['설날 연휴', '설연휴'],
+    '2027-02-07': ['설날', '설날'],
+    '2027-02-08': ['설날 연휴', '설연휴'],
+    '2027-02-09': ['대체공휴일(설날)', '대체'],
+    '2027-03-01': ['삼일절', '삼일절'],
+    '2027-05-01': ['노동절', '노동절'],
+    '2027-05-03': ['대체공휴일(노동절)', '대체'],
+    '2027-05-05': ['어린이날', '어린이날'],
+    '2027-05-13': ['부처님오신날', '부처님'],
+    '2027-06-06': ['현충일', '현충일'],
+    '2027-07-17': ['제헌절', '제헌절'],
+    '2027-07-19': ['대체공휴일(제헌절)', '대체'],
+    '2027-08-15': ['광복절', '광복절'],
+    '2027-08-16': ['대체공휴일(광복절)', '대체'],
+    '2027-09-14': ['추석 연휴', '추석연휴'],
+    '2027-09-15': ['추석', '추석'],
+    '2027-09-16': ['추석 연휴', '추석연휴'],
+    '2027-10-03': ['개천절', '개천절'],
+    '2027-10-04': ['대체공휴일(개천절)', '대체'],
+    '2027-10-09': ['한글날', '한글날'],
+    '2027-10-11': ['대체공휴일(한글날)', '대체'],
+    '2027-12-25': ['성탄절', '성탄절'],
+    '2027-12-27': ['대체공휴일(성탄절)', '대체']
+  };
+
+  function calPad(n) { return (n < 10 ? '0' : '') + n; }
+  function calLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function calDaysInMonth(y, m) {
+    var t = [31, (calLeap(y) ? 29 : 28), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    return t[m - 1] || 30;
+  }
+  function calKey(y, m, d) { return y + '-' + calPad(m) + '-' + calPad(d); }
+  function calParse(ds) {
+    var a = String(ds || '').split('-');
+    if (a.length !== 3) { return null; }
+    var y = +a[0], m = +a[1], d = +a[2];
+    if (!isFinite(y) || !isFinite(m) || !isFinite(d)) { return null; }
+    if (m < 1 || m > 12 || d < 1 || d > calDaysInMonth(y, m)) { return null; }
+    return { y: y, m: m, d: d };
+  }
+  function calDow(y, m, d) { return new Date(y, m - 1, d).getDay(); }
+  function calTodayParts() {
+    var n = new Date();
+    return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() };
+  }
+  function calTodayStr() { var t = calTodayParts(); return calKey(t.y, t.m, t.d); }
+  function calDateText(ds, withDow) {
+    var p = calParse(ds);
+    if (!p) { return String(ds || ''); }
+    return p.m + '월 ' + p.d + '일' + (withDow ? ' (' + CAL_WEEK[calDow(p.y, p.m, p.d)] + ')' : '');
+  }
+  function calMonthDayText(ds) {
+    var p = calParse(ds);
+    if (!p) { return String(ds || ''); }
+    return p.m + '.' + p.d + ' (' + CAL_WEEK[calDow(p.y, p.m, p.d)] + ')';
+  }
+  function calDiffDays(ds) {
+    var p = calParse(ds);
+    if (!p) { return 0; }
+    var t = calTodayParts();
+    var a = new Date(p.y, p.m - 1, p.d).getTime();
+    var b = new Date(t.y, t.m - 1, t.d).getTime();
+    return Math.round((a - b) / 86400000);
+  }
+  function calDtext(n) { return n > 0 ? ('D-' + n) : (n === 0 ? 'D-DAY' : 'D+' + (-n)); }
+  /* 출발일 기준 1개월 전 (그 달에 같은 날짜가 없으면 그 달 마지막 날) */
+  function calMinusMonth(ds) {
+    var p = calParse(ds);
+    if (!p) { return ''; }
+    var y = p.y, m = p.m - 1;
+    if (m < 1) { m = 12; y -= 1; }
+    return calKey(y, m, Math.min(p.d, calDaysInMonth(y, m)));
+  }
+  function calHolOf(ds) { return CAL_HOL[ds] || null; }
+
+  function calLoad() {
+    if (!storageOk()) { return []; }
+    try {
+      var raw = localStorage.getItem(CAL_KEY);
+      if (!raw) { return []; }
+      var arr = JSON.parse(raw);
+      if (!arr || typeof arr.length !== 'number') { return []; }
+      var out = [];
+      for (var i = 0; i < arr.length; i++) {
+        var it = arr[i];
+        if (!it || !it.id || !calParse(it.date)) { continue; }
+        if (!it.checks || typeof it.checks !== 'object') { it.checks = {}; }
+        out.push(it);
+      }
+      out.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+      return out.slice(0, CAL_MAX);
+    } catch (e) { return []; }
+  }
+  function calPersist(arr) {
+    if (!storageOk()) { return false; }
+    try { localStorage.setItem(CAL_KEY, JSON.stringify(arr)); return true; } catch (e) { return false; }
+  }
+  function calFind(id) {
+    var arr = calLoad();
+    for (var i = 0; i < arr.length; i++) { if (String(arr[i].id) === String(id)) { return arr[i]; } }
+    return null;
+  }
+  function calNewId() {
+    return 'c' + String(Date.now().toString(36)) + Math.floor(Math.random() * 1296).toString(36);
+  }
+
+  /* 지금 화면의 구간·인원·수단·예상 금액을 담을 모양으로 */
+  function calPlaceSnap(p) {
+    if (!p || !p.name) { return null; }
+    var o = { name: String(p.name) };
+    if (p.addr) { o.addr = String(p.addr); }
+    if (isNum(p.lat) && isNum(p.lng)) { o.lat = p.lat; o.lng = p.lng; }
+    return o;
+  }
+  function calSnap() {
+    var trip = calcTrip(buildTripInput());
+    var map = {}, i;
+    for (i = 0; i < trip.options.length; i++) { map[trip.options[i].key] = trip.options[i]; }
+    var key = MODE.sel || trip.cheapestKey;
+    var o = map[key] || null;
+    var f = placeOf('from'), v = placeOf('via'), t = placeOf('to');
+    var fname = (f && f.name) ? f.name : '출발지';
+    var tname = (t && t.name) ? t.name : '도착지';
+    return {
+      from: calPlaceSnap(f), via: calPlaceSnap(v), to: calPlaceSnap(t),
+      km: S.trip.km, people: S.trip.people, round: !!S.trip.round,
+      mode: key || '',
+      cost: o ? o.cost : null,
+      label: fname + ' → ' + tname,
+      fares: { ktx: fareOf('ktx'), srt: fareOf('srt'), bus: fareOf('bus'), air: fareOf('air'), toll: S.trip.toll }
+    };
+  }
+
+  /* ---------- 담기 시트 ---------- */
+  function calSheetOpen(id, ds, withSnap) {
+    var sheet = $('calSheet');
+    if (!sheet) { return; }
+    var ev = id ? calFind(id) : null;
+    CAL.editId = ev ? ev.id : '';
+    CAL.snap = ev ? null : (withSnap ? calSnap() : null);
+    setTxt('calSheetTitle', ev ? '일정 고치기' : '캘린더에 담기');
+    var dEl = $('calDate'), nEl = $('calName'), sum = $('calSheetSum');
+    if (dEl) { dEl.value = ev ? ev.date : (ds || CAL.sel || calTodayStr()); }
+    if (nEl) { nEl.value = ev ? (ev.title || '') : (CAL.snap ? CAL.snap.label : ''); }
+    if (sum) {
+      var s = CAL.snap;
+      if (ev && ev.from && ev.to) {
+        sum.hidden = false;
+        sum.innerHTML = '<b>' + escHtml(ev.from.name + ' → ' + ev.to.name) + '</b>' + escHtml(calMetaText(ev));
+      } else if (s) {
+        sum.hidden = false;
+        sum.innerHTML = '<b>' + escHtml(s.label) + '</b>' + escHtml(calMetaText(s));
+      } else {
+        sum.hidden = true;
+        sum.innerHTML = '';
+      }
+    }
+    sheet.hidden = false;
+  }
+  function calSheetClose() {
+    var sheet = $('calSheet');
+    if (sheet) { sheet.hidden = true; }
+    CAL.editId = '';
+    CAL.snap = null;
+  }
+  function calNum(v) { return typeof v === 'number' && isFinite(v); }
+  function calMetaText(o) {
+    var parts = [], i;
+    if (o.mode && CAL_MODE_NAME[o.mode]) { parts.push(CAL_MODE_NAME[o.mode]); }
+    if (calNum(o.people)) { parts.push(o.people + '명 ' + (o.round ? '왕복' : '편도')); }
+    if (calNum(o.km)) { parts.push(comma(o.km) + 'km'); }
+    if (calNum(o.cost)) { parts.push('약 ' + manText1(o.cost)); }
+    return parts.join(' · ');
+  }
+  function calSaveNow() {
+    var dEl = $('calDate'), nEl = $('calName');
+    var ds = dEl ? String(dEl.value || '') : '';
+    if (!calParse(ds)) { toast('날짜를 골라 주세요'); return; }
+    var title = nEl ? String(nEl.value || '').replace(/^\s+|\s+$/g, '') : '';
+    var arr = calLoad(), ev = CAL.editId ? calFind(CAL.editId) : null, wasEdit = !!ev;
+    if (ev) {
+      ev.date = ds;
+      ev.title = title || ev.title || '일정';
+      ev.updated = Date.now();
+      for (var i = 0; i < arr.length; i++) {
+        if (String(arr[i].id) === String(ev.id)) { arr[i] = ev; }
+      }
+    } else {
+      var snap = CAL.snap || {};
+      ev = {
+        id: calNewId(),
+        date: ds,
+        title: title || snap.label || '일정',
+        from: snap.from || null, via: snap.via || null, to: snap.to || null,
+        km: isFinite(snap.km) ? snap.km : null,
+        people: isFinite(snap.people) ? snap.people : null,
+        round: !!snap.round,
+        mode: snap.mode || '',
+        cost: (snap.cost === undefined) ? null : snap.cost,
+        fares: snap.fares || null,
+        checks: { ticket: false, park: false },
+        createdAt: Date.now()
+      };
+      arr.push(ev);
+    }
+    arr.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+    if (!calPersist(arr.slice(0, CAL_MAX))) {
+      toast('이 브라우저에 저장하지 못했어요');
+      return;
+    }
+    var p = calParse(ds);
+    CAL.y = p.y; CAL.m = p.m; CAL.sel = ds;
+    calSheetClose();
+    calRender();
+    toast(wasEdit ? '일정을 고쳤어요' : '캘린더에 담았어요');
+  }
+
+  /* ---------- 일정 → 1·2번 탭 / 날씨 탭으로 ---------- */
+  function calApplyState(ev) {
+    if (!ev) { return false; }
+    var okF = !!(ev.from && isNum(ev.from.lat) && isNum(ev.from.lng));
+    var okT = !!(ev.to && isNum(ev.to.lat) && isNum(ev.to.lng));
+    if (okF && okT) {
+      GEO.from = { name: ev.from.name, addr: ev.from.addr, lat: ev.from.lat, lng: ev.from.lng, kind: '캘린더 일정' };
+      GEO.via = (ev.via && isNum(ev.via.lat) && isNum(ev.via.lng))
+        ? { name: ev.via.name, addr: ev.via.addr, lat: ev.via.lat, lng: ev.via.lng, kind: '캘린더 일정' } : null;
+      GEO.to = { name: ev.to.name, addr: ev.to.addr, lat: ev.to.lat, lng: ev.to.lng, kind: '캘린더 일정' };
+      GEO_LBL.from = ''; GEO_LBL.via = ''; GEO_LBL.to = '';
+      VIA_OPEN = !!GEO.via;
+    } else {
+      GEO.from = null; GEO.via = null; GEO.to = null;
+      GEO_LBL.from = ev.from ? String(ev.from.name || '') : '';
+      GEO_LBL.via = ev.via ? String(ev.via.name || '') : '';
+      GEO_LBL.to = ev.to ? String(ev.to.name || '') : '';
+    }
+    S.trip.preset = 'custom';
+    if (isFinite(ev.km) && ev.km > 0) { S.trip.km = ev.km; }
+    if (isFinite(ev.people) && ev.people > 0) { S.trip.people = ev.people; }
+    S.trip.round = !!ev.round;
+    syncPaxAdults(S.trip.people);
+    var f = ev.fares || {};
+    applyFares(S.trip.km, f.ktx, f.bus, f.air, f.toll, f.srt);
+    if (ev.mode) { MODE.sel = ev.mode; }
+    syncGeoInputs();
+    writeInputs();
+    render();
+    drawGeo();
+    pushUrl();
+    return true;
+  }
+  function calOpenTrip(id) {
+    var ev = calFind(id);
+    if (!ev) { return false; }
+    calApplyState(ev);
+    showTab('paneChoose');
+    toast('일정에 담긴 구간·인원·수단을 1·2번 탭에 불러왔어요');
+    return true;
+  }
+  function calOpenWeather(id) {
+    var ev = calFind(id);
+    if (!ev) { return false; }
+    calApplyState(ev);
+    showTab('paneWeather');
+    return true;
+  }
+  function calRemove(id) {
+    var ev = calFind(id);
+    if (!ev) { return; }
+    var ok = true;
+    if (typeof window !== 'undefined' && window.confirm) {
+      ok = window.confirm('「' + (ev.title || '일정') + '」을(를) 캘린더에서 지울까요?');
+    }
+    if (!ok) { return; }
+    var arr = calLoad(), out = [];
+    for (var i = 0; i < arr.length; i++) { if (String(arr[i].id) !== String(id)) { out.push(arr[i]); } }
+    calPersist(out);
+    calRender();
+    toast('일정을 지웠어요');
+  }
+  function calToggleCheck(id, key, on) {
+    if (key !== 'ticket' && key !== 'park') { return; }
+    var arr = calLoad();
+    for (var i = 0; i < arr.length; i++) {
+      if (String(arr[i].id) === String(id)) {
+        if (!arr[i].checks) { arr[i].checks = {}; }
+        arr[i].checks[key] = !!on;
+      }
+    }
+    calPersist(arr);
+    calRender();
+  }
+
+  /* ---------- 그리기 ---------- */
+  function calRender() {
+    calRenderHead();
+    calRenderGrid();
+    calRenderDay();
+    calRenderUpcoming();
+  }
+  function calRenderHead() {
+    setTxt('calYm', CAL.y + '년 ' + CAL.m + '월');
+    var t = calTodayParts();
+    setTxt('calSub', '오늘 ' + calDateText(calTodayStr(), true) + ' · 공휴일·일정 표시');
+    if (t.y !== CAL.y || t.m !== CAL.m) {
+      setTxt('calSub', '공휴일·일정 표시 · 오늘은 ' + t.m + '월 ' + t.d + '일');
+    }
+  }
+  function calRenderGrid() {
+    var grid = $('calGrid');
+    if (!grid) { return; }
+    var y = CAL.y, m = CAL.m;
+    var first = calDow(y, m, 1), dim = calDaysInMonth(y, m);
+    var prevY = y, prevM = m - 1;
+    if (prevM < 1) { prevM = 12; prevY = y - 1; }
+    var prevDim = calDaysInMonth(prevY, prevM);
+    var events = calLoad();
+    var evBy = {}, bkBy = {}, i;
+    for (i = 0; i < events.length; i++) {
+      evBy[events[i].date] = (evBy[events[i].date] || 0) + 1;
+      var b = calMinusMonth(events[i].date);
+      if (b) { bkBy[b] = (bkBy[b] || 0) + 1; }
+    }
+    var today = calTodayStr();
+    var total = Math.ceil((first + dim) / 7) * 7;
+    if (total < 35) { total = 35; }
+    var html = [];
+    for (i = 0; i < total; i++) {
+      var dnum, cy = y, cm = m, out = false;
+      if (i < first) {
+        dnum = prevDim - (first - 1 - i); cy = prevY; cm = prevM; out = true;
+      } else if (i - first < dim) {
+        dnum = i - first + 1;
+      } else {
+        dnum = i - first - dim + 1; cm = m + 1; cy = y;
+        if (cm > 12) { cm = 1; cy = y + 1; }
+        out = true;
+      }
+      var ds = calKey(cy, cm, dnum), dw = calDow(cy, cm, dnum);
+      var hol = calHolOf(ds);
+      var cls = 'calcell';
+      if (out) { cls += ' is-out'; }
+      if (dw === 0) { cls += ' is-sun'; }
+      if (dw === 6) { cls += ' is-sat'; }
+      if (hol) { cls += ' is-hol'; }
+      if (ds === today) { cls += ' is-today'; }
+      if (ds === CAL.sel) { cls += ' is-sel'; }
+      var marks = '';
+      if (bkBy[ds]) { marks += '<em class="cal-bk">예매</em>'; }
+      if (evBy[ds]) { marks += '<i class="cal-e" aria-hidden="true"></i>'; }
+      html.push('<button class="' + cls + '" type="button" data-cal-day="' + ds + '"' +
+        ' aria-label="' + escHtml(calDateText(ds, true) + (hol ? ' ' + hol[0] : '') + (evBy[ds] ? ' 일정 ' + evBy[ds] + '개' : '')) + '">' +
+        '<span class="cal-n">' + dnum + '</span>' +
+        (hol ? '<span class="cal-h">' + escHtml(hol[1]) + '</span>' : '') +
+        '<span class="cal-marks">' + marks + '</span>' +
+        '</button>');
+    }
+    grid.innerHTML = html.join('');
+  }
+  function calCardHtml(ev) {
+    var p = calParse(ev.date);
+    if (!p) { return ''; }
+    var dn = calDiffDays(ev.date);
+    var route = (ev.from && ev.to) ? (ev.from.name + ' → ' + ev.to.name) : '';
+    var title = ev.title || route || '일정';
+    var meta = calMetaText({ mode: ev.mode, people: ev.people, round: ev.round, km: ev.km, cost: ev.cost });
+    if (!meta) { meta = '저장한 일정'; }
+    var book = calMinusMonth(ev.date), bn = calDiffDays(book);
+    var bcls = bn < 0 ? ' is-done' : (bn === 0 ? ' is-today' : '');
+    var btx = bn > 0 ? ('예매 오픈 D-' + bn) : (bn === 0 ? '오늘 예매 오픈' : '예매 오픈 지남');
+    var chk = ev.checks || {};
+    var id = escHtml(String(ev.id));
+    return '<li class="calev' + (dn === 0 ? ' is-today' : '') + '">' +
+      '<div class="calev-top">' +
+        '<span class="calev-date">' + escHtml(calMonthDayText(ev.date)) + '<br>' + calDtext(dn) + '</span>' +
+        '<div class="calev-main"><b>' + escHtml(title) + '</b><span>' + escHtml(meta) + '</span></div>' +
+      '</div>' +
+      '<div class="calev-book' + bcls + '"><span>' + escHtml(btx) + '</span><em>' + escHtml(calDateText(book) + ' 오전 7시') + '</em></div>' +
+      '<div class="calev-chk">' +
+        '<label class="' + (chk.ticket ? 'is-on' : '') + '"><input type="checkbox" data-calchk="ticket" data-calid="' + id + '"' + (chk.ticket ? ' checked' : '') + '>표 예매 완료</label>' +
+        '<label class="' + (chk.park ? 'is-on' : '') + '"><input type="checkbox" data-calchk="park" data-calid="' + id + '"' + (chk.park ? ' checked' : '') + '>주차 확인 완료</label>' +
+      '</div>' +
+      '<div class="calev-acts">' +
+        '<button type="button" class="is-go" data-calload="' + id + '">불러오기</button>' +
+        '<button type="button" data-calwx="' + id + '">날씨</button>' +
+        '<button type="button" data-caledit="' + id + '">수정</button>' +
+        '<button type="button" class="is-del" data-caldel="' + id + '">삭제</button>' +
+      '</div>' +
+    '</li>';
+  }
+  function calRenderDay() {
+    var ds = CAL.sel || calTodayStr();
+    var p = calParse(ds);
+    if (!p) { return; }
+    setTxt('calDayTitle', calDateText(ds, true));
+    var dn = calDiffDays(ds);
+    setTxt('calDayDday', dn === 0 ? '오늘' : calDtext(dn));
+    var hol = calHolOf(ds);
+    var holEl = $('calHolName');
+    if (holEl) {
+      holEl.hidden = !hol;
+      holEl.textContent = hol ? hol[0] + ' · 공휴일' : '';
+    }
+    var list = $('calDayList');
+    var arr = calLoad(), html = [], i;
+    for (i = 0; i < arr.length; i++) {
+      if (arr[i].date === ds) { html.push(calCardHtml(arr[i])); }
+    }
+    if (list) { list.innerHTML = html.join(''); }
+    var em = $('calDayEmpty');
+    if (em) { em.hidden = html.length > 0; }
+  }
+  function calRenderUpcoming() {
+    var arr = calLoad(), today = calTodayStr(), list = $('calUpList'), html = [], i;
+    for (i = 0; i < arr.length; i++) {
+      if (arr[i].date >= today) { html.push(calCardHtml(arr[i])); }
+    }
+    if (list) { list.innerHTML = html.join(''); }
+    var em = $('calUpEmpty');
+    if (em) { em.hidden = html.length > 0; }
+    var c = $('calUpCount');
+    if (c) { c.textContent = html.length ? (html.length + '개') : ''; }
+  }
+
+  /* ---------- 이벤트 ---------- */
+  function calPaneClick(ev) {
+    var t = ev.target;
+    while (t && t !== document && t.getAttribute) {
+      var day = t.getAttribute('data-cal-day');
+      if (day) { CAL.sel = day; calRender(); return; }
+      var load = t.getAttribute('data-calload');
+      if (load) { calOpenTrip(load); return; }
+      var wx = t.getAttribute('data-calwx');
+      if (wx) { calOpenWeather(wx); return; }
+      var ed = t.getAttribute('data-caledit');
+      if (ed) { calSheetOpen(ed, '', false); return; }
+      var del = t.getAttribute('data-caldel');
+      if (del) { calRemove(del); return; }
+      t = t.parentNode;
+    }
+  }
+  function calPaneChange(ev) {
+    var t = ev.target;
+    if (t && t.getAttribute) {
+      var k = t.getAttribute('data-calchk');
+      if (k) { calToggleCheck(t.getAttribute('data-calid'), k, !!t.checked); }
+    }
+  }
+  function bindCalendar() {
+    var t = calTodayParts();
+    if (!CAL.y) { CAL.y = t.y; CAL.m = t.m; }
+    if (!CAL.sel) { CAL.sel = calTodayStr(); }
+    var pane = $('paneCalendar');
+    if (pane) {
+      pane.addEventListener('click', calPaneClick);
+      pane.addEventListener('change', calPaneChange);
+    }
+    var prev = $('calPrev'), next = $('calNext'), today = $('calToday');
+    if (prev) { prev.addEventListener('click', function () { calShift(-1); }); }
+    if (next) { next.addEventListener('click', function () { calShift(1); }); }
+    if (today) { today.addEventListener('click', function () { calGoToday(); }); }
+    var a1 = $('calAddRoute'), a2 = $('calAddChoose'), a3 = $('calAddDay');
+    if (a1) { a1.addEventListener('click', function () { calSheetOpen('', CAL.sel || calTodayStr(), true); }); }
+    if (a2) { a2.addEventListener('click', function () { calSheetOpen('', CAL.sel || calTodayStr(), true); }); }
+    if (a3) { a3.addEventListener('click', function () { calSheetOpen('', CAL.sel || calTodayStr(), false); }); }
+    var save = $('calSave'), cancel = $('calCancel'), x = $('calSheetX');
+    if (save) { save.addEventListener('click', calSaveNow); }
+    if (cancel) { cancel.addEventListener('click', calSheetClose); }
+    if (x) { x.addEventListener('click', calSheetClose); }
+    var sheet = $('calSheet');
+    if (sheet) {
+      sheet.addEventListener('click', function (e) { if (e.target === sheet) { calSheetClose(); } });
+    }
+    calRender();
+  }
+  function calShift(n) {
+    var m = CAL.m + n, y = CAL.y;
+    if (m < 1) { m = 12; y -= 1; }
+    if (m > 12) { m = 1; y += 1; }
+    CAL.y = y; CAL.m = m;
+    CAL.sel = '';
+    calRender();
+  }
+  function calGoToday() {
+    var t = calTodayParts();
+    CAL.y = t.y; CAL.m = t.m; CAL.sel = calTodayStr();
+    calRender();
   }
 
   /* 같은 페이지를 직접 검증할 때 쓰는 최소 창구 — 화면과 같은 경로를 탄다 */
@@ -6822,6 +7508,15 @@ function calcTrip(input) {
       },
       fare: function (mode) { return fareOf(mode); },
       fares: function (mode) { return S.trip[farePrefix(mode)]; },
+      cal: function () {
+        return { y: CAL.y, m: CAL.m, sel: CAL.sel, events: calLoad(), pool: CAL_HOL };
+      },
+      calSnap: function () { return calSnap(); },
+      calDay: function (ds) { CAL.sel = ds; calRender(); return CAL.sel; },
+      calApply: function (id) { return calOpenTrip(id); },
+      calWeather: function (id) { return calOpenWeather(id); },
+      calHol: function (ds) { return calHolOf(ds); },
+      calMinus: function (ds) { return calMinusMonth(ds); },
       tab: function (id) { showTab(id); return TAB_NOW; },
       routeOpen: function (v) { if (v === undefined) { return ROUTE_OPEN; } setRouteOpen(v); },
       mapPan: function (v) { if (v === undefined) { return MAP_PAN; } setMapPan(v); return MAP_PAN; },
