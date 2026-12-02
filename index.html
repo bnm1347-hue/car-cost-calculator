@@ -3053,6 +3053,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
         <button type="button" data-book="route" class="is-on" aria-pressed="true">길찾기</button>
         <button type="button" data-book="ticket" aria-pressed="false">예매</button>
         <button type="button" data-book="park" aria-pressed="false">주차·차량</button>
+        <button type="button" data-book="stay" aria-pressed="false">숙소</button>
       </div>
       <div class="book-list" id="bookList"></div>
       <p class="book-empty" id="bookEmpty" hidden>이 구간엔 해당 항목이 없어요</p>
@@ -5794,6 +5795,18 @@ function calcTrip(input) {
         t: '국내선 항공 (스카이스캐너)',
         d: t ? '"' + t.name + '" 항공권 최저가 비교 · 날짜·인원은 앱에서' : '출발·도착 도시를 골라 항공권 최저가 비교',
         web: 'https://www.skyscanner.co.kr/flights', deep: '' },
+      { key: 'yeogi', sym: 'pin', bg: '#FF3478', fg: '#FFFFFF', tab: 'stay',
+        t: '여기어때',
+        d: t ? '"' + t.name + '" 도착지 기준 · 호텔·펜션·모텔 찾기' : '도착지 주변 숙소 검색',
+        web: t ? 'https://www.yeogi.com/domestic-accommodations?keyword=' + encodeURIComponent(t.name) : 'https://www.yeogi.com/', deep: '' },
+      { key: 'yanolja', sym: 'pin', bg: '#FF2D55', fg: '#FFFFFF', tab: 'stay',
+        t: '야놀자',
+        d: t ? '"' + t.name + '" 도착지 기준 · 숙소·레저 예약' : '도착지 주변 숙소·레저 검색',
+        web: t ? 'https://www.yanolja.com/search/' + encodeURIComponent(t.name) : 'https://www.yanolja.com/', deep: '' },
+      { key: 'airbnb', sym: 'pin', bg: '#FF5A5F', fg: '#FFFFFF', tab: 'stay',
+        t: '에어비앤비',
+        d: t ? '"' + t.name + '" 도착지 기준 · 감성 숙소·독채 찾기' : '도착지 주변 에어비앤비 숙소 검색',
+        web: t ? 'https://www.airbnb.co.kr/s/' + encodeURIComponent(t.name) + '/homes' : 'https://www.airbnb.co.kr/', deep: '' },
       { key: 'parking', sym: 'parking', bg: '#2C6E8E', fg: '#FFFFFF', tab: 'park',
         t: '모두의주차장',
         d: t ? '"' + t.name + '" 도착지 기준 · 주변 주차장' : '도착지 주변 주차장 검색',
