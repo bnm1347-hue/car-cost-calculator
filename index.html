@@ -6639,9 +6639,13 @@ function calcTrip(input) {
               pwrap.className = 'panel-book-wrap';
               panel.appendChild(pwrap);
             }
-            pwrap.innerHTML = pact.multi
+            pwrap.innerHTML = (pact.multi
               ? '<button type="button" class="panel-book" data-modepick="' + k + '">' + escHtml(pact.label + ' · 앱 선택 ↗') + '</button>'
-              : '<a class="panel-book" href="' + escHtml(pact.url) + '" target="_blank" rel="noopener">' + escHtml(pact.label + ' 바로가기 ↗') + '</a>';
+              : '<a class="panel-book" href="' + escHtml(pact.url) + '" target="_blank" rel="noopener">' + escHtml(pact.label + ' 바로가기 ↗') + '</a>') +
+              '<div class="calsaverow" style="margin-top:8px;margin-bottom:0">' +
+                '<button type="button" class="calsave" data-panel-cal="1"><span>캘린더에 담기</span></button>' +
+                '<button type="button" class="calsave is-sub" data-panel-share="1"><span>친구에게 공유</span></button>' +
+              '</div>';
           } else if (pwrap) {
             pwrap.innerHTML = '';
           }
@@ -8538,6 +8542,16 @@ function calcTrip(input) {
           if (mp) {
             if (ev.stopPropagation) { ev.stopPropagation(); }
             openModePicker(mp);
+            return;
+          }
+          if (t.getAttribute('data-panel-cal')) {
+            if (ev.stopPropagation) { ev.stopPropagation(); }
+            calSheetOpen('', '', true);
+            return;
+          }
+          if (t.getAttribute('data-panel-share')) {
+            if (ev.stopPropagation) { ev.stopPropagation(); }
+            shareToFriend();
             return;
           }
           t = t.parentNode;
