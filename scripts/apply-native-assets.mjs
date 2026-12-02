@@ -5,7 +5,7 @@
  * `native-assets/android/res/` 아래에 Capacitor 기본 리소스와 **같은 파일 이름**으로
  * 미리 만들어 둔 PNG 가 들어 있습니다. 그래서 `res/` 폴더를 그대로 덮어쓰기만 하면
  * (mipmap-<density>/ic_launcher.png, ic_launcher_round.png, ic_launcher_foreground.png,
- *  drawable-*/splash.png) 테마·매니페스트 구조를 건드리지 않고 앱 모양만 바뀝니다.
+ *  drawable-<density>/splash.png) 테마·매니페스트 구조를 건드리지 않고 앱 모양만 바뀝니다.
  * 아이콘 원본은 brand/mwota-icon-512.png 이고, 다시 만들려면:
  *   python3 native-assets/make_android_assets.py
  *
