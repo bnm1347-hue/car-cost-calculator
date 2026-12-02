@@ -5628,6 +5628,55 @@ function calcTrip(input) {
   var PANES = ['paneRoute', 'paneChoose', 'paneCalendar', 'paneWeather', 'paneAccount', 'paneWish', 'paneBook', 'paneWishDetail', 'panePlan', 'panePlanDetail', 'paneBudget'];
   var TAB_NOW = 'paneRoute';
 
+  /* ---------- 하위 화면 히스토리 (앱 전체 공통) ----------
+     화면을 한 단계 들어갈 때 history.pushState 1회, 나올 때 history.back() 1회.
+     iOS 사파리의 뒤로가기 스와이프와 화면 안의 ‹ 버튼이 같은 함수를 쓴다.
+     하단 시트(달력·내 차 설정·정렬 등)는 화면 스택이 아니라 대상이 아니다. */
+  var NAV_DEPTH = 0;   /* 앱이 history에 쌓아 둔 하위 화면 단계 수 */
+  var NAV_QUIET = 0;   /* 앱이 스스로 되돌린 단계 수 — 그 popstate는 화면 전환에 쓰지 않는다 */
+  var NAV_CLEAR = 0;   /* 탭 전환처럼 여러 단계를 한 번에 걷어낸 경우 */
+  var NAV_UP = 0;      /* 다음 화면 전환이 '한 단계 위로' 가는 이동임을 알리는 표시 */
+  var NAV_IN = 0;      /* 다음 화면 전환이 '한 단계 아래로' 가는 이동임을 알리는 표시 */
+  /* 하위 화면 → 바로 위 화면 (스와이프·브라우저 뒤로가기가 돌아갈 곳) */
+  var NAV_PARENT = {
+    paneWish: 'paneAccount',
+    paneWishDetail: 'paneWish',
+    panePlan: 'paneAccount',
+    panePlanDetail: 'panePlan',
+    paneBudget: 'paneAccount',
+    paneBook: 'paneAccount'
+  };
+  function navPush() {
+    try {
+      if (typeof history !== 'undefined' && history.pushState) {
+        history.pushState({ mwotaPane: TAB_NOW || '' }, '');
+        NAV_DEPTH++;
+        NAV_IN++;
+      }
+    } catch (e) {}
+  }
+  /* 앱이 쌓은 한 단계를 조용히 되돌린다 (화면 안의 ‹ 버튼) */
+  function navPopQuiet() {
+    if (NAV_DEPTH <= 0) { return; }
+    NAV_DEPTH--;
+    NAV_QUIET++;
+    NAV_UP++;
+    try {
+      if (typeof history !== 'undefined' && history.back) { history.back(); }
+      else { NAV_QUIET--; NAV_UP--; }
+    } catch (e) { NAV_QUIET--; NAV_UP--; }
+  }
+  /* ‹·스와이프가 아닌 길로 하위 화면을 떠날 때(탭 전환 등) 쌓아 둔 단계를 걷어낸다.
+     남겨 두면 다음에 뒤로가기 한 번에 앱 첫 화면까지 튕긴다. */
+  function navClear() {
+    if (NAV_DEPTH <= 0) { return; }
+    var n = NAV_DEPTH;
+    NAV_DEPTH = 0;
+    if (typeof history === 'undefined' || !history.go) { return; }
+    NAV_CLEAR++;
+    try { history.go(-n); } catch (e) { NAV_CLEAR--; }
+  }
+
   /* 결과 팝업 열기/닫기 — 어디로 화면 위에 덮어서 띄운다 */
   function goResults() {
     var rs = $('paneResult');
@@ -5732,6 +5781,11 @@ function calcTrip(input) {
     var t = 'paneRoute', i;
     for (i = 0; i < PANES.length; i++) { if (PANES[i] === id) { t = id; } }
     var prev = TAB_NOW;
+    /* 앱이 쌓은 하위 화면을 ‹·스와이프가 아닌 길로 떠나면(탭 전환 등) 남은 단계를 걷어낸다.
+       ‹·스와이프로 한 단계 올라오는 이동은 NAV_UP으로 표시해 두어 그냥 지나간다. */
+    if (NAV_UP > 0) { NAV_UP--; }
+    else if (NAV_IN > 0) { NAV_IN--; }
+    else if (NAV_DEPTH > 0 && NAV_PARENT[prev]) { navClear(); }
     TAB_NOW = t;
     /* 스크롤은 화면을 바꾸기 전에 애니메이션 없이 먼저 옮긴다.
        새 화면이 이미 위에서 시작한 채로 페이드 인 되고, 화면이 휙 올라가지 않는다. */
@@ -6155,28 +6209,10 @@ function calcTrip(input) {
      내 계정의 '찜'을 누르면 목록을 그 자리에서 펼치지 않고 화면을 한 단계 들어간다.
      뒤로가기는 상세 → 찜 목록 → 내 계정 순서. */
   var WISH_SEL = '';
-  var WISH_PUSH = 0;   /* 앱이 history에 쌓아 둔 찜 화면 단계 수 */
-  var WISH_QUIET = 0;  /* 앱이 스스로 되돌린 단계 수 — 그 popstate는 화면 전환에 쓰지 않는다 */
 
-  function acWishPushState() {
-    try {
-      if (typeof history !== 'undefined' && history.pushState) {
-        history.pushState({ mwotaWish: 1 }, '');
-        WISH_PUSH++;
-      }
-    } catch (e) {}
-  }
-
-  /* 앱이 쌓은 한 단계를 조용히 되돌린다 (뒤로가기 버튼에서) */
-  function acWishPopQuiet() {
-    if (WISH_PUSH <= 0) { return; }
-    WISH_PUSH--;
-    WISH_QUIET++;
-    try {
-      if (typeof history !== 'undefined' && history.back) { history.back(); }
-      else { WISH_QUIET--; }
-    } catch (e) { WISH_QUIET--; }
-  }
+  /* 화면 한 단계 쌓기·되돌리기는 앱 공통 히스토리(navPush·navPopQuiet)를 쓴다 */
+  function acWishPushState() { navPush(); }
+  function acWishPopQuiet() { navPopQuiet(); }
 
   function acWishFind(id) {
     var arr = acWishList(), i;
@@ -6262,8 +6298,6 @@ function calcTrip(input) {
      여행 준비 리스트만 새 키 trip.prep.v1(일정 id별)을 쓴다.
      화면 흐름은 찜과 같다: 내 계정 → 내 일정 목록 → 일정 상세, 뒤로가기는 역순. */
   var PLAN_SEL = '';
-  var PLAN_PUSH = 0;      /* 앱이 history에 쌓아 둔 내 일정 화면 단계 수 */
-  var PLAN_QUIET = 0;     /* 앱이 스스로 되돌린 단계 수 — 그 popstate는 화면 전환에 쓰지 않는다 */
   var PLAN_DEST_PICK = null;   /* 도착지 추천에서 고른 값 {name, addr, lat, lng} */
   var PLAN_DEST_ITEMS = [];
   var PLAN_DEST_TMR = 0;
@@ -6361,24 +6395,9 @@ function calcTrip(input) {
     if (TAB_NOW === 'panePlanDetail') { planRenderDetail(); }
   }
 
-  /* ---- 화면 이동 (찜과 같은 방식) ---- */
-  function acPlanPushState() {
-    try {
-      if (typeof history !== 'undefined' && history.pushState) {
-        history.pushState({ mwotaPlan: 1 }, '');
-        PLAN_PUSH++;
-      }
-    } catch (e) {}
-  }
-  function acPlanPopQuiet() {
-    if (PLAN_PUSH <= 0) { return; }
-    PLAN_PUSH--;
-    PLAN_QUIET++;
-    try {
-      if (typeof history !== 'undefined' && history.back) { history.back(); }
-      else { PLAN_QUIET--; }
-    } catch (e) { PLAN_QUIET--; }
-  }
+  /* ---- 화면 이동 (앱 공통 히스토리) ---- */
+  function acPlanPushState() { navPush(); }
+  function acPlanPopQuiet() { navPopQuiet(); }
   function acPlanOpenList() {
     PLAN_SEL = '';
     acPlanPushState();
@@ -6409,8 +6428,6 @@ function calcTrip(input) {
   var BUDGET_KEY = 'trip.budget.v1';
   var BUDGET_CATS = ['식비', '교통비', '여가/취미', '생활용품', '쇼핑', '기타'];
   var BUD_VIEW = { view: 'month', y: 0, m: 0, wk: '', edit: '', nbAll: false };
-  var BUDGET_PUSH = 0;
-  var BUDGET_QUIET = 0;
 
   function budgetLoad() {
     var o = {};
@@ -6429,29 +6446,27 @@ function calcTrip(input) {
     try { localStorage.setItem(BUDGET_KEY, JSON.stringify(o)); } catch (e) {}
   }
 
-  function acBudgetPushState() {
-    try {
-      if (typeof history !== 'undefined' && history.pushState) {
-        history.pushState({ mwotaBudget: 1 }, '');
-        BUDGET_PUSH++;
-      }
-    } catch (e) {}
-  }
-  function acBudgetPopQuiet() {
-    if (BUDGET_PUSH <= 0) { return; }
-    BUDGET_PUSH--;
-    BUDGET_QUIET++;
-    try {
-      if (typeof history !== 'undefined' && history.back) { history.back(); }
-      else { BUDGET_QUIET--; }
-    } catch (e) { BUDGET_QUIET--; }
-  }
+  /* 예산도 찜·내 일정과 같은 방식(앱 공통 히스토리)을 쓴다 */
+  function acBudgetPushState() { navPush(); }
+  function acBudgetPopQuiet() { navPopQuiet(); }
   function budgetOpen() {
     acBudgetPushState();
     showTab('paneBudget');
   }
   function budgetBack() {
     acBudgetPopQuiet();
+    showTab('paneAccount');
+  }
+
+  /* ---------- 내 계정 > 예약 ----------
+     예약은 한 화면(안에서 길찾기·예매·주차·숙소를 고르는 구획)이라 단계는 1개다.
+     찜·예산과 같은 방식으로 쌓고, ‹ 버튼과 스와이프가 같은 자리(내 계정)로 돌아온다. */
+  function acBookOpen() {
+    navPush();
+    showTab('paneBook');
+  }
+  function acBookBack() {
+    navPopQuiet();
     showTab('paneAccount');
   }
 
@@ -7822,8 +7837,8 @@ function calcTrip(input) {
     var ver = $('setVersion');
     if (ver) { ver.textContent = '뭐타 웹 v' + APP_VER + ' · bnm1347@naver.com'; }
     var lo = $('acmeLogout'); if (lo) { lo.addEventListener('click', function () { doSignOut(lo); }); }
-    var bk = $('acRowBook'); if (bk) { bk.addEventListener('click', function () { showTab('paneBook'); }); }
-    var back = $('bookBack'); if (back) { back.addEventListener('click', function () { showTab('paneAccount'); }); }
+    var bk = $('acRowBook'); if (bk) { bk.addEventListener('click', function () { acBookOpen(); }); }
+    var back = $('bookBack'); if (back) { back.addEventListener('click', function () { acBookBack(); }); }
     var bcal = $('calAddBook');
     if (bcal) { bcal.addEventListener('click', function () { calSheetOpen('', CAL.sel || calTodayStr(), true); }); }
     var wi = $('acRowWish');
@@ -7838,35 +7853,19 @@ function calcTrip(input) {
     if (wr) { wr.addEventListener('click', function () { acWishRemoveHere(); }); }
     if (typeof window !== 'undefined' && window.addEventListener) {
       window.addEventListener('popstate', function () {
-        /* 앱이 스스로 되돌린 단계는 이미 화면을 옮겼으니 건너뛴다 */
-        if (WISH_QUIET > 0) { WISH_QUIET--; return; }
-        if (PLAN_QUIET > 0) { PLAN_QUIET--; return; }
-        if (BUDGET_QUIET > 0) { BUDGET_QUIET--; return; }
-        if (TAB_NOW === 'paneWishDetail') {
-          if (WISH_PUSH > 0) { WISH_PUSH--; }
-          showTab('paneWish');
-          return;
-        }
-        if (TAB_NOW === 'paneWish') {
-          WISH_PUSH = 0;
-          showTab('paneAccount');
-          return;
-        }
-        if (TAB_NOW === 'panePlanDetail') {
-          if (PLAN_PUSH > 0) { PLAN_PUSH--; }
-          PLAN_SEL = '';
-          showTab('panePlan');
-          return;
-        }
-        if (TAB_NOW === 'panePlan') {
-          PLAN_PUSH = 0;
-          showTab('paneAccount');
-          return;
-        }
-        if (TAB_NOW === 'paneBudget') {
-          BUDGET_PUSH = 0;
-          showTab('paneAccount');
-        }
+        /* 앱이 ‹ 버튼으로 스스로 되돌린 단계는 이미 화면을 옮겼으니 건너뛴다 */
+        if (NAV_QUIET > 0) { NAV_QUIET--; return; }
+        /* 탭 전환 때 여러 단계를 한 번에 걷어낸 경우 — 화면은 이미 옮겨져 있다 */
+        if (NAV_CLEAR > 0) { NAV_CLEAR = 0; NAV_DEPTH = 0; return; }
+        /* iOS 스와이프·브라우저 뒤로가기: 한 번에 한 단계만 위로 올라간다 */
+        var cur = TAB_NOW;
+        var up = NAV_PARENT[cur];
+        if (!up) { NAV_DEPTH = 0; return; }
+        if (NAV_DEPTH > 0) { NAV_DEPTH--; }
+        if (cur === 'paneWishDetail') { WISH_SEL = ''; }
+        if (cur === 'panePlanDetail') { PLAN_SEL = ''; PLAN_DEST_PICK = null; }
+        NAV_UP++;
+        showTab(up);
       });
     }
     if (document.addEventListener) {
