@@ -9190,6 +9190,25 @@ function calcTrip(input) {
     if (!sel) { return; }
     var ds = dEl ? dEl.value : (CAL.sel || calTodayStr());
     var ev = CAL.editId ? calFind(CAL.editId) : null;
+    var fIn = $('calFrom') ? $('calFrom').value.trim() : '';
+    var tIn = $('calTo') ? $('calTo').value.trim() : '';
+    var hasRoute = !!(CAL.snap || (ev && (ev.from || ev.to || (ev.km > 0))) || (CAL_AC_PICK.from && CAL_AC_PICK.to) || (fIn && tIn));
+    if (!hasRoute) {
+      var list = [
+        ['car', typeof fuelName === 'function' ? ('내 차(' + fuelName() + ')') : '내 차'],
+        ['ev', '전기차'], ['taxi', '택시'], ['ktx', 'KTX'], ['srt', 'SRT'], ['bus', '고속버스'], ['air', '국내선 항공']
+      ];
+      var cur0 = keepMode || sel.value || 'car';
+      sel.innerHTML = list.map(function (it) {
+        return '<option value="' + it[0] + '">' + escHtml(it[1]) + '</option>';
+      }).join('');
+      sel.value = cur0;
+      CAL_SHEET_OPTS = { km: 0, people: 1, round: false, map: {}, pending: true };
+      if (sum) {
+        sum.innerHTML = '<b>예상 이동비</b><span>출발지·도착지를 입력하면 평균 금액이 계산돼요</span>';
+      }
+      return;
+    }
     var calc = calComputeOptions(ds, ev);
     var opts = calc.options, i, map = {};
     var cur = keepMode || sel.value || (ev && ev.mode) || (CAL.snap && CAL.snap.mode) || '';
@@ -9212,6 +9231,7 @@ function calcTrip(input) {
   function calApplyModePick() {
     var sel = $('calModeSel'), sum = $('calSheetSum');
     if (!sel) { return; }
+    if (CAL_SHEET_OPTS.pending) { return; }
     var key = sel.value;
     var o = CAL_SHEET_OPTS.map && CAL_SHEET_OPTS.map[key];
     if (!o) { return; }
