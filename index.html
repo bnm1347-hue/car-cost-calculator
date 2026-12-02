@@ -4664,7 +4664,29 @@ function calcTrip(input) {
     return null;
   }
 
-  function showTab(id) {
+  var UI_STATE_KEY = 'trip.ui.v1';
+  var UI_RESTORING = false;
+  function loadUiState() {
+    if (!storageOk()) { return null; }
+    try {
+      var raw = localStorage.getItem(UI_STATE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function saveUiState() {
+    if (UI_RESTORING || !storageOk()) { return; }
+    try {
+      localStorage.setItem(UI_STATE_KEY, JSON.stringify({
+        tab: TAB_NOW || 'paneRoute',
+        calY: (typeof CAL !== 'undefined' && CAL.y) ? CAL.y : 0,
+        calM: (typeof CAL !== 'undefined' && CAL.m) ? CAL.m : 0,
+        calSel: (typeof CAL !== 'undefined' && CAL.sel) ? CAL.sel : '',
+        scrollY: (typeof window !== 'undefined' && window.scrollY) ? Math.round(window.scrollY) : 0
+      }));
+    } catch (e) {}
+  }
+
+  function showTab(id, keepScroll) {
     closeResultSheet();
     var t = 'paneRoute', i;
     for (i = 0; i < PANES.length; i++) { if (PANES[i] === id) { t = id; } }
@@ -4690,7 +4712,8 @@ function calcTrip(input) {
     }
     if (t === 'paneWeather') { refreshDest(false); }
     if (t === 'paneCalendar') { calRender(); }
-    if (typeof window !== 'undefined' && window.scrollTo) {
+    saveUiState();
+    if (!keepScroll && typeof window !== 'undefined' && window.scrollTo) {
       try { window.scrollTo(0, 0); } catch (e) {}
     }
   }
@@ -8725,6 +8748,31 @@ function calcTrip(input) {
     pushUrl();
     drawGeo();
     bootMap();
+    /* 직전에 보던 탭·캘린더 선택 날짜·스크롤 위치 복원 */
+    var savedUi = loadUiState();
+    if (savedUi) {
+      UI_RESTORING = true;
+      if (savedUi.calY && savedUi.calM) { CAL.y = savedUi.calY; CAL.m = savedUi.calM; }
+      if (savedUi.calSel) { CAL.sel = savedUi.calSel; }
+      if (savedUi.tab && savedUi.tab !== 'paneRoute') {
+        showTab(savedUi.tab, true);
+      }
+      if (savedUi.scrollY > 0 && typeof setTimeout === 'function' && window.scrollTo) {
+        setTimeout(function () {
+          try { window.scrollTo(0, savedUi.scrollY); } catch (e) {}
+        }, 60);
+      }
+      UI_RESTORING = false;
+      saveUiState();
+    }
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('pagehide', saveUiState);
+      if (typeof document !== 'undefined' && document.addEventListener) {
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'hidden') { saveUiState(); }
+        });
+      }
+    }
   }
 
   /* ================= 캘린더 · 일정 저장 (localStorage) ================= */
@@ -10138,7 +10186,7 @@ function calcTrip(input) {
     var t = ev.target;
     while (t && t !== document && t.getAttribute) {
       var day = t.getAttribute('data-cal-day');
-      if (day) { CAL.sel = day; calRender(); return; }
+      if (day) { CAL.sel = day; calRender(); saveUiState(); return; }
       var load = t.getAttribute('data-calload');
       if (load) { calOpenTrip(load); return; }
       var wx = t.getAttribute('data-calwx');
@@ -10387,11 +10435,13 @@ function calcTrip(input) {
     CAL.y = y; CAL.m = m;
     CAL.sel = '';
     calRender();
+    saveUiState();
   }
   function calGoToday() {
     var t = calTodayParts();
     CAL.y = t.y; CAL.m = t.m; CAL.sel = calTodayStr();
     calRender();
+    saveUiState();
   }
 
   /* 같은 페이지를 직접 검증할 때 쓰는 최소 창구 — 화면과 같은 경로를 탄다 */
