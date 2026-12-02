@@ -363,6 +363,8 @@ a.acrow{text-decoration:none;color:inherit}
 .wishd-rows .acrow[hidden]{display:none}
 .wishd-actions{display:flex;flex-direction:column;gap:9px;padding:2px 2px 4px}
 .wishd-actions .maplink.wide{margin-top:0}
+.wishd-maps{display:flex;gap:7px}
+.wishd-maps .maplink{flex:1 1 0;min-width:0;text-align:center;padding:11px 4px;font-size:calc(12.5px * var(--fs,1));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wishd-remove{width:100%;min-height:48px;border:1px solid var(--line2);border-radius:14px;background:var(--card);color:var(--ink2b);font-size:calc(14px * var(--fs,1));font-weight:800;cursor:pointer}
 .wishd-remove:active{background:var(--surface2)}
 .acct-foot{display:flex;flex-direction:column;gap:9px;align-items:center;padding:2px 2px 4px}
@@ -3453,7 +3455,11 @@ button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:act
         </div>
       </section>
       <div class="wishd-actions">
-        <a class="maplink wide" id="wishDMap" href="https://map.kakao.com/" target="_blank" rel="noopener">카카오맵에서 보기<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="wishd-maps">
+          <a class="maplink" id="wishDMap" href="https://map.kakao.com/" target="_blank" rel="noopener">카카오맵</a>
+          <a class="maplink" id="wishDNaver" href="https://m.map.naver.com/" target="_blank" rel="noopener">네이버지도</a>
+          <a class="maplink" id="wishDTmap" href="https://www.tmapmobility.com/" target="_blank" rel="noopener">티맵</a>
+        </div>
         <button class="wishd-remove" id="wishDRemove" type="button">찜 해제</button>
       </div>
     </div>
@@ -5649,8 +5655,19 @@ function calcTrip(input) {
     if (destRow) { destRow.hidden = !f.dest; }
     setTxt('wishDDest', f.dest || '');
     var map = $('wishDMap');
-    /* 여행 탭의 '카카오맵에서 보기'와 같은 주소 규칙 */
+    /* 여행 탭의 '카카오맵'과 같은 주소 규칙 + 네이버지도·티맵 */
     if (map) { map.href = 'https://place.map.kakao.com/' + encodeURIComponent(f.id); }
+    var wIt = { name: f.name, lat: f.lat, lng: f.lng };
+    var wNv = $('wishDNaver');
+    if (wNv) {
+      wNv.href = naverPlaceWeb(wIt);
+      setMapBtn(wNv, naverPlaceApp(wIt), '', naverPlaceWeb(wIt));
+    }
+    var wTm = $('wishDTmap');
+    if (wTm) {
+      wTm.href = tmapPlaceHref();
+      setMapBtn(wTm, tmapPlaceApp(wIt), storeUrl('tmap'), '');
+    }
   }
 
   function acWishOpen(id) {
@@ -7035,10 +7052,75 @@ function calcTrip(input) {
     };
   }
 
+  /* 맛집 카드의 지도 버튼 — 네이버지도는 좌표에 마커(nmap://place), 티맵은 좌표로 길안내(tmap://route).
+     폰에서만 앱 스킴을 먼저 부르고, 앱이 없으면 네이버는 모바일 웹 검색, 티맵은 앱스토어로 넘긴다.
+     (티맵은 웹 지도가 없어 웹 대체 주소를 두지 않았다.) */
+  var MAPBTN_APPNAME = 'https://bnm1347-hue.github.io/car-cost-calculator/';
+  function naverPlaceApp(it) {
+    var nm = String((it && it.name) || '');
+    if (!it || !isNum(it.lat) || !isNum(it.lng)) {
+      /* 좌표가 없는 찜 항목은 이름 검색으로 연다 */
+      return nm ? ('nmap://search?query=' + encodeURIComponent(nm) +
+        '&appname=' + encodeURIComponent(MAPBTN_APPNAME)) : '';
+    }
+    return 'nmap://place?lat=' + it.lat.toFixed(6) + '&lng=' + it.lng.toFixed(6) +
+      '&name=' + encodeURIComponent(nm || '장소') + '&appname=' + encodeURIComponent(MAPBTN_APPNAME);
+  }
+  function naverPlaceWeb(it) {
+    var nm = String((it && it.name) || '');
+    if (!nm) { return 'https://m.map.naver.com/'; }
+    /* 폰에서는 실제 검색 결과가 뜨는 모바일 웹, PC에서는 데스크톱 지도 검색 */
+    return isMobileApp()
+      ? ('https://m.map.naver.com/search?query=' + encodeURIComponent(nm))
+      : ('https://map.naver.com/p/search/' + encodeURIComponent(nm));
+  }
+  function tmapPlaceApp(it) {
+    if (!it || !isNum(it.lat) || !isNum(it.lng)) { return ''; }
+    return tmapAppUrl({ name: it.name, lat: it.lat, lng: it.lng });
+  }
+  function tmapPlaceHref() {
+    return isMobileApp() ? (storeUrl('tmap') || STORE.tmap.ios) : 'https://www.tmapmobility.com/';
+  }
+  /* 앱 버튼 공통 속성 — 앱이 있는 폰에서만 data-mapapp을 달아 앱 스킴을 먼저 부른다 */
+  function mapBtnAttrs(deep, store, web) {
+    var extra = '';
+    if (isMobileApp() && deep) {
+      extra = ' data-mapapp="' + escHtml(deep) + '" data-store="' + escHtml(store || '') +
+        '" data-web="' + escHtml(web || '') + '"';
+    }
+    return ' target="_blank" rel="noopener"' + extra;
+  }
+  function setMapBtn(el, deep, store, web) {
+    if (!el || !el.setAttribute) { return; }
+    if (isMobileApp() && deep) {
+      el.setAttribute('data-mapapp', deep);
+      el.setAttribute('data-store', store || '');
+      el.setAttribute('data-web', web || '');
+    } else {
+      el.removeAttribute('data-mapapp');
+      el.removeAttribute('data-store');
+      el.removeAttribute('data-web');
+    }
+  }
+  /* 카드의 지도 앱 버튼 — 앱 스킴을 먼저 부르고, 안 열렸을 때만 스토어·웹으로 넘어간다 */
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('click', function (ev) {
+      var el = ev.target;
+      while (el && el !== document && !(el.getAttribute && el.getAttribute('data-mapapp'))) { el = el.parentNode; }
+      if (!el || el === document) { return; }
+      var app = el.getAttribute('data-mapapp');
+      if (!app) { return; }
+      if (ev.preventDefault) { ev.preventDefault(); }
+      if (ev.stopPropagation) { ev.stopPropagation(); }
+      openDeepLink(app, el.getAttribute('data-store') || '', el.getAttribute('data-web') || '');
+    }, true);
+  }
+
   function foodRowsHtml(items, isFav) {
     var html = '', i;
     for (i = 0; i < items.length; i++) {
       var it = items[i], on = foodFavHas(it.id), bits = [];
+      var nvApp = naverPlaceApp(it), nvWeb = naverPlaceWeb(it), tmApp = tmapPlaceApp(it);
       if (isFav && it.dest) { bits.push(escHtml(it.dest)); }
       if (it.dist) { bits.push('<b>' + escHtml(it.dist) + '</b>'); }
       if (it.tel) { bits.push('<a href="tel:' + escHtml(it.tel.replace(/[^0-9+]/g, '')) + '">' + escHtml(it.tel) + '</a>'); }
@@ -7055,7 +7137,9 @@ function calcTrip(input) {
         '<button type="button" class="food-fav' + (on ? ' is-on' : '') + '" data-foodfav="' + escHtml(it.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + escHtml(it.name + (on ? ' 저장 취소' : ' 저장')) + '">' + ico('star') + '</button>' +
         '</div>' +
         '<div class="food-links">' +
-          '<a class="food-link is-kakao" href="' + escHtml(it.kUrl) + '" target="_blank" rel="noopener">카카오맵에서 보기</a>' +
+          '<a class="food-link is-kakao" href="' + escHtml(it.kUrl) + '" target="_blank" rel="noopener">카카오맵</a>' +
+          '<a class="food-link" href="' + escHtml(nvWeb) + '"' + mapBtnAttrs(nvApp, '', nvWeb) + '>네이버지도</a>' +
+          '<a class="food-link" href="' + escHtml(tmapPlaceHref()) + '"' + mapBtnAttrs(tmApp, storeUrl('tmap'), '') + '>티맵</a>' +
         '</div>' +
       '</div>';
     }
@@ -7097,6 +7181,7 @@ function calcTrip(input) {
       var f = arr[i];
       items.push({
         id: f.id, kind: f.kind, name: f.name, cat: f.cat, addr: f.addr, tel: f.tel, dist: '', dest: f.dest, m: 0,
+        lat: f.lat, lng: f.lng,
         kUrl: 'https://place.map.kakao.com/' + encodeURIComponent(f.id)
       });
     }
