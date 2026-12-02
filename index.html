@@ -4294,9 +4294,18 @@ function calcTrip(input) {
     /* 비교 목록에서 눌러도 그 수단 상세가 보이게 — 「뭐 타고 갈까」 탭으로 넘기고 상세를 화면 가운데로 */
     if (TAB_NOW !== 'paneChoose') { showTab('paneChoose'); }
     var panel = $('panel_' + k);
-    if (panel && !panel.hidden && panel.scrollIntoView) {
-      try { panel.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } catch (e) {}
-      try { panel.scrollIntoView(); return; } catch (e2) {}
+    if (panel && !panel.hidden) {
+      /* 고정 헤더에 가리지 않게 헤더 높이만큼 띄워서 상세 맨 위로 */
+      try {
+        var head = document.querySelector('.site-head');
+        var off = (head ? head.getBoundingClientRect().height : 56) + 12;
+        var y = panel.getBoundingClientRect().top + (window.pageYOffset || 0) - off;
+        window.scrollTo({ top: y < 0 ? 0 : y, behavior: 'smooth' });
+        return;
+      } catch (e) {}
+      if (panel.scrollIntoView) {
+        try { panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } catch (e2) {}
+      }
     }
     var card = $('mc_' + k);
     if (card && card.scrollIntoView) {
