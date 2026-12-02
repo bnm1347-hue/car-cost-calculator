@@ -6734,28 +6734,50 @@ function calcTrip(input) {
     }
   }
 
-  /* 공유할 1줄 요약 — 구간 · 거리/시간 · 인원/편도·왕복 · 최저가 · 최단시간 */
+  /* 공유할 상세 요약 — 구간 · 거리/조건 · 수단별 금액/시간 · 최저가/최단 */
   function shareSummary() {
-    var bits = [];
-    var sum = (typeof routeSummary === 'function') ? routeSummary() : '';
-    if (sum) { bits.push(sum); }
+    var sum = (typeof routeSummary === 'function') ? routeSummary() : '이동 구간';
     var km = (typeof S !== 'undefined' && S && S.trip) ? toNum(S.trip.km, 0) : 0;
-    if (km > 0) {
-      var distPart = km + 'km';
-      if (typeof DIST !== 'undefined' && DIST && DIST.min > 0 && typeof fmtTime === 'function') {
-        distPart += ' · 약 ' + fmtTime(DIST.min);
-      }
-      bits.push(distPart);
-    }
     var people = (typeof S !== 'undefined' && S && S.trip) ? toNum(S.trip.people, 1) : 1;
     var round = (typeof S !== 'undefined' && S && S.trip) ? !!S.trip.round : false;
-    bits.push(people + '명 ' + (round ? '왕복' : '편도'));
+    var cond = [];
+    if (km > 0) {
+      var dStr = comma(km) + 'km';
+      if (typeof DIST !== 'undefined' && DIST && DIST.min > 0 && typeof fmtTime === 'function') {
+        dStr += ' (자차 약 ' + fmtTime(DIST.min) + ')';
+      }
+      cond.push(dStr);
+    }
+    cond.push(people + '명 ' + (round ? '왕복' : '편도'));
+    if (S && S.trip && S.trip.tollFree) { cond.push('무료도로'); }
+    var lines = ['📍 ' + sum, '📏 ' + cond.join(' · ')];
+    if (typeof calcTrip === 'function' && typeof buildTripInput === 'function') {
+      var trip = calcTrip(buildTripInput());
+      var opts = (trip && trip.options) ? trip.options.slice() : [];
+      opts.sort(function (a, b) { return a.cost - b.cost; });
+      if (opts.length) {
+        lines.push('');
+        for (var i = 0; i < opts.length; i++) {
+          var o = opts[i];
+          if (!o || !isFinite(o.cost) || o.cost <= 0) { continue; }
+          var nm = (o.key === 'car' && typeof fuelName === 'function') ? ('내 차(' + fuelName() + ')') : (o.name || o.key);
+          var tm = (isFinite(o.time) && o.time > 0 && typeof fmtTime === 'function') ? (' · 약 ' + fmtTime(o.time)) : '';
+          var perTx = people >= 2 ? (' / 1인 ' + comma(Math.round(o.cost / people)) + '원') : '';
+          lines.push('• ' + nm + ': ' + comma(Math.round(o.cost)) + '원' + perTx + tm);
+        }
+      }
+    }
     var cheap = $('heroCheap'), fast = $('heroFast');
     var cheapTx = cheap ? String(cheap.textContent || '').trim() : '';
     var fastTx = fast ? String(fast.textContent || '').trim() : '';
-    if (cheapTx) { bits.push('최저가 ' + cheapTx); }
-    if (fastTx) { bits.push('최단 ' + fastTx); }
-    return bits.join(' · ');
+    if (cheapTx || fastTx) {
+      lines.push('');
+      var tip = [];
+      if (cheapTx) { tip.push('최저가 ' + cheapTx); }
+      if (fastTx) { tip.push('최단 ' + fastTx); }
+      lines.push('💡 ' + tip.join(' · '));
+    }
+    return lines.join('\n');
   }
 
   function sharePayload() {
