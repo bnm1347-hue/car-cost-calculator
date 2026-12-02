@@ -734,6 +734,9 @@ details .dbody{padding-top:10px}
 /* ---------- 레퍼런스식 앱 화면 (히어로 배너·검색·필터·리스트 카드) ---------- */
 *{-webkit-tap-highlight-color:transparent}
 button,a,[role="tab"],.chip,.tab{cursor:pointer;touch-action:manipulation}
+.chip:active,.calsave:active,.mcard:active,.btn-chip:active,.tab:active{transform:scale(.97);transition:transform .08s ease}
+@keyframes fadePop{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+.ressheet-panel,.calsheet-panel{animation:fadePop .18s cubic-bezier(.22,1,.36,1)}
 button,.chip,.tab,.mcard,.trow,.svbtn,.addroute,.mbtn,.roundgo,.gocheap,.bigsearch,.searchpill,.goldbanner,.linkbtn{
   transition:transform .13s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease;
 }
