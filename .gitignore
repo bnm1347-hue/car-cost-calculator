@@ -1,0 +1,26 @@
+# Node / Capacitor
+node_modules/
+www/
+.npm/
+
+# 네이티브 프로젝트 — CI 가 매번 `npx cap add` 로 새로 만들고,
+# 아이콘·스플래시는 native-assets/ 를 덮어쓰는 방식이라 저장소에 두지 않습니다.
+# (native-assets/ 안의 리소스는 커밋 대상이므로 루트에만 적용합니다.)
+/android/
+/ios/
+
+# 빌드 산출물
+.gradle/
+build/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# OS / 편집기
+.DS_Store
+Thumbs.db
+
+# Python (tools/, native-assets/)
+__pycache__/
+*.pyc

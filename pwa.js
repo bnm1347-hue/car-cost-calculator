@@ -7,6 +7,18 @@
 
   var HIDE_KEY = 'yeoga.install.dismissed.v1';
   var BANNER_DELAY = 1400;
+
+  /* 네이티브 앱(Capacitor) 안에서는 홈 화면 설치 안내와 서비스 워커를 쓰지 않습니다.
+   * 앱은 이미 설치된 상태이고, 화면 자산은 기기 안에서 바로 읽기 때문입니다. */
+  var NATIVE_APP = false;
+  try {
+    if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function') {
+      NATIVE_APP = window.Capacitor.isNativePlatform() === true;
+    } else if (/^capacitor:/.test(window.location.protocol) ||
+               (window.location.hostname === 'localhost' && window.location.port === '')) {
+      NATIVE_APP = true;
+    }
+  } catch (e) {}
   var standalone = false;
   try {
     standalone = window.matchMedia('(display-mode: standalone)').matches ||
@@ -281,14 +293,14 @@
     window.addEventListener('load', function () { window.setTimeout(start, BANNER_DELAY); });
   }
 
-  setupServiceWorker();
+  if (!NATIVE_APP) setupServiceWorker();
   if (document.body) {
     setupOffline();
-    setupInstall();
+    if (!NATIVE_APP) setupInstall();
   } else {
     document.addEventListener('DOMContentLoaded', function () {
       setupOffline();
-      setupInstall();
+      if (!NATIVE_APP) setupInstall();
     });
   }
 })();

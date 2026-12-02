@@ -1,0 +1,24 @@
+{
+  "name": "mwota",
+  "version": "1.0.0",
+  "private": true,
+  "description": "뭐타 — 내 차·택시·버스·지하철 vs KTX·SRT·고속버스·항공 비용·시간 비교 (웹 PWA · 안드로이드/iOS 앱)",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "native:assets": "node scripts/apply-native-assets.mjs",
+    "sync:android": "npm run build:web && npx cap sync android",
+    "android:debug": "npm run sync:android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/ios": "8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -3895,7 +3895,10 @@ function calcTrip(input) {
     socar: { ios: 'https://apps.apple.com/kr/app/id515173864', aos: 'https://play.google.com/store/apps/details?id=socar.Socar' },
     skyscanner: { ios: 'https://apps.apple.com/kr/app/id415458524', aos: 'https://play.google.com/store/apps/details?id=net.skyscanner.android.main' },
     bustago: { ios: 'https://apps.apple.com/kr/app/id966782397', aos: 'https://play.google.com/store/apps/details?id=com.ebcard.bustago' },
-    greencar: { ios: 'https://apps.apple.com/kr/app/id457792991', aos: 'https://play.google.com/store/apps/details?id=com.greencar' }
+    greencar: { ios: 'https://apps.apple.com/kr/app/id457792991', aos: 'https://play.google.com/store/apps/details?id=com.greencar' },
+    yeogi: { ios: 'https://apps.apple.com/kr/app/id882249333', aos: 'https://play.google.com/store/apps/details?id=kr.goodchoice.abouthere' },
+    yanolja: { ios: 'https://apps.apple.com/kr/app/id501244038', aos: 'https://play.google.com/store/apps/details?id=com.cultsstory.yanolja.inside' },
+    airbnb: { ios: 'https://apps.apple.com/kr/app/id401626263', aos: 'https://play.google.com/store/apps/details?id=com.airbnb.android' }
   };
   function uaText() {
     return (typeof navigator !== 'undefined' && navigator.userAgent) ? String(navigator.userAgent) : '';
@@ -5597,7 +5600,7 @@ function calcTrip(input) {
   /* ---------- 예약·길찾기 (확인된 웹 링크만) ---------- */
   var BOOK = { tab: 'route' };
   var BOOK_KEY = 'trip.booktab.v1';
-  var BOOK_TABS = { route: '길찾기', ticket: '예매', park: '주차·차량' };
+  var BOOK_TABS = { route: '길찾기', ticket: '예매', park: '주차·차량', stay: '숙소' };
 
   function loadBookTab() {
     if (!storageOk()) { return; }
