@@ -3571,7 +3571,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
         <p class="wx-skel" id="parkEmpty">도착지를 정하면 주변 공영주차장을 찾아 드려요.</p>
         <div class="wx-actions">
           <a class="wx-act is-dark" id="parkKakao" href="https://map.kakao.com/" target="_blank" rel="noopener">카카오맵에서 보기</a>
-          <a class="wx-act" id="parkWeb" href="https://www.moduparking.com/" target="_blank" rel="noopener">모두의주차장</a>
+          <a class="wx-act" id="parkWeb" href="https://app.modu.kr/map" target="_blank" rel="noopener">모두의주차장</a>
         </div>
         <p class="card-note">요금·영업시간·만차 여부는 현장에서 확인하세요. 거리는 도착지에서 직선으로 잰 값이에요.</p>
       </section>
@@ -9441,7 +9441,7 @@ function calcTrip(input) {
       { key: 'parking', sym: 'parking', bg: '#2C6E8E', fg: '#FFFFFF', tab: 'park',
         t: '모두의주차장',
         d: t ? '"' + t.name + '" 도착지 기준 · 주변 주차장' : '도착지 주변 주차장 검색',
-        web: 'https://www.moduparking.com/', deep: '' },
+        web: moduMapHref(t), deep: '' },
       { key: 'socar', sym: 'car', bg: '#C25A54', fg: '#FFFFFF', tab: 'park',
         t: '쏘카 (카셰어링)',
         d: t ? '"' + t.name + '" 도착지 기준 · 주변 쏘카 차량' : '도착지 주변 쏘카 차량 검색',
