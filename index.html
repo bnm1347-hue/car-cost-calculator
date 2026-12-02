@@ -1986,6 +1986,17 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
 
 /* 화면 설정 칩 */
 .uithemes button{border:.5px solid var(--ios-sep);background:var(--card);color:var(--ink2b);font-weight:600}
+
+/* --- 문 앞까지 · 스마트 추천 --- */
+.trow .tr-door,.mcard .mc-door{flex:0 0 auto;font-size:calc(10px * var(--fs,1));font-weight:800;letter-spacing:-.1px;color:var(--accent-deep-ink);background:rgba(var(--accent-rgb),.12);border-radius:6px;padding:1.5px 5px;white-space:nowrap}
+.smarttip{display:flex;align-items:flex-start;gap:8px;margin:0 0 10px;padding:10px 12px;border-radius:13px;background:var(--surface3);border:.5px solid var(--ios-sep);font-size:calc(12.8px * var(--fs,1));line-height:1.5;font-weight:700;color:var(--ink2b)}
+.smarttip:empty{display:none}
+.smarttip .st-ic{flex:0 0 auto;width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(var(--accent-rgb),.18);color:var(--accent-deep-ink);margin-top:1px}
+.smarttip .st-ic svg{width:11px;height:11px;display:block}
+.smarttip .st-tx{min-width:0}
+.smarttip b{color:var(--ink);font-weight:900}
+.smarttip .st-sub{display:block;margin-top:3px;font-size:calc(11.5px * var(--fs,1));font-weight:600;color:var(--ink2)}
+.smarttip .st-sub b{font-weight:800}
 .uithemes button.is-on{border-color:transparent;background:rgba(var(--accent-rgb),.12);color:var(--accent-deep-ink);font-weight:700;box-shadow:none}
 
 </style>
@@ -2123,6 +2134,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
             <button class="chip" id="chipVia" type="button" aria-pressed="false">+ 경유지</button>
             <button class="chip" id="chipTollFree" type="button" aria-pressed="false">고속도로 · 톨비</button>
             <button class="chip" id="chipDayType" type="button" aria-pressed="false">평일 요금</button>
+            <button class="chip" id="chipDoor" type="button" aria-pressed="false">문 앞까지: 끔</button>
             <button class="chip" id="btnFavQuick" type="button">+ 자주 가는 길</button>
           </div>
           <div class="calsaverow" id="whereShareRow" hidden>
@@ -2393,6 +2405,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
               </div>
             </div>
           </div>
+          <div class="smarttip" id="smartTip" role="status" aria-live="polite"></div>
           <div class="trip-sum" id="tripSummary">
             <span class="k">요약</span>
             <span id="tripSumText">2명 왕복 · 800km</span>
@@ -2439,6 +2452,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
         </div>
       </div>
       <div class="choose-sum" id="chooseSum"></div>
+      <div class="smarttip" id="smartTip2" role="status" aria-live="polite"></div>
       <p class="cs-basis" id="chooseBasis">1명 편도 기준 · 평균 요금</p>
       <div class="calsaverow">
         <button class="calsave is-dark" id="calAddChoose" type="button">
@@ -2556,7 +2570,8 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
         <div class="pd">
           <div class="pd-line"><span>기름값</span><em id="pdCarFuelSub">왕복 800km ÷ 13.5km/L × 1,700원</em><b id="pdCarFuel">-</b></div>
           <div class="pd-line"><span>톨비</span><em id="pdCarTollSub">편도 18,600원 × 2</em><b id="pdCarToll">-</b></div>
-          <div class="pd-line"><span>예상 시간</span><em>고속도로 평균 90km/h</em><b id="pdCarTime">-</b></div>
+          <div class="pd-line"><span>주차비</span><em id="pdCarParkSub">도착지 1회 기준</em><b id="pdCarPark">-</b></div>
+          <div class="pd-line"><span>예상 시간</span><em id="pdCarTimeSub">고속도로 평균 90km/h</em><b id="pdCarTime">-</b></div>
           <div class="pd-line total"><span>내 차 합계</span><em id="pdCarPer">-</em><b id="pdCarTotal">-</b></div>
         </div>
         <div class="seg small grade" id="segFuel" data-k="trip.fuel" role="group" aria-label="연료 종류">
@@ -2585,6 +2600,16 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
             <p class="hint" id="hTollSub">고속도로 전 구간 이용 기준 자동 계산</p>
             <button class="linkbtn" id="btnTollAuto" type="button" hidden>거리 기준으로 자동 계산</button>
           </div>
+          <div class="field full">
+            <label for="tPark">예상 주차비</label>
+            <div class="iw"><input id="tPark" type="number" inputmode="numeric" min="0" max="200000" step="1000" value="0" data-k="trip.park"><span class="unit">원</span></div>
+            <div class="chips" style="margin-top:6px" role="group" aria-label="예상 주차비 빠른 선택">
+              <button class="chip" type="button" data-park="0">0원</button>
+              <button class="chip" type="button" data-park="10000">1만원</button>
+              <button class="chip" type="button" data-park="20000">2만원</button>
+            </div>
+            <p class="hint">도착지 주차장 1회 기준 · 내 차·전기차 총액에 함께 더해요</p>
+          </div>
         </div>
         <a class="maplink wide" id="kakaoRoute2" href="https://map.kakao.com" target="_blank" rel="noopener" hidden><span class="maplink-tx">카카오맵 길찾기 열기</span> <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <p class="cau"><b>평균값 기준</b>이에요. 유가·연비·통행료는 실제와 다를 수 있어요. 정체가 심하면 기름값과 시간이 더 들어요.</p>
@@ -2594,8 +2619,9 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
         <div class="pd">
           <div class="pd-line"><span>충전 요금</span><em id="pdEvChargeSub">왕복 800km ÷ 5km/kWh × 350원</em><b id="pdEvCharge">-</b></div>
           <div class="pd-line"><span>톨비</span><em id="pdEvTollSub">편도 18,600원 × 2</em><b id="pdEvToll">-</b></div>
+          <div class="pd-line"><span>주차비</span><em id="pdEvParkSub">도착지 1회 기준</em><b id="pdEvPark">-</b></div>
           <div class="pd-line"><span>충전 시간</span><em id="pdEvStops">급속 2회 × 25분</em><b id="pdEvChargeMin">-</b></div>
-          <div class="pd-line"><span>예상 시간</span><em>고속도로 평균 90km/h + 충전</em><b id="pdEvTime">-</b></div>
+          <div class="pd-line"><span>예상 시간</span><em id="pdEvTimeSub">고속도로 평균 90km/h + 충전</em><b id="pdEvTime">-</b></div>
           <div class="pd-line total"><span>전기차 합계</span><em id="pdEvPer">-</em><b id="pdEvTotal">-</b></div>
         </div>
         <div class="seg small grade" id="segEvSpeed" data-k="trip.evSpeed" role="group" aria-label="충전 방식">
@@ -2623,6 +2649,16 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
             <p class="hint" id="hEv">내 차와 같은 기준 · 고속도로 전 구간 이용</p>
             <button class="linkbtn" id="btnEvTollAuto" type="button" hidden>거리 기준으로 자동 계산</button>
           </div>
+          <div class="field full">
+            <label for="tEvPark">예상 주차비</label>
+            <div class="iw"><input id="tEvPark" type="number" inputmode="numeric" min="0" max="200000" step="1000" value="0" data-k="trip.park"><span class="unit">원</span></div>
+            <div class="chips" style="margin-top:6px" role="group" aria-label="예상 주차비 빠른 선택">
+              <button class="chip" type="button" data-park="0">0원</button>
+              <button class="chip" type="button" data-park="10000">1만원</button>
+              <button class="chip" type="button" data-park="20000">2만원</button>
+            </div>
+            <p class="hint">도착지 주차장 1회 기준 · 내 차·전기차 총액에 함께 더해요</p>
+          </div>
         </div>
         <p class="tip"><b>기본값은 국내 평균 근사치</b> 전비 4.3km/kWh(전기 승용 공시 평균), 급속 326원/kWh(2026년 8월 공공 급속 50~100kW), 급속 1회 25분·300km 기준이에요.</p>
         <a class="maplink wide" id="kakaoRouteEv" href="https://map.kakao.com" target="_blank" rel="noopener" hidden><span class="maplink-tx">카카오맵 길찾기 열기</span> <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -2640,7 +2676,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           <div class="pd-line"><span>1인 편도 요금</span><em id="pdKtxGrade">일반실</em><b id="pdKtxFare">-</b></div>
           <div class="pd-line"><span>× 승객 × 왕복</span><em id="pdKtxMul">-</em><b id="pdKtxTotal">-</b></div>
           <div class="pd-line"><span>1인 환산</span><em id="pdKtxPerL">왕복 기준</em><b id="pdKtxPer">-</b></div>
-          <div class="pd-line"><span>예상 시간</span><em>역 접근·대기 50분 포함</em><b id="pdKtxTime">-</b></div>
+          <div class="pd-line"><span>예상 시간</span><em id="pdKtxTimeSub">역 접근·대기 50분 포함</em><b id="pdKtxTime">-</b></div>
         </div>
         <div class="seg small grade" id="segKtxGrade" data-k="trip.gKtx" role="group" aria-label="KTX 좌석 등급">
           <button type="button" data-val="normal" aria-pressed="true">일반실</button>
@@ -2698,7 +2734,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           <div class="pd-line"><span>1인 편도 요금</span><em id="pdSrtGrade">일반실</em><b id="pdSrtFare">-</b></div>
           <div class="pd-line"><span>× 승객 × 왕복</span><em id="pdSrtMul">-</em><b id="pdSrtTotal">-</b></div>
           <div class="pd-line"><span>1인 환산</span><em id="pdSrtPerL">왕복 기준</em><b id="pdSrtPer">-</b></div>
-          <div class="pd-line"><span>예상 시간</span><em>수서·동탄 접근 별도</em><b id="pdSrtTime">-</b></div>
+          <div class="pd-line"><span>예상 시간</span><em id="pdSrtTimeSub">수서·동탄 접근 별도</em><b id="pdSrtTime">-</b></div>
         </div>
         <div class="seg small grade" id="segSrtGrade" data-k="trip.gSrt" role="group" aria-label="SRT 좌석 등급">
           <button type="button" data-val="normal" aria-pressed="true">일반실</button>
@@ -2748,7 +2784,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           <div class="pd-line"><span>1인 편도 요금</span><em id="pdBusGrade">일반</em><b id="pdBusFare">-</b></div>
           <div class="pd-line"><span>× 승객 × 왕복</span><em id="pdBusMul">-</em><b id="pdBusTotal">-</b></div>
           <div class="pd-line"><span>1인 환산</span><em id="pdBusPerL">왕복 기준</em><b id="pdBusPer">-</b></div>
-          <div class="pd-line"><span>예상 시간</span><em>터미널 접근 10분 포함</em><b id="pdBusTime">-</b></div>
+          <div class="pd-line"><span>예상 시간</span><em id="pdBusTimeSub">터미널 접근 10분 포함</em><b id="pdBusTime">-</b></div>
         </div>
         <div class="seg small grade" id="segBusGrade" data-k="trip.gBus" role="group" aria-label="고속버스 등급">
           <button type="button" data-val="normal" aria-pressed="true">일반</button>
@@ -2799,7 +2835,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           <div class="pd-line"><span>1인 편도 요금</span><em id="pdAirGrade">이코노미</em><b id="pdAirFare">-</b></div>
           <div class="pd-line"><span>× 승객 × 왕복</span><em id="pdAirMul">-</em><b id="pdAirTotal">-</b></div>
           <div class="pd-line"><span>1인 환산</span><em id="pdAirPerL">왕복 기준</em><b id="pdAirPer">-</b></div>
-          <div class="pd-line"><span>예상 시간</span><em>공항 수속·이동 200분 포함</em><b id="pdAirTime">-</b></div>
+          <div class="pd-line"><span>예상 시간</span><em id="pdAirTimeSub">공항 수속·이동 200분 포함</em><b id="pdAirTime">-</b></div>
         </div>
         <div class="seg small grade" id="segAirGrade" data-k="trip.gAir" role="group" aria-label="항공 좌석 등급">
           <button type="button" data-val="normal" aria-pressed="true">이코노미</button>
@@ -2872,7 +2908,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           <div class="pd-line"><span>1인 요금</span><em id="pdCbusFareSub">부산 일반버스 · 교통카드</em><b id="pdCbusFare">-</b></div>
           <div class="pd-line"><span>× 인원 × 오는 길</span><em id="pdCbusMul">-</em><b id="pdCbusTotal">-</b></div>
           <div class="pd-line"><span>1인 환산</span><em id="pdCbusPerL">편도 기준</em><b id="pdCbusPer">-</b></div>
-          <div class="pd-line"><span>예상 시간</span><em>시내버스 평균 19km/h</em><b id="pdCbusTime">-</b></div>
+          <div class="pd-line"><span>예상 시간</span><em id="pdCbusTimeSub">시내버스 평균 19km/h</em><b id="pdCbusTime">-</b></div>
           <div class="pd-line"><span>환승</span><em id="pdCbusTransferSub">8km 미만 · 환승 없이</em><b id="pdCbusTransfer">-</b></div>
         </div>
         <div class="seg small grade" id="segCbusRegion" data-k="trip.cbusRegion" role="group" aria-label="시내버스 요금 지역">
@@ -2899,7 +2935,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           <div class="pd-line"><span>기본운임</span><em id="pdSubBaseSub">10km까지</em><b id="pdSubBase">-</b></div>
           <div class="pd-line"><span>거리 추가운임</span><em id="pdSubExtraSub">10km 초과분</em><b id="pdSubExtra">-</b></div>
           <div class="pd-line"><span>× 인원 × 오는 길</span><em id="pdSubMul">-</em><b id="pdSubTotal">-</b></div>
-          <div class="pd-line"><span>예상 시간</span><em>표정속도 34km/h + 대기 4분</em><b id="pdSubTime">-</b></div>
+          <div class="pd-line"><span>예상 시간</span><em id="pdSubTimeSub">표정속도 34km/h + 대기 4분</em><b id="pdSubTime">-</b></div>
           <div class="pd-line total"><span>1인 환산</span><em id="pdSubPerL">편도 기준</em><b id="pdSubPer">-</b></div>
         </div>
         <div class="seg small grade" id="segSubRegion" data-k="trip.subRegion" role="group" aria-label="도시철도 권역">
@@ -3639,6 +3675,10 @@ function subwayFare(km, zoneKey, fix) {
 }
 
 /* 장거리 이동 비교 */
+/* 문 앞에서 문 앞까지 — 수단별 접근·대기 시간 (편도 1회 기준, 분) */
+var DOOR_MIN = { ktx: 40, srt: 40, bus: 35, air: 90, cbus: 15, sub: 15, car: 5, ev: 5, taxi: 0 };
+function doorMinOf(key) { return DOOR_MIN[key] || 0; }
+
 function calcTrip(input) {
   var i = input || {};
   var km = clampNum(toNum(i.km, 400), 5, 1200);
@@ -3652,7 +3692,9 @@ function calcTrip(input) {
   var dist = km * trips;
   var fuel = dist / eff * unit;
   var toll = Math.max(0, toNum(i.toll, 0)) * trips;
-  var carCost = fuel + toll;
+  /* 예상 주차비 — 도착지 주차장 1회 기준으로 총액에 더한다 (왕복이어도 한 번) */
+  var park = clampNum(toNum(i.park, 0), 0, 200000);
+  var carCost = fuel + toll + park;
 
   var weekend = (i.dayType === 'weekend');
   var ktxFare = Math.max(0, toNum(i.ktx, 0));
@@ -3674,7 +3716,7 @@ function calcTrip(input) {
   var evKwh = dist / evEff;
   var evCharge = evKwh * evUnit;
   var evToll = Math.max(0, toNum(i.evToll, toNum(i.toll, 0))) * trips;
-  var evCost = evCharge + evToll;
+  var evCost = evCharge + evToll + park;
   /* 집에서 만충 출발 — 1회 충전으로 약 300km, 넘는 거리만큼 급속 충전 25분씩 */
   var evStops = dist > EV_RANGE_KM ? Math.ceil(dist / EV_RANGE_KM) - 1 : 0;
   var evChargeMin = evStops * EV_CHARGE_MIN;
@@ -3684,13 +3726,13 @@ function calcTrip(input) {
   var options = [{
     key: 'car', name: '내 차', good: '기름값+톨비',
     cost: carCost, perPerson: carCost / people, time: carOneMin * trips,
-    parts: {fuel: fuel, toll: toll}
+    parts: {fuel: fuel, toll: toll, park: park}
   }];
   options.push({
     key: 'ev', name: '전기차', good: '충전 요금+톨비',
     cost: evCost, perPerson: evCost / people,
     time: carOneMin * trips + evChargeMin,
-    parts: {charge: evCharge, toll: evToll},
+    parts: {charge: evCharge, toll: evToll, park: park},
     kwh: evKwh, stops: evStops, chargeMin: evChargeMin
   });
   /* ---------- 택시 — 근거리·장거리 모두 비교 (장거리는 시외 구간이라 시간을 고속 기준으로) ---------- */
@@ -3776,6 +3818,14 @@ function calcTrip(input) {
   }
 
   var cheapest = options[0], fastest = options[0], maxCost = 0;
+  /* 문 앞까지(대기·접근) — 켜면 수단별 접근·대기 시간을 소요 시간에 더한다 */
+  var doorOn = !!i.door;
+  for (var d = 0; d < options.length; d++) {
+    var dm = doorMinOf(options[d].key);
+    options[d].doorOne = doorOn ? dm : 0;
+    options[d].doorMin = doorOn ? dm * trips : 0;
+    if (doorOn && dm > 0) { options[d].time += dm * trips; }
+  }
   for (var k = 0; k < options.length; k++) {
     var o = options[k];
     o.time = Math.round(o.time);
@@ -3805,6 +3855,8 @@ function calcTrip(input) {
     fastestName: fastest.name,
     fastestTime: fastest.time,
     maxCost: maxCost,
+    door: doorOn,
+    park: park,
     airAvailable: airFare > 0
   };
 }
@@ -3921,6 +3973,7 @@ function calcTrip(input) {
       preset: 'busan_seoul', km: 400, people: 1, round: false,
       eff: 10.4, unit: 1853, fuel: 'gasoline',
       toll: 18600, tollAuto: true, ktx: 54400, srt: 52900, bus: 43300, air: 70000,
+      park: 0, door: false,
       evEff: 4.3, evUnit: 326, evSpeed: 'fast', evToll: 18600, evTollAuto: true,
       /* 근거리 수단 — 지역 'auto'는 지도에서 고른 출발지 권역을 따른다 */
       taxiRegion: 'auto', taxiNight: false, taxiFix: 0,
@@ -4030,6 +4083,7 @@ function calcTrip(input) {
       eff: S.trip.eff, unit: S.trip.unit, toll: S.trip.toll,
       ktx: fareOf('ktx'), srt: fareOf('srt'), bus: fareOf('bus'), air: fareOf('air'),
       evEff: S.trip.evEff, evUnit: S.trip.evUnit, evToll: S.trip.evToll,
+      park: S.trip.park, door: !!S.trip.door,
       driveMin: DIST.min > 0 ? DIST.min : 0,
       range: tripRange(S.trip.km, DIST.min),
       dayType: S.trip.dayType === 'weekend' ? 'weekend' : 'weekday',
@@ -4361,6 +4415,7 @@ function calcTrip(input) {
       var o = {
         eff: t.eff, unit: t.unit, fuel: t.fuel, toll: t.toll, tollAuto: t.tollAuto !== false,
         evEff: t.evEff, evUnit: t.evUnit, evSpeed: t.evSpeed, evToll: t.evToll, evTollAuto: t.evTollAuto !== false,
+        park: t.park, door: !!t.door,
         people: t.people, pax: t.pax, paxAuto: t.paxAuto,
         gKtx: t.gKtx, gSrt: t.gSrt, gBus: t.gBus, gAir: t.gAir,
         taxiRegion: t.taxiRegion, taxiNight: !!t.taxiNight, taxiFix: t.taxiFix,
@@ -4397,6 +4452,8 @@ function calcTrip(input) {
     t.tollAuto = (o.tollAuto === false) ? false : true;
     t.evToll = numOr(o.evToll, 0, 200000, t.evToll);
     t.evTollAuto = (o.evTollAuto === false) ? false : true;
+    t.park = numOr(o.park, 0, 200000, 0);
+    t.door = !!o.door;
     var modes = { ktx: 'ktx', srt: 'srt', bus: 'bus', air: 'air' };
     for (var m in modes) {
       if (!modes.hasOwnProperty(m)) { continue; }
@@ -6127,6 +6184,54 @@ function calcTrip(input) {
     }
   }
 
+  /* 예상 주차비 — 내 차·전기차 상세 양쪽 입력칸과 빠른 칩이 같은 값(trip.park)을 본다 */
+  function syncParkChips() {
+    var bs = document.querySelectorAll('[data-park]');
+    var cur = String(Math.round(toNum(S.trip.park, 0)));
+    for (var i = 0; i < bs.length; i++) {
+      var on = String(Math.round(toNum(bs[i].getAttribute('data-park'), -1))) === cur;
+      bs[i].className = 'chip' + (on ? ' is-on' : '');
+      bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    /* 내 차·전기차 두 입력칸의 값을 맞춘다 (지금 입력 중인 칸은 건드리지 않음) */
+    var pair = ['tPark', 'tEvPark'];
+    for (var j = 0; j < pair.length; j++) {
+      var el = $(pair[j]);
+      if (!el || (typeof document !== 'undefined' && document.activeElement === el)) { continue; }
+      if (el.value !== cur) { el.value = cur; }
+    }
+  }
+
+  function setPark(v, quiet) {
+    S.trip.park = clampNum(Math.round(toNum(v, 0)), 0, 200000);
+    syncParkChips();
+    writeInputs();
+    render();
+    pushUrl();
+    if (!quiet) {
+      toast(S.trip.park > 0 ? ('예상 주차비 ' + comma(S.trip.park) + '원을 더했어요') : '예상 주차비를 0원으로 했어요');
+    }
+  }
+
+  function bindPark() {
+    var bs = document.querySelectorAll('[data-park]');
+    for (var i = 0; i < bs.length; i++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          setPark(btn.getAttribute('data-park'));
+        });
+      })(bs[i]);
+    }
+    /* 직접 입력한 주차비도 빠른 칩 하이라이트를 맞춘다 */
+    var ins = ['tPark', 'tEvPark'];
+    for (var j = 0; j < ins.length; j++) {
+      (function (el) {
+        if (!el) { return; }
+        el.addEventListener('input', function () { syncParkChips(); });
+      })($(ins[j]));
+    }
+  }
+
   /* ---------- 지도 화면 UI (접힘·칩·큰 버튼) ---------- */
   var ROUTE_OPEN = false;
 
@@ -6181,6 +6286,14 @@ function calcTrip(input) {
       cdt.className = 'chip' + (wk ? ' is-on' : '');
       cdt.setAttribute('aria-pressed', wk ? 'true' : 'false');
     }
+    var cdr = $('chipDoor');
+    if (cdr) {
+      var dr = !!(S.trip && S.trip.door);
+      cdr.textContent = dr ? '문 앞까지: 포함' : '문 앞까지: 끔';
+      cdr.className = 'chip' + (dr ? ' is-on' : '');
+      cdr.setAttribute('aria-pressed', dr ? 'true' : 'false');
+    }
+    syncParkChips();
     var amt = $('goCheapAmt');
     if (amt && !amt.textContent) { amt.textContent = '-'; }
 
@@ -6266,6 +6379,15 @@ function calcTrip(input) {
         render();
         pushUrl();
         toast(S.trip.dayType === 'weekend' ? '주말·공휴일 요금(버스 +10%·항공 +25%·KTX 경로할인 제외)으로 계산해요' : '평일 기본 요금으로 계산해요');
+      });
+    }
+    var cdrBtn = $('chipDoor');
+    if (cdrBtn) {
+      cdrBtn.addEventListener('click', function () {
+        S.trip.door = !S.trip.door;
+        render();
+        pushUrl();
+        toast(S.trip.door ? '문 앞까지 이동·대기 시간을 소요 시간에 더했어요' : '순수 주행·운행 시간으로 계산해요');
       });
     }
     var bs = $('bigSearch');
@@ -6443,6 +6565,16 @@ function calcTrip(input) {
     return head + ' · ' + tail;
   }
 
+  /* 문 앞까지(대기·접근)를 켰을 때 카드 부제에 붙는 배지 */
+  function doorBadge(o, cls) {
+    if (!o || !o.doorOne) { return ''; }
+    return '<span class="' + (cls || 'tr-door') + '" title="문 앞에서 문 앞까지 — 접근·대기 시간 포함">문 앞 +' + o.doorOne + '분</span>';
+  }
+  /* 상세 패널 시간 줄 앞에 붙는 "문 앞 +40분 · " */
+  function doorLead(o) {
+    return (o && o.doorOne) ? ('문 앞 +' + o.doorOne + '분 · ') : '';
+  }
+
   /* 비교 목록은 최저가 순서대로 3개만 먼저 보이고, 나머지는 접어 둔다 */
   var FOLD_KEEP = 3;
   var BAR_OPEN = false;
@@ -6497,7 +6629,7 @@ function calcTrip(input) {
         '<span class="tr-ic" style="--tile-bg:' + tile.bg + ';--tile-fg:' + tile.fg + '" aria-hidden="true">' + ico(o.key) + '</span>' +
         '<div class="tr-body">' +
         '<span class="tr-name">' + escHtml(o.name) + '<span class="tr-badges">' + badges + '</span></span>' +
-        '<span class="tr-sub"><b>' + timeText(o.time) + '</b><i class="dot" aria-hidden="true"></i>' +
+        '<span class="tr-sub"><b>' + timeText(o.time) + '</b>' + doorBadge(o) + '<i class="dot" aria-hidden="true"></i>' +
         '<span class="tr-grade">' + escHtml(state) + '</span><i class="dot" aria-hidden="true"></i>' +
         '<span class="tr-when">' + (trip.round ? '왕복' : '편도') + extra + '</span></span>' +
         '</div>' +
@@ -6529,11 +6661,14 @@ function calcTrip(input) {
     $('hToll').innerHTML = (trip.round ? '왕복' : '편도') + ' 톨비 <b>' + manText1(toll) + '</b>' +
       ' (1종 승용, 편도 ' + comma(S.trip.toll) + '원)';
 
-    $('tripNote').textContent = trip.range === 'near'
-      ? '근거리 구간이라 내 차·전기차·택시·시내버스·지하철로 비교했어요. 고속도로를 쓰지 않는 것으로 보아 톨비는 0원이고, 주차비·감가상각·보험은 빼고 순수 이동비만 봅니다.'
+    $('tripNote').textContent = (trip.range === 'near'
+      ? '근거리 구간이라 내 차·전기차·택시·시내버스·지하철로 비교했어요. 고속도로를 쓰지 않는 것으로 보아 톨비는 0원이에요.'
       : (trip.airAvailable
-        ? '내 차는 기름값 + 톨비, 전기차는 충전 요금 + 톨비로 계산했어요. 감가상각·보험·정비·현지 주차비는 빼고 순수 이동비만 비교합니다.'
-        : '이 구간은 항공편이 거의 없어 항공을 뺐어요. 내 차는 기름값 + 톨비, 전기차는 충전 요금 + 톨비로 비교합니다.');
+        ? '내 차는 기름값 + 톨비, 전기차는 충전 요금 + 톨비로 계산했어요.'
+        : '이 구간은 항공편이 거의 없어 항공을 뺐어요. 내 차는 기름값 + 톨비, 전기차는 충전 요금 + 톨비로 비교합니다.')) +
+      (trip.park > 0 ? (' 예상 주차비 ' + manText1(trip.park) + '도 더했어요.') : ' 주차비는 0원으로 두었어요.') +
+      (trip.door ? ' 문 앞까지 이동·대기 시간도 소요 시간에 넣었어요.' : '') +
+      ' 감가상각·보험·정비는 빼고 순수 이동비만 비교합니다.';
     $('hAir').textContent = trip.km >= 300
       ? '지금 설정은 항공 요금 ' + comma(fareOf('air')) + '원으로 계산해요. 0원이면 비교에서 빠집니다.'
       : '300km 미만 구간은 항공이 빠져요. 직접 넣으면 다시 포함됩니다.';
@@ -6553,11 +6688,73 @@ function calcTrip(input) {
     setSrc('srcEvUnit', Math.round(Number(S.trip.evUnit)) !== (EV_PRICE[S.trip.evSpeed] || AVERAGE.evUnit));
   }
 
+  /* ---------- 무료 스마트 요약 — 지금 인원의 최저가 비교 + 인원이 늘면 뒤집히는 지점 ---------- */
+  var SMART_TRANSIT = {ktx: 1, srt: 1, bus: 1, air: 1, cbus: 1, sub: 1};
+  var SMART_VEHICLE = {car: 1, ev: 1};
+  function smartText() {
+    var trip = calcTrip(buildTripInput());
+    var arr = [], i, o;
+    for (i = 0; i < trip.options.length; i++) {
+      o = trip.options[i];
+      if (o && isFinite(o.cost) && o.cost > 0) { arr.push(o); }
+    }
+    if (arr.length < 2) { return null; }
+    arr.sort(function (a, b) { return (a.cost - b.cost) || (a.time - b.time); });
+    var first = arr[0];
+    /* 2위는 '다른 갈래'에서 고른다 — 내 차와 전기차끼리 비교하지 않게 */
+    var second = null;
+    for (i = 1; i < arr.length; i++) {
+      if (!!SMART_VEHICLE[arr[i].key] !== !!SMART_VEHICLE[first.key]) { second = arr[i]; break; }
+    }
+    if (!second) { second = arr[1]; }
+    var diff = Math.max(0, second.cost - first.cost);
+    var pax = trip.people;
+    /* 차(내 차·전기차 중 싼 쪽)와 대중교통 1인당 최저 — 인원이 늘면 언제 뒤집히나 */
+    var veh = null, tr = null;
+    for (i = 0; i < arr.length; i++) {
+      o = arr[i];
+      if (SMART_VEHICLE[o.key]) {
+        if (!veh || o.cost < veh.cost) { veh = o; }
+      } else if (SMART_TRANSIT[o.key] && o.perPerson > 0) {
+        if (!tr || o.perPerson < tr.perPerson) { tr = o; }
+      }
+    }
+    var cross = null;
+    if (veh && tr) {
+      for (var n = 2; n <= 9; n++) {
+        if (veh.cost <= tr.perPerson * n) { cross = n; break; }
+      }
+    }
+    var main, sub = '';
+    if (diff <= 0) {
+      main = '지금 <b>' + pax + '명</b> 기준 <b>' + escHtml(first.name) + '</b>와 <b>' + escHtml(second.name) + '</b>가 거의 같아요!';
+    } else if (pax === 1 && cross && !SMART_VEHICLE[first.key]) {
+      main = '혼자서는 <b>' + escHtml(first.name) + '</b>가 가장 싸지만, <b>' + cross + '명</b>부터는 <b>' +
+        escHtml(veh.name) + '</b>가 싸져요!';
+    } else {
+      main = '지금 <b>' + pax + '명</b> 기준 <b>' + escHtml(first.name) + '</b>가 <b>' + escHtml(second.name) +
+        '</b>보다 <b>' + manText1(diff) + '</b> 저렴해요!';
+      if (cross && cross > pax && !SMART_VEHICLE[first.key]) { sub = cross + '명부터는 ' + escHtml(veh.name) + '가 더 저렴해져요'; }
+    }
+    return {main: main, sub: sub};
+  }
+  function renderSmartTip() {
+    var t = smartText(), html = '';
+    if (t) {
+      html = '<span class="st-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M13 3 5 14h5l-1 7 8-11h-5l1-7z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>' +
+        '<span class="st-tx">' + t.main + (t.sub ? '<span class="st-sub">' + t.sub + '</span>' : '') + '</span>';
+    }
+    var a = $('smartTip'), b = $('smartTip2');
+    if (a) { a.innerHTML = html; }
+    if (b) { b.innerHTML = html; }
+  }
+
   function render() {
     var trip = calcTrip(buildTripInput());
     renderHero(trip);
     renderTrip(trip);
     renderChoose(trip);
+    renderSmartTip();
     syncRouteUI();
     syncTollUI();
     syncGoCheap();
@@ -6697,7 +6894,7 @@ function calcTrip(input) {
             perEl.textContent = '1인 ' + manText1(o.perPerson);
           }
           /* 소요 시간은 굵게, 등급은 한 단어만 — '버스 요금 × 승객' 같은 반복 문구는 넣지 않는다 */
-          setHtml('mdesc_' + k, '<b>' + escHtml(timeText(o.time)) + '</b>' +
+          setHtml('mdesc_' + k, '<b>' + escHtml(timeText(o.time)) + '</b>' + doorBadge(o, 'mc-door') +
             '<i class="dot" aria-hidden="true"></i><span class="mc-grade">' + escHtml(cardGrade(k, o)) + '</span>');
           var tags = '';
           if (o.isCheapest) { tags = '<span class="tbadge money">최저가</span>'; }
@@ -6745,16 +6942,19 @@ function calcTrip(input) {
       setTxt('pdCarFuel', manText1(car.parts.fuel));
       setTxt('pdCarTollSub', '편도 ' + comma(t.toll) + '원 × ' + trips);
       setTxt('pdCarToll', manText1(car.parts.toll));
+      setTxt('pdCarParkSub', trip.park > 0 ? '1회 기준' : '도착지 1회 기준');
+      setTxt('pdCarPark', trip.park > 0 ? manText1(trip.park) : '0원');
+      setTxt('pdCarTimeSub', doorLead(car) + '고속도로 평균 90km/h');
       setTxt('pdCarTime', timeText(car.time));
       setTxt('pdCarPer', '1인 ' + manText1(car.perPerson));
       setTxt('pdCarTotal', manText1(car.cost));
     }
 
     var rows = [
-      { k: 'ktx', pre: 'Ktx' },
-      { k: 'srt', pre: 'Srt' },
-      { k: 'bus', pre: 'Bus' },
-      { k: 'air', pre: 'Air' }
+      { k: 'ktx', pre: 'Ktx', tsub: '역 접근·대기 50분 포함' },
+      { k: 'srt', pre: 'Srt', tsub: '수서·동탄 접근 별도' },
+      { k: 'bus', pre: 'Bus', tsub: '터미널 접근 10분 포함' },
+      { k: 'air', pre: 'Air', tsub: '공항 수속·이동 200분 포함' }
     ];
     var ev = map.ev;
     if (ev) {
@@ -6762,10 +6962,13 @@ function calcTrip(input) {
       setTxt('pdEvCharge', manText1(ev.parts.charge));
       setTxt('pdEvTollSub', '편도 ' + comma(t.evToll) + '원 × ' + trips);
       setTxt('pdEvToll', manText1(ev.parts.toll));
+      setTxt('pdEvParkSub', trip.park > 0 ? '1회 기준' : '도착지 1회 기준');
+      setTxt('pdEvPark', trip.park > 0 ? manText1(trip.park) : '0원');
       setTxt('pdEvStops', ev.stops > 0
         ? '급속 ' + ev.stops + '회 × ' + EV_CHARGE_MIN + '분 (만충 출발, 1회 ' + EV_RANGE_KM + 'km 기준)'
         : '만충 출발하면 충전 없이 왕복 가능');
       setTxt('pdEvChargeMin', ev.stops > 0 ? timeText(ev.chargeMin) : '0분');
+      setTxt('pdEvTimeSub', doorLead(ev) + '고속도로 평균 90km/h + 충전');
       setTxt('pdEvTime', timeText(ev.time));
       setTxt('pdEvPer', '1인 ' + manText1(ev.perPerson));
       setTxt('pdEvTotal', manText1(ev.cost));
@@ -6781,6 +6984,7 @@ function calcTrip(input) {
       setTxt('pd' + r.pre + 'Per', manText1(map[r.k].perPerson));
       setTxt('pd' + r.pre + 'PerL', (trip.round ? '왕복' : '편도') + ' 기준');
       setTxt('pd' + r.pre + 'Time', timeText(map[r.k].time));
+      setTxt('pd' + r.pre + 'TimeSub', doorLead(map[r.k]) + (r.tsub || ''));
     }
     /* KTX·SRT는 상세 맨 위에 구간·소요 시간·요금 기준 요약을 보여 준다 (비교 목록에서 눌러도 같은 패널) */
     renderRailSummary(map.ktx, map.srt);
@@ -6817,6 +7021,7 @@ function calcTrip(input) {
       setTxt('pdCbusPerL', (trip.round ? '왕복' : '편도') + ' 기준');
       setTxt('pdCbusPer', manText1(cb.perPerson));
       setTxt('pdCbusTime', timeText(cb.time));
+      setTxt('pdCbusTimeSub', doorLead(cb) + '시내버스 평균 19km/h');
       setTxt('pdCbusTransferSub', cb.transfer ? '8km 이상 · 환승 1회 예상' : '8km 미만 · 환승 없이');
       setTxt('pdCbusTransfer', cb.transfer ? '1회' : '없음');
       setLocalVal('tCbus', S.trip.cbusFix > 0 ? S.trip.cbusFix : cb.fare);
@@ -6838,6 +7043,7 @@ function calcTrip(input) {
       setTxt('pdSubMul', trip.people + '명 · ' + (trip.round ? '왕복' : '편도'));
       setTxt('pdSubTotal', manText1(sb.cost));
       setTxt('pdSubTime', timeText(sb.time));
+      setTxt('pdSubTimeSub', doorLead(sb) + '표정속도 34km/h + 대기 4분');
       setTxt('pdSubPerL', (trip.round ? '왕복' : '편도') + ' 기준');
       setTxt('pdSubPer', manText1(sb.perPerson));
       setLocalVal('tSub', S.trip.subFix > 0 ? S.trip.subFix : sb.fare);
@@ -6855,6 +7061,7 @@ function calcTrip(input) {
     tp: ['trip.preset', 's'], tkm: ['trip.km', 'n'], pp: ['trip.people', 'n'],
     te: ['trip.eff', 'n'], tu: ['trip.unit', 'n'],
     tt: ['trip.toll', 'n'],
+    pk: ['trip.park', 'n'], dr: ['trip.door', 'b'],
     fk: ['trip.ktx', 'n'], fb: ['trip.bus', 'n'], fa: ['trip.air', 'n'],
     ee: ['trip.evEff', 'n'], eu: ['trip.evUnit', 'n'], et: ['trip.evToll', 'n'],
     gk: ['trip.gKtx', 's'], gb: ['trip.gBus', 's'], ga: ['trip.gAir', 's'],
@@ -6869,6 +7076,7 @@ function calcTrip(input) {
   var QDEF = {
     tp: 'busan_seoul', tkm: 400, pp: 1, rd: 0,
     te: 10.4, tu: 1853, tt: 18600,
+    pk: 0, dr: 0,
     fk: 54400, fs: 52900, fb: 43300, fa: 70000,
     ee: 4.3, eu: 326, et: 18600,
     gk: 'normal', gs: 'normal', gb: 'normal', ga: 'normal',
@@ -6983,6 +7191,9 @@ function calcTrip(input) {
     }
     cond.push(people + '명 ' + (round ? '왕복' : '편도'));
     if (S && S.trip && S.trip.tollFree) { cond.push('무료도로'); }
+    var parkAmt = (S && S.trip) ? Math.max(0, toNum(S.trip.park, 0)) : 0;
+    if (S && S.trip && S.trip.door) { cond.push('문 앞까지 포함'); }
+    if (parkAmt > 0) { cond.push('주차비 ' + manText1(parkAmt)); }
     var lines = ['📍 ' + sum, '📏 ' + cond.join(' · ')];
     if (typeof calcTrip === 'function' && typeof buildTripInput === 'function') {
       var trip = calcTrip(buildTripInput());
@@ -6996,7 +7207,13 @@ function calcTrip(input) {
           var nm = (o.key === 'car' && typeof fuelName === 'function') ? ('내 차(' + fuelName() + ')') : (o.name || o.key);
           var tm = (isFinite(o.time) && o.time > 0 && typeof timeText === 'function') ? (' · 약 ' + timeText(o.time)) : '';
           var perTx = people >= 2 ? (' / 1인 ' + comma(Math.round(o.cost / people)) + '원') : '';
-          lines.push('• ' + nm + ': ' + comma(Math.round(o.cost)) + '원' + perTx + tm);
+          var partsTx = '';
+          if (parkAmt > 0 && o.parts && (o.key === 'car' || o.key === 'ev')) {
+            partsTx = ' (' + (o.key === 'car' ? '기름값' : '충전') + ' ' +
+              comma(Math.round(toNum(o.parts.fuel != null ? o.parts.fuel : o.parts.charge, 0))) + ' + 톨비 ' +
+              comma(Math.round(toNum(o.parts.toll, 0))) + ' + 주차 ' + comma(Math.round(toNum(o.parts.park, 0))) + ')';
+          }
+          lines.push('• ' + nm + ': ' + comma(Math.round(o.cost)) + '원' + partsTx + perTx + tm);
         }
       }
     }
@@ -8868,6 +9085,7 @@ function calcTrip(input) {
     }
     bindCompareUI();
     bindLocalFares();
+    bindPark();
     mountIcons();
     bindBookLinks();
     /* 키보드가 올라와 화면이 줄면 열린 추천 목록 높이를 다시 맞춘다 */
@@ -9050,10 +9268,12 @@ function calcTrip(input) {
     var fname = (f && f.name) ? f.name : '출발지';
     var tname = (t && t.name) ? t.name : '도착지';
     var tollOne = S.trip.tollFree ? 0 : toNum(S.trip.toll, 0);
-    var tollTot = (key === 'car' || key === 'ev') ? tollOne * (S.trip.round ? 2 : 1) : 0;
+    var isVeh = (key === 'car' || key === 'ev');
+    var tollTot = isVeh ? tollOne * (S.trip.round ? 2 : 1) : 0;
+    var parkTot = isVeh ? Math.max(0, toNum(S.trip.park, 0)) : 0;
     var totCost = o ? Math.round(o.cost) : null;
-    if (totCost !== null && tollTot > totCost) { tollTot = totCost; }
-    var fuelTot = (totCost !== null && (key === 'car' || key === 'ev')) ? Math.max(0, totCost - tollTot) : null;
+    if (totCost !== null && tollTot + parkTot > totCost) { tollTot = Math.max(0, totCost - parkTot); }
+    var fuelTot = (totCost !== null && isVeh) ? Math.max(0, totCost - tollTot - parkTot) : null;
     return {
       from: calPlaceSnap(f), via: calPlaceSnap(v), to: calPlaceSnap(t),
       km: S.trip.km, people: S.trip.people, round: !!S.trip.round,
@@ -9061,7 +9281,9 @@ function calcTrip(input) {
       fuelName: (key === 'car' && typeof fuelName === 'function') ? fuelName() : (key === 'ev' ? '전기' : ''),
       cost: totCost,
       fuelCost: fuelTot,
-      tollCost: (key === 'car' || key === 'ev') ? tollTot : null,
+      tollCost: isVeh ? tollTot : null,
+      parkCost: isVeh ? parkTot : null,
+      door: !!(S.trip && S.trip.door),
       label: fname + ' → ' + tname,
       fares: { ktx: fareOf('ktx'), srt: fareOf('srt'), bus: fareOf('bus'), air: fareOf('air'), toll: S.trip.toll }
     };
@@ -9271,10 +9493,10 @@ function calcTrip(input) {
     var o = CAL_SHEET_OPTS.map && CAL_SHEET_OPTS.map[key];
     if (!o) { return; }
     var cost = Math.round(o.cost);
-    var fuelC = null, tollC = null;
+    var fuelC = null, tollC = null, parkC = null;
     if (o.parts) {
-      if (o.key === 'car') { fuelC = Math.round(o.parts.fuel || 0); tollC = Math.round(o.parts.toll || 0); }
-      else if (o.key === 'ev') { fuelC = Math.round(o.parts.charge || 0); tollC = Math.round(o.parts.toll || 0); }
+      if (o.key === 'car') { fuelC = Math.round(o.parts.fuel || 0); tollC = Math.round(o.parts.toll || 0); parkC = Math.round(o.parts.park || 0); }
+      else if (o.key === 'ev') { fuelC = Math.round(o.parts.charge || 0); tollC = Math.round(o.parts.toll || 0); parkC = Math.round(o.parts.park || 0); }
     }
     if (CAL.snap) {
       CAL.snap.mode = o.key;
@@ -9282,6 +9504,7 @@ function calcTrip(input) {
       CAL.snap.cost = cost;
       CAL.snap.fuelCost = fuelC;
       CAL.snap.tollCost = tollC;
+      CAL.snap.parkCost = parkC;
     } else if (!CAL.editId) {
       CAL.snap = {
         mode: o.key,
@@ -9289,7 +9512,7 @@ function calcTrip(input) {
         km: Math.round(CAL_SHEET_OPTS.km || 0),
         people: CAL_SHEET_OPTS.people || 1,
         round: !!CAL_SHEET_OPTS.round,
-        cost: cost, fuelCost: fuelC, tollCost: tollC
+        cost: cost, fuelCost: fuelC, tollCost: tollC, parkCost: parkC
       };
     }
     if (sum) {
@@ -9413,6 +9636,7 @@ function calcTrip(input) {
           ev.fuelCost = null;
           ev.tollCost = null;
         }
+        ev.parkCost = (picked.parts && (picked.key === 'car' || picked.key === 'ev')) ? Math.round(picked.parts.park || 0) : null;
       } else if (ev.cost !== costNum) {
         ev.cost = costNum;
         if (ev.tollCost !== undefined && calNum(ev.tollCost) && costNum !== null) {
@@ -9433,7 +9657,8 @@ function calcTrip(input) {
       var tObj = toTxt ? ((CAL_AC_PICK.to && CAL_AC_PICK.to.name === toTxt) ? CAL_AC_PICK.to : ((snap.to && snap.to.name === toTxt) ? snap.to : { name: toTxt })) : (snap.to || null);
       var finalCost = costNum !== null ? costNum : ((snap.cost === undefined) ? null : snap.cost);
       var tollC = (snap.tollCost !== undefined && snap.tollCost !== null && finalCost !== null) ? Math.min(finalCost, snap.tollCost) : null;
-      var fuelC = (tollC !== null && finalCost !== null) ? Math.max(0, finalCost - tollC) : null;
+      var parkC = (snap.parkCost !== undefined && snap.parkCost !== null) ? Math.round(snap.parkCost) : null;
+      var fuelC = (tollC !== null && finalCost !== null) ? Math.max(0, finalCost - tollC - (parkC || 0)) : null;
       ev = {
         id: calNewId(),
         date: ds,
@@ -9447,6 +9672,7 @@ function calcTrip(input) {
         cost: finalCost,
         fuelCost: fuelC,
         tollCost: tollC,
+        parkCost: parkC,
         fares: snap.fares || null,
         packs: CAL_SHEET_PACK.slice(),
         checks: { ticket: false, park: false },
@@ -9634,6 +9860,9 @@ function calcTrip(input) {
       if (calNum(ev.tollCost) && ev.tollCost > 0) {
         out.push({ kind: 'split', key: 'toll', label: '톨비', cost: Math.round(ev.tollCost), checked: sc.toll !== false });
       }
+      if (calNum(ev.parkCost) && ev.parkCost > 0) {
+        out.push({ kind: 'split', key: 'park', label: '주차비', cost: Math.round(ev.parkCost), checked: sc.park !== false });
+      }
     } else if (calNum(ev.cost) && ev.cost > 0) {
       var mLabel = (ev.mode && CAL_MODE_NAME[ev.mode]) ? (CAL_MODE_NAME[ev.mode] + ' 요금') : '이동비';
       out.push({ kind: 'split', key: 'move', label: mLabel, cost: Math.round(ev.cost), checked: sc.move !== false });
@@ -9707,6 +9936,9 @@ function calcTrip(input) {
     }
     if (calNum(ev.tollCost) && ev.tollCost > 0) {
       fuelTollParts.push('톨비 ' + comma(Math.round(ev.tollCost)) + '원');
+    }
+    if (calNum(ev.parkCost) && ev.parkCost > 0) {
+      fuelTollParts.push('주차비 ' + comma(Math.round(ev.parkCost)) + '원');
     }
     var fuelTollTxt = fuelTollParts.join(' · ');
     var ld = ledgerGetDay(ev.date), li, lNames = [], lSum = 0;
@@ -10131,6 +10363,9 @@ function calcTrip(input) {
       if (hasToll) {
         out.push({ key: 'auto:toll:' + ev.id, name: '톨비 (' + label + ')', amount: Math.round(ev.tollCost) });
       }
+      if (calNum(ev.parkCost) && ev.parkCost > 0) {
+        out.push({ key: 'auto:park:' + ev.id, name: '주차비 (' + label + ')', amount: Math.round(ev.parkCost) });
+      }
       if (!hasFuel && !hasToll && calNum(ev.cost) && ev.cost > 0) {
         out.push({ key: 'auto:move:' + ev.id, name: (modeTxt || '이동비') + ' (' + label + ')', amount: Math.round(ev.cost) });
       }
@@ -10224,6 +10459,9 @@ function calcTrip(input) {
       }
       if (calNum(ev.tollCost) && ev.tollCost > 0) {
         items.push({ key: 'toll:' + ev.id, name: '톨비', sub: label, amount: Math.round(ev.tollCost), checked: true });
+      }
+      if (calNum(ev.parkCost) && ev.parkCost > 0) {
+        items.push({ key: 'park:' + ev.id, name: '주차비', sub: label, amount: Math.round(ev.parkCost), checked: true });
       }
       if ((!calNum(ev.fuelCost) || ev.fuelCost <= 0) && (!calNum(ev.tollCost) || ev.tollCost <= 0) && calNum(ev.cost) && ev.cost > 0) {
         items.push({ key: 'move:' + ev.id, name: label + ' 이동비', sub: (ev.mode && CAL_MODE_NAME[ev.mode]) ? CAL_MODE_NAME[ev.mode] : '캘린더 일정', amount: Math.round(ev.cost), checked: true });
@@ -11003,7 +11241,11 @@ function calcTrip(input) {
           }
           ctx.fillStyle = '#9CA3AF';
           ctx.font = '500 16px -apple-system, BlinkMacSystemFont, sans-serif';
-          ctx.fillText('※ 2026-12-02 평균 기준 추정치 · 실제 예매 시 오차가 있을 수 있어요', 40, h - 28);
+          var noteBits = [];
+          if (trip.park > 0) { noteBits.push('주차비 ' + manText1(trip.park) + ' 포함'); }
+          if (trip.door) { noteBits.push('문 앞까지 포함'); }
+          ctx.fillText('※ 2026-12-02 평균 추정치' + (noteBits.length ? ' · ' + noteBits.join(' · ') : '') +
+            ' · 실제 예매 시 오차가 있을 수 있어요', 40, h - 28, w - 80);
           c.toBlob(function (blob) {
             if (!blob) { toast('이미지를 만들지 못했어요'); return; }
             var file = new File([blob], 'mwota-result.png', { type: 'image/png' });
