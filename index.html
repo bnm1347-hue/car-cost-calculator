@@ -6959,7 +6959,7 @@ function calcTrip(input) {
       if (out.length > FOOD_FAV_MAX) { out = out.slice(0, FOOD_FAV_MAX); }
     }
     foodFavSave(out);
-    toast(found ? '저장을 취소했어요' : (label + '을 저장했어요'));
+    toast(found ? '저장을 취소했어요' : (label + (label === '카페' ? '를' : '을') + ' 저장했어요'));
     foodRender();
   }
 
