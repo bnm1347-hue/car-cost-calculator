@@ -1074,9 +1074,9 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .tab:active{transform:scale(.96)}
 /* 화면 전환: 들어오는 화면만 짧게 페이드 + 살짝 밀려 올라옴.
    나가는 화면은 바로 숨겨 두 화면이 겹치지 않게 한다. */
-@keyframes paneIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes paneIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 @keyframes paneBackIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.tabpane.is-in{animation:paneIn .19s cubic-bezier(.22,1,.36,1) both}
+.tabpane.is-in{animation:paneIn .21s cubic-bezier(.22,.61,.36,1) both}
 .tabpane.is-in.is-back{animation-name:paneBackIn;animation-duration:.17s}
 @media (prefers-reduced-motion:reduce){.tabpane.is-in,.tabpane.is-in.is-back{animation:none}}
 
@@ -2367,12 +2367,13 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
 .smarttip .st-sub b{font-weight:800}
 .uithemes button.is-on{border-color:transparent;background:rgba(var(--accent-rgb),.12);color:var(--accent-deep-ink);font-weight:700;box-shadow:none}
 
-/* ---------- 눌림 피드백 통일: 어디를 눌러도 110ms 안에 바로 반응 ---------- */
+/* ---------- 눌림 피드백 통일: 어디를 눌러도 130ms 안에 바로 반응 ---------- */
 button,.chip,.tab,.acrow,.mcard,.trow,.svbtn,.calsave,.sqdone,.btn-chip,.bookbtn,.bookweb,.bookcard,.bookmain,
 .sortopt,.pax-btn,.uiseg button,.uithemes button,.addroute,.roundgo,.cheapbar,.bigsearch,.searchpill,.goldbanner,
 .linkbtn,.subback,.mapopt,.pbtn,.mbtn,.hbtn,.mctag,.barmore,.qchip,.qjump button,.pickbtn,.ghost-btn,.cs-card,
-.set-display,.acitem,.rmini,.ap-save,.ap-cancel{
-  transition-duration:.11s;
+.set-display,.acitem,.rmini,.ap-save,.ap-cancel,.calcell,.lg-key,.picksheet-opt,.set-sw,.set-reset,.cal-nav{
+  transition-duration:.13s;
+  transition-timing-function:cubic-bezier(.22,.61,.36,1);
 }
 button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:active,.sqdone:active,
 .btn-chip:active,.bookbtn:active,.bookweb:active,.sortopt:active,.pax-btn:active,.uiseg button:active,
@@ -2537,6 +2538,92 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
   .lg-key{font-size:calc(19px * var(--fs,1))}
   .lgsheet-panel{padding-left:11px;padding-right:11px}
 }
+
+/* ================= 2026-12-03 터치감·모션 다듬기 =================
+   목표는 화려함이 아니라 "딱 멈추지 않고 이어지는 느낌".
+   원칙: transform·opacity 위주, 130~240ms, 레이아웃을 매 프레임 다시 잡는
+   속성(width/height/top/left)은 꼭 필요한 곳(검색 칸 펼침)에만 짧게.      */
+:root{
+  --mo-fast:.13s;
+  --mo-mid:.22s;
+  --mo-ease:cubic-bezier(.22,.61,.36,1);
+  --mo-spring:cubic-bezier(.32,.72,0,1);
+}
+@keyframes rowIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes panelUp{from{opacity:.35;transform:translateY(26px)}to{opacity:1;transform:none}}
+
+/* --- 1) 검색 칸(출발·도착) 펼침·접힘 -------------------------------------
+   숨김 상태에서 1fr/0fr 사이를 부드럽게 오가고, 내용은 살짝 밀려 올라온다.
+   펼침이 끝나면 overflow를 풀어 자동완성 목록이 잘리지 않게 한다(is-anim). */
+.mroute{
+  display:grid;grid-template-rows:0fr;
+  margin-top:0;padding:0 11px;border-width:0;opacity:0;
+  transition:grid-template-rows .24s var(--mo-ease),
+             margin-top .24s var(--mo-ease),
+             padding .24s var(--mo-ease),
+             border-width .24s var(--mo-ease),
+             opacity var(--mo-fast) ease,
+             display .24s allow-discrete;
+}
+.mroute[hidden]{display:none;opacity:0;pointer-events:none}
+.mroute:not([hidden]){grid-template-rows:1fr;margin-top:8px;padding:11px 11px 9px;border-width:1px;opacity:1}
+.mroute.is-anim{overflow:hidden}
+.mroute.is-anim .mroute-in{overflow:hidden}
+.mroute-in{min-height:0;transform:translateY(-5px);opacity:0;
+  transition:transform .24s var(--mo-ease),opacity .18s ease}
+.mroute:not([hidden]) .mroute-in{transform:none;opacity:1}
+@starting-style{
+  .mroute:not([hidden]){grid-template-rows:0fr;margin-top:0;padding:0 11px;border-width:0;opacity:0}
+  .mroute:not([hidden]) .mroute-in{transform:translateY(-5px);opacity:0}
+}
+
+/* --- 2) 작은 팝오버(자동완성·정렬·인원) — 툭 나타나지 않고 살짝 떠오름 --- */
+.ac{opacity:0;transform:translateY(-3px);
+  transition:opacity var(--mo-fast) ease,transform var(--mo-fast) var(--mo-ease),display var(--mo-fast) allow-discrete}
+.ac.is-on{opacity:1;transform:none}
+@starting-style{.ac.is-on{opacity:0;transform:translateY(-3px)}}
+.sortlist{transform-origin:top right;opacity:0;transform:translateY(-4px) scale(.985);
+  transition:opacity var(--mo-fast) ease,transform var(--mo-fast) var(--mo-ease),display var(--mo-fast) allow-discrete}
+.sortlist[hidden]{display:none;opacity:0}
+.sortlist:not([hidden]){opacity:1;transform:none}
+@starting-style{.sortlist:not([hidden]){opacity:0;transform:translateY(-4px) scale(.985)}}
+/* 경유지 줄·추가 패널처럼 hidden으로 열리는 줄은 내용만 짧게 떠오른다 */
+.rrow:not([hidden]),.addpanel:not([hidden]),.lg-inline:not([hidden]){animation:rowIn .2s var(--mo-ease)}
+
+/* --- 3) 시트(숫자 키패드·일정 상세·앱 선택·결과) -------------------------
+   hidden은 그대로 두고, 화면에 남은 채로 짧게 사라진다(display allow-discrete).
+   덕분에 닫을 때 어두운 막과 시트가 '뚝' 끊기지 않는다. */
+.ressheet,.calsheet,.picksheet,.lgsheet,.sheetmask{
+  transition:opacity .2s var(--mo-spring),display .2s allow-discrete}
+.ressheet[hidden],.calsheet[hidden],.picksheet[hidden],.lgsheet[hidden],.sheetmask[hidden]{display:none;opacity:0;pointer-events:none}
+@starting-style{
+  .ressheet:not([hidden]),.calsheet:not([hidden]),.picksheet:not([hidden]),
+  .lgsheet:not([hidden]),.sheetmask:not([hidden]){opacity:0}
+}
+.ressheet-panel,.calsheet-panel,.picksheet-panel,.lgsheet-panel{
+  transition:transform .22s var(--mo-ease),opacity .2s var(--mo-ease)}
+.calsheet-panel,.picksheet-panel,.lgsheet-panel{animation:panelUp .26s var(--mo-ease)}
+.ressheet-panel{animation:fadePop .2s var(--mo-ease)}
+.sqpanel,.calpop-panel{transition:transform .22s var(--mo-ease),opacity .2s var(--mo-ease)}
+.ressheet[hidden] .ressheet-panel{opacity:0;transform:scale(.97)}
+.calsheet[hidden] .calsheet-panel,.picksheet[hidden] .picksheet-panel,
+.lgsheet[hidden] .lgsheet-panel,.sheetmask[hidden] .sqpanel,
+.sheetmask[hidden] .calpop-panel{opacity:0;transform:translateY(26px)}
+
+/* --- 4) 하단 탭바 — 선택이 바뀔 때 알약 배경과 아이콘이 이어지게 ---------- */
+.tabbar .tab{
+  transition:transform var(--mo-fast) var(--mo-ease),
+             background-color .2s ease,color var(--mo-fast) ease}
+.tabbar .tab svg{transition:transform .2s var(--mo-ease),color .16s ease}
+.tabbar .tab.is-on svg{transform:translateY(-1px) scale(1.06)}
+.tabbar .tab:active svg{transform:scale(.92)}
+@media (prefers-reduced-motion:reduce){
+  .tabbar .tab.is-on svg,.tabbar .tab:active svg{transform:none}
+}
+
+/* --- 5) 스크롤 감각 — 안쪽에서 스크롤이 끝나 페이지가 튀지 않게 ---------- */
+.calsheet-panel,.picksheet-panel,.lgsheet-panel,.ressheet-body,.ac,.sortlist{
+  overscroll-behavior:contain}
 </style>
 <!-- 뭐타 PWA: 홈 화면에 추가 -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -9928,10 +10015,21 @@ function calcTrip(input) {
     if (lb) { lb.textContent = '편도 거리' + (round ? ' (왕복 총 ' + comma(one * 2) + 'km)' : ''); }
   }
 
+  var ROUTE_ANIM_T = null;
   function setRouteOpen(v) {
     ROUTE_OPEN = !!v;
     var box = $('mRoute');
-    if (box) { box.hidden = !ROUTE_OPEN; }
+    if (box) {
+      box.hidden = !ROUTE_OPEN;
+      /* 펼침·접힘 동안만 내용을 잘라 내고(자동완성 목록은 나중에 펼쳐지므로 영향 없음),
+         끝나면 풀어 둔다. */
+      if (box.classList) {
+        box.classList.add('is-anim');
+        if (ROUTE_ANIM_T && typeof clearTimeout === 'function') { clearTimeout(ROUTE_ANIM_T); }
+        var done = function () { ROUTE_ANIM_T = null; box.classList.remove('is-anim'); };
+        if (typeof setTimeout === 'function') { ROUTE_ANIM_T = setTimeout(done, 300); }
+      }
+    }
     applyPanMode();
     syncRouteUI();
   }
@@ -9941,8 +10039,16 @@ function calcTrip(input) {
     if (ROUTE_OPEN) {
       var inp = $('geoFrom');
       if (inp) {
+        /* 입력칸이 화면 밖일 때만, 펼침이 끝난 뒤에 살짝 따라 올라간다
+           (매번 화면을 휙 끌어올리지 않는다) */
         if (inp.scrollIntoView && typeof setTimeout === 'function') {
-          setTimeout(function () { try { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }, 80);
+          setTimeout(function () {
+            try {
+              var r = inp.getBoundingClientRect();
+              var vh = window.innerHeight || 812;
+              if (r.top < 84 || r.bottom > vh - 120) { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+            } catch (e) {}
+          }, 260);
         }
         if (inp.focus) { try { inp.focus(); } catch (e) {} }
       }
