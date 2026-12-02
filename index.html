@@ -518,28 +518,46 @@ a.acrow{text-decoration:none;color:inherit}
 .seg.mode button:not(.is-on):hover{background:rgba(255,255,255,.7);color:var(--ink)}
 
 /* ---------- trip ---------- */
-.savelist{list-style:none;margin:0;padding:0}
+/* 자주 가는 길: 한 줄에 2개씩 놓는 카드 그리드 */
+.savelist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .savelist:empty{display:none}
-.svitem{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)}
-.svitem:first-child{border-top:0}
-.svbtn{
-  flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;
-  background:transparent;border:0;padding:13px 2px 13px 0;text-align:left;cursor:pointer;
+.svitem{
+  position:relative;display:block;min-width:0;
+  border:1px solid var(--line);border-radius:14px;background:var(--card);
 }
-.svbtn:active{opacity:.7}
-.sv-main{flex:1 1 auto;min-width:0;display:block}
-.sv-name{
-  display:block;font-size:calc(15.5px * var(--fs,1));font-weight:800;color:var(--ink);letter-spacing:-.02em;
+/* 카드 전체가 그 길을 고르는 버튼 — 아래 한 줄은 이름 바꾸기·삭제 자리로 비워 둔다 */
+.savelist .svitem > [data-sv]{
+  display:block;width:100%;min-width:0;margin:0;border:0;border-radius:14px;
+  background:transparent;box-shadow:none;padding:10px 11px 36px;text-align:left;cursor:pointer;
+}
+.savelist .svitem > [data-sv].is-on{background:transparent}
+.savelist .svitem:has(> [data-sv].is-on){background:var(--accent-bg);border-color:var(--accent-line)}
+@supports not selector(:has(*)){
+  .savelist .svitem > [data-sv].is-on{background:var(--accent-bg);border-radius:14px}
+}
+.sv-main{display:block;min-width:0}
+.savelist .sv-name{
+  display:block;font-size:calc(14px * var(--fs,1));line-height:1.3;font-weight:800;
+  color:var(--ink);letter-spacing:-.02em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.svbtn.is-on .sv-name{color:var(--accent-deep-ink)}
-.sv-meta{display:block;font-size:calc(12px * var(--fs,1));font-weight:600;color:var(--ink3);margin-top:2px}
-.sv-chev{flex:0 0 auto;color:#CFC5B7;font-size:calc(20px * var(--fs,1));font-weight:700;line-height:1;padding-right:2px}
-.svdel{
-  flex:0 0 auto;width:30px;height:30px;border:0;border-radius:50%;
-  background:var(--surface2);color:var(--ink2);font-size:calc(12px * var(--fs,1));font-weight:800;line-height:1;cursor:pointer;
+.savelist .svitem > [data-sv].is-on .sv-name{color:var(--ink)}
+.savelist .sv-meta{
+  display:block;margin-top:3px;font-size:calc(11px * var(--fs,1));line-height:1.34;
+  font-weight:600;color:var(--ink3);white-space:normal;word-break:keep-all;
 }
-.svdel:hover{background:var(--accent-bg2);color:var(--accent-deep-ink)}
+.savelist .sv-chev{display:none}
+.savelist .svitem .svdel{
+  position:absolute;bottom:7px;width:26px;height:26px;min-height:0;padding:0;
+  display:flex;align-items:center;justify-content:center;
+  border:0;border-radius:50%;background:var(--surface2);color:var(--ink2);
+  font-size:0;line-height:1;cursor:pointer;
+}
+.savelist .svitem .svdel svg{width:13px;height:13px;display:block}
+.savelist .svitem .svren{right:41px}
+.savelist .svitem .svdel:not(.svren){right:8px}
+html[data-fs="xl"] .savelist .sv-name{font-size:calc(13px * var(--fs,1))}
+html[data-fs="xl"] .savelist .sv-meta{font-size:calc(10.5px * var(--fs,1))}
 .trip-bars{display:grid;gap:9px}
 .tr-book{display:inline-flex;align-items:center;justify-content:center;margin-top:5px;padding:5px 9px;border-radius:999px;background:var(--ink);color:#fff;font-size:calc(10.5px * var(--fs,1));font-weight:800;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
 .tr-book:active{opacity:.82}
