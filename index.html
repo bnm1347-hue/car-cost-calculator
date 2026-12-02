@@ -5205,12 +5205,16 @@ function calcTrip(input) {
   var PROF = { name: '', photo: '' };
   var PROF_LOADED = false;   /* 계정 문서를 한 번 읽었는지 */
   var PROF_UID = '';         /* 어느 계정의 문서를 읽었는지 */
+  /* 마지막으로 읽은 계정 이름·사진 — 새로고침 직후 이름이 잠깐 바뀌지 않게 */
+  var PROF_CACHE = null;
+  try { PROF_CACHE = JSON.parse(localStorage.getItem('yeoga.profile.v1') || 'null'); } catch (e) { PROF_CACHE = null; }
   function acctView(u) {
     if (!u) { return null; }
+    var saved = (PROF_CACHE && PROF_CACHE.uid === u.uid) ? PROF_CACHE : null;
     return {
-      name: PROF.name || u.name || '',
+      name: PROF.name || (saved && saved.name) || u.name || '',
       email: u.email || '',
-      photo: PROF.photo || u.photo || ''
+      photo: PROF.photo || (saved && saved.photo) || u.photo || ''
     };
   }
 
@@ -5337,12 +5341,16 @@ function calcTrip(input) {
   }
 
   function acPaneRender() {
-    var s = window.__mwotaAuth || { status: 'idle' };
-    var on = s.status === 'signedIn' && !!s.user;
+    var s = window.__mwotaAuth || null;
+    /* 아직 확인 전(idle·loading·connecting)에는 로그인 카드를 뒤집지 않고 지금 화면을 그대로 둔다 */
+    var known = !!(s && (s.status === 'signedIn' || s.status === 'signedOut' || s.status === 'unavailable'));
+    var on = known && s.status === 'signedIn' && !!s.user;
     var inn = $('acmeIn'), out = $('acmeOut'), lo = $('acmeLogout');
-    if (inn) { inn.hidden = !on; }
-    if (out) { out.hidden = !!on; }
-    if (lo) { lo.hidden = !on; }
+    if (known) {
+      if (inn) { inn.hidden = !on; }
+      if (out) { out.hidden = !!on; }
+      if (lo) { lo.hidden = !on; }
+    }
     if (on) {
       var v = acctView(s.user);
       setTxt('acmeName', v.name || String(v.email || '').split('@')[0] || '내 계정');
@@ -5365,10 +5373,12 @@ function calcTrip(input) {
         PROF_LOADED = false;
       }
     }
-    if (!on) { PROF_LOADED = false; PROF_UID = ''; PROF = { name: '', photo: '' }; }
-    var ed = $('acmeEdit'), wd = $('acmeWithdraw');
-    if (ed) { ed.hidden = !on; }
-    if (wd) { wd.hidden = !on; }
+    if (known && !on) { PROF_LOADED = false; PROF_UID = ''; PROF = { name: '', photo: '' }; }
+    if (known) {
+      var ed = $('acmeEdit'), wd = $('acmeWithdraw');
+      if (ed) { ed.hidden = !on; }
+      if (wd) { wd.hidden = !on; }
+    }
     var sv = loadSaved();
     setTxt('acRowSavedSub', sv.length ? sv.length + '개 · 눌러서 불러오기' : '저장된 길이 없어요');
     var rc = [];

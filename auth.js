@@ -48,6 +48,12 @@ const INAPP_UA = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|Twi
 const state = { status: 'idle', user: null, error: null, provider: 'google' };
 let sdk = null;
 let sdkPromise = null;
+let restoredSignedIn = false;   /* 마지막으로 확인된 로그인 상태를 기억해 두고 먼저 알렸는지 */
+
+/* 마지막으로 확인된 로그인 상태 — 새로고침·앱 재실행 때 화면이 '로그인 안 됨'으로 뒤집히지 않게 남겨 둡니다.
+ * (Firebase 세션 자체는 SDK 가 관리하고, 이 값은 화면 표시용입니다.) */
+const LAST_KEY = 'yeoga.auth.last.v1';
+const LAST_MAX_AGE = 90 * 24 * 60 * 60 * 1000;   /* 90일이 지난 기억은 버립니다 */
 
 function publicUser(u) {
   if (!u) { return null; }
@@ -59,6 +65,37 @@ function publicUser(u) {
   };
 }
 
+function publish(detail) {
+  window.__mwotaAuth = detail;
+  try {
+    document.dispatchEvent(new CustomEvent('mwota:auth', { detail: detail }));
+  } catch (e) { /* 아주 오래된 브라우저면 무시 */ }
+}
+
+/* 마지막으로 확인된 상태를 기억해 둡니다(로그인/로그아웃이 확정됐을 때만). */
+function saveLast(status, user) {
+  if (status !== 'signedIn' && status !== 'signedOut') { return; }
+  try {
+    localStorage.setItem(LAST_KEY, JSON.stringify({
+      status: status,
+      user: status === 'signedIn' ? (user || null) : null,
+      t: Date.now()
+    }));
+  } catch (e) { /* 저장을 못 해도 로그인은 그대로 */ }
+}
+
+function readLast() {
+  try {
+    const raw = localStorage.getItem(LAST_KEY);
+    if (!raw) { return null; }
+    const o = JSON.parse(raw);
+    if (!o || (o.status !== 'signedIn' && o.status !== 'signedOut')) { return null; }
+    if (o.status === 'signedIn' && (!o.user || !o.user.uid)) { return null; }
+    if (!o.t || (Date.now() - Number(o.t)) > LAST_MAX_AGE) { return null; }
+    return o;
+  } catch (e) { return null; }
+}
+
 function emit(patch) {
   Object.assign(state, patch || {});
   const detail = {
@@ -67,10 +104,22 @@ function emit(patch) {
     user: publicUser(state.user),
     error: state.error ? { code: state.error.code || '', message: errorText(state.error) } : null
   };
-  window.__mwotaAuth = detail;
-  try {
-    document.dispatchEvent(new CustomEvent('mwota:auth', { detail: detail }));
-  } catch (e) { /* 아주 오래된 브라우저면 무시 */ }
+  saveLast(detail.status, detail.user);
+  publish(detail);
+}
+
+/* 화면이 뜨자마자 마지막 상태를 먼저 알립니다 — SDK 확인 전에 '로그인 안 됨' 화면이 그려지던 깜빡임 방지. */
+function publishLast() {
+  const last = readLast();
+  if (!last) { return false; }
+  publish({
+    status: last.status,
+    provider: state.provider,
+    user: last.user || null,
+    error: null,
+    restored: true
+  });
+  return last.status === 'signedIn';
 }
 
 function errorText(err) {
@@ -153,12 +202,13 @@ function popupUnusable(err) {
 /* 처음 한 번: SDK 를 불러오고 로그인 상태를 복원합니다. */
 async function init() {
   if (state.status !== 'idle') { return; }
-  emit({ status: 'loading' });
+  /* 기억해 둔 로그인 상태가 있으면 'loading' 으로 내리지 않고 그대로 유지합니다. */
+  if (!restoredSignedIn) { emit({ status: 'loading' }); }
   let s;
   try {
     s = await loadSdk();
   } catch (err) {
-    emit({ status: 'unavailable', error: null });
+    if (!restoredSignedIn) { emit({ status: 'unavailable', error: null }); }
     return;
   }
   const { auth, api } = s;
@@ -228,4 +278,5 @@ window.MwotaAuth = {
   errorMessage: errorMessage
 };
 
+restoredSignedIn = publishLast();
 init();

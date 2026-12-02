@@ -23,6 +23,7 @@ const SKIP_KEYS = [
 ];
 const META_KEY = 'yeoga.cloud.meta.v1';   /* { "trip.savedRoutes.v1": 1699999999999 } */
 const UID_KEY = 'yeoga.cloud.uid.v1';
+const PROF_KEY = 'yeoga.profile.v1';      /* 마지막으로 읽은 계정 이름·사진 — 새로고침 직후에도 바로 그립니다 */
 const RELOAD_FLAG = 'yeoga.cloud.reloaded';
 const POLL_MS = 2000;
 const PUSH_DELAY_MS = 2500;
@@ -120,6 +121,14 @@ async function pull() {
 }
 
 /* ---------- 내 정보(프로필) ---------- */
+function profLocalSave(p) {
+  try {
+    localStorage.setItem(PROF_KEY, JSON.stringify({
+      uid: uid, name: String((p && p.name) || ''), photo: String((p && p.photo) || ''), t: Date.now()
+    }));
+  } catch (e) {}
+}
+
 async function loadProfileDoc() {
   if (!uid) { return null; }
   const d = await fs.getDoc(fs.doc(db, 'users', uid));
@@ -131,6 +140,7 @@ async function saveProfile(p) {
   const name = String((p && p.name) || '').slice(0, 20);
   const photo = String((p && p.photo) || '');
   await fs.setDoc(fs.doc(db, 'users', uid), { name: name, photo: photo, updatedAt: fs.serverTimestamp() }, { merge: true });
+  profLocalSave({ name: name, photo: photo });
   emit('profile', { profile: { name: name, photo: photo } });
   return { name: name, photo: photo };
 }
@@ -238,7 +248,7 @@ async function startSync(nextUid) {
     await ensureDb();
     const res = await pull();
     const prof = await loadProfileDoc();
-    if (prof) { emit('profile', { profile: { name: prof.name || '', photo: prof.photo || '' } }); }
+    if (prof) { profLocalSave(prof); emit('profile', { profile: { name: prof.name || '', photo: prof.photo || '' } }); }
     /* 계정에 없는 키, 기기가 더 새로운 키는 올립니다. */
     const now = Date.now();
     localKeys().forEach(function (k) {
@@ -257,6 +267,8 @@ async function startSync(nextUid) {
 }
 
 function onAuthState(detail) {
+  /* 새로고침 직후 기억해 둔 상태는 표시용일 뿐 — Firebase 가 확인해 줄 때까지 기다립니다. */
+  if (detail && detail.restored) { return; }
   const s = detail && detail.status;
   const u = detail && detail.user;
   if (s === 'signedIn' && u && u.uid) {
