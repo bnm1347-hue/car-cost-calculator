@@ -15570,7 +15570,11 @@ function calcTrip(input) {
     if (payBox) { payBox.innerHTML = html.join(''); payBox.hidden = (LG.type === 'income'); }
     if (payLbl) { payLbl.hidden = (LG.type === 'income'); }
     var nm = $('lgName');
-    if (nm) { nm.placeholder = LG.type === 'income' ? '월급' : '식비'; }
+    if (nm) {
+      nm.placeholder = LG.custom
+        ? (customName || '내역')
+        : (LG.type === 'income' ? '월급' : '식비');
+    }
   }
   function lgSyncType() {
     var box = $('lgType'), btns, i;
