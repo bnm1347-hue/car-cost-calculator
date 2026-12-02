@@ -6866,8 +6866,8 @@ function calcTrip(input) {
       if (FOOD.cache.hasOwnProperty(k2) && FOOD.cache[k2] && FOOD.cache[k2].d !== dk) { delete FOOD.cache[k2]; }
     }
     if (!placesReady()) {
-      FOOD.cache[key] = { d: dk, res: null, loading: false, bad: true };
-      FOOD.key = key; FOOD.res = null; FOOD.loading = false; FOOD.bad = true;
+      /* SDK가 아직 안 떴을 수 있으니 결과를 캐시하지 않고, 다음 기회에 다시 시도한다 */
+      FOOD.key = ''; FOOD.res = null; FOOD.loading = false; FOOD.bad = true;
       foodRender();
       return;
     }
