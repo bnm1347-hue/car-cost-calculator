@@ -230,6 +230,10 @@ html{-webkit-tap-highlight-color:transparent}
 #setFont{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .set-reset{border:0;background:transparent;color:var(--ink3);font-size:calc(11.5px * var(--fs,1));font-weight:700;text-decoration:underline;cursor:pointer;padding:4px}
 .set-rows{padding:2px 0 0!important}
+.set-display{padding:9px 2px;border-bottom:1px solid var(--line);border-radius:0}
+.set-display:active{background:var(--press)}
+#dispDone{width:100%;min-height:46px;border:0;border-radius:14px;background:var(--accent);color:var(--on-accent);font-size:calc(15px * var(--fs,1));font-weight:800;font-family:inherit;cursor:pointer}
+#dispDone:active{background:var(--accent-deep)}
 .set-rows .acrow{min-height:56px}
 .set-rows .acrow{border-radius:12px}
 .aclist.terms{padding-left:8px;font-size:calc(12.5px * var(--fs,1));color:var(--ink2);line-height:1.6}
@@ -3127,49 +3131,11 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           </div>
         </div>
 
-        <div class="set-block">
-          <div class="set-head"><span>글자 크기</span></div>
-          <div class="uiseg setseg" id="setFs" role="group" aria-label="글자 크기">
-            <button type="button" data-fs="n" aria-pressed="true">보통</button>
-            <button type="button" data-fs="lg" aria-pressed="false">크게</button>
-            <button type="button" data-fs="xl" aria-pressed="false">아주 크게</button>
-          </div>
-        </div>
-
-        <div class="set-block">
-          <div class="set-head"><span>화면 테마</span></div>
-          <div class="uiseg setseg" id="setTheme" role="group" aria-label="화면 테마">
-            <button type="button" data-theme="yellow" aria-pressed="true">밝게</button>
-            <button type="button" data-theme="dark" aria-pressed="false">어둡게</button>
-          </div>
-        </div>
-
-        <div class="set-block">
-          <div class="set-head"><span>화면 색</span><button class="set-reset" id="setUiReset" type="button">기본으로</button></div>
-          <div class="uithemes" id="setColors" role="group" aria-label="화면 색">
-            <button type="button" data-theme="yellow" aria-pressed="true"><i class="sw sw-yellow" aria-hidden="true"></i>노랑</button>
-            <button type="button" data-theme="blue" aria-pressed="false"><i class="sw sw-blue" aria-hidden="true"></i>파랑</button>
-            <button type="button" data-theme="green" aria-pressed="false"><i class="sw sw-green" aria-hidden="true"></i>초록</button>
-            <button type="button" data-theme="pink" aria-pressed="false"><i class="sw sw-pink" aria-hidden="true"></i>핑크</button>
-            <button type="button" data-theme="orange" aria-pressed="false"><i class="sw sw-orange" aria-hidden="true"></i>주황</button>
-            <button type="button" data-theme="purple" aria-pressed="false"><i class="sw sw-purple" aria-hidden="true"></i>보라</button>
-            <button type="button" data-theme="red" aria-pressed="false"><i class="sw sw-red" aria-hidden="true"></i>빨강</button>
-            <button type="button" data-theme="white" aria-pressed="false"><i class="sw sw-white" aria-hidden="true"></i>흰색</button>
-            <button type="button" data-theme="black" aria-pressed="false"><i class="sw sw-black" aria-hidden="true"></i>검정</button>
-            <button type="button" data-theme="dark" aria-pressed="false"><i class="sw sw-dark" aria-hidden="true"></i>다크</button>
-          </div>
-        </div>
-
-        <div class="set-block">
-          <div class="set-head"><span>글꼴</span></div>
-          <div class="uiseg setseg setfont" id="setFont" role="group" aria-label="글꼴">
-            <button type="button" data-font="gothic" aria-pressed="true">기본 고딕</button>
-            <button type="button" data-font="round" aria-pressed="false">둥근 체</button>
-            <button type="button" data-font="serif" aria-pressed="false">명조 체</button>
-            <button type="button" data-font="gowun" aria-pressed="false">고운돋움</button>
-            <button type="button" data-font="modern" aria-pressed="false">모던 체</button>
-          </div>
-        </div>
+        <button class="acrow set-display" id="setDisplay" type="button" aria-expanded="false" aria-controls="dispSheet">
+          <span class="acrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.6a8.4 8.4 0 1 0 0 16.8c1.2 0 1.9-.7 1.9-1.7 0-.6-.3-1-.6-1.4-.3-.4-.5-.7-.5-1.2 0-.9.7-1.6 1.7-1.6h1.4A4.5 4.5 0 0 0 20.4 10c0-3.6-3.7-6.4-8.4-6.4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8" cy="10" r="1.15" fill="currentColor"/><circle cx="11.6" cy="7.4" r="1.15" fill="currentColor"/></svg></span>
+          <span class="acrow-tx"><b>화면 설정</b><em id="setDisplaySub">글자 보통 · 노랑 · 기본 고딕</em></span>
+          <span class="acrow-chev" aria-hidden="true">›</span>
+        </button>
 
         <div class="acct-list set-rows">
           <button class="acrow" id="setInvite" type="button">
@@ -3356,6 +3322,66 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
     <span>내 계정</span>
   </button>
 </nav>
+<div class="sheetmask" id="dispSheet" hidden>
+  <div class="sqpanel" id="dispPanel" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="dispTitle">
+    <div class="sqhead">
+      <div>
+        <h2 id="dispTitle">화면 설정</h2>
+        <p class="sqsub">누르면 바로 바뀌고, 이 기기에 저절로 저장돼요</p>
+      </div>
+      <button class="sqx" id="dispX" type="button" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="set-block" style="margin-top:12px">
+      <div class="set-head"><span>글자 크기</span></div>
+      <div class="uiseg setseg" id="setFs" role="group" aria-label="글자 크기">
+        <button type="button" data-fs="n" aria-pressed="true">보통</button>
+        <button type="button" data-fs="lg" aria-pressed="false">크게</button>
+        <button type="button" data-fs="xl" aria-pressed="false">아주 크게</button>
+      </div>
+    </div>
+
+    <div class="set-block">
+      <div class="set-head"><span>화면 테마</span></div>
+      <div class="uiseg setseg" id="setTheme" role="group" aria-label="화면 테마">
+        <button type="button" data-theme="yellow" aria-pressed="true">밝게</button>
+        <button type="button" data-theme="dark" aria-pressed="false">어둡게</button>
+      </div>
+    </div>
+
+    <div class="set-block">
+      <div class="set-head"><span>화면 색</span><button class="set-reset" id="setUiReset" type="button">기본으로</button></div>
+      <div class="uithemes" id="setColors" role="group" aria-label="화면 색">
+        <button type="button" data-theme="yellow" aria-pressed="true"><i class="sw sw-yellow" aria-hidden="true"></i>노랑</button>
+        <button type="button" data-theme="blue" aria-pressed="false"><i class="sw sw-blue" aria-hidden="true"></i>파랑</button>
+        <button type="button" data-theme="green" aria-pressed="false"><i class="sw sw-green" aria-hidden="true"></i>초록</button>
+        <button type="button" data-theme="pink" aria-pressed="false"><i class="sw sw-pink" aria-hidden="true"></i>핑크</button>
+        <button type="button" data-theme="orange" aria-pressed="false"><i class="sw sw-orange" aria-hidden="true"></i>주황</button>
+        <button type="button" data-theme="purple" aria-pressed="false"><i class="sw sw-purple" aria-hidden="true"></i>보라</button>
+        <button type="button" data-theme="red" aria-pressed="false"><i class="sw sw-red" aria-hidden="true"></i>빨강</button>
+        <button type="button" data-theme="white" aria-pressed="false"><i class="sw sw-white" aria-hidden="true"></i>흰색</button>
+        <button type="button" data-theme="black" aria-pressed="false"><i class="sw sw-black" aria-hidden="true"></i>검정</button>
+        <button type="button" data-theme="dark" aria-pressed="false"><i class="sw sw-dark" aria-hidden="true"></i>다크</button>
+      </div>
+    </div>
+
+    <div class="set-block">
+      <div class="set-head"><span>글꼴</span></div>
+      <div class="uiseg setseg setfont" id="setFont" role="group" aria-label="글꼴">
+        <button type="button" data-font="gothic" aria-pressed="true">기본 고딕</button>
+        <button type="button" data-font="round" aria-pressed="false">둥근 체</button>
+        <button type="button" data-font="serif" aria-pressed="false">명조 체</button>
+        <button type="button" data-font="gowun" aria-pressed="false">고운돋움</button>
+        <button type="button" data-font="modern" aria-pressed="false">모던 체</button>
+      </div>
+    </div>
+
+    <div class="prof-foot">
+      <button class="ap-save" id="dispDone" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
 <div class="calsheet" id="calSheet" hidden>
   <div class="calsheet-panel" role="dialog" aria-modal="true" aria-labelledby="calSheetTitle">
     <div class="calsheet-h">
@@ -5269,6 +5295,33 @@ function calcTrip(input) {
     setSegRender($('setTheme'), 'data-theme', UI.theme === 'dark' ? 'dark' : 'yellow');
     setSegRender($('setColors'), 'data-theme', UI.theme);
     setSegRender($('setFont'), 'data-font', UI.font);
+    var sub = $('setDisplaySub');
+    if (sub) {
+      sub.textContent = '글자 ' + (DISP_FS_NAME[UI.fs] || '보통') + ' · ' + (DISP_COLOR_NAME[UI.theme] || '노랑') + ' · ' + (DISP_FONT_NAME[UI.font] || '기본 고딕');
+    }
+  }
+
+  /* 화면 설정 시트 — 글자 크기·테마·색·글꼴을 한곳에서 */
+  var DISP_FS_NAME = { n: '보통', lg: '크게', xl: '아주 크게' };
+  var DISP_COLOR_NAME = { yellow: '노랑', blue: '파랑', green: '초록', pink: '핑크', orange: '주황', purple: '보라', red: '빨강', white: '흰색', black: '검정', dark: '다크' };
+  var DISP_FONT_NAME = { gothic: '기본 고딕', round: '둥근 체', serif: '명조 체', gowun: '고운돋움', modern: '모던 체' };
+
+  function dispOpen() {
+    var sh = $('dispSheet');
+    if (!sh) { return; }
+    setFsRender();
+    sh.hidden = false;
+    var btn = $('setDisplay');
+    if (btn) { btn.setAttribute('aria-expanded', 'true'); }
+    var pan = $('dispPanel');
+    if (pan && pan.focus) { try { pan.focus(); } catch (e) {} }
+  }
+
+  function dispClose() {
+    var sh = $('dispSheet');
+    if (sh) { sh.hidden = true; }
+    var btn = $('setDisplay');
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); }
   }
 
   function shareInvite() {
@@ -5501,6 +5554,20 @@ function calcTrip(input) {
         uiApply(true);
         setFsRender();
         toast('화면 설정을 처음으로 되돌렸어요');
+      });
+    }
+    var sd = $('setDisplay'); if (sd) { sd.addEventListener('click', dispOpen); }
+    var dx = $('dispX'); if (dx) { dx.addEventListener('click', dispClose); }
+    var dd = $('dispDone'); if (dd) { dd.addEventListener('click', dispClose); }
+    var dmask = $('dispSheet');
+    if (dmask) {
+      dmask.addEventListener('click', function (ev) { if (ev.target === dmask) { dispClose(); } });
+    }
+    if (document.addEventListener) {
+      document.addEventListener('keydown', function (ev) {
+        if (!ev || ev.key !== 'Escape') { return; }
+        var sh = $('dispSheet');
+        if (sh && !sh.hidden) { dispClose(); }
       });
     }
     var ver = $('setVersion');
