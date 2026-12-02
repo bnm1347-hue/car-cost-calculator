@@ -3257,7 +3257,7 @@ button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:act
       <div class="wxgrp" data-wxgrp="food" hidden>
       <section class="appcard foodcard" id="foodCard" aria-labelledby="foodTitle">
         <div class="appcard-h">
-          <h3 id="foodTitle">도착지 반경 5km 맛집</h3>
+          <h3 id="foodTitle">도착지 주변 맛집</h3>
           <span class="appcard-sub" id="foodSub">반경 5km · 블로그 많은 순</span>
         </div>
         <div class="uiseg foodseg" id="foodSeg" role="group" aria-label="맛집·카페">
@@ -7422,7 +7422,7 @@ function calcTrip(input) {
     FOOD.shown = [];
     if (!card) { return; }
     var cfg = foodKindCfg();
-    if (title) { title.textContent = '도착지 반경 5km ' + cfg.word; }
+    if (title) { title.textContent = '도착지 주변 ' + cfg.word; }
     if (sorts && sorts.setAttribute) { sorts.setAttribute('aria-label', cfg.word + ' 정렬'); }
     if (FOOD.bad) { card.hidden = true; return; }
     var p = destPlace(), i, items, rows;
