@@ -139,6 +139,49 @@ main{display:block;padding-top:12px}
 .cheapbar-ic{display:flex;flex:0 0 auto;color:var(--accent-deep-ink)}
 .cheapbar-tx{flex:1 1 auto;text-align:left}
 .cheapbar b{color:var(--accent-deep-ink);font-variant-numeric:tabular-nums}
+/* 출발·도착 입력 카드 — 지도 아래, 자주 가는 길 위 */
+.mapcard{
+  position:relative;z-index:1;
+  background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;
+  box-shadow:0 16px 36px -30px rgba(17,24,39,.55);
+}
+.msearch{display:flex;gap:8px;align-items:center}
+.bigsearch{
+  flex:1 1 auto;display:flex;align-items:center;gap:9px;min-width:0;
+  border:1px solid var(--line);background:var(--surface3);border-radius:16px;
+  padding:13px 14px;font-size:calc(15px * var(--fs,1));font-weight:700;color:var(--ink);
+  text-align:left;cursor:pointer;transition:.15s;
+}
+.bigsearch:active{transform:scale(.995)}
+.bigsearch-ic{color:var(--accent-deep-ink);flex:0 0 auto;display:flex}
+.bigsearch-tx{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.bigsearch.is-ph .bigsearch-tx{color:var(--ink3);font-weight:600}
+.bigsearch-chev{flex:0 0 auto;width:8px;height:8px;border-right:1.8px solid var(--ink3);border-bottom:1.8px solid var(--ink3);transform:rotate(45deg);margin:-4px 3px 0 2px;transition:transform .2s ease}
+.bigsearch-chev.is-up{transform:rotate(-135deg);margin-top:2px}
+.roundgo{
+  flex:0 0 auto;width:48px;height:48px;border:0;border-radius:50%;
+  background:linear-gradient(140deg,var(--accent-2),var(--accent-deep));color:var(--ink);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 12px 22px -12px rgba(var(--accent-deep-rgb), .9);
+}
+.roundgo:active{transform:scale(.96)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.chips[hidden]{display:none !important}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink2b);
+  font-size:calc(13px * var(--fs,1));font-weight:600;padding:8px 13px;border-radius:999px;
+  cursor:pointer;white-space:nowrap;transition:.15s;
+}
+.chip.is-on{background:var(--surface2);border-color:var(--accent-line);color:var(--accent-ink-2);font-weight:800}
+.chip:active{transform:scale(.98)}
+.chip-stage{flex:0 0 auto;align-self:center;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink2)}
+.chip-stage[hidden]{display:none}
+
+.mroute{margin-top:9px}
+.mroute[hidden]{display:none}
+.mapcard .routebox{background:transparent;border:0;box-shadow:none;padding:0}
+.mapcard .rrow .iw input{background:var(--surface3)}
 
 /* ---------- 지도 아래 카드들 ---------- */
 .under{padding-top:14px;display:grid;gap:12px}
