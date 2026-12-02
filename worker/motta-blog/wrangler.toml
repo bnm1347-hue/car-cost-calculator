@@ -1,0 +1,8 @@
+name = "motta-blog"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# 공개 출처(앱이 도는 주소) — 여기서 온 요청에만 CORS 허용
+[vars]
+ALLOW_ORIGIN = "https://bnm1347-hue.github.io"

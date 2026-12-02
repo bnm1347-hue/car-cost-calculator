@@ -86,6 +86,7 @@
 - **손익분기 한 줄**: 차(내 차/전기차 중 싼 쪽) 총액과 가장 싼 대중교통 1인당 요금을 비교해 "지금 N명은 … · M명부터는 …" 문장으로 보여 줍니다
 - **국내 평균 기본값 + 직접 수정 + 저장/되돌리기**: 연비·유가·전비·충전 단가를 국내 평균으로 시작하고, 고친 값은 브라우저에 남습니다
 - 입력 즉시 재계산, **링크 복사**(조건이 주소에 담김), 계산 기준·면책 문구
+- **도착지 반경 5km 맛집·카페 — 네이버 블로그 언급 수 순위**: 카카오에서 맛집(FD6)·카페(CE7) 후보 45곳을 받아, 각 가게의 `가게 이름 + 도착지 동네`를 네이버 블로그 검색으로 몇 건 언급됐는지 세어 **1위부터 번호를 매겨** 상위 15곳을 보여 줍니다. `블로그 많은 순`(기본) · `가까운 순` · `이름순/추천순` 으로 바꿀 수 있고, 번호도 그 기준으로 다시 매겨집니다. 만화카페·보드게임카페·PC방·안마·룸카페는 뺍니다
 - **지도가 안 떠도 계산은 100% 동작**: SDK 로드 실패·오프라인이면 지도 자리에 안내만 뜨고, 편도 거리 직접 입력으로 그대로 계산됩니다
 - 예전 공유 링크(`?tp=busan_seoul&tkm=400...`)도 계속 열립니다. `tp`만 있는 링크는 공시 거리·요금까지 복원합니다
 
@@ -103,6 +104,23 @@
 - `index.html`의 `NAVER_MAP_KEY`에 Client ID가 들어 있습니다(현재 `9933xzwly2`, NCP Application `mwota-map`, Web 서비스 URL `https://bnm1347-hue.github.io`). 메뉴의 `지도 선택`은 `카카오맵` / `네이버지도` 두 버튼만 있고, 누르면 내장 키로 바로 엽니다.
 - Client ID는 네이버 클라우드 플랫폼 **Maps > 인증 정보**에서 발급하고, **Web 서비스 URL**에 `https://bnm1347-hue.github.io`를 등록해야 합니다.
 - 네이버 SDK는 네이버지도를 처음 고를 때만 내려받습니다. 키가 없거나 인증에 실패하면 조용히 카카오맵으로 남고, 메뉴에 그 상태가 표시됩니다.
+
+## 도착지 맛집·카페 — 네이버 블로그 언급 수 순위
+
+- **무엇을 하나**: 여행 탭 > 맛집·카페 카드는 카카오 `categorySearch`로 도착지 **반경 5km**의 맛집(FD6)·카페(CE7) 후보를 받고(15곳 × 3페이지 = 최대 45곳), 각 가게를 **네이버 블로그 검색 결과 수**로 정렬해 상위 15곳에 1·2·3… 순위를 붙여 보여 줍니다. 카카오는 평점·리뷰 수를 주지 않아서, 사람들이 실제로 쓴 글 수를 대신 씁니다.
+- **검색어**: `도착지 동네 + 가게 이름` (예: `사하구 착한분식`). 같은 이름의 다른 동네 가게가 섞이지 않게 도착지 이름(짧으면) 또는 주소의 구·동을 앞에 붙입니다. 블로그 본문은 복제·표시하지 않고 **결과 수(숫자)만** 씁니다.
+- **중계(프록시)**: 네이버 검색 API는 브라우저에서 직접 부를 수 없습니다(CORS 헤더 없음, `OPTIONS` 404). 그래서 Cloudflare Worker가 키를 들고 대신 부릅니다.
+  - 주소: `https://motta-blog.bnm1347-hue.workers.dev/blogcount?q=<검색어>` → `{ q, total, items[] }`
+  - 계정: Cloudflare 무료 플랜 `bnm1347@naver.com` (계정 ID `d671b49c4122260520024c993918b46f`, workers.dev 서브도메인 `bnm1347-hue`)
+  - 네이버 키: NAVER API HUB Application `motta`의 `블로그(Search Blog)` API. 키는 Worker secret `NAVER_HUB_CLIENT_ID` / `NAVER_HUB_CLIENT_SECRET`에만 있고 저장소·사이트 코드에는 없습니다.
+  - CORS: `https://bnm1347-hue.github.io`(과 개발용 `http://localhost`)에서 온 요청에만 `Access-Control-Allow-Origin`을 붙입니다.
+- **캐시(쿼터 아끼기)**: Worker는 같은 검색어를 Cache API에 12시간, 앱은 `localStorage['trip.blogrank.v1']`에 도착지+종류 단위로 24시간 저장합니다. 그래서 같은 도착지를 다시 열거나 정렬을 바꿔도 다시 세지 않습니다(새로고침 뒤 재방문 재호출 0회 확인).
+- **쿼터**: 네이버 한도는 당일 25,000회 / 월 775,000회(API 키당 50 RPS). 한 도착지·종류를 처음 열 때 45회를 쓰므로 **하루 약 550회(맛집+카페) 조회 = 서로 다른 도착지 약 277곳**까지입니다. Worker는 isolate 안에서 초당 약 8회로 늦추고(50 RPS 한도에 여유), 앱은 3개씩 동시에 보냅니다.
+- **중계가 죽으면**: 배지 없이 조용히 카카오 가까운 순으로 떨어지고, 목록 아래 안내가 `지금은 블로그 통계를 못 받아 가까운 순으로 보여 드려요`로 바뀝니다. 에러 표시는 하지 않습니다.
+- **운영(배포·수정)**: Worker 소스는 `worker/motta-blog/`(index.js, wrangler.toml)에 있습니다. 수정 뒤에는 API로 올립니다(wrangler 없이):
+  `curl -X PUT "https://api.cloudflare.com/client/v4/accounts/<계정ID>/workers/scripts/motta-blog" -H "Authorization: Bearer <API 토큰>" -F 'metadata={"main_module":"index.js","compatibility_date":"2026-12-01"};type=application/json' -F 'index.js=@worker/motta-blog/index.js;type=application/javascript+module'`
+  키를 바꿀 때는 `PUT /accounts/<계정ID>/workers/scripts/motta-blog/secrets` 에 `{name,text,type:"secret_text"}`.
+- **한계**: 카카오가 그냥 `카페`로 분류하는 보드게임카페(예: 레드버튼)는 상호로 거르고 있어, 상호에 표시가 없는 업종은 걸러지지 않을 수 있습니다. 블로그 결과 수는 그 가게를 다룬 글이 아니라 **가게 이름과 동네가 함께 나온 글**의 수라 참고용 통계입니다.
 
 ## 도로 거리
 
