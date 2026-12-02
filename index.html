@@ -126,6 +126,16 @@ main{display:block;padding-top:12px}
 .linkbtn[hidden]{display:none}
 .linkbtn:active{transform:scale(.98)}
 
+/* 검색 입력칸 안의 작은 로딩 표시 (화면을 가리지 않는다) */
+.iw.is-loading::after{content:"";position:absolute;right:34px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--accent-3);animation:acspin .7s linear infinite;pointer-events:none}
+@keyframes acspin{to{transform:rotate(360deg)}}
+/* 누르는 즉시 반응이 보이게 */
+button,.ac li,.acrow,.tab,.chip,.pickbtn,.calsave,.btn-chip{-webkit-tap-highlight-color:transparent}
+.ac li{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.ac li:active{background:var(--press)}
+.iw input{scroll-margin-top:96px}
+html{-webkit-tap-highlight-color:transparent}
+
 /* ---------- 탭1 — 지도 없이 검색으로 ---------- */
 .tabpane-map{padding-top:0}
 .cheapbar{
@@ -1554,8 +1564,6 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .hbtn svg{width:23px;height:23px;display:block}
 .hbtn:hover{background:var(--surface2)}
 .hbtn:active{background:var(--press);transform:scale(.95)}
-.hbtn .hdot{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:#EF4444;box-shadow:0 0 0 2px var(--card)}
-.hbtn .hdot[hidden]{display:none}
 
 /* ================= 빠른 검색 시트 · 안내 시트 ================= */
 .sheetmask{position:fixed;inset:0;z-index:130;display:flex;align-items:flex-end;justify-content:center;background:rgba(17,24,39,.45);padding:0 12px calc(12px + env(safe-area-inset-bottom))}
@@ -3429,7 +3437,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
 </noscript>
 
 <!-- 카카오맵 SDK (등록 도메인: https://bnm1347-hue.github.io) -->
-<script type="text/javascript" src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=db26c28cf20e2d006fe6c569bdb31def&amp;libraries=services"></script>
+<script defer src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=db26c28cf20e2d006fe6c569bdb31def&amp;libraries=services"></script>
 <script>
 /* ==================== ENGINE:START ==================== */
 /* 순수 계산 로직. DOM을 건드리지 않아 단독으로 테스트할 수 있습니다. */
@@ -7702,6 +7710,25 @@ function calcTrip(input) {
   var AC = { from: [], via: [], to: [] };
   var AC_CUR = { from: -1, via: -1, to: -1 };
   var AC_TIMER = { from: null, via: null, to: null };
+  /* 이번 세션에서만 쓰는 검색 결과 캐시 (질문→결과). 새로 열면 사라진다. */
+  var AC_CACHE = {};
+  var AC_SEQ = { from: 0, via: 0, to: 0 };
+  function acCacheGet(q) {
+    var v = AC_CACHE['k:' + String(q).toLowerCase()];
+    return v || null;
+  }
+  function acCacheSet(q, items) {
+    var n = 0;
+    for (var x in AC_CACHE) { if (AC_CACHE.hasOwnProperty(x)) { n++; } }
+    if (n > 60) { AC_CACHE = {}; }
+    AC_CACHE['k:' + String(q).toLowerCase()] = items;
+  }
+  function acSpin(w, on) {
+    var inp = geoInput(w);
+    var iw = inp && inp.parentNode;
+    if (!iw || !iw.classList) { return; }
+    if (on) { iw.classList.add('is-loading'); } else { iw.classList.remove('is-loading'); }
+  }
   /* 지금 열려 있는 추천 목록 (from/via/to) — 키보드가 올라오면 높이를 다시 맞춘다 */
   var AC_OPEN_W = '';
   /* 어느 검색칸에 커서가 있는지 (검색 중에는 지도 위 알약을 숨긴다) */
@@ -7883,6 +7910,8 @@ function calcTrip(input) {
   function chooseAc(w, idx) {
     var it = AC[w] && AC[w][idx];
     if (!it) { return; }
+    AC_SEQ[w] = AC_SEQ[w] + 1;
+    acSpin(w, false);
     closeAc(w);
     setGeo(w, { name: it.name, addr: it.addr || it.name, lat: it.lat, lng: it.lng, kind: it.kind });
   }
@@ -7972,8 +8001,10 @@ function calcTrip(input) {
   }
 
   /* 도로 경로 조회 — 성공하면 실측 거리+경로 좌표, 실패하면 직선×1.28 근사치 유지 */
+  var ROAD_CTRL = null;
   function fetchRoadKm(f, v, t, drawOnly) {
     if (!f || !t) { return; }
+    if (!drawOnly) { acSpin('from', true); acSpin('to', true); }
     if (!drawOnly && typeof window.saveRecentRoute === 'function') { window.saveRecentRoute(f, t); }
     if (typeof fetch !== 'function') { if (!drawOnly) { DIST.src = 'approx'; updateMapStat(); } return; }
     var key = distKey(f, v, t);
@@ -7983,7 +8014,13 @@ function calcTrip(input) {
     DIST.key = key;
     var url = 'https://router.project-osrm.org/route/v1/driving/' + key + '?overview=simplified&geometries=geojson&alternatives=false';
     var ctrl = null, timer = null;
-    try { if (typeof AbortController === 'function') { ctrl = new AbortController(); } } catch (e) { ctrl = null; }
+    try {
+      if (typeof AbortController === 'function') {
+        if (ROAD_CTRL) { try { ROAD_CTRL.abort(); } catch (e) {} }
+        ctrl = new AbortController();
+        ROAD_CTRL = ctrl;
+      }
+    } catch (e) { ctrl = null; }
     if (ctrl && typeof setTimeout === 'function') {
       timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 7000);
     }
@@ -7991,6 +8028,7 @@ function calcTrip(input) {
     try {
       fetch(url, opt).then(function (r) { return r.json(); }).then(function (j) {
         if (timer && typeof clearTimeout === 'function') { clearTimeout(timer); }
+        acSpin('from', false); acSpin('to', false);
         if (DIST.key !== key) { return; }
         var rt = j && j.routes && j.routes[0];
         if (!rt || !isFinite(rt.distance) || rt.distance <= 0) { if (!drawOnly) { updateMapStat(); } return; }
@@ -8010,6 +8048,7 @@ function calcTrip(input) {
         }
       })['catch'](function () {
         if (timer && typeof clearTimeout === 'function') { clearTimeout(timer); }
+        acSpin('from', false); acSpin('to', false);
         if (!drawOnly) { updateMapStat(); }
       });
     } catch (e) { if (!drawOnly) { DIST.src = 'approx'; updateMapStat(); } }
@@ -8647,14 +8686,23 @@ function calcTrip(input) {
           inp.addEventListener('input', function () {
             var q = (inp.value || '').trim();
             if (AC_TIMER[w] && typeof clearTimeout === 'function') { clearTimeout(AC_TIMER[w]); }
-            if (q.length < 2) { closeAc(w); return; }
+            if (q.length < 2) { closeAc(w); acSpin(w, false); return; }
             if (!K.ready) { return; }
+            var hit = acCacheGet(q);
+            if (hit) { renderAc(w, hit); acSpin(w, false); return; }
+            var seq = AC_SEQ[w] + 1;
+            AC_SEQ[w] = seq;
             AC_TIMER[w] = setTimeout(function () {
+              if (seq !== AC_SEQ[w]) { return; }
+              acSpin(w, true);
               searchWhich(w, q, function (items) {
+                if (seq !== AC_SEQ[w]) { return; }   /* 늦게 온 응답은 목록을 덮지 않는다 */
+                acSpin(w, false);
+                acCacheSet(q, items);
                 if ((inp.value || '').trim() !== q) { return; }
                 renderAc(w, items);
               });
-            }, 320);
+            }, 110);
           });
           inp.addEventListener('keydown', function (ev) {
             var k = ev.key;
