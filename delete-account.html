@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>계정 삭제 요청 — 뭐타</title>
+<meta name="description" content="뭐타 계정과 계정에 저장된 데이터를 삭제하는 방법을 안내합니다. 앱의 「내 계정 → 회원 탈퇴」에서 직접 삭제하거나, 앱에 접근할 수 없을 때는 이메일로 요청할 수 있습니다.">
+<meta name="theme-color" content="#F2F2F7">
+<meta name="robots" content="index, follow">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --card:#FFFFFF;
+    --ink:#111827;
+    --ink2:#4B5563;
+    --ink3:#6B7280;
+    --line:#EEF0F3;
+    --line2:#F7F8FA;
+    --tint:#FFF8E1;
+    --gold:#B45309;
+    --gold-deep:#7A4A00;
+    --gold-line:#FFD36B;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    font-size:15px;line-height:1.72;letter-spacing:-.011em;
+    -webkit-font-smoothing:antialiased;
+    word-break:keep-all;
+  }
+  a{color:var(--gold);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{width:100%;max-width:760px;margin:0 auto;padding:28px 20px 72px}
+  header.top{display:flex;align-items:center;gap:10px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+  header.top .mark{flex:0 0 auto;width:34px;height:34px;display:block}
+  header.top .name{font-size:15px;font-weight:800;letter-spacing:-.02em}
+  header.top .name span{display:block;font-size:11.5px;font-weight:600;color:var(--ink3);letter-spacing:.01em}
+  h1{font-size:26px;line-height:1.34;letter-spacing:-.035em;font-weight:800;margin:30px 0 8px}
+  .lead{font-size:14px;color:var(--ink2);margin:0 0 6px}
+  .meta{font-size:12.5px;color:var(--ink3);margin:14px 0 0}
+  h2{font-size:17px;line-height:1.45;letter-spacing:-.025em;font-weight:800;margin:34px 0 10px;padding-top:2px}
+  h2 .num{display:inline-block;min-width:22px;color:var(--gold);font-variant-numeric:tabular-nums}
+  p{margin:0 0 10px;color:var(--ink2)}
+  p b,li b{color:var(--ink);font-weight:700}
+  ul{margin:0 0 10px;padding:0 0 0 2px;list-style:none}
+  li{position:relative;padding-left:14px;margin:0 0 6px;color:var(--ink2)}
+  li::before{content:"";position:absolute;left:2px;top:11px;width:4px;height:4px;border-radius:50%;background:#CBD5E1}
+  .card{background:var(--tint);border:1px solid var(--gold-line);border-radius:16px;padding:16px 18px;margin:14px 0 4px}
+  .card p{margin:0;color:var(--ink)}
+  .card p + p{margin-top:8px}
+  .card b{font-weight:800}
+  .steps{counter-reset:step;margin:14px 0 6px;padding:0;list-style:none}
+  .steps li{counter-increment:step;position:relative;padding:0 0 0 40px;margin:0 0 16px;color:var(--ink2)}
+  .steps li::before{
+    content:counter(step);
+    position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+    background:var(--tint);border:1px solid var(--gold-line);color:var(--gold-deep);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;
+  }
+  .steps li b{display:block;color:var(--ink);font-weight:800;line-height:1.5}
+  .steps li span{display:block;font-size:13.5px;color:var(--ink3);line-height:1.65}
+  table{width:100%;border-collapse:collapse;margin:12px 0 6px;font-size:13.5px}
+  th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{font-weight:700;color:var(--ink);background:var(--line2);font-size:12.5px;letter-spacing:-.01em;white-space:nowrap}
+  td{color:var(--ink2)}
+  td b{color:var(--ink)}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .contact{background:var(--tint);border:1px solid var(--gold-line);border-radius:16px;padding:16px 18px;margin-top:14px}
+  .contact p{margin:0}
+  .contact .mail{font-weight:800;font-size:15px;color:var(--ink);margin-top:4px}
+  .contact .mail a{color:var(--gold-deep)}
+  footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink3);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+  footer a{color:var(--ink3);text-decoration:underline;text-underline-offset:2px}
+  footer a.here{color:var(--gold);font-weight:700;text-decoration:none}
+  @media (max-width:420px){
+    .wrap{padding:22px 16px 64px}
+    h1{font-size:23px}
+    th,td{padding:9px 10px}
+  }
+  @media print{
+    .wrap{max-width:none;padding:0}
+    header.top{border:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <svg class="mark" viewBox="12 11.5 40.5 40.5" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="pa" x1="16.46" y1="18.94" x2="44" y2="31.14" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#0684FD"/><stop offset="1" stop-color="#05AFBC"/>
+        </linearGradient>
+        <linearGradient id="pb" x1="16.46" y1="44.6" x2="44" y2="31.14" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#04BD78"/><stop offset="1" stop-color="#05B0B4"/>
+        </linearGradient>
+      </defs>
+      <path fill="none" d="M16.46 18.94h10.04c8 0 9 12.2 16.5 12.2" stroke="url(#pa)" stroke-width="3.68" stroke-linecap="round"/>
+      <path fill="none" d="M16.46 44.6h10.04c8 0 9-12.2 16.5-12.2" stroke="url(#pb)" stroke-width="3.68" stroke-linecap="round"/>
+      <circle cx="16.46" cy="18.94" r="3.85" fill="#0684FD"/>
+      <circle cx="16.46" cy="44.6" r="3.85" fill="#04BD78"/>
+      <circle cx="47.37" cy="31.14" r="4.85" fill="#04BD78"/>
+    </svg>
+    <div class="name">뭐타<span>이동 비용·시간 비교</span></div>
+  </header>
+
+  <h1>계정 삭제 요청</h1>
+  <p class="lead">뭐타 계정과 계정에 저장된 데이터를 삭제하는 방법을 안내합니다. 앱에서 직접 삭제하거나, 앱에 접근할 수 없을 때는 이메일로 요청하실 수 있습니다.</p>
+  <p class="meta">최종 개정일 2026년 12월 2일</p>
+
+  <div class="card">
+    <p><b>한 줄 요약</b> — 앱의 「내 계정 → 회원 탈퇴」를 누르면 계정과 계정에 저장된 데이터가 <b>즉시 삭제</b>됩니다.</p>
+    <p>앱에 접근할 수 없다면 <a href="mailto:bnm1347@naver.com?subject=%5B%EB%AD%90%ED%83%80%5D%20%EA%B3%84%EC%A0%95%20%EC%82%AD%EC%A0%9C%20%EC%9A%94%EC%B2%AD">bnm1347@naver.com</a> 으로 삭제를 요청해 주세요. <b>영업일 기준 7일 이내</b>에 처리합니다.</p>
+  </div>
+
+  <h2><span class="num">1.</span>앱 정보 및 문의처</h2>
+  <ul>
+    <li><b>앱 이름</b> : 뭐타 (웹사이트·안드로이드 앱·iOS 앱)</li>
+    <li><b>운영자</b> : 시너지 엔지니어</li>
+    <li><b>문의</b> : <a href="mailto:bnm1347@naver.com">bnm1347@naver.com</a></li>
+    <li><b>웹 주소</b> : <a href="https://bnm1347-hue.github.io/car-cost-calculator/">https://bnm1347-hue.github.io/car-cost-calculator/</a></li>
+  </ul>
+
+  <h2><span class="num">2.</span>삭제되는 데이터</h2>
+  <p>계정을 삭제하면 아래 정보가 모두 삭제되며, <b>되돌릴 수 없습니다.</b></p>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>구분</th><th>삭제되는 내용</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>구글 로그인 계정</b></td>
+          <td>로그인에 사용한 <b>구글 계정의 이름, 이메일 주소, 프로필 사진</b>과 뭐타의 <b>로그인 계정 자체</b>(Firebase Authentication 계정)</td>
+        </tr>
+        <tr>
+          <td><b>계정에 동기화된 저장 항목</b></td>
+          <td>계정에 보관된 <b>저장한 길(자주 가는 길), 최근 검색한 출발지·도착지, 내 차 설정(연비·유류비 등 비교 조건)</b>, 캘린더·가계부·체크리스트 등 로그인한 상태에서 계정에 저장된 기록</td>
+        </tr>
+        <tr>
+          <td><b>프로필</b></td>
+          <td>앱에서 직접 바꾼 <b>표시 이름과 프로필 사진</b></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>뭐타는 <b>결제·주문 정보를 받지 않으므로 법령에 따라 따로 보관해야 하는 개인정보가 없습니다.</b> 삭제 요청을 처리한 뒤 계정 정보를 다른 목적으로 보관하거나 이용하지 않습니다.</p>
+
+  <h2><span class="num">3.</span>삭제되지 않는 것 (기기 안의 저장 데이터)</h2>
+  <p>로그인하지 않고 앱을 쓸 때 입력한 내용, 또는 로그인한 상태에서 <b>이 기기에만 저장된 내용</b>은 계정과 별개로 <b>기기(폰) 안에 남습니다.</b> 이 데이터는 운영자에게 전송되지 않으므로 운영자가 대신 지울 수 없습니다.</p>
+  <ul>
+    <li>기기에 남은 데이터를 지우려면 <b>앱에서 로그아웃</b>한 뒤 기기의 사이트 데이터(앱 저장 공간)를 삭제하거나, <b>앱을 삭제(제거)</b>해 주세요. 앱을 삭제하면 기기에 저장된 앱 데이터도 함께 사라집니다.</li>
+    <li>웹 버전은 브라우저의 <b>사이트 데이터 삭제</b>로 지울 수 있습니다.</li>
+    <li>기기에 저장된 내용은 앱 안의 삭제 버튼으로도 지울 수 있습니다.</li>
+  </ul>
+
+  <h2><span class="num">4.</span>앱에서 직접 삭제하는 방법</h2>
+  <p>설치한 앱(또는 웹 버전)에서 아래 순서대로 하면 <b>즉시</b> 삭제됩니다.</p>
+  <ol class="steps">
+    <li><b>앱을 열고 「내 계정」으로 이동</b><span>화면 아래 메뉴의 「내 계정」을 눌러 주세요.</span></li>
+    <li><b>「내 계정」 맨 아래의 「회원 탈퇴」 누르기</b><span>구글 로그인 상태에서만 보입니다. 로그인하지 않았다면 운영자가 보관하는 계정 정보가 없습니다.</span></li>
+    <li><b>한 번 더 눌러 확인 (2단계 확인)</b><span>「정말 탈퇴할까요? 한 번 더 누르면 계정 저장 데이터와 계정이 모두 지워져요」라는 안내가 나오면 같은 버튼을 한 번 더 눌러 주세요.</span></li>
+    <li><b>삭제 완료</b><span>계정에 저장된 데이터와 로그인 계정이 즉시 삭제되고, 「탈퇴했어요. 계정 저장 데이터를 지웠어요」라는 안내가 나타납니다.</span></li>
+  </ol>
+  <p>보안을 위해 오래 전에 로그인한 상태라면, 다시 로그인한 뒤 탈퇴가 진행될 수 있습니다.</p>
+
+  <h2><span class="num">5.</span>앱에 접근할 수 없을 때 (이메일 요청)</h2>
+  <p>앱을 설치하지 않았거나 로그인할 수 없는 경우에는 아래 방법으로 삭제를 요청해 주세요.</p>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>항목</th><th>내용</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>요청 방법</b></td><td><a href="mailto:bnm1347@naver.com?subject=%5B%EB%AD%90%ED%83%80%5D%20%EA%B3%84%EC%A0%95%20%EC%82%AD%EC%A0%9C%20%EC%9A%94%EC%B2%AD">bnm1347@naver.com</a> 으로 제목에 <b>[뭐타] 계정 삭제 요청</b>이라고 적어 보내 주세요.</td></tr>
+        <tr><td><b>보내 주실 내용</b></td><td>뭐타에 로그인했던 <b>구글 계정의 이메일 주소</b></td></tr>
+        <tr><td><b>처리 기간</b></td><td>요청을 확인한 뒤 <b>영업일 기준 7일 이내</b>에 삭제하고, 처리 결과를 회신드립니다.</td></tr>
+        <tr><td><b>본인 확인</b></td><td>다른 사람의 계정을 지우지 않도록, 요청한 이메일 주소가 실제 로그인 계정과 같은지 확인합니다. 확인을 위해 추가 자료를 요청드릴 수 있습니다.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2><span class="num">6.</span>처리 기간 및 유의사항</h2>
+  <ul>
+    <li>앱에서 직접 탈퇴하면 <b>즉시</b> 삭제됩니다. 이메일로 요청한 경우 <b>영업일 기준 7일 이내</b>에 처리합니다.</li>
+    <li>삭제한 계정과 데이터는 <b>복구할 수 없습니다.</b> 필요한 기록이 있다면 삭제 전에 따로 보관해 주세요.</li>
+    <li>계정을 삭제해도 <b>같은 구글 계정으로 다시 로그인</b>하면 새 계정으로 시작합니다. 이전에 계정에 저장했던 내용은 돌아오지 않습니다.</li>
+    <li>기기 안에만 저장된 데이터는 계정 삭제와 별개이므로, 함께 지우려면 위 <b>3항</b>의 방법을 따라 주세요.</li>
+  </ul>
+
+  <h2><span class="num">7.</span>문의처</h2>
+  <div class="contact">
+    <p>계정 삭제 요청, 처리 결과, 그 밖의 문의</p>
+    <p class="mail"><a href="mailto:bnm1347@naver.com">bnm1347@naver.com</a></p>
+    <p style="margin-top:6px;font-size:13px;color:var(--ink3)">보내 주신 내용은 확인하는 대로 답변드리겠습니다.</p>
+  </div>
+
+  <footer>
+    <span>© 2026 뭐타</span>
+    <a href="./">뭐타 열기</a>
+    <a href="privacy.html">개인정보 처리방침</a>
+    <a class="here" href="delete-account.html">계정 삭제 요청</a>
+  </footer>
+
+</div>
+</body>
+</html>
