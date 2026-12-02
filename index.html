@@ -1381,6 +1381,11 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .nb-total-box span{font-size:calc(12.5px * var(--fs,1));font-weight:800;color:var(--ink2b)}
 .nb-total-box strong{font-size:calc(16px * var(--fs,1));font-weight:900;color:var(--accent-ink)}
 
+.calev-packs{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px}
+.calev-packs-lbl{font-size:calc(11px * var(--fs,1));font-weight:800;color:var(--muted);margin-right:2px}
+.calev-pack-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line2);background:var(--surface3);color:var(--ink2b);border-radius:999px;padding:3px 9px;font-size:calc(11px * var(--fs,1));font-weight:700;cursor:pointer}
+.calev-pack-chip.is-done{border-color:var(--accent-line);background:var(--accent-bg);color:var(--accent-ink);text-decoration:line-through;opacity:.85}
+
 /* 여행 준비물 체크리스트 */
 .pack-prog{font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--accent-ink-2);white-space:nowrap}
 .pack-when{margin-top:3px;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--accent-ink-2);line-height:1.45;word-break:keep-all}
@@ -2950,7 +2955,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
       <section class="calcard" aria-labelledby="packTitle">
         <div class="cal-day-h">
           <b id="packTitle">여행 준비물 체크리스트</b>
-          <span class="pack-prog" id="packProg">0 / 0 챙김</span>
+          <span class="pack-prog" id="packProg">0개</span>
         </div>
         <p class="pack-when" id="packWhen" hidden></p>
         <ul class="pack-list" id="packList"></ul>
@@ -9398,7 +9403,16 @@ function calcTrip(input) {
         totalTxt = '합계 ' + comma(grandTotal) + '원';
       }
     }
-    var packsTxt = (ev.packs && ev.packs.length) ? ('준비물: ' + ev.packs.join(', ')) : '';
+    var packsHtml = '';
+    if (ev.packs && ev.packs.length) {
+      var pd = (ev.packDone && typeof ev.packDone === 'object') ? ev.packDone : {}, pDoneCnt = 0, pChips = [], pi;
+      for (pi = 0; pi < ev.packs.length; pi++) {
+        var pn = ev.packs[pi], isPd = !!pd[pn];
+        if (isPd) { pDoneCnt++; }
+        pChips.push('<button type="button" class="calev-pack-chip' + (isPd ? ' is-done' : '') + '" data-calpack-toggle="' + id + '|' + escHtml(pn) + '">' + (isPd ? '✓ ' : '') + escHtml(pn) + '</button>');
+      }
+      packsHtml = '<div class="calev-packs"><span class="calev-packs-lbl">준비물 ' + pDoneCnt + '/' + ev.packs.length + ' 챙김</span>' + pChips.join('') + '</div>';
+    }
     var book = calMinusMonth(ev.date), bn = calDiffDays(book);
     var bcls = bn < 0 ? ' is-done' : (bn === 0 ? ' is-today' : '');
     var btx = bn > 0 ? ('예매 오픈 D-' + bn) : (bn === 0 ? '오늘 예매 오픈' : '예매 오픈 지남');
@@ -9419,7 +9433,7 @@ function calcTrip(input) {
         (fuelTollTxt ? ('<span style="display:block;margin-top:2px;font-size:11.5px;color:var(--ink2b);font-weight:700">' + escHtml(fuelTollTxt) + '</span>') : '') +
         (ledgerTxt ? ('<span style="display:block;margin-top:2px;font-size:11.5px;color:var(--accent-ink-2);font-weight:700">' + escHtml(ledgerTxt) + '</span>') : '') +
         (totalTxt ? ('<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--accent-ink);font-weight:900">' + escHtml(totalTxt) + '</span>') : '') +
-        (packsTxt ? ('<span style="display:block;margin-top:2px;font-size:11.5px;color:var(--muted)">' + escHtml(packsTxt) + '</span>') : '') +
+        packsHtml +
         '</div>' +
       '</div>' +
       (isRail ? ('<div class="calev-book' + bcls + '"><span>' + escHtml(btx) + '</span><em>' + escHtml(calDateText(book) + ' 오전 7시') + '</em></div>') : '') +
@@ -10080,6 +10094,19 @@ function calcTrip(input) {
     packRender();
     toast(removed ? '완료한 ' + removed + '개를 지웠어요' : '완료한 항목이 없어요');
   }
+  function calTogglePackItem(id, name) {
+    var arr = calLoad(), i;
+    for (i = 0; i < arr.length; i++) {
+      if (String(arr[i].id) === String(id)) {
+        if (!arr[i].packDone || typeof arr[i].packDone !== 'object') { arr[i].packDone = {}; }
+        arr[i].packDone[name] = !arr[i].packDone[name];
+        calPersist(arr);
+        calRenderDay();
+        calRenderUpcoming();
+        return;
+      }
+    }
+  }
   function packRender() {
     var list = $('packList');
     if (!list) { return; }
@@ -10089,11 +10116,10 @@ function calcTrip(input) {
       var wp = calParse(ds);
       when.textContent = wp ? (calDateText(ds, true) + ' 준비물') : '이 날 준비물';
     }
-    var arr = packLoad(), html = [], i, done = 0;
+    var arr = packLoad(), html = [], i;
     for (i = 0; i < arr.length; i++) {
-      if (arr[i].done) { done++; }
-      html.push('<li class="' + (arr[i].done ? 'is-done' : '') + '">' +
-        '<label><input type="checkbox" data-packchk="' + escHtml(arr[i].id) + '"' + (arr[i].done ? ' checked' : '') + '><span>' + escHtml(arr[i].text) + '</span></label>' +
+      html.push('<li>' +
+        '<label style="cursor:default"><span>' + escHtml(arr[i].text) + '</span></label>' +
         '<button type="button" class="pack-del" data-packdel="' + escHtml(arr[i].id) + '" aria-label="' + escHtml(arr[i].text) + ' 지우기">×</button>' +
         '</li>');
     }
@@ -10101,7 +10127,7 @@ function calcTrip(input) {
     var em = $('packEmpty');
     if (em) { em.hidden = arr.length > 0; }
     var pr = $('packProg');
-    if (pr) { pr.textContent = done + ' / ' + arr.length + ' 챙김'; }
+    if (pr) { pr.textContent = arr.length + '개'; }
   }
 
   /* ---------- 이벤트 ---------- */
@@ -10118,6 +10144,12 @@ function calcTrip(input) {
       if (sh) { calShareTrip(sh); return; }
       var nb = t.getAttribute('data-calnbread');
       if (nb) { nbreadOpen(nb); return; }
+      var cpt = t.getAttribute('data-calpack-toggle');
+      if (cpt) {
+        var idx = cpt.indexOf('|');
+        if (idx > 0) { calTogglePackItem(cpt.slice(0, idx), cpt.slice(idx + 1)); }
+        return;
+      }
       var ldel = t.getAttribute('data-ledgerdel');
       if (ldel) { ledgerDelItem(ldel); return; }
       var ed = t.getAttribute('data-caledit');
