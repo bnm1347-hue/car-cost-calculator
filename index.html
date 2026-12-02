@@ -9413,6 +9413,7 @@ function calcTrip(input) {
   function calCardHtml(ev, compact) {
     var p = calParse(ev.date);
     if (!p) { return ''; }
+    var id = escHtml(String(ev.id));
     var dn = calDiffDays(ev.date);
     var route = (ev.from && ev.to) ? (ev.from.name + ' → ' + ev.to.name) : '';
     var title = ev.title || route || '일정';
@@ -9464,7 +9465,6 @@ function calcTrip(input) {
     var book = calMinusMonth(ev.date), bn = calDiffDays(book);
     var bcls = bn < 0 ? ' is-done' : (bn === 0 ? ' is-today' : '');
     var btx = bn > 0 ? ('예매 오픈 D-' + bn) : (bn === 0 ? '오늘 예매 오픈' : '예매 오픈 지남');
-    var id = escHtml(String(ev.id));
     var isRail = ev.mode === 'ktx' || ev.mode === 'srt';
     var extraHtml =
       '<div class="calev-ics-row">' +
