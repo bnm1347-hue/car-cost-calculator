@@ -16346,7 +16346,7 @@ function calcTrip(input) {
     }
     var budPpl = 0;
     try { var bo = budgetLoad(); budPpl = Math.round(Number((bo.split || {})[ds]) || 0); } catch (e) { budPpl = 0; }
-    return { items: items, people: ppl >= 2 ? ppl : (budPpl >= 2 ? budPpl : (ld.people >= 2 ? ld.people : ((S && S.trip && S.trip.people >= 2) ? S.trip.people : 2))) };
+    return { items: items, people: budPpl >= 2 ? budPpl : (ppl >= 2 ? ppl : (ld.people >= 2 ? ld.people : ((S && S.trip && S.trip.people >= 2) ? S.trip.people : 2))) };
   }
   function nbreadRender() {
     var box = $('nbreadList'), em = $('nbreadEmpty'), pIn = $('nbPeople');
