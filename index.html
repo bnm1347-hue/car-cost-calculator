@@ -5603,28 +5603,70 @@ function calcTrip(input) {
     toast('국내 평균 기본값으로 되돌렸어요');
   }
 
-  /* 알려진 민자·주요 구간 공시 톨비(1종 승용·편도) — 거리 비례보다 실제가 다른 주요 구간 보정 */
+  /* 알려진 민자·주요 구간 공시 톨비(1종 승용·편도) — 거리 비례보다 실제가 다른 주요 구간 보정.
+     이름·주소에 글자가 들어 있는지만 보면 '해운대구'의 '대구'처럼 낱말 속 글자까지 걸려
+     시내 이동에 장거리 톨비가 붙는다. 그래서 행정구역 이름을 낱말 단위로 뽑아 맞춘다. */
+  var TOLL_REGION_NAMES = ['서울', '부산', '대구', '울산', '창원', '김해', '양산', '대전', '광주', '강릉'];
+  /* 도시 이름 뒤에 붙어도 같은 도시로 보는 행정 접미사 — '부산광역시', '김해시', '대구역', '김해공항' */
+  var TOLL_REGION_SUFFIX = ['', '광역시', '특별시', '특별자치시', '특별자치도', '시', '군', '역', '공항', '국제공항', '터미널', '항'];
+  /* [출발 도시, 도착 도시, 공시 톨비, 그 구간의 대략적인 도로 거리(km)] */
+  var KNOWN_ROUTE_TOLLS = [
+    ['부산', '울산', 4000, 60],
+    ['부산', '대구', 7100, 106],
+    ['부산', '창원', 1800, 46],
+    ['부산', '김해', 1200, 26],
+    ['부산', '양산', 1500, 33],
+    ['부산', '대전', 13800, 250],
+    ['부산', '광주', 11800, 280],
+    ['부산', '서울', 18600, 400],
+    ['서울', '대전', 7700, 165],
+    ['서울', '대구', 14500, 300],
+    ['서울', '광주', 14800, 320],
+    ['서울', '강릉', 11000, 235],
+    ['울산', '대구', 5600, 95]
+  ];
+  /* 장소 이름·주소에서 시·도 이름만 낱말 단위로 뽑는다.
+     '해운대구'(= 부산)의 '대구', '동대구역'의 '대구', '대구조차장'은 대구광역시로 세지 않는다. */
+  function tollRegionKeys(text) {
+    var out = {};
+    var chunks = String(text || '').split(/[\s,()\[\]{}·・\/\\|<>→~:;'"“”‘’]+/);
+    for (var i = 0; i < chunks.length; i++) {
+      var c = chunks[i];
+      if (!c) { continue; }
+      for (var j = 0; j < TOLL_REGION_NAMES.length; j++) {
+        var name = TOLL_REGION_NAMES[j];
+        if (c.indexOf(name) !== 0) { continue; }
+        var rest = c.slice(name.length);
+        for (var s = 0; s < TOLL_REGION_SUFFIX.length; s++) {
+          if (rest === TOLL_REGION_SUFFIX[s]) { out[name] = true; break; }
+        }
+      }
+    }
+    /* '경기도 광주시'는 광주광역시가 아니다 */
+    if (out['광주']) {
+      for (var g = 0; g < chunks.length; g++) {
+        if (chunks[g].indexOf('경기') === 0) { delete out['광주']; break; }
+      }
+    }
+    return out;
+  }
   function knownRouteToll(km) {
     if (!(GEO && GEO.from && GEO.to)) { return null; }
-    if (km !== undefined && km <= 15) { return null; }
-    var a = String((GEO.from.name || '') + ' ' + (GEO.from.addr || ''));
-    var b = String((GEO.to.name || '') + ' ' + (GEO.to.addr || ''));
-    function hasPair(x, y) {
-      return (a.indexOf(x) >= 0 && b.indexOf(y) >= 0) || (a.indexOf(y) >= 0 && b.indexOf(x) >= 0);
+    var a = tollRegionKeys(String(GEO.from.name || '') + ' ' + String(GEO.from.addr || ''));
+    var b = tollRegionKeys(String(GEO.to.name || '') + ' ' + String(GEO.to.addr || ''));
+    /* 같은 시·도 안의 이동(부산 사하구 → 부산 해운대구, 대구 수성구 → 대구 달서구)에는
+       장거리 고속도로 공시 톨비를 쓰지 않고 거리로 계산한다 */
+    for (var k in a) {
+      if (a.hasOwnProperty(k) && b[k]) { return null; }
     }
-    if (hasPair('부산', '울산')) { return 4000; }
-    if (hasPair('부산', '대구')) { return 7100; }
-    if (hasPair('부산', '창원')) { return 1800; }
-    if (hasPair('부산', '김해')) { return 1200; }
-    if (hasPair('부산', '양산')) { return 1500; }
-    if (hasPair('부산', '대전')) { return 13800; }
-    if (hasPair('부산', '광주')) { return 11800; }
-    if (hasPair('부산', '서울')) { return 18600; }
-    if (hasPair('서울', '대전')) { return 7700; }
-    if (hasPair('서울', '대구')) { return 14500; }
-    if (hasPair('서울', '광주')) { return 14800; }
-    if (hasPair('서울', '강릉')) { return 11000; }
-    if (hasPair('울산', '대구')) { return 5600; }
+    var kk = toNum(km, 0);
+    for (var i = 0; i < KNOWN_ROUTE_TOLLS.length; i++) {
+      var p = KNOWN_ROUTE_TOLLS[i];
+      if (!((a[p[0]] && b[p[1]]) || (a[p[1]] && b[p[0]]))) { continue; }
+      /* 이름은 맞아도 실제 이동 거리가 그 구간에 한참 못 미치면(도심 안 이동) 붙이지 않는다 */
+      if (kk > 0 && p[3] && kk < p[3] * 0.6) { return null; }
+      return p[2];
+    }
     return null;
   }
   /* 거리 기준 요금 근사 — 기본은 고속도로 톨비 포함, 무료도로를 골랐을 때만 0원 */
