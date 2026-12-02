@@ -333,6 +333,12 @@ a.acrow{text-decoration:none;color:inherit}
   .acct-pane .appcard{padding:16px 15px}
   .acct-pane .acct-list{padding:7px}
 }
+/* 아주 좁은 화면: 백업 행의 내보내기·불러오기 칩이 제목을 밀지 않게 다음 줄로 내린다 */
+@media (max-width:340px){
+  .backup-row{flex-wrap:wrap;row-gap:6px}
+  .backup-row .acrow-tx{flex:1 1 100%}
+  .backup-row .btn-chip:first-of-type{margin-left:auto}
+}
 .acme{display:flex;align-items:center;gap:13px}
 .acme[hidden]{display:none}
 .acme-av{flex:0 0 auto;width:56px;height:56px;border-radius:50%;overflow:hidden;background:var(--accent-bg2);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:calc(20px * var(--fs,1));font-weight:800}
@@ -352,6 +358,7 @@ a.acrow{text-decoration:none;color:inherit}
 .acme-note{font-size:calc(11.5px * var(--fs,1));font-weight:600;color:var(--ink3);margin-top:9px;text-align:center}
 .acct-list{padding:8px}
 .acct-list .acrow,.acct-list .acitem{margin-bottom:9px}
+.acct-list .acrow-tx b,.acct-list .acrow-tx em{word-break:keep-all}
 .acct-list .acrow:last-child,.acct-list .acitem:last-child{margin-bottom:0}
 .set-rows .acrow{margin-bottom:0}
 .acrow{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:9px 10px;border:0;border-radius:14px;background:transparent;text-align:left;cursor:pointer}
@@ -3625,30 +3632,9 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
           <span class="acrow-tx"><b>예약</b><em>항공·숙소·렌터카·액티비티 바로 가기</em></span>
           <span class="acrow-chev" aria-hidden="true">›</span>
         </button>
-        <button class="acrow" id="acRowSaved" type="button" aria-expanded="false" aria-controls="acSavedList">
-          <span class="acrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.8"/></svg></span>
-          <span class="acrow-tx"><b>저장한 길</b><em id="acRowSavedSub">저장된 길이 없어요</em></span>
-          <span class="acrow-chev" aria-hidden="true">›</span>
-        </button>
-        <div class="aclist" id="acSavedList" hidden></div>
-        <button class="acrow" id="acRowRecent" type="button" aria-expanded="false" aria-controls="acRecentList">
-          <span class="acrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.6V12l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-          <span class="acrow-tx"><b>최근 검색</b><em id="acRowRecentSub">최근 검색이 없어요</em></span>
-          <span class="acrow-chev" aria-hidden="true">›</span>
-        </button>
-        <div class="aclist" id="acRecentList" hidden></div>
-      </section>
-
-      <section class="appcard acct-list" aria-labelledby="acToolTitle">
-        <div class="appcard-h"><h3 id="acToolTitle">도구</h3><span class="appcard-sub">차·백업·안내</span></div>
         <button class="acrow" id="toolCar" type="button" aria-expanded="false" aria-controls="carSheet">
           <span class="acrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.4 16.2v-3.1l1.9-4.4A2.2 2.2 0 0 1 8.3 7.4h7.4a2.2 2.2 0 0 1 2 1.3l1.9 4.4v3.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.4 13h15.2" stroke="currentColor" stroke-width="1.8"/><circle cx="7.4" cy="16.6" r="1.5" stroke="currentColor" stroke-width="1.7"/><circle cx="16.6" cy="16.6" r="1.5" stroke="currentColor" stroke-width="1.7"/></svg></span>
           <span class="acrow-tx"><b>내 차 · 유종 기본 설정</b><em id="toolCarSub">휘발유 · 연비 10.4km/L</em></span>
-          <span class="acrow-chev" aria-hidden="true">›</span>
-        </button>
-        <button class="acrow" id="toolShare" type="button">
-          <span class="acrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="8.6" y="8.6" width="11.4" height="11.4" rx="2.6" stroke="currentColor" stroke-width="1.8"/><path d="M15.4 5.6A2.6 2.6 0 0 0 12.8 3H6.6A2.6 2.6 0 0 0 4 5.6v9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-          <span class="acrow-tx"><b>현재 비교 링크 복사</b><em>지금 화면 그대로 링크를 복사해요</em></span>
           <span class="acrow-chev" aria-hidden="true">›</span>
         </button>
         <button class="acrow" id="toolInstall" type="button">
@@ -3661,11 +3647,11 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
           <span class="acrow-tx"><b>요금 기준 · 유의사항</b><em>계산 공식 · 출처 · 초기화</em></span>
           <span class="acrow-chev" aria-hidden="true">›</span>
         </button>
-        <div class="acrow" style="cursor:default">
+        <div class="acrow backup-row" style="cursor:default">
           <span class="acrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v10m0 0-3.5-3.5M12 14l3.5-3.5M5 17v2a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span class="acrow-tx"><b>내 데이터 백업 · 복원</b><em>일정 · 가계부 · 자주 가는 길 저장</em></span>
-          <button class="btn-chip" id="btnBackupExport" type="button" style="padding:5px 9px;font-size:12px">내보내기</button>
-          <button class="btn-chip" id="btnBackupImport" type="button" style="padding:5px 9px;font-size:12px">불러오기</button>
+          <button class="btn-chip" id="btnBackupExport" type="button" style="padding:5px 9px;font-size:12px;white-space:nowrap">내보내기</button>
+          <button class="btn-chip" id="btnBackupImport" type="button" style="padding:5px 9px;font-size:12px;white-space:nowrap">불러오기</button>
           <input id="backupFileIn" type="file" accept=".json,application/json" hidden>
         </div>
       </section>
@@ -7371,18 +7357,9 @@ function calcTrip(input) {
       if (ed) { ed.hidden = !on; }
       if (wd) { wd.hidden = !on; }
     }
-    var sv = loadSaved();
-    setTxt('acRowSavedSub', sv.length ? sv.length + '개 · 눌러서 불러오기' : '저장된 길이 없어요');
-    var rc = [];
-    try { var raw = storeGet('trip.recent.v1'); rc = raw ? JSON.parse(raw) : []; } catch (e) { rc = []; }
-    if (!Array.isArray(rc)) { rc = []; }
-    setTxt('acRowRecentSub', rc.length ? rc.length + '개 · 눌러서 다시 계산' : '최근 검색이 없어요');
     acWishSync();
     acPlanSync();
     budgetRowSync();
-    var sl = $('acSavedList'), rl = $('acRecentList');
-    if (sl && !sl.hidden) { acSavedRender(); }
-    if (rl && !rl.hidden) { acRecentRender(); }
     acmeSyncRender(window.__mwotaCloud);
     syncToolCarSub();
     notifyRender();
@@ -7797,7 +7774,6 @@ function calcTrip(input) {
       });
     }
     var tc = $('toolCar'); if (tc) { tc.addEventListener('click', function () { openCarSheet(); }); }
-    var tsh = $('toolShare'); if (tsh) { tsh.addEventListener('click', function () { share(); }); }
     var ti = $('toolInstall'); if (ti) { ti.addEventListener('click', function () { openPwa(); }); }
     var tb = $('toolBasis'); if (tb) { tb.addEventListener('click', function () { openBasis(); }); }
     var col = $('setColors');
@@ -7850,28 +7826,6 @@ function calcTrip(input) {
     var back = $('bookBack'); if (back) { back.addEventListener('click', function () { showTab('paneAccount'); }); }
     var bcal = $('calAddBook');
     if (bcal) { bcal.addEventListener('click', function () { calSheetOpen('', CAL.sel || calTodayStr(), true); }); }
-    var sv = $('acRowSaved');
-    if (sv) {
-      sv.addEventListener('click', function () {
-        var box = $('acSavedList');
-        if (!box) { return; }
-        var open = box.hidden;
-        box.hidden = !open;
-        sv.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (open) { acSavedRender(); }
-      });
-    }
-    var rc = $('acRowRecent');
-    if (rc) {
-      rc.addEventListener('click', function () {
-        var box = $('acRecentList');
-        if (!box) { return; }
-        var open = box.hidden;
-        box.hidden = !open;
-        rc.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (open) { acRecentRender(); }
-      });
-    }
     var wi = $('acRowWish');
     if (wi) { wi.addEventListener('click', function () { acWishOpenList(); }); }
     bindPlan();
