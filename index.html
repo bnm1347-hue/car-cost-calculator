@@ -6822,8 +6822,8 @@ function calcTrip(input) {
     var cond = [];
     if (km > 0) {
       var dStr = comma(km) + 'km';
-      if (typeof DIST !== 'undefined' && DIST && DIST.min > 0 && typeof fmtTime === 'function') {
-        dStr += ' (자차 약 ' + fmtTime(DIST.min) + ')';
+      if (typeof DIST !== 'undefined' && DIST && DIST.min > 0 && typeof timeText === 'function') {
+        dStr += ' (자차 약 ' + timeText(DIST.min) + ')';
       }
       cond.push(dStr);
     }
@@ -6840,7 +6840,7 @@ function calcTrip(input) {
           var o = opts[i];
           if (!o || !isFinite(o.cost) || o.cost <= 0) { continue; }
           var nm = (o.key === 'car' && typeof fuelName === 'function') ? ('내 차(' + fuelName() + ')') : (o.name || o.key);
-          var tm = (isFinite(o.time) && o.time > 0 && typeof fmtTime === 'function') ? (' · 약 ' + fmtTime(o.time)) : '';
+          var tm = (isFinite(o.time) && o.time > 0 && typeof timeText === 'function') ? (' · 약 ' + timeText(o.time)) : '';
           var perTx = people >= 2 ? (' / 1인 ' + comma(Math.round(o.cost / people)) + '원') : '';
           lines.push('• ' + nm + ': ' + comma(Math.round(o.cost)) + '원' + perTx + tm);
         }
@@ -6856,6 +6856,8 @@ function calcTrip(input) {
       if (fastTx) { tip.push('최단 ' + fastTx); }
       lines.push('💡 ' + tip.join(' · '));
     }
+    lines.push('');
+    lines.push('※ 금액과 소요시간은 평균 기준 추정치라 실제와 오차가 있을 수 있어요.');
     return lines.join('\n');
   }
 
@@ -9854,14 +9856,39 @@ function calcTrip(input) {
       var it = NB_STATE.items[i];
       if (it.checked) {
         total += it.amount;
-        lines.push('· ' + it.name + ': ' + comma(it.amount) + '원');
+        var subTx = it.sub ? (' (' + it.sub + ')') : '';
+        lines.push('• ' + it.name + subTx + ': ' + comma(it.amount) + '원');
       }
     }
     if (!lines.length) { toast('정산할 항목을 선택해 주세요'); return; }
     var ppl = Math.max(1, Math.min(50, Math.round(Number(NB_STATE.people) || 1)));
+    var evs = calLoad(), evInfo = [], ri;
+    for (ri = 0; ri < evs.length; ri++) {
+      var ev = evs[ri];
+      if (ev.date !== NB_STATE.ds) { continue; }
+      var route = (ev.from && ev.to) ? (ev.from.name + ' → ' + ev.to.name) : '';
+      var evTitle = ev.title || route || '일정';
+      var parts = [];
+      if (route && evTitle !== route) { parts.push(route); }
+      if (ev.mode && CAL_MODE_NAME[ev.mode]) { parts.push(CAL_MODE_NAME[ev.mode]); }
+      if (calNum(ev.km)) { parts.push(comma(ev.km) + 'km'); }
+      evInfo.push('📌 ' + evTitle + (parts.length ? (' (' + parts.join(' · ') + ')') : ''));
+    }
+    if (!evInfo.length && typeof routeSummary === 'function') {
+      var curRoute = routeSummary();
+      if (curRoute) { evInfo.push('📍 ' + curRoute); }
+    }
     var title = '💸 ' + calDateText(NB_STATE.ds, true) + ' N빵 정산';
-    var msg = title + '\n' + lines.join('\n') + '\n총합: ' + comma(total) + '원';
-    if (ppl >= 2) { msg += '\n' + ppl + '명 N빵: 1인 ' + comma(Math.round(total / ppl)) + '원'; }
+    var msgParts = [title];
+    if (evInfo.length) { msgParts.push(evInfo.join('\n')); }
+    msgParts.push('');
+    msgParts.push(lines.join('\n'));
+    msgParts.push('');
+    msgParts.push('💰 총합: ' + comma(total) + '원');
+    if (ppl >= 2) { msgParts.push('👥 ' + ppl + '명 N빵: 1인 ' + comma(Math.round(total / ppl)) + '원'); }
+    msgParts.push('');
+    msgParts.push('※ 금액과 소요시간은 평균 기준 추정치라 실제와 오차가 있을 수 있어요.');
+    var msg = msgParts.join('\n');
     var url = (typeof location !== 'undefined') ? location.href.split('#')[0] : '';
     if (typeof navigator !== 'undefined' && navigator.share) {
       navigator.share({ title: title, text: msg, url: url }).catch(function () {});
