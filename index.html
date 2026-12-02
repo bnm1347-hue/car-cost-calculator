@@ -1305,6 +1305,20 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .calev-ics{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:6px;min-height:40px;border:1px dashed var(--accent-line);background:var(--accent-bg);color:var(--accent-ink);border-radius:10px;font-size:calc(12px * var(--fs,1));font-weight:800;cursor:pointer;box-sizing:border-box}
 .calev-ics:active{background:var(--accent-bg2)}
 .calev-ics svg{width:15px;height:15px;flex:0 0 auto}
+.calev-ics-row{display:flex;gap:6px;margin-top:6px}
+.calev-ics-row .calev-ics{margin-top:0;flex:1 1 0;min-width:0}
+.calev-alarm{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:0 11px;border:.5px solid var(--ios-sep);background:var(--card);color:var(--ink2);border-radius:10px;font-size:calc(11.5px * var(--fs,1));font-weight:800;cursor:pointer;white-space:nowrap}
+.calev-alarm:active{background:var(--press)}
+.calev-budget{margin-top:6px;border-top:.5px solid var(--ios-sep);padding-top:6px}
+.calev-budget summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;padding:2px 4px;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink3);cursor:pointer}
+.calev-budget summary::-webkit-details-marker{display:none}
+.calev-budget summary b{color:var(--ink2);font-weight:800}
+.calev-budget-body{padding:6px 2px 2px;display:flex;flex-direction:column;gap:7px}
+.calev-budget-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.calev-budget-grid label{display:flex;flex-direction:column;gap:3px;font-size:calc(10.5px * var(--fs,1));font-weight:700;color:var(--ink3)}
+.calev-budget-grid input{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:6px 7px;font-size:calc(12px * var(--fs,1));font-weight:700;color:var(--ink);background:var(--card);text-align:right}
+.calev-budget-sum{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:9px;background:var(--surface3);font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink2)}
+.calev-budget-sum strong{font-weight:800;color:var(--ink)}
 /* 이번 달 예정 이동비 요약 */
 .cal-sum{display:flex;align-items:center;gap:6px;margin:10px 0 0;padding:9px 11px;border-radius:12px;background:var(--accent-bg);border:1px solid var(--accent-line);font-size:calc(12px * var(--fs,1));font-weight:800;color:var(--accent-ink);line-height:1.45;box-sizing:border-box;word-break:keep-all}
 .cal-sum[hidden]{display:none}
@@ -8617,6 +8631,16 @@ function calcTrip(input) {
     }
     grid.innerHTML = html.join('');
   }
+  function calBudgetOf(ev) {
+    var b = (ev && ev.budget && typeof ev.budget === 'object') ? ev.budget : {};
+    var stay = Math.max(0, Number(b.stay) || 0);
+    var food = Math.max(0, Number(b.food) || 0);
+    var extra = Math.max(0, Number(b.extra) || 0);
+    var move = (ev && calNum(ev.cost)) ? Number(ev.cost) : 0;
+    var total = move + stay + food + extra;
+    var ppl = (ev && calNum(ev.people) && Number(ev.people) > 0) ? Number(ev.people) : 1;
+    return { stay: stay, food: food, extra: extra, move: move, extraSum: stay + food + extra, total: total, per: total / ppl, people: ppl };
+  }
   function calCardHtml(ev) {
     var p = calParse(ev.date);
     if (!p) { return ''; }
@@ -8630,6 +8654,11 @@ function calcTrip(input) {
     var btx = bn > 0 ? ('예매 오픈 D-' + bn) : (bn === 0 ? '오늘 예매 오픈' : '예매 오픈 지남');
     var chk = ev.checks || {};
     var id = escHtml(String(ev.id));
+    var isRail = ev.mode === 'ktx' || ev.mode === 'srt';
+    var bg = calBudgetOf(ev);
+    var bgTitle = bg.extraSum > 0
+      ? ('총 예산 <b>' + escHtml(manText1(bg.total)) + '</b>' + (bg.people >= 2 ? ' · 1인 ' + escHtml(manText1(bg.per)) : ''))
+      : '숙소·식비 더 적기';
     return '<li class="calev' + (dn === 0 ? ' is-today' : '') + '">' +
       '<div class="calev-top">' +
         '<span class="calev-date">' + escHtml(calMonthDayText(ev.date)) + '<br>' + calDtext(dn) + '</span>' +
@@ -8643,13 +8672,31 @@ function calcTrip(input) {
       '<div class="calev-acts">' +
         '<button type="button" class="is-go" data-calload="' + id + '">불러오기</button>' +
         '<button type="button" data-calwx="' + id + '">날씨</button>' +
+        '<button type="button" data-calshare="' + id + '">공유</button>' +
         '<button type="button" data-caledit="' + id + '">수정</button>' +
         '<button type="button" class="is-del" data-caldel="' + id + '">삭제</button>' +
       '</div>' +
-      '<button type="button" class="calev-ics" data-calics="' + id + '">' +
-        '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.6v3M16 3.6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12.4v4.2M10.2 14.8 12 16.6l1.8-1.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-        '<span>폰 캘린더에 추가</span>' +
-      '</button>' +
+      '<div class="calev-ics-row">' +
+        '<button type="button" class="calev-ics" data-calics="' + id + '">' +
+          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.6v3M16 3.6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12.4v4.2M10.2 14.8 12 16.6l1.8-1.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+          '<span>폰 캘린더에 추가</span>' +
+        '</button>' +
+        (isRail ? ('<button type="button" class="calev-alarm" data-calalarm="' + id + '">예매 알람 06:50</button>') : '') +
+      '</div>' +
+      '<details class="calev-budget" data-calbwrap="' + id + '">' +
+        '<summary><span class="calev-budget-tx">' + bgTitle + '</span><span>▾</span></summary>' +
+        '<div class="calev-budget-body">' +
+          '<div class="calev-budget-grid">' +
+            '<label>숙소 (원)<input type="number" inputmode="numeric" min="0" step="1000" placeholder="0" data-calbudget="stay" data-calid="' + id + '" value="' + (bg.stay || '') + '"></label>' +
+            '<label>식비 (원)<input type="number" inputmode="numeric" min="0" step="1000" placeholder="0" data-calbudget="food" data-calid="' + id + '" value="' + (bg.food || '') + '"></label>' +
+            '<label>기타 (원)<input type="number" inputmode="numeric" min="0" step="1000" placeholder="0" data-calbudget="extra" data-calid="' + id + '" value="' + (bg.extra || '') + '"></label>' +
+          '</div>' +
+          '<div class="calev-budget-sum" data-calbsum="' + id + '">' +
+            '<span>이동비 포함 총 예산</span>' +
+            '<strong>' + escHtml(manText1(bg.total)) + (bg.people >= 2 ? ' (1인 ' + escHtml(manText1(bg.per)) + ')' : '') + '</strong>' +
+          '</div>' +
+        '</div>' +
+      '</details>' +
     '</li>';
   }
   function calRenderDay() {
@@ -8824,6 +8871,131 @@ function calcTrip(input) {
       return false;
     }
   }
+  function calAlarmIcsText(ev) {
+    if (!ev || !calParse(ev.date)) { return ''; }
+    var book = calMinusMonth(ev.date);
+    if (!book) { return ''; }
+    var route = (ev.from && ev.to) ? (ev.from.name + ' → ' + ev.to.name) : '';
+    var title = ev.title || route || '열차 예매';
+    var bp = calParse(book);
+    var L = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//뭐타//Mowta Alarm//KO',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'BEGIN:VTIMEZONE',
+      'TZID:Asia/Seoul',
+      'BEGIN:STANDARD',
+      'DTSTART:19700101T000000',
+      'TZOFFSETFROM:+0900',
+      'TZOFFSETTO:+0900',
+      'TZNAME:KST',
+      'END:STANDARD',
+      'END:VTIMEZONE',
+      'BEGIN:VEVENT',
+      'UID:' + icsEsc(String(ev.id)) + '-alarm0650@mowta',
+      'DTSTAMP:' + icsStamp(),
+      'DTSTART;TZID=Asia/Seoul:' + icsDate(book) + 'T065000',
+      'DTEND;TZID=Asia/Seoul:' + icsDate(book) + 'T070500',
+      'SUMMARY:' + icsFold(icsEsc('[예매 10분 전] ' + title)),
+      'DESCRIPTION:' + icsFold(icsEsc('오전 7시 예매 오픈 10분 전 알림 (' + (bp ? bp.m + '월 ' + bp.d + '일' : book) + ')')),
+      'BEGIN:VALARM',
+      'TRIGGER:-PT0M',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:' + icsFold(icsEsc('[예매 10분 전] ' + title)),
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ];
+    return L.join('\r\n') + '\r\n';
+  }
+  function calAlarmDownload(id) {
+    var ev = calFind(id);
+    var text = calAlarmIcsText(ev);
+    if (!text) { toast('예매 알림을 만들지 못했어요'); return false; }
+    var name = ('뭐타-예매알람-' + (ev.title || ev.date)).replace(/[\\/:*?"<>|]/g, '').slice(0, 40) + '.ics';
+    try {
+      var blob = new Blob([text], { type: 'text/calendar;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      if (typeof setTimeout === 'function') { setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000); }
+      toast('예매 오픈 10분 전(06:50) 알람 파일을 만들었어요');
+      return true;
+    } catch (e) {
+      toast('이 브라우저에서는 파일을 만들지 못했어요');
+      return false;
+    }
+  }
+  function calUpdateBudget(id, field, val) {
+    if (field !== 'stay' && field !== 'food' && field !== 'extra') { return; }
+    var arr = calLoad(), target = null, i;
+    for (i = 0; i < arr.length; i++) {
+      if (String(arr[i].id) === String(id)) {
+        if (!arr[i].budget || typeof arr[i].budget !== 'object') { arr[i].budget = {}; }
+        arr[i].budget[field] = Math.max(0, Math.round(Number(val) || 0));
+        target = arr[i];
+      }
+    }
+    if (!target) { return; }
+    calPersist(arr);
+    var bg = calBudgetOf(target);
+    var wraps = document.querySelectorAll('[data-calbwrap="' + String(id).replace(/"/g, '') + '"]');
+    for (i = 0; i < wraps.length; i++) {
+      var tx = wraps[i].querySelector('.calev-budget-tx');
+      if (tx) {
+        tx.innerHTML = bg.extraSum > 0
+          ? ('총 예산 <b>' + escHtml(manText1(bg.total)) + '</b>' + (bg.people >= 2 ? ' · 1인 ' + escHtml(manText1(bg.per)) : ''))
+          : '숙소·식비 더 적기';
+      }
+      var sum = wraps[i].querySelector('.calev-budget-sum strong');
+      if (sum) {
+        sum.textContent = manText1(bg.total) + (bg.people >= 2 ? ' (1인 ' + manText1(bg.per) + ')' : '');
+      }
+    }
+  }
+  function calShareSummaryText(ev) {
+    if (!ev) { return ''; }
+    var dn = calDiffDays(ev.date);
+    var route = (ev.from && ev.to) ? (ev.from.name + ' → ' + ev.to.name) : '';
+    var title = ev.title || route || '여행 일정';
+    var meta = calMetaText({ mode: ev.mode, people: ev.people, round: ev.round, km: ev.km, cost: ev.cost });
+    var lines = ['[' + title + '] ' + calDateText(ev.date, true) + ' (' + calDtext(dn) + ')'];
+    if (route && title !== route) { lines.push('구간: ' + route); }
+    if (meta) { lines.push('이동: ' + meta); }
+    var bg = calBudgetOf(ev);
+    if (bg.extraSum > 0) {
+      lines.push('총 예산: ' + manText1(bg.total) + (bg.people >= 2 ? ' (1인 ' + manText1(bg.per) + ')' : '') +
+        ' [숙소 ' + manText1(bg.stay) + ' / 식비 ' + manText1(bg.food) + ' / 기타 ' + manText1(bg.extra) + ']');
+    }
+    var packItems = packFor(ev.date), todo = [], i;
+    for (i = 0; i < packItems.length; i++) {
+      if (!packItems[i].done) { todo.push(packItems[i].text); }
+    }
+    if (todo.length) { lines.push('남은 준비물: ' + todo.join(', ')); }
+    lines.push('뭐타에서 보기: ' + (typeof location !== 'undefined' ? location.href.split('#')[0] : ''));
+    return lines.join('\n');
+  }
+  function calShareTrip(id) {
+    var ev = calFind(id);
+    var text = calShareSummaryText(ev);
+    if (!text) { toast('공유할 일정을 찾지 못했어요'); return; }
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      navigator.share({ title: (ev.title || '뭐타 여행 일정'), text: text }).catch(function () {});
+      return;
+    }
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast('일정 요약 카드를 복사했어요');
+      }).catch(function () {
+        toast('복사하지 못했어요');
+      });
+      return;
+    }
+    toast('일정 요약을 준비했어요');
+  }
 
   /* ---------- 여행 준비물 체크리스트 (달력에서 고른 날짜별) ---------- */
   var PACK_KEY = 'trip.checklist.v2';      /* { 'YYYY-MM-DD': [{id, text, done}, ...] } */
@@ -8945,12 +9117,16 @@ function calcTrip(input) {
       if (load) { calOpenTrip(load); return; }
       var wx = t.getAttribute('data-calwx');
       if (wx) { calOpenWeather(wx); return; }
+      var sh = t.getAttribute('data-calshare');
+      if (sh) { calShareTrip(sh); return; }
       var ed = t.getAttribute('data-caledit');
       if (ed) { calSheetOpen(ed, '', false); return; }
       var del = t.getAttribute('data-caldel');
       if (del) { calRemove(del); return; }
       var ics = t.getAttribute('data-calics');
       if (ics) { calIcsDownload(ics); return; }
+      var al = t.getAttribute('data-calalarm');
+      if (al) { calAlarmDownload(al); return; }
       var pdel = t.getAttribute('data-packdel');
       if (pdel) { packRemove(pdel); return; }
       t = t.parentNode;
@@ -8973,6 +9149,13 @@ function calcTrip(input) {
     if (pane) {
       pane.addEventListener('click', calPaneClick);
       pane.addEventListener('change', calPaneChange);
+      pane.addEventListener('input', function (ev) {
+        var t = ev.target;
+        if (t && t.getAttribute) {
+          var bf = t.getAttribute('data-calbudget');
+          if (bf) { calUpdateBudget(t.getAttribute('data-calid'), bf, t.value); }
+        }
+      });
     }
     var prev = $('calPrev'), next = $('calNext'), today = $('calToday');
     if (prev) { prev.addEventListener('click', function () { calShift(-1); }); }
