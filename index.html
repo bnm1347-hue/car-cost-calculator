@@ -1950,7 +1950,8 @@ html[data-theme="dark"] #uiMap .mapopt.is-on{background:#636366 !important;color
 .calsheet-sum b{color:var(--ink)}
 
 /* --- 주요 CTA: 블랙(다크 테마는 테마색) · 보조는 무채색 --- */
-.calsave,.calsave.is-dark{background:#1C1C1E;color:#FFFFFF;border:0;border-radius:14px;box-shadow:0 6px 18px -10px rgba(0,0,0,.35)}
+.calsave,.calsave.is-dark{background:var(--accent);color:var(--on-accent);border:0;border-radius:14px;box-shadow:0 8px 20px -12px rgba(var(--accent-rgb),.75)}
+.calsave:active,.calsave.is-dark:active{background:var(--accent-deep)}
 .calsave.is-share{background:var(--card);color:var(--ink2b);border:.5px solid var(--ios-sep);box-shadow:none}
 html[data-theme="dark"] .calsave,html[data-theme="dark"] .calsave.is-dark{background:var(--accent);color:var(--on-accent);box-shadow:0 6px 20px -10px rgba(var(--accent-rgb),.55)}
 html[data-theme="dark"] .calsave.is-share{background:var(--surface2);color:var(--ink);border-color:transparent}
