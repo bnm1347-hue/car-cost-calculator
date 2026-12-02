@@ -15739,7 +15739,9 @@ function calcTrip(input) {
       }, 0);
     });
     if (can) {
-      can.addEventListener('pointerdown', function (e) { if (PACK_EDIT) { PACK_EDIT.cancel = true; } if (e && e.preventDefault) { e.preventDefault(); } });
+      /* 취소: 먼저 누른 것으로 표시해 blur 저장을 막고, 클릭(또는 손을 뗀 순간)에 되돌린다 */
+      can.addEventListener('pointerdown', function () { if (PACK_EDIT) { PACK_EDIT.cancel = true; } });
+      can.addEventListener('pointerup', function () { packEditClose(); });
       can.addEventListener('click', function (e) { if (e && e.preventDefault) { e.preventDefault(); } packEditClose(); });
     }
   }
