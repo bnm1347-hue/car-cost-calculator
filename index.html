@@ -8868,6 +8868,7 @@ function calcTrip(input) {
       from: calPlaceSnap(f), via: calPlaceSnap(v), to: calPlaceSnap(t),
       km: S.trip.km, people: S.trip.people, round: !!S.trip.round,
       mode: key || '',
+      fuelName: (key === 'car' && typeof fuelName === 'function') ? fuelName() : (key === 'ev' ? '전기' : ''),
       cost: totCost,
       fuelCost: fuelTot,
       tollCost: (key === 'car' || key === 'ev') ? tollTot : null,
@@ -9113,6 +9114,7 @@ function calcTrip(input) {
         people: pplNum,
         round: !!snap.round,
         mode: snap.mode || '',
+        fuelName: snap.fuelName || '',
         cost: finalCost,
         fuelCost: fuelC,
         tollCost: tollC,
@@ -9361,8 +9363,41 @@ function calcTrip(input) {
     var dn = calDiffDays(ev.date);
     var route = (ev.from && ev.to) ? (ev.from.name + ' → ' + ev.to.name) : '';
     var title = ev.title || route || '일정';
-    var meta = calMetaText({ mode: ev.mode, people: ev.people, round: ev.round, km: ev.km, cost: ev.cost });
-    if (!meta) { meta = route ? route : '저장한 일정'; }
+    var modeTxt = (ev.mode && CAL_MODE_NAME[ev.mode]) ? CAL_MODE_NAME[ev.mode] : '';
+    if (ev.mode === 'car' && ev.fuelName) { modeTxt = '내 차(' + ev.fuelName + ')'; }
+    var metaParts = [];
+    if (modeTxt) { metaParts.push(modeTxt); }
+    if (calNum(ev.people)) { metaParts.push(ev.people + '명 ' + (ev.round ? '왕복' : '편도')); }
+    if (calNum(ev.km)) { metaParts.push(comma(ev.km) + 'km'); }
+    if (calNum(ev.cost) && ev.cost > 0) { metaParts.push('이동비 ' + comma(Math.round(ev.cost)) + '원'); }
+    var meta = metaParts.join(' · ') || (route ? route : '저장한 일정');
+    var fuelTollParts = [];
+    if (calNum(ev.fuelCost) && ev.fuelCost > 0) {
+      fuelTollParts.push((ev.mode === 'ev' ? '충전비 ' : '기름값 ') + comma(Math.round(ev.fuelCost)) + '원');
+    }
+    if (calNum(ev.tollCost) && ev.tollCost > 0) {
+      fuelTollParts.push('톨비 ' + comma(Math.round(ev.tollCost)) + '원');
+    }
+    var fuelTollTxt = fuelTollParts.join(' · ');
+    var ld = ledgerGetDay(ev.date), li, lNames = [], lSum = 0;
+    for (li = 0; li < ld.items.length; li++) {
+      if (ld.items[li].checked !== false) {
+        var la = Math.max(0, Math.round(Number(ld.items[li].amount) || 0));
+        lSum += la;
+        lNames.push(ld.items[li].name + ' ' + comma(la) + '원');
+      }
+    }
+    var ledgerTxt = lNames.length ? ('가계부: ' + lNames.join(' · ')) : '';
+    var moveCost = (calNum(ev.cost) && ev.cost > 0) ? Math.round(ev.cost) : 0;
+    var grandTotal = moveCost + lSum;
+    var totalTxt = '';
+    if (grandTotal > 0) {
+      if (moveCost > 0 && lSum > 0) {
+        totalTxt = '합계 ' + comma(grandTotal) + '원 (이동비 ' + comma(moveCost) + '원 + 가계부 ' + comma(lSum) + '원)';
+      } else {
+        totalTxt = '합계 ' + comma(grandTotal) + '원';
+      }
+    }
     var packsTxt = (ev.packs && ev.packs.length) ? ('준비물: ' + ev.packs.join(', ')) : '';
     var book = calMinusMonth(ev.date), bn = calDiffDays(book);
     var bcls = bn < 0 ? ' is-done' : (bn === 0 ? ' is-today' : '');
@@ -9381,6 +9416,9 @@ function calcTrip(input) {
       '<div class="calev-top">' +
         '<span class="calev-date">' + escHtml(calMonthDayText(ev.date)) + '<br>' + calDtext(dn) + '</span>' +
         '<div class="calev-main"><b>' + escHtml(title) + '</b><span>' + escHtml(meta) + '</span>' +
+        (fuelTollTxt ? ('<span style="display:block;margin-top:2px;font-size:11.5px;color:var(--ink2b);font-weight:700">' + escHtml(fuelTollTxt) + '</span>') : '') +
+        (ledgerTxt ? ('<span style="display:block;margin-top:2px;font-size:11.5px;color:var(--accent-ink-2);font-weight:700">' + escHtml(ledgerTxt) + '</span>') : '') +
+        (totalTxt ? ('<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--accent-ink);font-weight:900">' + escHtml(totalTxt) + '</span>') : '') +
         (packsTxt ? ('<span style="display:block;margin-top:2px;font-size:11.5px;color:var(--muted)">' + escHtml(packsTxt) + '</span>') : '') +
         '</div>' +
       '</div>' +
@@ -9749,6 +9787,8 @@ function calcTrip(input) {
     d.items.push({ id: 'lg' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), name: nm, amount: n, checked: true });
     ledgerSetDay(ds, d);
     ledgerRender();
+    calRenderDay();
+    calRenderUpcoming();
     calRenderMonthSum();
     return true;
   }
@@ -9759,6 +9799,8 @@ function calcTrip(input) {
     }
     ledgerSetDay(ds, d);
     ledgerRender();
+    calRenderDay();
+    calRenderUpcoming();
     calRenderMonthSum();
   }
   function ledgerDelItem(id) {
@@ -9769,6 +9811,8 @@ function calcTrip(input) {
     d.items = out;
     ledgerSetDay(ds, d);
     ledgerRender();
+    calRenderDay();
+    calRenderUpcoming();
     calRenderMonthSum();
   }
   function ledgerRender() {
