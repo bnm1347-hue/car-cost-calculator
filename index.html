@@ -15571,8 +15571,8 @@ function calcTrip(input) {
     if (payLbl) { payLbl.hidden = (LG.type === 'income'); }
     var nm = $('lgName');
     if (nm) {
-      nm.placeholder = LG.custom
-        ? (customName || '내역')
+      nm.placeholder = LG.custom && customName
+        ? customName
         : (LG.type === 'income' ? '월급' : '식비');
     }
   }
