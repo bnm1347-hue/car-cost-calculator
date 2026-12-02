@@ -1066,7 +1066,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 
 /* 헤더 — 이름 한 줄, 부제 두 줄까지 */
 .brand-txt strong{font-size:calc(19px * var(--fs,1));font-weight:800;letter-spacing:-.5px;color:var(--ink)}
-.brand-txt span{font-size:calc(10.5px * var(--fs,1));color:var(--ink2b);font-weight:600;line-height:1.3;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.brand-txt span{word-break:keep-all;font-size:calc(10.5px * var(--fs,1));color:var(--ink2b);font-weight:600;line-height:1.3;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* 「뭐 타고 갈까」 — 컨트롤 2줄 */
 #chooseCard{padding:15px 14px 17px;border-radius:20px}
@@ -1556,6 +1556,8 @@ html[data-theme="dark"] .yg-offline{background:#FFC93C;color:#1A1305}
 html[data-theme="dark"] .yg-offline i{background:#1A1305}
 
 .drawer-panel:focus,.sqpanel:focus{outline:0}
+
+.qempty,.sqnote,.pwa-steps li,.drawer-foot,.mapkey-note,.menu-tx b,.menu-tx em,.menu-saved button,.menu-saved button b{word-break:keep-all}
 
 /* 글꼴 · 글자 크기 */
 html[data-font="round"] body{font-family:'Jua','BMJua','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
