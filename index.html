@@ -8987,41 +8987,25 @@ function calcTrip(input) {
     var ppl = (ev && calNum(ev.people) && Number(ev.people) > 0) ? Number(ev.people) : 1;
     return { stay: stay, food: food, extra: extra, move: move, extraSum: stay + food + extra, total: total, per: total / ppl, people: ppl };
   }
-  function calCardHtml(ev) {
+  function calCardHtml(ev, compact) {
     var p = calParse(ev.date);
     if (!p) { return ''; }
     var dn = calDiffDays(ev.date);
     var route = (ev.from && ev.to) ? (ev.from.name + ' → ' + ev.to.name) : '';
     var title = ev.title || route || '일정';
     var meta = calMetaText({ mode: ev.mode, people: ev.people, round: ev.round, km: ev.km, cost: ev.cost });
-    if (!meta) { meta = '저장한 일정'; }
+    if (!meta) { meta = route ? route : '저장한 일정'; }
+    var packsTxt = (ev.packs && ev.packs.length) ? ('준비물: ' + ev.packs.join(', ')) : '';
     var book = calMinusMonth(ev.date), bn = calDiffDays(book);
     var bcls = bn < 0 ? ' is-done' : (bn === 0 ? ' is-today' : '');
     var btx = bn > 0 ? ('예매 오픈 D-' + bn) : (bn === 0 ? '오늘 예매 오픈' : '예매 오픈 지남');
-    var chk = ev.checks || {};
     var id = escHtml(String(ev.id));
     var isRail = ev.mode === 'ktx' || ev.mode === 'srt';
     var bg = calBudgetOf(ev);
     var bgTitle = bg.extraSum > 0
       ? ('총 예산 <b>' + escHtml(manText1(bg.total)) + '</b>' + (bg.people >= 2 ? ' · 1인 ' + escHtml(manText1(bg.per)) : ''))
       : '숙소·식비 더 적기';
-    return '<li class="calev' + (dn === 0 ? ' is-today' : '') + '">' +
-      '<div class="calev-top">' +
-        '<span class="calev-date">' + escHtml(calMonthDayText(ev.date)) + '<br>' + calDtext(dn) + '</span>' +
-        '<div class="calev-main"><b>' + escHtml(title) + '</b><span>' + escHtml(meta) + '</span></div>' +
-      '</div>' +
-      '<div class="calev-book' + bcls + '"><span>' + escHtml(btx) + '</span><em>' + escHtml(calDateText(book) + ' 오전 7시') + '</em></div>' +
-      '<div class="calev-chk">' +
-        '<label class="' + (chk.ticket ? 'is-on' : '') + '"><input type="checkbox" data-calchk="ticket" data-calid="' + id + '"' + (chk.ticket ? ' checked' : '') + '>표 예매 완료</label>' +
-        '<label class="' + (chk.park ? 'is-on' : '') + '"><input type="checkbox" data-calchk="park" data-calid="' + id + '"' + (chk.park ? ' checked' : '') + '>주차 확인 완료</label>' +
-      '</div>' +
-      '<div class="calev-acts">' +
-        '<button type="button" class="is-go" data-calload="' + id + '">불러오기</button>' +
-        '<button type="button" data-calwx="' + id + '">날씨</button>' +
-        '<button type="button" data-calshare="' + id + '">공유</button>' +
-        '<button type="button" data-caledit="' + id + '">수정</button>' +
-        '<button type="button" class="is-del" data-caldel="' + id + '">삭제</button>' +
-      '</div>' +
+    var extraHtml =
       '<div class="calev-ics-row">' +
         '<button type="button" class="calev-ics" data-calics="' + id + '">' +
           '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.6v3M16 3.6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12.4v4.2M10.2 14.8 12 16.6l1.8-1.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
@@ -9042,7 +9026,24 @@ function calcTrip(input) {
             '<strong>' + escHtml(manText1(bg.total)) + (bg.people >= 2 ? ' (1인 ' + escHtml(manText1(bg.per)) + ')' : '') + '</strong>' +
           '</div>' +
         '</div>' +
-      '</details>' +
+      '</details>';
+    return '<li class="calev' + (dn === 0 ? ' is-today' : '') + '">' +
+      '<div class="calev-top">' +
+        '<span class="calev-date">' + escHtml(calMonthDayText(ev.date)) + '<br>' + calDtext(dn) + '</span>' +
+        '<div class="calev-main"><b>' + escHtml(title) + '</b><span>' + escHtml(meta) + '</span>' +
+        (packsTxt ? ('<span style="display:block;margin-top:2px;font-size:11.5px;color:var(--muted)">' + escHtml(packsTxt) + '</span>') : '') +
+        '</div>' +
+      '</div>' +
+      (isRail ? ('<div class="calev-book' + bcls + '"><span>' + escHtml(btx) + '</span><em>' + escHtml(calDateText(book) + ' 오전 7시') + '</em></div>') : '') +
+      '<div class="calev-acts">' +
+        '<button type="button" class="is-go" data-calload="' + id + '">불러오기</button>' +
+        '<button type="button" data-calshare="' + id + '">공유</button>' +
+        '<button type="button" data-caledit="' + id + '">수정</button>' +
+        '<button type="button" class="is-del" data-caldel="' + id + '">삭제</button>' +
+      '</div>' +
+      (compact
+        ? ('<details class="calev-budget"><summary><span class="calev-budget-tx">' + (bg.extraSum > 0 ? bgTitle : '폰 캘린더 · 숙소·식비') + '</span><span>▾</span></summary><div class="calev-budget-body">' + extraHtml + '</div></details>')
+        : extraHtml) +
     '</li>';
   }
   function calRenderDay() {
@@ -9068,9 +9069,13 @@ function calcTrip(input) {
     if (em) { em.hidden = html.length > 0; }
   }
   function calRenderUpcoming() {
-    var arr = calLoad(), today = calTodayStr(), list = $('calUpList'), html = [], i;
+    var arr = calLoad().slice(), today = calTodayStr(), list = $('calUpList'), html = [], i;
+    arr.sort(function (a, b) {
+      if (a.date !== b.date) { return a.date < b.date ? -1 : 1; }
+      return (a.createdAt || 0) - (b.createdAt || 0);
+    });
     for (i = 0; i < arr.length; i++) {
-      if (arr[i].date >= today) { html.push(calCardHtml(arr[i])); }
+      if (arr[i].date >= today) { html.push(calCardHtml(arr[i], true)); }
     }
     if (list) { list.innerHTML = html.join(''); }
     var em = $('calUpEmpty');
