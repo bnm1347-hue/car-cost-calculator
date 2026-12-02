@@ -2561,7 +2561,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
         </div>
         <div class="fields" style="margin-top:9px">
           <div class="field">
-            <label for="tEff">내 차 연비</label>
+            <label for="tEff">내 차 연비 <span class="tbadge" id="srcEff" style="margin-left:4px;background:var(--bg2);color:var(--ink2)">기본값</span></label>
             <div class="iw"><input id="tEff" type="number" inputmode="decimal" min="1" max="40" step="0.1" value="10.4" data-k="trip.eff"><span class="unit">km/L</span></div>
             <div class="chips" style="margin-top:6px" role="group" aria-label="차종별 평균 연비 선택">
               <button class="chip" type="button" onclick="var i=document.getElementById('tEff');if(i){i.value='14.5';i.dispatchEvent(new Event('input',{bubbles:true}));}">경차 14.5</button>
@@ -2571,7 +2571,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
             </div>
           </div>
           <div class="field">
-            <label for="tUnit">유가</label>
+            <label for="tUnit">유가 <span class="tbadge" id="srcUnit" style="margin-left:4px;background:var(--bg2);color:var(--ink2)">기본값</span></label>
             <div class="iw"><input id="tUnit" type="number" inputmode="numeric" min="0" max="5000" step="10" value="1853" data-k="trip.unit"><span class="unit">원/L</span></div>
           </div>
           <div class="field full">
@@ -2600,7 +2600,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
         </div>
         <div class="fields" style="margin-top:9px">
           <div class="field">
-            <label for="tEvEff">전비</label>
+            <label for="tEvEff">전비 <span class="tbadge" id="srcEvEff" style="margin-left:4px;background:var(--bg2);color:var(--ink2)">기본값</span></label>
             <div class="iw"><input id="tEvEff" type="number" inputmode="decimal" min="1" max="20" step="0.1" value="4.3" data-k="trip.evEff"><span class="unit">km/kWh</span></div>
             <div class="chips" style="margin-top:6px" role="group" aria-label="전기차 차종별 전비 선택">
               <button class="chip" type="button" onclick="var i=document.getElementById('tEvEff');if(i){i.value='5.5';i.dispatchEvent(new Event('input',{bubbles:true}));}">소형 5.5</button>
@@ -2609,7 +2609,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
             </div>
           </div>
           <div class="field">
-            <label for="tEvUnit">충전 단가</label>
+            <label for="tEvUnit">충전 단가 <span class="tbadge" id="srcEvUnit" style="margin-left:4px;background:var(--bg2);color:var(--ink2)">기본값</span></label>
             <div class="iw"><input id="tEvUnit" type="number" inputmode="numeric" min="0" max="2000" step="10" value="326" data-k="trip.evUnit"><span class="unit">원/kWh</span></div>
           </div>
           <div class="field full">
@@ -6517,6 +6517,17 @@ function calcTrip(input) {
     if ($('hEv')) {
       $('hEv').textContent = '왕복 ' + comma(trip.dist) + 'km ÷ ' + S.trip.evEff + 'km/kWh × ' + comma(S.trip.evUnit) + '원';
     }
+    var setSrc = function (id, isCustom) {
+      var el = $(id);
+      if (!el) { return; }
+      el.textContent = isCustom ? '직접 수정' : '기본값';
+      el.style.background = isCustom ? '#fef3c7' : 'var(--bg2)';
+      el.style.color = isCustom ? '#92400e' : 'var(--ink2)';
+    };
+    setSrc('srcEff', Math.abs(Number(S.trip.eff) - AVERAGE.eff) > 0.01);
+    setSrc('srcUnit', Math.round(Number(S.trip.unit)) !== (FUEL_PRICE[S.trip.fuel] || AVERAGE.unit));
+    setSrc('srcEvEff', Math.abs(Number(S.trip.evEff) - AVERAGE.evEff) > 0.01);
+    setSrc('srcEvUnit', Math.round(Number(S.trip.evUnit)) !== (EV_PRICE[S.trip.evSpeed] || AVERAGE.evUnit));
   }
 
   function render() {
