@@ -857,9 +857,13 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
   transform:scale(.97);
 }
 .tab:active{transform:scale(.96)}
-.tabpane.is-in{animation:fadeUp .22s ease both}
-@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.tabpane.is-in{animation:none}}
+/* 화면 전환: 들어오는 화면만 짧게 페이드 + 살짝 밀려 올라옴.
+   나가는 화면은 바로 숨겨 두 화면이 겹치지 않게 한다. */
+@keyframes paneIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes paneBackIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.tabpane.is-in{animation:paneIn .19s cubic-bezier(.22,1,.36,1) both}
+.tabpane.is-in.is-back{animation-name:paneBackIn;animation-duration:.17s}
+@media (prefers-reduced-motion:reduce){.tabpane.is-in,.tabpane.is-in.is-back{animation:none}}
 
 .hero-band{
   position:relative;margin:-12px -16px 14px;height:186px;overflow:hidden;
@@ -2065,6 +2069,36 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
 .smarttip .st-sub{display:block;margin-top:3px;font-size:calc(11.5px * var(--fs,1));font-weight:600;color:var(--ink2)}
 .smarttip .st-sub b{font-weight:800}
 .uithemes button.is-on{border-color:transparent;background:rgba(var(--accent-rgb),.12);color:var(--accent-deep-ink);font-weight:700;box-shadow:none}
+
+/* ---------- 눌림 피드백 통일: 어디를 눌러도 110ms 안에 바로 반응 ---------- */
+button,.chip,.tab,.acrow,.mcard,.trow,.svbtn,.calsave,.sqdone,.btn-chip,.bookbtn,.bookweb,.bookcard,.bookmain,
+.sortopt,.pax-btn,.uiseg button,.uithemes button,.addroute,.roundgo,.cheapbar,.bigsearch,.searchpill,.goldbanner,
+.linkbtn,.subback,.mapopt,.pbtn,.mbtn,.hbtn,.mctag,.barmore,.qchip,.qjump button,.pickbtn,.ghost-btn,.cs-card,
+.set-display,.acitem,.rmini,.ap-save,.ap-cancel{
+  transition-duration:.11s;
+}
+button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:active,.sqdone:active,
+.btn-chip:active,.bookbtn:active,.bookweb:active,.sortopt:active,.pax-btn:active,.uiseg button:active,
+.uithemes button:active,.addroute:active,.roundgo:active,.linkbtn:active,.subback:active,.mapopt:active,
+.pbtn:active,.mbtn:active,.hbtn:active,.mctag:active,.barmore:active,.qchip:active,.qjump button:active,
+.pickbtn:active,.ghost-btn:active,.cs-card:active,.set-display:active,.acitem:active,.rmini:active,
+.ap-save:active,.ap-cancel:active,.tab:active{
+  transform:scale(.97);
+}
+/* 너비가 넓은 줄·바는 살짝만 줄여 튀지 않게 */
+.cheapbar:active,.goldbanner:active,.bigsearch:active,.searchpill:active,.acrow:active,.bookcard:active,.bookmain:active{
+  transform:scale(.985);
+}
+@media (prefers-reduced-motion:reduce){
+  button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,.calsave:active,.sqdone:active,
+  .btn-chip:active,.bookbtn:active,.bookweb:active,.bookcard:active,.bookmain:active,.sortopt:active,.pax-btn:active,
+  .uiseg button:active,.uithemes button:active,.addroute:active,.roundgo:active,.cheapbar:active,.bigsearch:active,
+  .searchpill:active,.goldbanner:active,.linkbtn:active,.subback:active,.mapopt:active,.pbtn:active,.mbtn:active,
+  .hbtn:active,.mctag:active,.barmore:active,.qchip:active,.qjump button:active,.pickbtn:active,.ghost-btn:active,
+  .cs-card:active,.set-display:active,.acitem:active,.rmini:active,.ap-save:active,.ap-cancel:active{
+    transform:none;
+  }
+}
 
 </style>
 <!-- 뭐타 PWA: 홈 화면에 추가 -->
@@ -5034,10 +5068,19 @@ function calcTrip(input) {
     closeResultSheet();
     var t = 'paneRoute', i;
     for (i = 0; i < PANES.length; i++) { if (PANES[i] === id) { t = id; } }
+    var prev = TAB_NOW;
     TAB_NOW = t;
+    /* 스크롤은 화면을 바꾸기 전에 애니메이션 없이 먼저 옮긴다.
+       새 화면이 이미 위에서 시작한 채로 페이드 인 되고, 화면이 휙 올라가지 않는다. */
+    if (!keepScroll && typeof window !== 'undefined' && window.scrollTo) {
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
     for (i = 0; i < PANES.length; i++) {
       var p = $(PANES[i]);
-      if (p) { p.hidden = (PANES[i] !== t); }
+      if (p) {
+        p.hidden = (PANES[i] !== t);
+        if (PANES[i] !== t && p.classList) { p.classList.remove('is-in'); p.classList.remove('is-back'); }
+      }
     }
     var tabKey = (t === 'paneBook') ? 'paneAccount' : t;
     var tabs = document.querySelectorAll('.tabbar [data-tab]');
@@ -5050,15 +5093,19 @@ function calcTrip(input) {
     if (t === 'paneWeather') { wakeMap(false); }
     var pane = $(t);
     if (pane) {
-      pane.className = 'tabpane' + (t === 'paneRoute' ? ' tabpane-map' : (t === 'paneAccount' ? ' acct-pane' : '')) + ' is-in';
+      pane.className = 'tabpane' + (t === 'paneRoute' ? ' tabpane-map' : (t === 'paneAccount' ? ' acct-pane' : ''));
+      /* 하위 화면(예약 등)에서 돌아올 때는 반대로 살짝 내려오게 */
+      if (pane.classList) {
+        if (t === 'paneAccount' && prev === 'paneBook') { pane.classList.add('is-back'); }
+        pane.classList.add('is-in');
+      } else {
+        pane.className += ' is-in';
+      }
     }
     if (t === 'paneWeather') { wxSegSet('weather'); refreshDest(false); }
     if (t === 'paneCalendar') { calRender(); }
     if (t === 'paneAccount') { acPaneRender(); }
     saveUiState();
-    if (!keepScroll && typeof window !== 'undefined' && window.scrollTo) {
-      try { window.scrollTo(0, 0); } catch (e) {}
-    }
   }
 
   function bindBasis() {
@@ -5072,6 +5119,10 @@ function calcTrip(input) {
   }
 
   function bindTabs() {
+    /* iOS는 터치 핸들러가 걸려 있어야 :active 눌림이 보인다 — 빈 리스너 하나로 켜 둔다 */
+    if (document.addEventListener) {
+      try { document.addEventListener('touchstart', function () {}, { passive: true }); } catch (e) { document.addEventListener('touchstart', function () {}, false); }
+    }
     var tabs = document.querySelectorAll('.tabbar [data-tab]');
     for (var i = 0; i < tabs.length; i++) {
       (function (btn) {
