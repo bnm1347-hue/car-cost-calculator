@@ -38,7 +38,8 @@ const ERR_KO = {
   'auth/web-storage-unsupported': '이 브라우저에서는 로그인 창을 쓸 수 없어요',
   'auth/account-exists-with-different-credential': '같은 이메일로 다른 방법의 계정이 이미 있어요',
   'auth/internal-error': '로그인 중 문제가 생겼어요. 잠시 뒤 다시 눌러 주세요',
-  'auth/too-many-requests': '시도가 많았어요. 잠시 뒤 다시 눌러 주세요'
+  'auth/too-many-requests': '시도가 많았어요. 잠시 뒤 다시 눌러 주세요',
+  'auth/timeout': '로그인 창이 응답하지 않아 취소했어요. 다시 눌러 주세요'
 };
 
 /* 팝업을 못 쓰는 환경에서 곧바로 리디렉션으로 보낼지 판단 */
@@ -110,6 +111,28 @@ function makeProvider(providerId, api) {
   throw new Error('provider not wired: ' + id);
 }
 
+/* 팝업 인증이 응답 없이 매달리는 경우(창을 그냥 닫은 경우 포함)를 대비한 안전장치 */
+const POPUP_TIMEOUT_MS = 60000;
+function popupWithTimeout(promise) {
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const timer = setTimeout(() => {
+      if (done) { return; }
+      done = true;
+      const err = new Error('popup timeout');
+      err.code = 'auth/timeout';
+      reject(err);
+    }, POPUP_TIMEOUT_MS);
+    promise.then((v) => {
+      if (done) { return; }
+      done = true; clearTimeout(timer); resolve(v);
+    }, (e) => {
+      if (done) { return; }
+      done = true; clearTimeout(timer); reject(e);
+    });
+  });
+}
+
 function inAppWebView() {
   try {
     if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
@@ -168,7 +191,7 @@ async function signIn(providerId) {
   }
 
   try {
-    const cred = await s.api.signInWithPopup(s.auth, provider);
+    const cred = await popupWithTimeout(s.api.signInWithPopup(s.auth, provider));
     emit({ status: 'signedIn', user: cred.user, provider: id, error: null });
     return { mode: 'popup', user: publicUser(cred.user) };
   } catch (err) {
