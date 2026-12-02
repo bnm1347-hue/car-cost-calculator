@@ -1323,6 +1323,33 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .wx-act.is-dark{background:var(--accent);color:var(--on-accent);box-shadow:0 6px 16px -12px rgba(var(--accent-deep-rgb),.9)}
 .wx-act.is-dark:active{background:var(--accent-deep);color:var(--on-accent);transform:scale(.985)}
 
+/* ---------- 도착지 주변 맛집 ---------- */
+.foodcard[hidden]{display:none}
+.food-sorts{display:flex;gap:6px;margin:-3px 0 11px}
+.food-sorts .chip{padding:7px 13px;font-size:calc(12.5px * var(--fs,1))}
+.food-list{display:grid;gap:8px}
+.food-list:empty{display:none}
+.foodrow{display:grid;gap:8px;padding:11px 11px 10px;border:1px solid var(--line2);border-radius:14px;background:var(--card);min-width:0;box-sizing:border-box}
+.food-top{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.food-main{flex:1 1 auto;min-width:0}
+.food-name{display:flex;align-items:center;gap:6px;min-width:0}
+.food-name b{flex:0 1 auto;min-width:0;font-size:calc(15px * var(--fs,1));font-weight:800;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.food-name em{flex:0 0 auto;font-style:normal;font-size:calc(10.5px * var(--fs,1));font-weight:800;color:var(--ink2b);background:var(--surface2);border-radius:6px;padding:2px 6px;line-height:1.35;white-space:nowrap}
+.food-meta{display:block;margin-top:3px;font-size:calc(12px * var(--fs,1));font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.food-meta b{font-weight:800;color:var(--ink2b)}
+.food-meta a{color:inherit;text-decoration:none;font-weight:800}
+.food-addr{display:block;margin-top:1px;font-size:calc(11.5px * var(--fs,1));font-weight:600;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.food-fav{flex:0 0 auto;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:var(--surface2);color:var(--ink3);padding:0;cursor:pointer}
+.food-fav svg{width:17px;height:17px}
+.food-fav:active{background:var(--press)}
+.food-fav.is-on{background:var(--accent-bg);color:var(--accent-deep-ink)}
+.food-fav.is-on svg path{fill:currentColor}
+.food-links{display:flex;gap:6px}
+.food-link{flex:1 1 0;min-width:0;text-align:center;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--ink2b);background:var(--surface2);border-radius:9px;padding:8px 4px;white-space:nowrap;text-decoration:none;line-height:1.2}
+.food-link.is-kakao{background:var(--accent-bg);color:var(--accent-ink-2)}
+.food-link:active{background:var(--press)}
+.food-empty{margin-top:2px}
+
 .wx-mini{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:10px 12px;border:1px solid var(--accent-line);border-radius:13px;background:var(--accent-bg);text-align:left}
 .wx-mini[hidden]{display:none}
 .wx-mini-ic{width:22px;height:22px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:var(--accent-ink-2)}
@@ -3034,6 +3061,29 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
         <button class="linkbtn" id="btnWxRetry" type="button" hidden>다시 불러오기</button>
       </section>
 
+      <section class="appcard foodcard" id="foodCard" aria-labelledby="foodTitle">
+        <div class="appcard-h">
+          <h3 id="foodTitle">도착지 주변 맛집</h3>
+          <span class="appcard-sub" id="foodSub">1km · 가까운 순</span>
+        </div>
+        <div class="food-sorts" role="group" aria-label="맛집 정렬">
+          <button type="button" class="chip is-on" data-foodsort="dist" aria-pressed="true">가까운 순</button>
+          <button type="button" class="chip" data-foodsort="name" aria-pressed="false">이름순</button>
+        </div>
+        <div class="food-list" id="foodList"></div>
+        <p class="wx-skel food-empty" id="foodEmpty">도착지를 정하면 주변 맛집을 찾아 드려요.</p>
+        <p class="card-note" id="foodNote" hidden>거리는 도착지에서 직선으로 잰 값이에요. 평점·영업시간은 카카오맵·네이버지도에서 확인하세요.</p>
+      </section>
+
+      <section class="appcard foodcard" id="favCard" aria-labelledby="favTitle" hidden>
+        <div class="appcard-h">
+          <h3 id="favTitle">저장한 맛집</h3>
+          <span class="appcard-sub" id="favSub">0곳</span>
+        </div>
+        <div class="food-list" id="favList"></div>
+        <p class="card-note" id="favNote" hidden></p>
+      </section>
+
       <section class="appcard" aria-labelledby="parkTitle">
         <div class="appcard-h">
           <h3 id="parkTitle">도착지 공영주차장</h3>
@@ -3989,6 +4039,7 @@ function calcTrip(input) {
     snow: '<path d="M6.6 15.2h10a3.5 3.5 0 0 0 .4-7 4.9 4.9 0 0 0-9.4-1 3.5 3.5 0 0 0-1 8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8.6" cy="18.6" r="1" fill="currentColor"/><circle cx="12" cy="19.6" r="1" fill="currentColor"/><circle cx="15.4" cy="18.6" r="1" fill="currentColor"/>',
     storm: '<path d="M6.6 14.6h10a3.5 3.5 0 0 0 .4-7 4.9 4.9 0 0 0-9.4-1 3.5 3.5 0 0 0-1 8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12.8 15.2l-2.3 3.6h2.4l-.9 2.8 3.1-3.9h-2.5l1-2.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
     fog: '<path d="M5.4 9.4h13.2M4.4 13.2h15.2M6.4 17h11.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    star: '<path d="M12 3.9l2.55 5.17 5.7.83-4.13 4.02.98 5.68L12 16.92l-5.1 2.68.98-5.68L3.75 9.9l5.7-.83z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
     plug: '<path d="M9 3.4v3.2M15 3.4v3.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6.2 6.6h11.6v3.5a4.4 4.4 0 0 1-4.4 4.4h-2.8a4.4 4.4 0 0 1-4.4-4.4V6.6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 14.5v2.4a2.6 2.6 0 0 0 2.6 2.6h1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
     key: '<circle cx="8.4" cy="8.4" r="3.5" stroke="currentColor" stroke-width="1.8"/><path d="m10.9 10.9 8 8M15.2 15.2l1.9-1.9M17.4 17.4l1.9-1.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
   };
@@ -6175,6 +6226,7 @@ function calcTrip(input) {
     /* 지도 SDK·날씨 API가 없거나 막혀도 계산·화면은 그대로 굴러가야 한다 */
     try { updateParkLinks(); } catch (e1) {}
     try { weatherFetch(force); } catch (e2) {}
+    try { foodFetch(force); } catch (e6) {}
     try { parkFetch(force); } catch (e3) {}
     try { hubFetch(force); } catch (e4) {}
   }
@@ -6188,6 +6240,291 @@ function calcTrip(input) {
         WX.key = '';
         refreshDest(true);
       });
+    }
+  }
+
+  /* ================= 도착지 주변 맛집 (카카오 FD6 · 반경 1km) ================= */
+  var FOOD = { key:'', res:null, loading:false, bad:false, sort:'dist', byId:{}, favs:null };
+  var FOOD_FAV_KEY = 'trip.foodFavs.v1';
+  var FOOD_FAV_MAX = 120;
+  var FOOD_RADIUS = 1000;
+  var FOOD_MAX = 15;
+
+  function foodCard() { return $('foodCard'); }
+  function foodNum(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
+
+  /* 카테고리 이름('음식점 > 한식 > 국밥')에서 둘째 칸만 */
+  function foodCatOf(r) {
+    var parts = String((r && r.category_name) || '').split('>'), i;
+    for (i = 0; i < parts.length; i++) {
+      var s = String(parts[i]).replace(/^\s+|\s+$/g, '');
+      if (!s || s === '음식점') { continue; }
+      return s.split(',')[0].slice(0, 8);
+    }
+    return '음식점';
+  }
+
+  function foodDistText(m) {
+    if (!isFinite(m) || m < 0) { return ''; }
+    if (m < 1000) { return Math.max(1, Math.round(m)) + 'm'; }
+    return (Math.round(m / 100) / 10).toFixed(1) + 'km';
+  }
+
+  /* 저장한 맛집 — trip.* 키라서 로그인하면 계정(users/{uid}/kv)에도 함께 남는다 */
+  function foodFavClean(arr) {
+    var out = [], i;
+    if (!arr || typeof arr.length !== 'number') { return out; }
+    for (i = 0; i < arr.length; i++) {
+      var it = arr[i];
+      if (!it || !it.id || !it.name) { continue; }
+      out.push({
+        id: String(it.id).slice(0, 64),
+        name: String(it.name).slice(0, 80),
+        cat: String(it.cat || '음식점').slice(0, 12),
+        addr: String(it.addr || '').slice(0, 140),
+        tel: String(it.tel || '').slice(0, 32),
+        lat: isNum(it.lat) ? it.lat : null,
+        lng: isNum(it.lng) ? it.lng : null,
+        dest: String(it.dest || '').slice(0, 40),
+        at: toNum(it.at, 0)
+      });
+    }
+    return out.slice(0, FOOD_FAV_MAX);
+  }
+  function foodFavLoad() {
+    if (FOOD.favs) { return FOOD.favs; }
+    var raw = storeGet(FOOD_FAV_KEY), arr = null;
+    try { arr = raw ? JSON.parse(raw) : null; } catch (e) { arr = null; }
+    FOOD.favs = foodFavClean(arr);
+    return FOOD.favs;
+  }
+  function foodFavSave(arr) {
+    FOOD.favs = foodFavClean(arr);
+    storeSet(FOOD_FAV_KEY, JSON.stringify(FOOD.favs));
+  }
+  function foodFavHas(id) {
+    var arr = foodFavLoad(), i;
+    for (i = 0; i < arr.length; i++) { if (arr[i].id === String(id)) { return true; } }
+    return false;
+  }
+  function foodSignedIn() {
+    var a = (typeof window !== 'undefined') ? window.__mwotaAuth : null;
+    return !!(a && a.status === 'signedIn' && a.user);
+  }
+
+  function foodItemOf(r, p) {
+    var la = foodNum(r.y), ln = foodNum(r.x), m = foodNum(r.distance);
+    if (!m && isFinite(la) && isFinite(ln) && p && isFinite(p.lat) && isFinite(p.lng)) {
+      m = haversineKm({ lat: p.lat, lng: p.lng }, { lat: la, lng: ln }) * 1000;
+    }
+    var nm = String(r.place_name || '');
+    var addr = String(r.road_address_name || r.address_name || '');
+    var id = String(r.id || '');
+    return {
+      id: id, name: nm, cat: foodCatOf(r), addr: addr, tel: String(r.phone || ''),
+      m: m, dist: foodDistText(m), lat: la, lng: ln, dest: p ? String(p.name || '') : '',
+      kUrl: String(r.place_url || ('https://place.map.kakao.com/' + encodeURIComponent(id))),
+      nUrl: 'https://m.search.naver.com/search.naver?query=' + encodeURIComponent(nm + ' ' + addr)
+    };
+  }
+
+  function foodRowsHtml(items, isFav) {
+    var html = '', i;
+    for (i = 0; i < items.length; i++) {
+      var it = items[i], on = foodFavHas(it.id), bits = [];
+      if (isFav && it.dest) { bits.push(escHtml(it.dest)); }
+      if (it.dist) { bits.push('<b>' + escHtml(it.dist) + '</b>'); }
+      if (it.tel) { bits.push('<a href="tel:' + escHtml(it.tel.replace(/[^0-9+]/g, '')) + '">' + escHtml(it.tel) + '</a>'); }
+      html += '<div class="foodrow">' +
+        '<div class="food-top"><div class="food-main">' +
+          '<span class="food-name"><b>' + escHtml(it.name) + '</b><em>' + escHtml(it.cat) + '</em></span>' +
+          (bits.length ? '<span class="food-meta">' + bits.join(' · ') + '</span>' : '') +
+          (it.addr ? '<span class="food-addr">' + escHtml(it.addr) + '</span>' : '') +
+        '</div>' +
+        '<button type="button" class="food-fav' + (on ? ' is-on' : '') + '" data-foodfav="' + escHtml(it.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + escHtml(it.name + (on ? ' 저장 취소' : ' 저장')) + '">' + ico('star') + '</button>' +
+        '</div>' +
+        '<div class="food-links">' +
+          '<a class="food-link is-kakao" href="' + escHtml(it.kUrl) + '" target="_blank" rel="noopener">카카오맵</a>' +
+          '<a class="food-link" href="' + escHtml(it.nUrl) + '" target="_blank" rel="noopener">네이버에서 보기</a>' +
+        '</div>' +
+      '</div>';
+    }
+    return html;
+  }
+
+  function foodSortBtns() {
+    var card = foodCard();
+    if (!card || !card.querySelectorAll) { return; }
+    var btns = card.querySelectorAll('[data-foodsort]'), i;
+    for (i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-foodsort') === FOOD.sort;
+      btns[i].className = 'chip' + (on ? ' is-on' : '');
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function foodFavRender() {
+    var card = $('favCard'), list = $('favList'), sub = $('favSub'), note = $('favNote');
+    if (!card || !list) { return; }
+    var arr = foodFavLoad();
+    card.hidden = arr.length === 0;
+    if (!arr.length) { list.innerHTML = ''; return; }
+    var items = [], i;
+    for (i = 0; i < arr.length; i++) {
+      var f = arr[i];
+      items.push({
+        id: f.id, name: f.name, cat: f.cat, addr: f.addr, tel: f.tel, dist: '', dest: f.dest, m: 0,
+        kUrl: 'https://place.map.kakao.com/' + encodeURIComponent(f.id),
+        nUrl: 'https://m.search.naver.com/search.naver?query=' + encodeURIComponent(f.name + ' ' + f.addr)
+      });
+    }
+    list.innerHTML = foodRowsHtml(items, true);
+    if (sub) { sub.textContent = arr.length + '곳'; }
+    if (note) {
+      note.textContent = foodSignedIn()
+        ? '내 계정에 저장돼 다른 기기에서도 보여요.'
+        : '로그인하면 계정에 저장돼 다른 기기에서도 볼 수 있어요.';
+      note.hidden = false;
+    }
+  }
+
+  function foodRender() {
+    var card = foodCard(), list = $('foodList'), empty = $('foodEmpty'), sub = $('foodSub'), note = $('foodNote');
+    if (!card) { return; }
+    if (FOOD.bad) { card.hidden = true; foodFavRender(); return; }
+    var p = destPlace();
+    card.hidden = false;
+    FOOD.byId = {};
+    if (!p) {
+      if (list) { list.innerHTML = ''; }
+      if (empty) { empty.textContent = '도착지를 정하면 주변 맛집을 찾아 드려요.'; empty.hidden = false; }
+      if (sub) { sub.textContent = '1km · 가까운 순'; }
+      if (note) { note.hidden = true; }
+      foodSortBtns();
+      foodFavRender();
+      return;
+    }
+    if (FOOD.loading) {
+      if (list) { list.innerHTML = '<p class="wx-skel">도착지 주변 맛집을 찾는 중…</p>'; }
+      if (empty) { empty.hidden = true; }
+      if (sub) { sub.textContent = '1km · 찾는 중'; }
+      if (note) { note.hidden = true; }
+      foodSortBtns();
+      foodFavRender();
+      return;
+    }
+    var rows = FOOD.res || [], items = [], seen = {}, i;
+    for (i = 0; i < rows.length && items.length < FOOD_MAX; i++) {
+      var it = foodItemOf(rows[i], p);
+      if (!it.name || !it.id || seen[it.id]) { continue; }
+      seen[it.id] = 1;
+      items.push(it);
+      FOOD.byId[it.id] = it;
+    }
+    if (FOOD.sort === 'name') {
+      items.sort(function (a, b) {
+        try { return a.name.localeCompare(b.name, 'ko'); } catch (e) { return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0); }
+      });
+    } else {
+      items.sort(function (a, b) { return a.m - b.m; });
+    }
+    if (list) { list.innerHTML = items.length ? foodRowsHtml(items, false) : ''; }
+    if (empty) {
+      empty.textContent = '도착지 주변 1km에 음식점이 없어요';
+      empty.hidden = items.length > 0;
+    }
+    if (sub) { sub.textContent = '1km · ' + (items.length ? items.length + '곳' : '가까운 순'); }
+    if (note) { note.hidden = items.length === 0; }
+    foodSortBtns();
+    foodFavRender();
+  }
+
+  function foodSetSort(s) {
+    FOOD.sort = (s === 'name') ? 'name' : 'dist';
+    foodRender();
+  }
+
+  function foodToggleFav(id) {
+    id = String(id || '');
+    if (!id) { return; }
+    var arr = foodFavLoad(), out = [], found = false, i;
+    for (i = 0; i < arr.length; i++) {
+      if (arr[i].id === id) { found = true; } else { out.push(arr[i]); }
+    }
+    if (!found) {
+      var it = FOOD.byId[id];
+      if (!it) { return; }
+      out.unshift({ id: it.id, name: it.name, cat: it.cat, addr: it.addr, tel: it.tel,
+        lat: it.lat, lng: it.lng, dest: it.dest, at: Date.now() });
+      if (out.length > FOOD_FAV_MAX) { out = out.slice(0, FOOD_FAV_MAX); }
+    }
+    foodFavSave(out);
+    toast(found ? '저장을 취소했어요' : '맛집을 저장했어요');
+    foodRender();
+  }
+
+  function foodFetch(force) {
+    var p = destPlace(), card = foodCard();
+    if (!p) {
+      FOOD.key = ''; FOOD.res = null; FOOD.loading = false; FOOD.bad = false;
+      foodRender();
+      return;
+    }
+    var key = wxKeyOf(p);
+    if (!force && FOOD.key === key && (FOOD.res || FOOD.loading || FOOD.bad)) {
+      foodRender();
+      return;
+    }
+    if (!placesReady()) { FOOD.bad = true; foodRender(); return; }
+    FOOD.key = key; FOOD.loading = true; FOOD.bad = false; FOOD.res = null;
+    if (card) { card.hidden = false; }
+    foodRender();
+    var finish = function (res, err) {
+      if (FOOD.key !== key) { return; }
+      FOOD.loading = false;
+      if (err) { FOOD.bad = true; FOOD.res = null; foodRender(); return; }
+      FOOD.res = res || [];
+      foodRender();
+    };
+    try {
+      var opts = { location: new kakao.maps.LatLng(p.lat, p.lng), radius: FOOD_RADIUS, size: FOOD_MAX };
+      try { opts.sort = kakao.maps.services.SortBy.DISTANCE; } catch (e0) {}
+      K.places.categorySearch('FD6', function (res, st) {
+        if (st === kakao.maps.services.Status.OK && res && res.length) { finish(res, false); return; }
+        if (st === kakao.maps.services.Status.ZERO_RESULT) { finish([], false); return; }
+        finish(null, true);
+      }, opts);
+    } catch (e) { finish(null, true); }
+  }
+
+  function bindFood() {
+    var card = foodCard();
+    if (card) {
+      card.addEventListener('click', function (ev) {
+        var t = ev.target;
+        while (t && t !== card && t.getAttribute) {
+          var s = t.getAttribute('data-foodsort');
+          if (s) { foodSetSort(s); return; }
+          var f = t.getAttribute('data-foodfav');
+          if (f) { foodToggleFav(f); return; }
+          t = t.parentNode;
+        }
+      });
+    }
+    var fc = $('favCard');
+    if (fc) {
+      fc.addEventListener('click', function (ev) {
+        var t = ev.target;
+        while (t && t !== fc && t.getAttribute) {
+          var f2 = t.getAttribute('data-foodfav');
+          if (f2) { foodToggleFav(f2); return; }
+          t = t.parentNode;
+        }
+      });
+    }
+    if (document.addEventListener) {
+      document.addEventListener('mwota:auth', function () { foodFavRender(); });
+      document.addEventListener('mwota:cloud', function () { foodFavRender(); });
     }
   }
 
@@ -9657,7 +9994,8 @@ function calcTrip(input) {
     bindUI();
     bindAccountPane();
     bindOverlays();
-  bindWeatherTab();
+    bindWeatherTab();
+    bindFood();
     bindCalendar();
     if (S.trip.basisOpen) {
       var bc = $('basisCard'), bt = $('basisToggle');
