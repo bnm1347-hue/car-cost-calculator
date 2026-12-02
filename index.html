@@ -195,8 +195,19 @@ html{-webkit-tap-highlight-color:transparent}
 
 /* ---------- 어디로 탭 맨 위 지도 (카카오 · 네이버) ---------- */
 .mapcard-top{padding:6px}
-.mapcard .cheapbar{margin-top:10px;box-shadow:none;background:var(--surface3);border-color:var(--ios-sep)}
-.mapcard .mapfoot{margin:10px 2px 0}
+/* 가장 저렴한 방법 + 구간·기준 안내 — 이동 조건 카드 안의 별도 테두리 카드 */
+.mapcard .cheapcard{
+  margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--ios-shadow);overflow:hidden;
+}
+.mapcard .cheapcard .cheapbar{
+  margin:0;padding:13px 14px;border:0;border-radius:0;background:transparent;box-shadow:none;
+}
+.mapcard .cheapcard .cheapbar:active{background:var(--surface2)}
+.mapcard .cheapcard .cheapbar b{white-space:nowrap}
+.mapcard .cheapcard .mapfoot{margin:0;padding:9px 14px 11px;border-top:1px solid var(--line)}
+/* 기존처럼 버튼에 is-hide가 붙으면 카드째로 숨긴다 (판단 기준은 그대로 #btnGoCompare) */
+.cheapcard:has(#btnGoCompare.is-hide){display:none}
 .mapscreen{position:relative;height:200px;border-radius:15px;overflow:hidden;background:var(--surface3);border:.5px solid var(--ios-sep);isolation:isolate;-webkit-transform:translateZ(0);transform:translateZ(0)}
 @media (min-width:560px){.mapscreen{height:220px}}
 .mapscreen .mapcanvas{position:absolute;inset:0;width:100%;height:100%}
@@ -2279,16 +2290,18 @@ button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:act
                       </div>
             </div>
           </div>
-          <button class="cheapbar" id="btnGoCompare" type="button">
-            <span class="cheapbar-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M13 3L5 14h5l-1 7 8-11h-5l1-7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
-            <span class="cheapbar-tx">가장 저렴한 방법</span>
-            <b id="goCheapAmt">-</b>
-          </button>
+          <div class="cheapcard" id="cheapCard">
+            <button class="cheapbar" id="btnGoCompare" type="button">
+              <span class="cheapbar-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M13 3L5 14h5l-1 7 8-11h-5l1-7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+              <span class="cheapbar-tx">가장 저렴한 방법</span>
+              <b id="goCheapAmt">-</b>
+            </button>
 
-          <div class="mapfoot">
-            <p class="mapstat" id="mapStat">출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
-            <span class="dbadge" id="distBadge" hidden></span>
-            <span class="dbadge" style="background:var(--bg2);color:var(--ink2)">요금 2026-12-02 기준</span>
+            <div class="mapfoot">
+              <p class="mapstat" id="mapStat">출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
+              <span class="dbadge" id="distBadge" hidden></span>
+              <span class="dbadge" style="background:var(--bg2);color:var(--ink2)">요금 2026-12-02 기준</span>
+            </div>
           </div>
         </div>
 
