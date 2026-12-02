@@ -22,6 +22,7 @@ const SKIP_KEYS = [
   'trip.ui.v1'            /* 화면 세그먼트 상태 */
 ];
 const META_KEY = 'yeoga.cloud.meta.v1';   /* { "trip.savedRoutes.v1": 1699999999999 } */
+const TOMB_KEY = 'trip.deleted.v1';      /* 사용자가 지운 항목 id — 기기끼리 합쳐서만 늘린다 */
 const UID_KEY = 'yeoga.cloud.uid.v1';
 const PROF_KEY = 'yeoga.profile.v1';      /* 마지막으로 읽은 계정 이름·사진 — 새로고침 직후에도 바로 그립니다 */
 const RELOAD_FLAG = 'yeoga.cloud.reloaded';
@@ -100,7 +101,7 @@ async function ensureDb() {
 
 /* 계정에서 내려받아 기기 저장값과 합칩니다. 기기 값을 덮어쓴 키 목록을 돌려줍니다. */
 async function pull() {
-  const out = { remote: {}, replaced: [] };
+  const out = { remote: {}, replaced: [], tomb: false };
   const snap = await fs.getDocs(fs.collection(db, 'users', uid, 'kv'));
   snap.forEach(function (docu) {
     const key = docu.id;
@@ -108,6 +109,19 @@ async function pull() {
     const d = docu.data() || {};
     const t = Number(d.t || 0);
     const v = typeof d.v === 'string' ? d.v : '';
+    /* 지운 항목 목록은 지우는 일만 있으니 양쪽을 합친다 — 예전 복사본이 와도 지운 기록을 잃지 않는다 */
+    if (key === TOMB_KEY) {
+      const local = lsGet(key) || '';
+      const merged = tombUnion(local, v);
+      if (merged && merged !== local) {
+        lsSet(key, merged);
+        out.tomb = true;
+      }
+      const tm = Math.max(t, metaOf(key));
+      metaSet(key, tm);
+      out.remote[key] = { v: merged || local, t: tm };
+      return;
+    }
     out.remote[key] = { v: v, t: t };
     if (t > metaOf(key)) {
       if (lsGet(key) !== v) {
@@ -118,6 +132,30 @@ async function pull() {
     }
   });
   return out;
+}
+
+/* 지운 항목 목록 두 개(JSON 문자열)를 합친다 — 같은 id는 더 늦은 시각을 쓴다 */
+function tombUnion(a, b) {
+  const parse = function (s) {
+    try {
+      const o = JSON.parse(s || 'null');
+      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    } catch (e) { return {}; }
+  };
+  const A = parse(a), B = parse(b), out = {};
+  [A, B].forEach(function (o) {
+    Object.keys(o).forEach(function (k) {
+      const bag = o[k];
+      if (!bag || typeof bag !== 'object' || Array.isArray(bag)) { return; }
+      const dst = out[k] || (out[k] = {});
+      Object.keys(bag).forEach(function (id) {
+        const t = Number(bag[id]) || 0;
+        if (!dst[id] || t > dst[id]) { dst[id] = t; }
+      });
+    });
+  });
+  if (!Object.keys(out).length) { return a || ''; }
+  return JSON.stringify(out);
 }
 
 /* ---------- 내 정보(프로필) ---------- */
@@ -169,10 +207,12 @@ async function pushDirty() {
   emit('saving', { count: keys.length });
   const batch = fs.writeBatch(db);
   const sent = {};
+  const sentSnap = {};
   keys.forEach(function (k) {
     const v = lsGet(k);
     const t = Number(dirty[k] || Date.now());
     sent[k] = t;
+    sentSnap[k] = v;
     if (v === null) {
       batch.delete(fs.doc(db, 'users', uid, 'kv', k));
     } else {
@@ -185,7 +225,8 @@ async function pushDirty() {
     Object.keys(sent).forEach(function (k) {
       if (lsGet(k) === null) { metaDrop(k); } else { metaSet(k, sent[k]); }
     });
-    lastSnapshot = localSnapshot();
+    /* 올려 보낸 내용을 기준으로 삼는다 — 보내는 사이에 또 고친 값은 다음 차례에 다시 올라간다 */
+    lastSnapshot = sentSnap;
     emit('saved', { at: Date.now() });
   } catch (err) {
     /* 실패한 변경은 다시 올릴 수 있게 되돌려 둡니다. */
@@ -254,7 +295,10 @@ async function startSync(nextUid) {
     localKeys().forEach(function (k) {
       const r = res.remote[k];
       if (!r || metaOf(k) > r.t) { dirty[k] = now; }
+      /* 같은 시각인데 내용이 다르면 올리지 못한 기기 변경이다 — 기기 값을 올려 맞춘다 */
+      else if (metaOf(k) === r.t && lsGet(k) !== r.v) { dirty[k] = now; }
     });
+    if (res.tomb) { dirty[TOMB_KEY] = now; }   /* 합친 지운 기록을 계정에도 올린다 */
     emit('ready', { replaced: res.replaced.length });
     if (res.replaced.length && reloadOnce()) { return; }   /* 합친 값으로 화면을 다시 그립니다 */
     lastSnapshot = localSnapshot();

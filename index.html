@@ -5473,6 +5473,7 @@ function calcTrip(input) {
 
   /* ---------- 화면 설정 저장·복원 (앱을 다시 열어도 그대로) ---------- */
   var STATE_KEY = 'trip.state.v4';
+  var GEO_SAVED = null;   /* loadState가 읽어 둔 마지막 구간 — boot에서 화면에 되살린다 */
 
   function saveState() {
     if (!storageOk()) { return; }
@@ -5487,6 +5488,10 @@ function calcTrip(input) {
         gKtx: t.gKtx, gSrt: t.gSrt, gBus: t.gBus, gAir: t.gAir,
         taxiRegion: t.taxiRegion, taxiNight: !!t.taxiNight, taxiFix: t.taxiFix,
         cbusRegion: t.cbusRegion, cbusFix: t.cbusFix, subRegion: t.subRegion, subFix: t.subFix,
+        dayType: t.dayType, depTime: t.depTime || 'normal',
+        airAccess: !!t.airAccess, airBag: !!t.airBag,
+        mode: (typeof MODE !== 'undefined' && MODE && MODE.sel) ? MODE.sel : '',
+        geo: { from: calPlaceSnap(GEO.from), via: calPlaceSnap(GEO.via), to: calPlaceSnap(GEO.to), lbl: { from: GEO_LBL.from || '', via: GEO_LBL.via || '', to: GEO_LBL.to || '' } },
         basisOpen: !!($('basisCard') && (' ' + $('basisCard').className + ' ').indexOf(' is-open ') >= 0)
       };
       localStorage.setItem(STATE_KEY, JSON.stringify(o));
@@ -5545,6 +5550,16 @@ function calcTrip(input) {
     t.taxiFix = numOr(o.taxiFix, 0, 300000, 0);
     t.cbusFix = numOr(o.cbusFix, 0, 20000, 0);
     t.subFix = numOr(o.subFix, 0, 20000, 0);
+    t.depTime = (o.depTime === 'rush' || o.depTime === 'night') ? o.depTime : 'normal';
+    t.airAccess = !!o.airAccess;
+    t.airBag = !!o.airBag;
+    if (o.dayType === 'weekend' || o.dayType === 'weekday') { t.dayType = o.dayType; }
+    /* 마지막으로 비교하던 구간(출발·경유·도착)과 결과 수단 — 화면 geom은 boot에서 복원한다 */
+    GEO_SAVED = null;
+    if (o.geo && typeof o.geo === 'object') {
+      GEO_SAVED = o.geo;
+    }
+    if (typeof o.mode === 'string' && o.mode && o.mode !== '') { MODE.sel = o.mode; }
     t.basisOpen = !!o.basisOpen;
     return true;
   }
@@ -6338,6 +6353,7 @@ function calcTrip(input) {
     var arr = acWishList(), out = [], i;
     for (i = 0; i < arr.length; i++) { if (arr[i].id !== id) { out.push(arr[i]); } }
     if (out.length === arr.length) { return; }
+    tombAdd('fav', id);
     foodFavSave(out);
     acWishSync();
     toast('찜을 해제했어요');
@@ -7269,6 +7285,7 @@ function calcTrip(input) {
     var d = ledgerGetDay(ev.date), out = [], i;
     for (i = 0; i < d.items.length; i++) { if (String(d.items[i].id) !== String(id)) { out.push(d.items[i]); } }
     d.items = out;
+    tombAdd('ledger', id);
     ledgerSetDay(ev.date, d);
     planLedgerRender();
     planRefreshCalendar();
@@ -7291,7 +7308,7 @@ function calcTrip(input) {
       if (!it || typeof it.text !== 'string' || !it.text) { continue; }
       out.push({ id: String(it.id || ('q' + i)), text: String(it.text).slice(0, 40), done: !!it.done });
     }
-    return out;
+    return tombDrop('prep', out, tombIdOf).arr;
   }
   function planPrepWrite(id, arr) {
     var all = planPrepAll();
@@ -7349,6 +7366,7 @@ function calcTrip(input) {
     if (!ev) { return; }
     var arr = planPrepList(ev.id), out = [], i;
     for (i = 0; i < arr.length; i++) { if (arr[i].id !== String(id)) { out.push(arr[i]); } }
+    tombAdd('prep', id);
     planPrepWrite(ev.id, out);
     planPrepRender();
   }
@@ -8893,7 +8911,7 @@ function calcTrip(input) {
     if (FOOD.favs) { return FOOD.favs; }
     var raw = storeGet(FOOD_FAV_KEY), arr = null;
     try { arr = raw ? JSON.parse(raw) : null; } catch (e) { arr = null; }
-    FOOD.favs = foodFavClean(arr);
+    FOOD.favs = tombDrop('fav', foodFavClean(arr), tombIdOf).arr;
     return FOOD.favs;
   }
   function foodFavSave(arr) {
@@ -9318,6 +9336,8 @@ function calcTrip(input) {
       out.unshift({ id: it.id, kind: it.kind, name: it.name, cat: it.cat, addr: it.addr, tel: it.tel,
         lat: it.lat, lng: it.lng, dest: it.dest, at: Date.now() });
       if (out.length > FOOD_FAV_MAX) { out = out.slice(0, FOOD_FAV_MAX); }
+    } else {
+      tombAdd('fav', id);
     }
     foodFavSave(out);
     toast(found ? '저장을 취소했어요' : (label + (label === '카페' ? '를' : '을') + ' 저장했어요'));
@@ -9511,6 +9531,24 @@ function calcTrip(input) {
     }
     return 'tmap://route?goalname=' + name +
       '&goalx=' + t.lng.toFixed(6) + '&goaly=' + t.lat.toFixed(6);
+  }
+
+  /* 수단별 앱 선택 창(#pickSheet)에서 고른 앱을 연다 — 지금은 티맵뿐.
+     앱이 없으면 잠시 뒤 스토어로 넘긴다. */
+  function openBookApp(app, f, t) {
+    var to = t || ((typeof GEO !== 'undefined') ? GEO.to : null);
+    if (app === 'tmap') {
+      var url = tmapAppUrl(to);
+      var storeHref = storeUrl('tmap') || 'https://www.tmap.co.kr/';
+      var left = false, tmr = null;
+      var bail = function () { left = true; if (tmr) { clearTimeout(tmr); } };
+      try { document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { bail(); } }); } catch (e) {}
+      try { window.addEventListener('pagehide', bail); } catch (e) {}
+      tmr = setTimeout(function () { if (!left) { try { location.href = storeHref; } catch (e) {} } }, 1400);
+      try { location.href = url; } catch (e) { return false; }
+      return true;
+    }
+    return false;
   }
 
   /* 도시 이름 → 가까운 역·터미널 (확인된 이름만) */
@@ -11396,6 +11434,18 @@ function calcTrip(input) {
     fetchRoadKm(GEO.from, GEO.via, GEO.to);
   }
 
+  /* 지금 GEO(출발·경유·도착)를 화면·계산·URL에 반영한다 — 최근 검색·이전 구간 되살리기 공통 */
+  function applyGeoRoute() {
+    VIA_OPEN = !!GEO.via;
+    syncGeoInputs();
+    if (GEO.from && GEO.to) { recalcFromGeo(); }
+    else { writeInputs(); render(); }
+    drawGeo();
+    pushUrl();
+    syncRouteUI();
+    return true;
+  }
+
   /* ---------- 내 위치 (기본 출발지 · 따라가기) 2026-12-03 ---------- */
   var HOME_KEY = 'trip.homePos.v1';
   var HOME = { watchId: null, last: null, pending: null, following: false, acc: null };
@@ -13117,7 +13167,7 @@ function calcTrip(input) {
         if (!(okF && okT) && !it.manual) { continue; }
         out.push(it);
       }
-      return out.slice(0, SAVED_MAX);
+      return tombDrop('route', out, tombIdOf).arr.slice(0, SAVED_MAX);
     } catch (e) { return []; }
   }
 
@@ -13665,6 +13715,7 @@ function calcTrip(input) {
   function removeSaved(id) {
     var arr = loadSaved(), out = [];
     for (var i = 0; i < arr.length; i++) { if (arr[i].id !== id) { out.push(arr[i]); } }
+    tombAdd('route', id);
     persistSaved(out);
     if (String(S.trip.preset) === 'saved:' + id) { S.trip.preset = 'custom'; pushUrl(); }
     renderSaved();
@@ -13755,6 +13806,34 @@ function calcTrip(input) {
         add.textContent = ok ? '+ 자주 가는 길 추가' : '이 브라우저에서는 저장할 수 없어요';
       }
     }
+  }
+
+  /* 마지막에 보던 출발·경유·도착 구간을 화면에 되살린다 (저장값은 saveState) */
+  function calGeoPointOf(p, kind) {
+    if (!p || !p.name) { return null; }
+    var o = { name: String(p.name) };
+    if (p.addr) { o.addr = String(p.addr); }
+    if (isNum(p.lat) && isNum(p.lng)) { o.lat = p.lat; o.lng = p.lng; }
+    o.kind = kind || '이전 구간';
+    return o;
+  }
+  function restoreGeoState() {
+    var g = GEO_SAVED;
+    GEO_SAVED = null;
+    if (!g || typeof g !== 'object') { return false; }
+    /* 저장한 길·프리셋 구간은 각자의 좌표를 쓰므로 건드리지 않는다 */
+    if (String(S.trip.preset || '').indexOf('saved:') === 0) { return false; }
+    if (S.trip.preset !== 'custom') { return false; }
+    var lbl = (g.lbl && typeof g.lbl === 'object') ? g.lbl : {};
+    GEO.from = calGeoPointOf(g.from, '이전 구간');
+    GEO.via = calGeoPointOf(g.via, '이전 구간');
+    GEO.to = calGeoPointOf(g.to, '이전 구간');
+    GEO_LBL.from = (!GEO.from && lbl.from) ? String(lbl.from) : '';
+    GEO_LBL.via = (!GEO.via && lbl.via) ? String(lbl.via) : '';
+    GEO_LBL.to = (!GEO.to && lbl.to) ? String(lbl.to) : '';
+    VIA_OPEN = !!GEO.via;
+    syncGeoInputs();
+    return true;
   }
 
   /* URL로 들어온 경우 저장된 구간 좌표를 복원 */
@@ -13880,6 +13959,7 @@ function calcTrip(input) {
     }
     syncPresetGeo();
     restoreSavedGeo();
+    restoreGeoState();
     var meBtn = $('geoMe');
     if (meBtn) { meBtn.addEventListener('click', homeUseNow); }
     homeInit();
@@ -13928,11 +14008,183 @@ function calcTrip(input) {
     }
     /* 출발 전 알림 — 앱을 열어 둔 동안 1분마다 도래한 알림을 확인한다 */
     notifyWatchStart();
+    /* 지운 일정·항목이 저장값에 남아 있으면 한 번 청소한다 */
+    try { tombPurgeAll(); } catch (e) {}
+    /* 계정에서 예전 복사본을 내려받은 뒤에도 지운 항목은 다시 꺼내지 않는다 */
+    if (typeof document !== 'undefined' && document.addEventListener) {
+      document.addEventListener('mwota:cloud', function (ev) {
+        var st = ev && ev.detail ? ev.detail.status : '';
+        if (st !== 'ready' && st !== 'saved' && st !== 'idle') { return; }
+        tombRefresh();
+        var n = 0;
+        try { n = tombPurgeAll(); } catch (e2) { n = 0; }
+        if (!n) { return; }
+        try { if (TAB_NOW === 'paneCalendar') { calRender(); } } catch (e3) {}
+        try { acPlanSync(); } catch (e4) {}
+        try { acWishSync(); } catch (e5) {}
+        try { renderSaved(); } catch (e6) {}
+        try { packRender(); } catch (e7) {}
+        try { ledgerRender(); } catch (e8) {}
+      });
+    }
+  }
+
+  /* ================= 지운 항목은 되살아나지 않는다 (지운 id 남기기) =================
+     앱을 다시 열거나 계정에 저장된 예전 복사본을 새로 내려받아도, 사용자가 지운 일정·항목이
+     다시 나타나지 않도록 '지운 id'를 이 기기에 남긴다. 화면을 그릴 때마다 이 목록에 있는
+     항목은 빼고 읽고, 저장값도 한 번 청소해 둔다. */
+  var TOMB_KEY = 'trip.deleted.v1';
+  var TOMB_MAX = 300;          /* 종류별로 남겨 두는 지운 id 최대 개수 */
+  var TOMB = null;             /* 메모리 사본 — 매번 JSON을 읽지 않게 */
+
+  function tombAll() {
+    if (TOMB) { return TOMB; }
+    var o = null;
+    try { o = JSON.parse(storeGet(TOMB_KEY) || 'null'); } catch (e) { o = null; }
+    TOMB = (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    return TOMB;
+  }
+  function tombSaveAll() {
+    var o = tombAll(), k, i, ids, keys;
+    for (k in o) {
+      if (!Object.prototype.hasOwnProperty.call(o, k)) { continue; }
+      ids = o[k];
+      if (!ids || typeof ids !== 'object' || Array.isArray(ids)) { delete o[k]; continue; }
+      keys = Object.keys(ids);
+      if (keys.length > TOMB_MAX) {
+        keys.sort(function (a, b) { return (Number(ids[b]) || 0) - (Number(ids[a]) || 0); });
+        for (i = TOMB_MAX; i < keys.length; i++) { delete ids[keys[i]]; }
+      }
+    }
+    storeSet(TOMB_KEY, JSON.stringify(o));
+  }
+  function tombAdd(kind, id) {
+    var o = tombAll(), bag;
+    if (id === undefined || id === null || id === '') { return false; }
+    bag = o[kind] || (o[kind] = {});
+    bag[String(id)] = Date.now();
+    tombSaveAll();
+    return true;
+  }
+  function tombHas(kind, id) {
+    var bag = tombAll()[kind];
+    return !!(bag && bag[String(id)]);
+  }
+  function tombAny(kind) {
+    var bag = tombAll()[kind];
+    return !!(bag && Object.keys(bag).length);
+  }
+  /* 목록에서 지운 id를 뺀다. { arr, dropped } */
+  function tombDrop(kind, arr, idOf) {
+    if (!arr || typeof arr.length !== 'number' || !tombAny(kind)) { return { arr: arr, dropped: 0 }; }
+    var out = [], dropped = 0, i, id;
+    for (i = 0; i < arr.length; i++) {
+      id = idOf ? idOf(arr[i], i) : arr[i];
+      if (id !== undefined && id !== null && id !== '' && tombHas(kind, id)) { dropped++; continue; }
+      out.push(arr[i]);
+    }
+    return { arr: out, dropped: dropped };
+  }
+  function tombIdOf(it) { return (it && typeof it === 'object') ? (it.id !== undefined ? it.id : '') : it; }
+  /* 계정 동기화로 예전 복사본이 들어오면 메모리 사본을 다시 읽는다 */
+  function tombRefresh() { TOMB = null; }
+
+  /* 저장값에서 지운 항목을 실제로 걷어낸다 (지운 것이 없으면 아무것도 쓰지 않는다) */
+  function tombPurgeCal() {
+    var raw = storeGet(CAL_KEY), arr, r, i, out;
+    if (!raw) { return 0; }
+    try { arr = JSON.parse(raw); } catch (e) { return 0; }
+    if (!arr || typeof arr.length !== 'number') { return 0; }
+    out = [];
+    var dropped = 0;
+    for (i = 0; i < arr.length; i++) {
+      if (arr[i] && arr[i].id && tombHas('cal', arr[i].id)) { dropped++; continue; }
+      out.push(arr[i]);
+    }
+    if (!dropped) { return 0; }
+    calPersist(out);
+    return dropped;
+  }
+  function tombPurgeLedger() {
+    var raw = storeGet(LEDGER_KEY), all, k, d, i, out, dropped = 0;
+    if (!raw || !tombAny('ledger')) { return 0; }
+    try { all = JSON.parse(raw); } catch (e) { return 0; }
+    if (!all || typeof all !== 'object' || Array.isArray(all)) { return 0; }
+    for (k in all) {
+      if (!Object.prototype.hasOwnProperty.call(all, k)) { continue; }
+      d = all[k];
+      if (!d || !Array.isArray(d.items)) { continue; }
+      out = [];
+      for (i = 0; i < d.items.length; i++) {
+        if (d.items[i] && d.items[i].id && tombHas('ledger', d.items[i].id)) { dropped++; continue; }
+        out.push(d.items[i]);
+      }
+      if (out.length !== d.items.length) { d.items = out; }
+    }
+    if (dropped) { ledgerSaveAll(all); }
+    return dropped;
+  }
+  function tombPurgeList(key, kind, cap) {
+    var raw = storeGet(key), arr, i, out, dropped = 0;
+    if (!raw || !tombAny(kind)) { return 0; }
+    try { arr = JSON.parse(raw); } catch (e) { return 0; }
+    if (!arr || typeof arr.length !== 'number') { return 0; }
+    out = [];
+    for (i = 0; i < arr.length; i++) {
+      if (arr[i] && arr[i].id && tombHas(kind, arr[i].id)) { dropped++; continue; }
+      out.push(arr[i]);
+    }
+    if (!dropped) { return 0; }
+    storeSet(key, JSON.stringify(cap ? out.slice(0, cap) : out));
+    return dropped;
+  }
+  function tombPurgePrep() {
+    var raw = storeGet(PLAN_PREP_KEY), all, k, a, i, out, dropped = 0, changed = false;
+    if (!raw || !tombAny('prep')) { return 0; }
+    try { all = JSON.parse(raw); } catch (e) { return 0; }
+    if (!all || typeof all !== 'object' || Array.isArray(all)) { return 0; }
+    for (k in all) {
+      if (!Object.prototype.hasOwnProperty.call(all, k)) { continue; }
+      a = all[k];
+      if (!a || typeof a.length !== 'number') { continue; }
+      out = [];
+      for (i = 0; i < a.length; i++) {
+        if (a[i] && a[i].id && tombHas('prep', a[i].id)) { dropped++; continue; }
+        out.push(a[i]);
+      }
+      if (out.length !== a.length) { all[k] = out; changed = true; }
+    }
+    if (changed) { storeSet(PLAN_PREP_KEY, JSON.stringify(all)); }
+    return dropped;
+  }
+  function tombPurgeAll() {
+    var n = 0;
+    try { n += tombPurgeCal(); } catch (e) {}
+    try { n += tombPurgeLedger(); } catch (e) {}
+    try { n += tombPurgeList(PACK_LIST_KEY, 'pack', 0); } catch (e) {}
+    try { n += tombPurgeList(SAVED_KEY, 'route', SAVED_MAX); } catch (e) {}
+    try {
+      if (tombAny('fav')) {
+        var raw = storeGet(FOOD_FAV_KEY), arr = null, i, out = [], dropped = 0;
+        try { arr = raw ? JSON.parse(raw) : null; } catch (e2) { arr = null; }
+        if (arr && typeof arr.length === 'number') {
+          for (i = 0; i < arr.length; i++) {
+            if (arr[i] && arr[i].id && tombHas('fav', arr[i].id)) { dropped++; continue; }
+            out.push(arr[i]);
+          }
+          if (dropped) { storeSet(FOOD_FAV_KEY, JSON.stringify(out)); }
+          n += dropped;
+        }
+        FOOD.favs = null;
+      }
+    } catch (e) {}
+    try { n += tombPurgePrep(); } catch (e) {}
+    return n;
   }
 
   /* ================= 캘린더 · 일정 저장 (localStorage) ================= */
   var CAL_KEY = 'trip.calendar.v1';
-  var CAL_MAX = 60;
+  var CAL_MAX = 200;
   var CAL_WEEK = ['일', '월', '화', '수', '목', '금', '토'];
   var CAL = { y: 0, m: 0, sel: '', editId: '', snap: null };
   /* 이동비 직접 수정 — manual이면 자동 계산이 덮어쓰지 않는다 */
@@ -14039,8 +14291,19 @@ function calcTrip(input) {
         var it = arr[i];
         if (!it || !it.id || !calParse(it.date)) { continue; }
         if (!it.checks || typeof it.checks !== 'object') { it.checks = {}; }
+        /* 일정 안에서 지운 지출 항목도 되살아나지 않게 */
+        if (it.items && it.items.length && tombAny('calitem')) {
+          var kItems = [], ki;
+          for (ki = 0; ki < it.items.length; ki++) {
+            if (it.items[ki] && tombHas('calitem', String(it.id) + '|' + String(it.items[ki].id))) { continue; }
+            kItems.push(it.items[ki]);
+          }
+          it.items = kItems;
+        }
         out.push(it);
       }
+      /* 사용자가 지운 일정은 예전 저장값·계정 복사본에 남아 있어도 보이지 않게 */
+      out = tombDrop('cal', out, tombIdOf).arr;
       out.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
       return out.slice(0, CAL_MAX);
     } catch (e) { return []; }
@@ -14689,7 +14952,7 @@ function calcTrip(input) {
     var title = nEl ? String(nEl.value || '').replace(/^\s+|\s+$/g, '') : '';
     var cs = calCostState();
     var costNum = cs.total;
-    var pplNum = pEl ? Math.max(1, Math.min(50, Math.round(Number(pEl.value) || 1))) : 1;
+    var pplNum = pEl ? Math.max(1, Math.min(50, Math.round(Number(pEl.value) || 1))) : Math.max(1, Math.min(50, Math.round(Number(S.trip.people) || 1)));
     var arr = calLoad(), ev = CAL.editId ? calFind(CAL.editId) : null, wasEdit = !!ev;
     var prevKm = ev ? ev.km : null, prevRouteTitle = calRouteTitleOf(ev), prevTitle = ev ? String(ev.title || '') : '';
     if (ev) {
@@ -14776,7 +15039,8 @@ function calcTrip(input) {
       packWrite(pAll);
     }
     arr.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
-    if (!calPersist(arr.slice(0, CAL_MAX))) {
+    /* 저장할 때는 자르지 않는다 — 오래된 일정이 말없이 사라지지 않게 */
+    if (!calPersist(arr)) {
       toast('이 브라우저에 저장하지 못했어요');
       return;
     }
@@ -14845,8 +15109,13 @@ function calcTrip(input) {
     if (!ok) { return; }
     var arr = calLoad(), out = [];
     for (var i = 0; i < arr.length; i++) { if (String(arr[i].id) !== String(id)) { out.push(arr[i]); } }
+    /* 지운 id를 남겨 두어야 예전 복사본이 덮어써도 다시 나타나지 않는다 */
+    tombAdd('cal', id);
     calPersist(out);
+    if (CAL.editId && String(CAL.editId) === String(id)) { calSheetClose(); }
+    if (PLAN_SEL && String(PLAN_SEL) === String(id)) { PLAN_SEL = ''; }
     calRender();
+    try { acPlanSync(); } catch (e) {}
     toast('일정을 지웠어요');
   }
   function calToggleCheck(id, key, on) {
@@ -14860,6 +15129,75 @@ function calcTrip(input) {
     }
     calPersist(arr);
     calRender();
+  }
+  /* 일정 카드의 '놀았던 비용'(항목) 추가·삭제와 기름값·톨비·주차비 체크 — 바로 저장한다 */
+  function calAddItem(id, btn) {
+    var ev = calFind(id);
+    if (!ev) { return false; }
+    var card = btn && btn.parentNode ? btn.parentNode : null;
+    while (card && card !== document && !(card.querySelector && card.querySelector('[data-calitem-title]'))) { card = card.parentNode; }
+    if (!card || !card.querySelector) { return false; }
+    var tEl = card.querySelector('[data-calitem-title]'), cEl = card.querySelector('[data-calitem-cost]');
+    var title = tEl ? String(tEl.value || '').replace(/^\s+|\s+$/g, '').slice(0, 30) : '';
+    var cost = Math.max(0, Math.round(Number(cEl ? cEl.value : '') || 0));
+    if (!title) { toast('지출 이름을 적어 주세요'); if (tEl) { try { tEl.focus(); } catch (e) {} } return false; }
+    if (!cost) { toast('금액을 적어 주세요'); if (cEl) { try { cEl.focus(); } catch (e) {} } return false; }
+    var arr = calLoad(), i, hit = false;
+    for (i = 0; i < arr.length; i++) {
+      if (String(arr[i].id) !== String(id)) { continue; }
+      if (!arr[i].items || typeof arr[i].items.length !== 'number') { arr[i].items = []; }
+      if (arr[i].items.length >= 30) { toast('지출 항목은 30개까지 담을 수 있어요'); return false; }
+      arr[i].items.push({
+        id: 'i' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
+        title: title, cost: cost, checked: true, createdAt: Date.now()
+      });
+      arr[i].updated = Date.now();
+      hit = true;
+    }
+    if (!hit) { return false; }
+    if (!calPersist(arr)) { toast('이 브라우저에 저장하지 못했어요'); return false; }
+    calRender();
+    toast('지출을 담았어요');
+    return true;
+  }
+  function calDelItem(id, itemId) {
+    var arr = calLoad(), i, j, hit = false;
+    for (i = 0; i < arr.length; i++) {
+      if (String(arr[i].id) !== String(id)) { continue; }
+      var items = arr[i].items || [], out = [];
+      for (j = 0; j < items.length; j++) {
+        if (String(items[j] && items[j].id) === String(itemId)) { hit = true; continue; }
+        out.push(items[j]);
+      }
+      arr[i].items = out;
+      arr[i].updated = Date.now();
+    }
+    if (!hit) { return false; }
+    tombAdd('calitem', String(id) + '|' + String(itemId));
+    if (!calPersist(arr)) { toast('이 브라우저에 저장하지 못했어요'); return false; }
+    calRender();
+    return true;
+  }
+  function calToggleSplitItem(id, kind, key, on) {
+    var arr = calLoad(), i, j, hit = false;
+    for (i = 0; i < arr.length; i++) {
+      if (String(arr[i].id) !== String(id)) { continue; }
+      if (kind === 'split') {
+        if (!arr[i].splitChecks || typeof arr[i].splitChecks !== 'object') { arr[i].splitChecks = {}; }
+        arr[i].splitChecks[key] = !!on;
+      } else {
+        var items = arr[i].items || [];
+        for (j = 0; j < items.length; j++) {
+          if (String(items[j] && items[j].id) === String(key)) { items[j].checked = !!on; }
+        }
+      }
+      arr[i].updated = Date.now();
+      hit = true;
+    }
+    if (!hit) { return false; }
+    if (!calPersist(arr)) { toast('이 브라우저에 저장하지 못했어요'); return false; }
+    calRender();
+    return true;
   }
 
   /* ---------- 그리기 ---------- */
@@ -15477,7 +15815,7 @@ function calcTrip(input) {
     if (!d || typeof d !== 'object') { return { people: 2, items: [], autoOff: {} }; }
     return {
       people: Math.max(1, Math.min(50, Math.round(Number(d.people) || 2))),
-      items: Array.isArray(d.items) ? d.items : [],
+      items: Array.isArray(d.items) ? tombDrop('ledger', d.items, tombIdOf).arr : [],
       autoOff: (d.autoOff && typeof d.autoOff === 'object') ? d.autoOff : {}
     };
   }
@@ -15613,6 +15951,7 @@ function calcTrip(input) {
       if (String(d.items[i].id) !== String(id)) { out.push(d.items[i]); }
     }
     d.items = out;
+    tombAdd('ledger', id);
     ledgerSetDay(ds, d);
     ledgerRender();
     calRenderDay();
@@ -15923,6 +16262,7 @@ function calcTrip(input) {
       if (String(d.items[i].id) !== String(u.id)) { out.push(d.items[i]); }
     }
     d.items = out;
+    tombAdd('ledger', u.id);
     ledgerSetDay(u.ds, d);
     calRender();
     saveUiState();
@@ -16004,7 +16344,9 @@ function calcTrip(input) {
         items.push({ key: 'lg:' + li.id, name: li.name, sub: '가계부', amount: amt, checked: li.checked !== false });
       }
     }
-    return { items: items, people: ppl >= 2 ? ppl : (ld.people >= 2 ? ld.people : ((S && S.trip && S.trip.people >= 2) ? S.trip.people : 2)) };
+    var budPpl = 0;
+    try { var bo = budgetLoad(); budPpl = Math.round(Number((bo.split || {})[ds]) || 0); } catch (e) { budPpl = 0; }
+    return { items: items, people: ppl >= 2 ? ppl : (budPpl >= 2 ? budPpl : (ld.people >= 2 ? ld.people : ((S && S.trip && S.trip.people >= 2) ? S.trip.people : 2))) };
   }
   function nbreadRender() {
     var box = $('nbreadList'), em = $('nbreadEmpty'), pIn = $('nbPeople');
@@ -16111,7 +16453,7 @@ function calcTrip(input) {
     var raw = null;
     try { raw = localStorage.getItem(PACK_LIST_KEY); } catch (e) { return []; }
     if (raw !== null) {
-      try { return packClean(JSON.parse(raw)); } catch (e) { return []; }
+      try { return tombDrop('pack', packClean(JSON.parse(raw)), tombIdOf).arr; } catch (e) { return []; }
     }
     /* 기존 v2(날짜별)/v1 데이터를 공통 목록으로 1회 병합 */
     var merged = [], seen = {}, k, i;
@@ -16129,7 +16471,7 @@ function calcTrip(input) {
     } catch (e) {}
     try { pushArr(JSON.parse(localStorage.getItem(PACK_OLD_KEY) || 'null')); } catch (e) {}
     packWriteList(merged);
-    return merged;
+    return tombDrop('pack', merged, tombIdOf).arr;
   }
   function packAll() {
     var list = packLoad();
@@ -16179,12 +16521,13 @@ function calcTrip(input) {
   function packRemove(id) {
     var arr = packLoad(), out = [], i;
     for (i = 0; i < arr.length; i++) { if (arr[i].id !== String(id)) { out.push(arr[i]); } }
+    tombAdd('pack', id);
     packSave(out);
     packRender();
   }
   function packClearDone() {
     var arr = packLoad(), out = [], i, removed = 0;
-    for (i = 0; i < arr.length; i++) { if (arr[i].done) { removed++; } else { out.push(arr[i]); } }
+    for (i = 0; i < arr.length; i++) { if (arr[i].done) { removed++; tombAdd('pack', arr[i].id); } else { out.push(arr[i]); } }
     packSave(out);
     packRender();
     toast(removed ? '완료한 ' + removed + '개를 지웠어요' : '완료한 항목이 없어요');
@@ -17107,6 +17450,7 @@ function calcTrip(input) {
         aa.setAttribute('aria-pressed', S.trip.airAccess ? 'true' : 'false');
         aa.classList.toggle('is-on', !!S.trip.airAccess);
         render();
+        pushUrl();
       });
     }
     if (ab) {
@@ -17115,6 +17459,7 @@ function calcTrip(input) {
         ab.setAttribute('aria-pressed', S.trip.airBag ? 'true' : 'false');
         ab.classList.toggle('is-on', !!S.trip.airBag);
         render();
+        pushUrl();
       });
     }
     var btnImg = $('shareResultImg');
@@ -17206,6 +17551,7 @@ function calcTrip(input) {
         S.trip.depTime = nxt;
         syncDep();
         render();
+        pushUrl();
       });
     }
     var REC_KEY = 'trip.recent.v1';
@@ -17246,11 +17592,12 @@ function calcTrip(input) {
         if (!r) { return; }
         GEO.from = { name: r.fn, addr: '', lat: r.fla, lng: r.fln, kind: '최근 검색' };
         GEO.to = { name: r.tn, addr: '', lat: r.tla, lng: r.tln, kind: '최근 검색' };
+        GEO.via = null;
+        GEO_LBL.from = ''; GEO_LBL.via = ''; GEO_LBL.to = '';
         if ($('geoFrom')) { $('geoFrom').value = r.fn; }
         if ($('geoTo')) { $('geoTo').value = r.tn; }
         if ($('bigSearchTxt')) { $('bigSearchTxt').textContent = r.fn + ' → ' + r.tn; }
-        if (typeof applyGeoRoute === 'function') { applyGeoRoute(); }
-        else { render(); }
+        applyGeoRoute();
         toast('최근 검색 구간을 불러왔어요');
       });
     }
