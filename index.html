@@ -1293,13 +1293,13 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .cal-empty{margin-top:8px;font-size:calc(13px * var(--fs,1));font-weight:700;color:var(--ink2);line-height:1.5}
 .cal-addbtn{width:100%;margin-top:10px;border:1px dashed var(--line2);background:var(--card);color:var(--accent-ink-2);font-size:calc(13px * var(--fs,1));font-weight:800;padding:11px 8px;border-radius:12px;cursor:pointer}
 .cal-addbtn:hover{border-color:var(--accent-3);background:var(--accent-bg)}
-.calev{border:1px solid var(--line2);border-radius:14px;padding:10px;background:var(--card)}
+.calev{border:1px solid var(--line2);border-radius:14px;padding:10px;background:var(--card);box-sizing:border-box;width:100%;max-width:100%;overflow:hidden}
 .calev.is-today{border-color:var(--accent-line);background:var(--accent-bg)}
-.calev-top{display:flex;align-items:flex-start;gap:8px}
+.calev-top{display:flex;align-items:flex-start;gap:8px;min-width:0;max-width:100%}
 .calev-date{flex:0 0 auto;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--accent-ink);background:var(--accent-bg);border-radius:8px;padding:4px 7px;white-space:nowrap;line-height:1.3;font-variant-numeric:tabular-nums}
-.calev-main{flex:1 1 auto;min-width:0}
-.calev-main b{display:block;font-size:calc(14.5px * var(--fs,1));font-weight:800;color:var(--ink);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.calev-main span{display:block;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calev-main{flex:1 1 0;min-width:0;max-width:100%}
+.calev-main b{display:block;font-size:calc(14.5px * var(--fs,1));font-weight:800;color:var(--ink);letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+.calev-main span{display:block;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink2);margin-top:2px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.38}
 .calev-book{display:flex;align-items:center;gap:6px;margin-top:8px;padding:7px 9px;border-radius:10px;background:#EFF6FF;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:#1D4ED8;line-height:1.3}
 .calev-book.is-today{background:#FFE4E6;color:#BE123C}
 .calev-book.is-done{background:var(--surface3);color:var(--ink2)}
