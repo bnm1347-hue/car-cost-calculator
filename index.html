@@ -7154,7 +7154,8 @@ function calcTrip(input) {
       : ('https://map.naver.com/p/search/' + encodeURIComponent(nm));
   }
   function tmapPlaceApp(it) {
-    if (!it || !isNum(it.lat) || !isNum(it.lng)) { return ''; }
+    /* 좌표가 없는 찜 항목은 목적지 없이 앱만 연다(예약·길찾기 카드와 같은 방식) */
+    if (!it || !isNum(it.lat) || !isNum(it.lng)) { return 'tmap://'; }
     return tmapAppUrl({ name: it.name, lat: it.lat, lng: it.lng });
   }
   function tmapPlaceHref() {
