@@ -6324,7 +6324,7 @@ function calcTrip(input) {
     return {
       id: id, name: nm, cat: foodCatOf(r), addr: addr, tel: String(r.phone || ''),
       m: m, dist: foodDistText(m), lat: la, lng: ln, dest: p ? String(p.name || '') : '',
-      kUrl: String(r.place_url || ('https://place.map.kakao.com/' + encodeURIComponent(id)))
+      kUrl: id ? ('https://place.map.kakao.com/' + encodeURIComponent(id)) : String(r.place_url || 'https://map.kakao.com/')
     };
   }
 
