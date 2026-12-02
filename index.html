@@ -1243,6 +1243,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .mc-state{font-size:calc(10.5px * var(--fs,1));font-weight:700;color:var(--ink2);background:var(--surface2);border-radius:6px;padding:1px 6px;white-space:nowrap;letter-spacing:-.01em}
 .mcard.is-on .mc-state{background:var(--accent-bg2);color:var(--accent-ink-2)}
 .mc-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:calc(12px * var(--fs,1));line-height:1.4;font-weight:600;color:var(--ink2);text-wrap:balance}
+.mc-toll{font-weight:800;color:var(--ink2b);white-space:nowrap}
 .mc-right{display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right}
 .mc-price{display:block;font-size:calc(17px * var(--fs,1));font-weight:800;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mcard.is-on .mc-price{color:var(--accent-deep-ink)}
@@ -1724,8 +1725,16 @@ html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 .ledger-list li.is-off{background:var(--surface3);border-color:var(--line);opacity:.65}
 .ledger-list li.is-off label,.ledger-list li.is-off em{text-decoration:line-through;color:var(--ink3)}
 .ledger-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:10px 12px;border-radius:11px;background:var(--accent-bg);border:1px solid var(--accent-line)}
-.ledger-sum{display:flex;align-items:baseline;gap:6px;font-size:calc(13px * var(--fs,1));font-weight:800;color:var(--ink)}
+.ledger-sum{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;min-width:0;font-size:calc(13px * var(--fs,1));font-weight:800;color:var(--ink)}
 .ledger-sum b{font-size:calc(15.5px * var(--fs,1));font-weight:900;color:var(--accent-ink)}
+.ledger-insum{font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--amt-in);white-space:nowrap}
+.ledger-insum[hidden]{display:none}
+.geo-me{display:inline-flex;align-items:center;gap:4px;margin:5px 0 0;border:0;background:transparent;color:var(--accent-ink-2);font-size:calc(11.5px * var(--fs,1));font-weight:800;font-family:inherit;padding:2px 0;cursor:pointer}
+.geo-me svg{width:13px;height:13px;flex:0 0 auto}
+.geo-me:active{opacity:.6}
+.cheap-toll{margin:0 0 2px;padding:0 14px 6px;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink2);line-height:1.4}
+.cheap-toll[hidden]{display:none}
+.cheap-toll b{font-weight:900;color:var(--ink)}
 .ledger-nbread-btn{flex:0 0 auto;min-height:38px;border:1px solid var(--dark-chip);background:var(--dark-chip);color:#fff;border-radius:10px;padding:0 14px;font-size:calc(12.5px * var(--fs,1));font-weight:800;cursor:pointer;white-space:nowrap}
 .ledger-nbread-btn:active{opacity:.88}
 .nb-list{display:grid;gap:7px;max-height:42dvh;overflow-y:auto;margin-top:4px}
@@ -2314,6 +2323,139 @@ button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:act
   }
 }
 
+/* ================= 2026-12-03 가계부 키패드 · 월 선택 · 달력 금액 ================= */
+:root{--amt-out:#DC2626;--amt-in:#0E9F6E}
+html[data-theme="dark"]{--amt-out:#FF8087;--amt-in:#4ADE80}
+.cal-ym{display:inline-flex;align-items:center;gap:3px;max-width:100%;border:0;background:transparent;padding:0;margin:0;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.cal-ym b{pointer-events:none}
+.cal-ym svg{width:15px;height:15px;flex:0 0 auto;color:var(--ink3);margin-top:3px}
+.cal-ym:active{opacity:.65}
+.lg-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:11px}
+.lg-sum-i{min-width:0;border-radius:12px;background:var(--surface3);border:.5px solid var(--ios-sep);padding:7px 9px;box-sizing:border-box}
+.lg-sum-i span{display:block;font-size:calc(10.5px * var(--fs,1));font-weight:800;color:var(--ink3);white-space:nowrap;line-height:1.2}
+.lg-sum-i b{display:block;margin-top:2px;font-size:calc(13.5px * var(--fs,1));font-weight:900;color:var(--ink);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-sum-i.is-in b{color:var(--amt-in)}
+.lg-sum-i.is-out b{color:var(--amt-out)}
+.lg-sum-i.is-net b.is-neg{color:var(--amt-out)}
+.cal-amts{display:flex;flex-direction:column;align-items:center;gap:0;max-width:100%;line-height:1.05;margin-top:1px}
+.cal-amt{display:block;max-width:100%;font-size:calc(8.5px * var(--fs,1));font-weight:800;letter-spacing:-.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--amt-out);font-variant-numeric:tabular-nums}
+.cal-amt.is-in{color:var(--amt-in)}
+.calcell.is-sel .cal-amt{color:#FFC2C2}
+.calcell.is-sel .cal-amt.is-in{color:#9BF0C0}
+.cal-daysum{margin:3px 0 0;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--ink2);line-height:1.4;font-variant-numeric:tabular-nums}
+.cal-daysum[hidden]{display:none}
+.cal-daysum b{font-weight:900;color:var(--amt-out)}
+.cal-daysum b.is-in{color:var(--amt-in)}
+.lg-fab{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:55;width:54px;height:54px;border:0;border-radius:50%;background:var(--accent-3);color:var(--on-accent);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px -10px rgba(var(--accent-deep-rgb),.62),0 2px 6px rgba(17,24,39,.16);cursor:pointer}
+.lg-fab svg{width:26px;height:26px}
+.lg-fab[hidden]{display:none}
+.lg-fab:active{transform:scale(.95)}
+html[data-theme="dark"] .lg-fab{box-shadow:0 12px 26px -10px rgba(0,0,0,.85)}
+@media(min-width:600px){.lg-fab{right:calc(50vw - 270px + 16px)}}
+.ledger-add .ledger-openbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;border:1px solid var(--accent-line);background:var(--accent-bg);color:var(--accent-ink);border-radius:11px;font-size:calc(13px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit}
+.ledger-add .ledger-openbtn svg{width:16px;height:16px}
+.ledger-quick{margin-top:8px}
+.ledger-quick summary{list-style:none;display:flex;align-items:center;gap:4px;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink3);cursor:pointer;padding:4px 2px}
+.ledger-quick summary::-webkit-details-marker{display:none}
+.ledger-quick summary::before{content:'⌨';font-size:calc(12px * var(--fs,1))}
+.ledger-list .lg-i-main{display:flex;flex-direction:column;gap:2px;min-width:0;overflow:visible;white-space:normal}
+.ledger-list .lg-i-name{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ledger-list .lg-i-tags{display:flex;align-items:center;gap:4px;min-width:0;white-space:nowrap;overflow:hidden}
+.ledger-list .lg-i-chip{flex:0 0 auto;font-size:calc(10px * var(--fs,1));font-weight:800;line-height:1.25;color:var(--ink2);background:var(--surface2);border-radius:999px;padding:1px 6px;white-space:nowrap}
+.ledger-list .lg-i-chip.is-in{background:rgba(14,159,110,.14);color:var(--amt-in)}
+html[data-theme="dark"] .ledger-list .lg-i-chip.is-in{background:rgba(74,222,128,.16)}
+.ledger-list .lg-i-pay{font-size:calc(10px * var(--fs,1));font-weight:700;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ledger-list em.is-in{color:var(--amt-in)}
+.lgsheet{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center;background:rgba(17,24,39,.45);box-sizing:border-box}
+.lgsheet[hidden]{display:none}
+html[data-theme="dark"] .lgsheet{background:rgba(2,6,14,.66)}
+.lgsheet-panel{width:100%;max-width:460px;max-height:96svh;display:flex;flex-direction:column;background:var(--card);border-radius:24px 24px 0 0;padding:4px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -14px 44px rgba(17,24,39,.3);box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.lgsheet-grip{width:38px;height:4px;border-radius:999px;background:var(--line2);margin:6px auto 8px;flex:0 0 auto}
+html[data-theme="dark"] .lgsheet-grip{background:rgba(255,255,255,.22)}
+.lgsheet-top{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-width:0}
+.lgsheet-top .calsheet-x{flex:0 0 auto}
+.lg-seg{flex:1 1 0;min-width:0;display:flex;background:var(--surface2);border-radius:999px;padding:3px}
+.lg-seg button{flex:1 1 0;min-width:0;border:0;background:transparent;border-radius:999px;padding:7px 2px;font-size:calc(13px * var(--fs,1));font-weight:800;color:var(--ink2);cursor:pointer;font-family:inherit;white-space:nowrap}
+.lg-seg button.is-on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(17,24,39,.14)}
+html[data-theme="dark"] .lg-seg button.is-on{background:#3A3A3C;color:#fff}
+.lg-date{flex:0 0 auto;border:.5px solid var(--ios-sep);background:var(--surface3);color:var(--ink);border-radius:999px;padding:8px 11px;font-size:calc(12.5px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lg-date:active{background:var(--press)}
+.lg-date-input{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.lg-amt{flex:0 0 auto;display:flex;align-items:baseline;justify-content:center;gap:2px;padding:14px 0 2px;min-width:0;max-width:100%}
+.lg-amt b{font-size:clamp(30px,9.2vw,42px);font-weight:900;letter-spacing:-.045em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0}
+.lg-amt span{flex:0 0 auto;font-size:calc(16px * var(--fs,1));font-weight:800;color:var(--ink2b)}
+.lg-amt.is-in b{color:var(--amt-in)}
+.lg-amt.is-zero b{color:var(--ink3)}
+.lg-expr{display:block;min-height:15px;margin:0 0 2px;text-align:center;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-lbl{margin:10px 0 5px;font-size:calc(10.5px * var(--fs,1));font-weight:800;color:var(--ink3);letter-spacing:.02em;flex:0 0 auto}
+.lg-chips{display:flex;flex-wrap:wrap;gap:6px;flex:0 0 auto}
+.lg-chips[hidden]{display:none}
+.lg-lbl[hidden]{display:none}
+.lg-chip{border:.5px solid var(--ios-sep);background:var(--surface3);color:var(--ink2b);border-radius:999px;padding:7px 12px;font-size:calc(12.5px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit;line-height:1.15;white-space:nowrap;min-height:34px}
+.lg-chip.is-on{background:var(--accent-bg);border:1px solid var(--accent-3);color:var(--accent-ink)}
+.lg-chip:active{background:var(--press)}
+.lg-name{display:flex;align-items:center;gap:8px;margin-top:10px;flex:0 0 auto;border:.5px solid var(--ios-sep);background:var(--surface3);border-radius:12px;padding:0 12px;min-height:44px;box-sizing:border-box}
+.lg-name span{flex:0 0 auto;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--ink3)}
+.lg-name input{flex:1 1 auto;min-width:0;border:0;background:transparent;padding:11px 0;font-size:calc(15px * var(--fs,1));font-weight:700;color:var(--ink);font-family:inherit;outline:0}
+.lg-name input::placeholder{font-weight:600;color:var(--ink3)}
+.lg-keypad{flex:1 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(46px,1fr);gap:6px;margin-top:10px;min-height:0}
+.lg-key{border:0;border-radius:13px;background:var(--surface2);color:var(--ink);font-size:calc(21px * var(--fs,1));font-weight:800;font-family:inherit;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;min-width:0;padding:0}
+.lg-key:active{background:var(--press);transform:scale(.985)}
+.lg-key.is-op{background:transparent;color:var(--accent-ink-2);font-size:calc(19px * var(--fs,1))}
+.lg-key.is-op:active{background:var(--accent-bg)}
+.lg-key.is-del svg{width:22px;height:22px}
+.lg-actions{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.lg-actions button{min-height:50px;border-radius:14px;font-size:calc(14.5px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;padding:0 14px;box-sizing:border-box;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lg-save{background:#1C1C1E;color:#fff;border:0}
+html[data-theme="dark"] .lg-save{background:var(--accent);color:var(--on-accent)}
+.lg-save:disabled{opacity:.42}
+.lg-save:active{transform:scale(.99)}
+.lg-cont{background:var(--accent-bg);border:1px solid var(--accent-line);color:var(--accent-ink)}
+.lg-cont:active{background:var(--accent-bg2)}
+.lg-inline{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:8px;padding:8px 12px;border-radius:11px;background:var(--surface2);color:var(--ink2);font-size:calc(11.5px * var(--fs,1));font-weight:800;flex:0 0 auto}
+.lg-inline[hidden]{display:none}
+.lg-inline button{border:0;background:transparent;color:var(--accent-ink-2);font-size:calc(11.5px * var(--fs,1));font-weight:900;cursor:pointer;font-family:inherit;padding:2px 4px;text-decoration:underline}
+.lg-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(154px + env(safe-area-inset-bottom));z-index:155;display:flex;align-items:center;gap:10px;max-width:92vw;background:rgba(17,24,39,.96);color:#fff;border-radius:999px;padding:9px 8px 9px 16px;box-shadow:0 14px 30px -12px rgba(17,24,39,.65);font-size:calc(12.5px * var(--fs,1));font-weight:800;box-sizing:border-box;white-space:nowrap}
+.lg-toast[hidden]{display:none}
+.lg-toast button{flex:0 0 auto;border:0;background:rgba(255,255,255,.16);color:var(--accent-2);border-radius:999px;padding:7px 12px;font-size:calc(12px * var(--fs,1));font-weight:900;cursor:pointer;font-family:inherit}
+.calpop{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-start;justify-content:center;background:rgba(17,24,39,.26);padding:calc(66px + env(safe-area-inset-top)) 14px 14px;box-sizing:border-box}
+.calpop[hidden]{display:none}
+html[data-theme="dark"] .calpop{background:rgba(2,6,14,.5)}
+.calpop-panel{width:100%;max-width:360px;background:var(--card);border-radius:20px;padding:14px;box-shadow:0 24px 50px -18px rgba(17,24,39,.45);box-sizing:border-box}
+.calpop-head{display:flex;align-items:center;justify-content:center;gap:14px}
+.calpop-head b{font-size:calc(15px * var(--fs,1));font-weight:900;color:var(--ink);min-width:86px;text-align:center;font-variant-numeric:tabular-nums}
+.calpop-head button{width:34px;height:34px;flex:0 0 auto;border:0;border-radius:50%;background:var(--surface2);color:var(--ink);font-size:17px;font-weight:800;cursor:pointer;line-height:1}
+.calpop-head button:active{background:var(--press)}
+.calpop-months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.calpop-m{min-height:42px;border:.5px solid var(--ios-sep);background:var(--surface3);border-radius:11px;color:var(--ink);font-size:calc(13.5px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit;font-variant-numeric:tabular-nums}
+.calpop-m.is-on{background:var(--accent-bg);border:1px solid var(--accent-3);color:var(--accent-ink)}
+.calpop-m.is-cur{box-shadow:inset 0 0 0 1.5px var(--accent-3)}
+.calpop-today{display:block;width:100%;margin-top:12px;min-height:44px;border:0;border-radius:12px;background:#1C1C1E;color:#fff;font-size:calc(13.5px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit}
+html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-accent)}
+@media(max-height:720px){
+  .lg-keypad{grid-auto-rows:minmax(42px,1fr);margin-top:8px}
+  .lg-amt{padding:8px 0 0}
+  .lg-name{margin-top:8px;min-height:40px}
+  .lg-lbl{margin:8px 0 4px}
+  .lg-actions{margin-top:8px}
+  .lg-actions button{min-height:46px}
+}
+@media(max-height:620px){
+  .lg-keypad{grid-auto-rows:minmax(40px,1fr);gap:5px}
+  .lg-amt{padding:6px 0 0}
+  .lg-amt b{font-size:28px}
+  .lg-name{margin-top:6px;min-height:38px}
+  .lg-chip{padding:6px 11px;min-height:32px}
+  .lg-lbl{margin:6px 0 4px}
+  .lg-actions{margin-top:6px}
+  .lg-actions button{min-height:44px}
+}
+@media(max-width:360px){
+  .cal-amt{font-size:calc(7.5px * var(--fs,1));letter-spacing:-.06em}
+  .lg-chip{padding:7px 10px;font-size:calc(12px * var(--fs,1))}
+  .lg-key{font-size:calc(19px * var(--fs,1))}
+  .lgsheet-panel{padding-left:11px;padding-right:11px}
+}
 </style>
 <!-- 뭐타 PWA: 홈 화면에 추가 -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -2446,6 +2588,10 @@ button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:act
                               <ul class="ac" id="acFrom" role="listbox" aria-label="출발지 검색 결과"></ul>
                             </div>
                             <p class="hint" id="hFrom" hidden>동·구 이름이나 장소를 검색하세요</p>
+                            <button class="geo-me" id="geoMe" type="button">
+                              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.6v3M12 18.4v3M2.6 12h3M18.4 12h3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+                              내 위치로
+                            </button>
                           </div>
                         </div>
 
@@ -2493,6 +2639,7 @@ button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:act
               <span class="cheapbar-tx">가장 저렴한 방법</span>
               <b id="goCheapAmt">-</b>
             </button>
+            <p class="cheap-toll" id="goCheapToll" hidden></p>
 
             <div class="mapfoot">
               <p class="mapstat" id="mapStat">출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
@@ -3255,7 +3402,10 @@ button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:act
       <section class="calcard" aria-labelledby="calYm">
         <div class="cal-head">
           <div class="cal-title">
-            <b id="calYm">2026년 12월</b>
+            <button class="cal-ym" id="calYmBtn" type="button" aria-haspopup="dialog" aria-label="월 선택">
+              <b id="calYm">2026년 12월</b>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9.5l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
             <span id="calSub">오늘 일정을 골라 담을 수 있어요</span>
           </div>
           <div class="cal-nav">
@@ -3263,6 +3413,11 @@ button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:act
             <button id="calToday" class="is-today" type="button">오늘</button>
             <button id="calNext" type="button" aria-label="다음 달">›</button>
           </div>
+        </div>
+        <div class="lg-sum" id="lgSummary" aria-label="이번 달 가계부 요약">
+          <div class="lg-sum-i is-in"><span>수입</span><b id="lgSumIn">0원</b></div>
+          <div class="lg-sum-i is-out"><span>지출</span><b id="lgSumOut">0원</b></div>
+          <div class="lg-sum-i is-net"><span>잔액</span><b id="lgSumNet">0원</b></div>
         </div>
         <div class="cal-week" aria-hidden="true">
           <span class="is-sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="is-sat">토</span>
@@ -3277,19 +3432,11 @@ button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:act
           <b id="calDayTitle">오늘</b>
           <span id="calDayDday"></span>
         </div>
+        <p class="cal-daysum" id="calDaySum" hidden></p>
         <p class="cal-holname" id="calHolName" hidden></p>
         <ul class="cal-evlist" id="calDayList"></ul>
         <p class="cal-empty" id="calDayEmpty">이 날 담긴 일정이 없어요.</p>
         <button class="cal-addbtn" id="calAddDay" type="button">+ 이 날 일정 추가</button>
-      </section>
-
-      <section class="calcard" aria-labelledby="calUpTitle">
-        <div class="cal-day-h">
-          <b id="calUpTitle">다가오는 일정</b>
-          <span id="calUpCount"></span>
-        </div>
-        <ul class="cal-evlist" id="calUpList"></ul>
-        <p class="cal-empty" id="calUpEmpty">아직 담은 일정이 없어요. 「어디로」나 「뭐타」 탭에서 캘린더에 담아 보세요.</p>
       </section>
 
       <section class="calcard" aria-labelledby="ledgerTitle">
@@ -3298,16 +3445,26 @@ button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:act
           <span class="pack-prog" id="ledgerDateBadge"></span>
         </div>
         <div class="ledger-add">
-          <input id="ledgerName" type="text" autocomplete="off" placeholder="이름 (예: 횟집, 카페)" maxlength="40">
-          <input id="ledgerAmt" type="number" inputmode="numeric" min="0" step="100" placeholder="금액 (원)">
-          <button type="button" id="ledgerAdd">+ 추가</button>
+          <button type="button" class="ledger-openbtn" id="ledgerOpenSheet">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
+            가계부 추가
+          </button>
         </div>
+        <details class="ledger-quick" id="ledgerQuick">
+          <summary>키보드로 빠르게 입력</summary>
+          <div class="ledger-add">
+            <input id="ledgerName" type="text" autocomplete="off" placeholder="이름 (예: 횟집, 카페)" maxlength="40">
+            <input id="ledgerAmt" type="number" inputmode="numeric" min="0" step="100" placeholder="금액 (원)">
+            <button type="button" id="ledgerAdd">+ 추가</button>
+          </div>
+        </details>
         <ul class="ledger-list" id="ledgerList"></ul>
         <p class="cal-empty" id="ledgerEmpty">누른 날짜에 이름과 금액을 추가하면 바로 합산돼요.</p>
         <div class="ledger-foot">
           <div class="ledger-sum">
-            <span>이 날 합계</span>
+            <span>이 날 지출</span>
             <b id="ledgerTotal">0원</b>
+            <span class="ledger-insum" id="ledgerInSum" hidden>수입 0원</span>
           </div>
           <button type="button" class="ledger-nbread-btn" id="openNbreadBtn">N빵 정산</button>
         </div>
@@ -3917,6 +4074,9 @@ button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:act
   </div>
 </div>
 
+<button class="lg-fab" id="lgFab" type="button" aria-label="가계부 추가" hidden>
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+</button>
 <nav class="tabbar" role="tablist" aria-label="화면 이동">
   <button class="tab is-on" type="button" id="tabRoute" data-tab="paneRoute" role="tab" aria-selected="true" aria-controls="paneRoute">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.8"/></svg>
@@ -4072,6 +4232,68 @@ button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:act
       <button class="is-save" id="nbShare" type="button">N빵 공유</button>
     </div>
   </div>
+</div>
+
+<div class="lgsheet" id="lgSheet" hidden>
+  <div class="lgsheet-panel" role="dialog" aria-modal="true" aria-labelledby="lgSheetTitle">
+    <div class="lgsheet-grip" aria-hidden="true"></div>
+    <div class="lgsheet-top">
+      <button class="calsheet-x" id="lgX" type="button" aria-label="닫기">✕</button>
+      <div class="lg-seg" id="lgType" role="group" aria-label="수입·지출">
+        <button type="button" data-lgtype="expense" class="is-on" aria-pressed="true">지출</button>
+        <button type="button" data-lgtype="income" aria-pressed="false">수입</button>
+      </div>
+      <button type="button" class="lg-date" id="lgDate" aria-label="날짜 바꾸기">12.10</button>
+      <input type="date" class="lg-date-input" id="lgDateInput" aria-hidden="true" tabindex="-1">
+    </div>
+    <h2 id="lgSheetTitle" style="position:absolute;left:-9999px;top:0">가계부 입력</h2>
+    <div class="lg-amt is-zero" id="lgAmt"><b id="lgAmtNum">0</b><span>원</span></div>
+    <em class="lg-expr" id="lgExpr"></em>
+    <div class="lg-chips" id="lgCat" role="group" aria-label="카테고리"></div>
+    <p class="lg-lbl" id="lgPayLbl">결제수단</p>
+    <div class="lg-chips" id="lgPay" role="group" aria-label="결제수단"></div>
+    <label class="lg-name"><span>내역</span><input type="text" id="lgName" maxlength="30" autocomplete="off" enterkeyhint="done" placeholder="식비"></label>
+    <div class="lg-keypad" id="lgPad">
+      <button type="button" class="lg-key" data-lgk="1">1</button>
+      <button type="button" class="lg-key" data-lgk="2">2</button>
+      <button type="button" class="lg-key" data-lgk="3">3</button>
+      <button type="button" class="lg-key is-op" data-lgk="÷" aria-label="나누기">÷</button>
+      <button type="button" class="lg-key" data-lgk="4">4</button>
+      <button type="button" class="lg-key" data-lgk="5">5</button>
+      <button type="button" class="lg-key" data-lgk="6">6</button>
+      <button type="button" class="lg-key is-op" data-lgk="×" aria-label="곱하기">×</button>
+      <button type="button" class="lg-key" data-lgk="7">7</button>
+      <button type="button" class="lg-key" data-lgk="8">8</button>
+      <button type="button" class="lg-key" data-lgk="9">9</button>
+      <button type="button" class="lg-key is-op" data-lgk="-" aria-label="빼기">−</button>
+      <button type="button" class="lg-key" data-lgk="00">00</button>
+      <button type="button" class="lg-key" data-lgk="0">0</button>
+      <button type="button" class="lg-key is-del" data-lgk="del" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5.5h10.2a1.3 1.3 0 011.3 1.3v10.4a1.3 1.3 0 01-1.3 1.3H9L3.2 12 9 5.5z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M11.4 9.6l4.6 4.8M16 9.6l-4.6 4.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+      <button type="button" class="lg-key is-op" data-lgk="+" aria-label="더하기">+</button>
+    </div>
+    <div class="lg-inline" id="lgInline" hidden><span id="lgInlineMsg">저장했어요</span><button type="button" id="lgInlineUndo">되돌리기</button></div>
+    <div class="lg-actions">
+      <button type="button" class="lg-save" id="lgSave">저장</button>
+      <button type="button" class="lg-cont" id="lgCont">+ 계속</button>
+    </div>
+  </div>
+</div>
+
+<div class="calpop" id="calMonthPop" hidden>
+  <div class="calpop-panel" role="dialog" aria-modal="true" aria-label="월 선택">
+    <div class="calpop-head">
+      <button type="button" id="calPopPrev" aria-label="이전 해">‹</button>
+      <b id="calPopYear">2026년</b>
+      <button type="button" id="calPopNext" aria-label="다음 해">›</button>
+    </div>
+    <div class="calpop-months" id="calPopMonths"></div>
+    <button type="button" class="calpop-today" id="calPopToday">이번 달로 이동</button>
+  </div>
+</div>
+
+<div class="lg-toast" id="lgToast" role="status" aria-live="polite" hidden>
+  <span id="lgToastMsg">저장했어요</span>
+  <button type="button" id="lgUndo">되돌리기</button>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -5557,6 +5779,11 @@ function calcTrip(input) {
     }
     if (t === 'paneWeather') { wxSegSet('weather'); refreshDest(false); }
     if (t === 'paneCalendar') { calRender(); }
+    var lgFabEl = $('lgFab');
+    if (lgFabEl) { lgFabEl.hidden = (t !== 'paneCalendar'); }
+    /* 내 위치 따라가기는 '어디로' 탭에 있을 때만 */
+    if (t === 'paneRoute') { if (homeIsFromMine()) { homeWatchStart(); } }
+    else { homeWatchStop(); }
     if (t === 'paneAccount') { acPaneRender(); }
     if (t === 'paneWish') { acWishSync(); }
     if (t === 'panePlan' || t === 'panePlanDetail') { acPlanSync(); }
@@ -9926,6 +10153,25 @@ function calcTrip(input) {
         ? ('전체 ' + manText1(cheap.cost) + ' (1인 ' + manText1(cheap.perPerson) + ')')
         : manText1(cheap.cost);
     }
+    /* 통행료(톨비)를 접힌 카드에서도 보이게 */
+    var tollEl = $('goCheapToll');
+    if (tollEl) {
+      var carOpt = null, ci;
+      for (ci = 0; ci < trip.options.length; ci++) { if (trip.options[ci].key === 'car') { carOpt = trip.options[ci]; break; } }
+      var tollV = (carOpt && carOpt.parts) ? toNum(carOpt.parts.toll, 0) : 0;
+      var fuelV = (carOpt && carOpt.parts) ? toNum(carOpt.parts.fuel, 0) : 0;
+      if (S.trip && S.trip.tollFree) {
+        tollEl.innerHTML = '무료도로 기준 · 톨비 <b>0원</b>';
+        tollEl.hidden = false;
+      } else if (tollV > 0) {
+        tollEl.innerHTML = '톨비 <b>' + escHtml(comma(Math.round(tollV)) + '원') + '</b>' +
+          (fuelV > 0 ? (' · 기름값 ' + escHtml(comma(Math.round(fuelV)) + '원')) : '');
+        tollEl.hidden = false;
+      } else {
+        tollEl.innerHTML = '';
+        tollEl.hidden = true;
+      }
+    }
     if ($('breakEven')) { $('breakEven').textContent = breakEvenText(trip); }
   }
 
@@ -10281,8 +10527,12 @@ function calcTrip(input) {
             perEl.textContent = '1인 ' + manText1(o.perPerson);
           }
           /* 소요 시간은 굵게, 등급은 한 단어만 — '버스 요금 × 승객' 같은 반복 문구는 넣지 않는다 */
-          setHtml('mdesc_' + k, '<b>' + escHtml(timeText(o.time)) + '</b>' + doorBadge(o, 'mc-door') +
-            '<i class="dot" aria-hidden="true"></i><span class="mc-grade">' + escHtml(cardGrade(k, o)) + '</span>');
+          var descHtml = '<b>' + escHtml(timeText(o.time)) + '</b>' + doorBadge(o, 'mc-door') +
+            '<i class="dot" aria-hidden="true"></i><span class="mc-grade">' + escHtml(cardGrade(k, o)) + '</span>';
+          if ((k === 'car' || k === 'ev') && o.parts && toNum(o.parts.toll, 0) > 0) {
+            descHtml += '<span class="mc-toll"> · 톨비 ' + escHtml(manText1(toNum(o.parts.toll, 0))) + '</span>';
+          }
+          setHtml('mdesc_' + k, descHtml);
           var tags = '';
           if (o.isCheapest) { tags = '<span class="tbadge money">최저가</span>'; }
           else if (o.isFastest) { tags = '<span class="tbadge time">최단 시간</span>'; }
@@ -10900,6 +11150,8 @@ function calcTrip(input) {
   function setGeo(w, g) {
     GEO[w] = g;
     GEO_LBL[w] = '';
+    /* 출발을 직접 골랐으면 내 위치 자동 갱신을 멈춘다 */
+    if (w === 'from' && (!g || g.kind !== '내 위치')) { HOME.following = false; homeWatchStop(); }
     /* 주소를 골랐으니 검색 상태를 끝낸다 (지도 위 알약 다시 보이게) */
     if (GEO_FOCUS === w) { GEO_FOCUS = ''; }
     /* 새로 고른 구간은 항상 편도에서 시작 (왕복은 이번 세션에서 직접 고른 경우만) */
@@ -10934,6 +11186,120 @@ function calcTrip(input) {
     writeInputs();
     render();
     fetchRoadKm(GEO.from, GEO.via, GEO.to);
+  }
+
+  /* ---------- 내 위치 (기본 출발지 · 따라가기) 2026-12-03 ---------- */
+  var HOME_KEY = 'trip.homePos.v1';
+  var HOME = { watchId: null, last: null, pending: null, following: false };
+  function homePosLoad() {
+    try {
+      var raw = localStorage.getItem(HOME_KEY);
+      var d = raw ? JSON.parse(raw) : null;
+      if (!d || !isFinite(d.lat) || !isFinite(d.lng)) { return null; }
+      return { name: String(d.name || '현재 위치'), addr: String(d.addr || ''), lat: Number(d.lat), lng: Number(d.lng), savedAt: d.savedAt || 0 };
+    } catch (e) { return null; }
+  }
+  function homePosSave(o) {
+    try { localStorage.setItem(HOME_KEY, JSON.stringify(o)); } catch (e) {}
+  }
+  function homeIsDefaultFrom() {
+    return !GEO.from || GEO.from.kind === '빠른 구간';
+  }
+  function homeIsFromMine() { return !!(GEO.from && GEO.from.kind === '내 위치'); }
+  function homeApplyFrom(hp) {
+    GEO.from = { name: hp.name || '현재 위치', addr: hp.addr || '', lat: hp.lat, lng: hp.lng, kind: '내 위치' };
+    GEO_LBL.from = '';
+    if (GEO_FOCUS === 'from') { GEO_FOCUS = ''; }
+    syncGeoInputs();
+    recalcFromGeo();
+    drawGeo();
+    pushUrl();
+    syncRouteUI();
+  }
+  /* 좌표 → 동 단위 이름 (카카오 역지오코딩, 못 찾으면 빈 문자열) */
+  function homeNameFromGeo(lat, lng, cb) {
+    var done = false;
+    function fin(name, addr) { if (done) { return; } done = true; cb(name || '', addr || ''); }
+    try {
+      if (K.ready && K.geocoder && K.geocoder.coord2Address) {
+        K.geocoder.coord2Address(lng, lat, function (res, st) {
+          var r = (res && res.length) ? res[0] : null;
+          if (!r) { fin('', ''); return; }
+          var a = r.address || {};
+          var dongName = [a.region_2depth_name, a.region_3depth_name].filter(Boolean).join(' ');
+          var full = a.address_name || (r.road_address && r.road_address.address_name) || '';
+          fin(dongName || (full ? shortAddr(full) : ''), full);
+        });
+      } else { fin('', ''); }
+    } catch (e) { fin('', ''); }
+    if (typeof setTimeout === 'function') { setTimeout(function () { fin('', ''); }, 2600); }
+  }
+  function homeOnPos(pos, follow) {
+    if (!pos || !pos.coords) { return; }
+    var lat = Number(pos.coords.latitude), lng = Number(pos.coords.longitude);
+    if (!isFinite(lat) || !isFinite(lng)) { return; }
+    var prev = HOME.last;
+    if (prev && follow) {
+      var moved = haversineKm({ lat: lat, lng: lng }, { lat: prev.lat, lng: prev.lng }) * 1000;
+      if (moved < 250) { return; }   /* 250m 미만 변화는 무시 — 배터리·통신 아끼기 */
+    }
+    HOME.last = { lat: lat, lng: lng };
+    var commit = function (name, addr) {
+      var hp = {
+        name: name || (prev && prev.name) || '현재 위치', addr: addr || (prev && prev.addr) || '',
+        lat: lat, lng: lng, savedAt: Date.now()
+      };
+      homePosSave(hp);
+      HOME.last = hp;
+      HOME.pending = hp;
+      if (!follow) { return; }
+      if (!homeIsFromMine()) { HOME.following = false; return; }
+      homeApplyFrom(hp);
+    };
+    if (prev && prev.name && prev.name !== '현재 위치') { commit(prev.name, prev.addr || ''); }
+    else { homeNameFromGeo(lat, lng, commit); }
+  }
+  function homeWatchStart() {
+    if (HOME.watchId !== null) { return; }
+    if (typeof navigator === 'undefined' || !navigator.geolocation) { return; }
+    try {
+      HOME.watchId = navigator.geolocation.watchPosition(
+        function (pos) { homeOnPos(pos, true); },
+        function () {},
+        { enableHighAccuracy: false, maximumAge: 45000, timeout: 25000 }
+      );
+    } catch (e) { HOME.watchId = null; }
+  }
+  function homeWatchStop() {
+    if (HOME.watchId !== null && typeof navigator !== 'undefined' && navigator.geolocation) {
+      try { navigator.geolocation.clearWatch(HOME.watchId); } catch (e) {}
+    }
+    HOME.watchId = null;
+  }
+  function homeRequestOnce() {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) { return; }
+    try {
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          homeOnPos(pos, false);
+          var hp = HOME.pending;
+          if (hp && homeIsDefaultFrom()) { homeApplyFrom(hp); homeWatchStart(); }
+        },
+        function () {},
+        { enableHighAccuracy: false, maximumAge: 60000, timeout: 12000 }
+      );
+    } catch (e) {}
+  }
+  function homeUseNow() {
+    var hp = homePosLoad();
+    if (hp) { homeApplyFrom(hp); homeWatchStart(); return; }
+    homeRequestOnce();
+  }
+  function homeInit() {
+    var saved = homePosLoad();
+    if (saved) { HOME.last = saved; }
+    if (saved && homeIsDefaultFrom()) { homeApplyFrom(saved); homeWatchStart(); return; }
+    if (!saved && homeIsDefaultFrom()) { homeRequestOnce(); }
   }
 
   /* ---------- 실제 도로 거리 (브라우저에서 바로 부를 수 있는 경로 조회, 실패하면 근사치) ---------- */
@@ -12266,13 +12632,71 @@ function calcTrip(input) {
       (function (w) {
         var inp = geoInput(w);
         if (!inp) { return; }
-        inp.addEventListener('focus', function () { GEO_FOCUS = w; syncGoCheap(); });
+        inp.addEventListener('focus', function () {
+          GEO_FOCUS = w; syncGoCheap();
+          /* 이미 값이 들어 있어도 탭하면 그 자리에서 후보를 바로 보여준다 */
+          geoPrimeAc(w);
+        });
         inp.addEventListener('blur', function () {
           if (GEO_FOCUS === w) { GEO_FOCUS = ''; }
           if (typeof setTimeout === 'function') { setTimeout(syncGoCheap, 200); } else { syncGoCheap(); }
         });
       })(ws[i]);
     }
+  }
+
+  /* 입력칸을 눌렀을 때 보여줄 후보 — 지금 값으로 바로 검색 */
+  function geoPrimeAc(w) {
+    var inp = geoInput(w);
+    var q = String((inp && inp.value) || '').replace(/^\s+|\s+$/g, '');
+    if (q.length < 1) { return; }
+    var show = function (items) {
+      var cur = String((inp && inp.value) || '').replace(/^\s+|\s+$/g, '');
+      if (cur !== q) { return; }
+      renderAc(w, items);
+    };
+    var hit = acCacheGet(q);
+    if (hit && hit.length) { renderAc(w, hit); return; }
+    var local = (typeof calAcFallback === 'function') ? calAcFallback(q) : [];
+    if (local.length) { renderAc(w, local); }
+    if (!K.ready || typeof searchWhich !== 'function') { return; }
+    var seq = AC_SEQ[w] + 1;
+    AC_SEQ[w] = seq;
+    searchWhich(w, q, function (items) {
+      if (seq !== AC_SEQ[w]) { return; }
+      if (inp && String(inp.value || '').replace(/^\s+|\s+$/g, '') !== q) { return; }
+      acCacheSet(q, items);
+      show((items && items.length) ? items : local);
+    });
+  }
+
+  /* 추천을 안 누르고 이름만 써서 확정했을 때 좌표를 찾아 구간을 다시 계산한다 */
+  function geoResolveTyped(w, q) {
+    var want = String(q || '').replace(/^\s+|\s+$/g, '');
+    if (!want) { return; }
+    var inp = geoInput(w);
+    var apply = function (it) {
+      if (!it || !isFinite(it.lat) || !isFinite(it.lng)) { return false; }
+      if (inp && String(inp.value || '').replace(/^\s+|\s+$/g, '') !== want) { return false; }
+      setGeo(w, { name: it.name || want, addr: it.addr || '', lat: it.lat, lng: it.lng, kind: it.kind || '장소' });
+      return true;
+    };
+    var tryLocal = function () {
+      var base = (typeof calAcFallback === 'function') ? calAcFallback(want) : [], i;
+      for (i = 0; i < base.length; i++) { if (String(base[i].name) === want) { return apply(base[i]); } }
+      for (i = 0; i < base.length; i++) { if (apply(base[i])) { return true; } }
+      return false;
+    };
+    var cached = acCacheGet(want);
+    if (cached && cached.length && apply(cached[0])) { return; }
+    if (!K.ready || typeof searchWhich !== 'function') { tryLocal(); return; }
+    searchWhich(w, want, function (items) {
+      var arr = items || [], pick = null, i;
+      for (i = 0; i < arr.length; i++) { if (String(arr[i].name) === want) { pick = arr[i]; break; } }
+      if (!pick && arr.length) { pick = arr[0]; }
+      if (pick && apply(pick)) { return; }
+      tryLocal();
+    });
   }
 
   function bindGeo() {
@@ -12285,7 +12709,11 @@ function calcTrip(input) {
             var q = (inp.value || '').trim();
             if (AC_TIMER[w] && typeof clearTimeout === 'function') { clearTimeout(AC_TIMER[w]); }
             if (q.length < 2) { closeAc(w); acSpin(w, false); return; }
-            if (!K.ready) { return; }
+            if (!K.ready) {
+              var loc = (typeof calAcFallback === 'function') ? calAcFallback(q) : [];
+              if (loc.length) { renderAc(w, loc); }
+              return;
+            }
             var hit = acCacheGet(q);
             if (hit) { renderAc(w, hit); acSpin(w, false); return; }
             var seq = AC_SEQ[w] + 1;
@@ -12324,6 +12752,13 @@ function calcTrip(input) {
             if (typeof setTimeout === 'function') {
               setTimeout(function () { closeAc(w); }, 180);
             } else { closeAc(w); }
+          });
+          inp.addEventListener('change', function () {
+            var q = String(inp.value || '').replace(/^\s+|\s+$/g, '');
+            if (!q) { return; }
+            var cur = GEO[w];
+            if (cur && String(cur.name) === q) { return; }
+            geoResolveTyped(w, q);
           });
         }
         if (box) {
@@ -13150,6 +13585,9 @@ function calcTrip(input) {
     }
     syncPresetGeo();
     restoreSavedGeo();
+    var meBtn = $('geoMe');
+    if (meBtn) { meBtn.addEventListener('click', homeUseNow); }
+    homeInit();
     renderSaved();
     syncMapSelUi();
     if ($('btnResetDefaults')) { $('btnResetDefaults').addEventListener('click', resetTune); }
@@ -13460,7 +13898,7 @@ function calcTrip(input) {
     if (!cEl || (cEl.dataset && cEl.dataset.manual === '1')) { return; }
     var f = CAL_AC_PICK.from, t = CAL_AC_PICK.to;
     if (!f || !t || !isFinite(f.lat) || !isFinite(t.lat)) { return; }
-    var km = roadKmFromStraight(haversineKm(f.lat, f.lng, t.lat, t.lng));
+    var km = roadKmFromStraight(haversineKm({ lat: f.lat, lng: f.lng }, { lat: t.lat, lng: t.lng }));
     var ppl = pEl ? Math.max(1, Math.min(50, Math.round(Number(pEl.value) || 1))) : 1;
     var ds = dEl ? dEl.value : (CAL.sel || calTodayStr());
     var est = calcTrip({
@@ -13479,12 +13917,27 @@ function calcTrip(input) {
     }
   }
   var CAL_SHEET_OPTS = {};
+  /* 두 장소가 같은 곳인가 — 이름이 같거나 좌표가 거의 같으면 같은 곳 */
+  function calPlaceSame(a, b) {
+    if (!a || !b) { return false; }
+    if (a.name && b.name && String(a.name) === String(b.name)) { return true; }
+    return (isFinite(a.lat) && isFinite(a.lng) && isFinite(b.lat) && isFinite(b.lng)
+      && Math.abs(Number(a.lat) - Number(b.lat)) < 0.0008 && Math.abs(Number(a.lng) - Number(b.lng)) < 0.0008);
+  }
   function calComputeOptions(ds, ev) {
     var f = CAL_AC_PICK.from || (CAL.snap && CAL.snap.from) || (ev && ev.from) || placeOf('from');
     var t = CAL_AC_PICK.to || (CAL.snap && CAL.snap.to) || (ev && ev.to) || placeOf('to');
-    var km = (CAL.snap && isFinite(CAL.snap.km) && CAL.snap.km > 0) ? CAL.snap.km
-      : ((ev && isFinite(ev.km) && ev.km > 0) ? ev.km
-      : ((f && t && isFinite(f.lat) && isFinite(t.lat)) ? roadKmFromStraight(haversineKm(f.lat, f.lng, t.lat, t.lng)) : ((S && S.trip && S.trip.km) || 400)));
+    var coordKm = (f && t && isFinite(f.lat) && isFinite(f.lng) && isFinite(t.lat) && isFinite(t.lng))
+      ? roadKmFromStraight(haversineKm({ lat: Number(f.lat), lng: Number(f.lng) }, { lat: Number(t.lat), lng: Number(t.lng) })) : 0;
+    /* 저장해 둔 거리(snap·ev)는 출발·도착이 그대로일 때만 쓴다.
+       시트에서 주소를 바꿨는데 예전 거리(예: 5km)가 남아 요금·수단이 그대로 나오던 문제 수정 */
+    var baseKm = 0, baseRoute = null;
+    if (CAL.snap && isFinite(CAL.snap.km) && CAL.snap.km > 0) { baseKm = CAL.snap.km; baseRoute = CAL.snap; }
+    else if (ev && isFinite(ev.km) && ev.km > 0) { baseKm = ev.km; baseRoute = ev; }
+    var sameRoute = !!(baseRoute && calPlaceSame(baseRoute.from, f) && calPlaceSame(baseRoute.to, t));
+    var km = (baseKm > 0 && sameRoute) ? baseKm
+      : (coordKm > 0 ? coordKm
+      : (baseKm > 0 ? baseKm : ((S && S.trip && S.trip.km) || 400)));
     var ppl = (ev && calNum(ev.people)) ? ev.people : ((CAL.snap && calNum(CAL.snap.people)) ? CAL.snap.people : ((S && S.trip && S.trip.people) || 1));
     var round = ev ? !!ev.round : (CAL.snap ? !!CAL.snap.round : !!(S && S.trip && S.trip.round));
     var baseIn = buildTripInput();
@@ -13602,6 +14055,45 @@ function calcTrip(input) {
     calAutoEstimateCost();
     calSyncModeSelect();
   }
+  /* 추천을 누르지 않고 이름만 쓰고 빠져나갈 때 — 카카오 검색으로 좌표를 찾아 거리·요금을 다시 계산한다 */
+  function calResolveTyped(side, q) {
+    var inp = $(side === 'from' ? 'calFrom' : 'calTo');
+    var want = String(q || '').replace(/^\s+|\s+$/g, '');
+    if (!want) { CAL_AC_PICK[side] = null; return; }
+    var cur = CAL_AC_PICK[side];
+    if (cur && String(cur.name) === want) { return; }
+    var list = CAL_AC_ITEMS[side] || [], i;
+    for (i = 0; i < list.length; i++) {
+      if (String(list[i].name) === want) { calAcChoose(side, i); return; }
+    }
+    var apply = function (it) {
+      if (!it || !isFinite(it.lat) || !isFinite(it.lng)) { return false; }
+      if (inp && String(inp.value || '').replace(/^\s+|\s+$/g, '') !== want) { return false; }
+      CAL_AC_PICK[side] = { name: it.name, addr: it.addr || '', lat: it.lat, lng: it.lng };
+      calAutoEstimateCost();
+      calSyncModeSelect();
+      return true;
+    };
+    var tryLocal = function () {
+      var fb = calAcFallback(want), k;
+      for (k = 0; k < fb.length; k++) {
+        if (String(fb[k].name) === want || String(fb[k].name).indexOf(want) >= 0) { return apply(fb[k]); }
+      }
+      return false;
+    };
+    var search = (typeof searchWhich === 'function' && K && K.ready) ? searchWhich : null;
+    if (!search) {
+      if (!tryLocal()) { CAL_AC_PICK[side] = null; }
+      return;
+    }
+    search(side, want, function (items) {
+      var pick = null, j, arr = items || [];
+      for (j = 0; j < arr.length; j++) { if (String(arr[j].name) === want) { pick = arr[j]; break; } }
+      if (!pick && arr.length) { pick = arr[0]; }
+      if (pick && apply(pick)) { return; }
+      if (!tryLocal()) { CAL_AC_PICK[side] = null; }
+    });
+  }
   function calSheetOpen(id, ds, withSnap) {
     var sheet = $('calSheet');
     if (!sheet) { return; }
@@ -13663,6 +14155,16 @@ function calcTrip(input) {
     if (calNum(o.cost)) { parts.push('약 ' + manText1(o.cost)); }
     return parts.join(' · ');
   }
+  function calFaresFor(km) {
+    if (!(km > 0)) { return null; }
+    var tf = tripFareEstimate(km);
+    return { ktx: tf.ktx, srt: tf.srt, bus: tf.bus, air: tf.air, toll: tf.toll };
+  }
+  function calRouteTitleOf(o) {
+    if (!o) { return ''; }
+    var f = o.from && o.from.name, t = o.to && o.to.name;
+    return (f && t) ? (f + ' → ' + t) : (f || t || '');
+  }
   function calSaveNow() {
     var dEl = $('calDate'), fEl = $('calFrom'), tEl = $('calTo'), nEl = $('calName'), cEl = $('calCost'), pEl = $('calPeople');
     var ds = dEl ? String(dEl.value || '') : '';
@@ -13676,6 +14178,7 @@ function calcTrip(input) {
     var costNum = hasCost ? Math.max(0, Math.round(Number(costRaw))) : null;
     var pplNum = pEl ? Math.max(1, Math.min(50, Math.round(Number(pEl.value) || 1))) : 1;
     var arr = calLoad(), ev = CAL.editId ? calFind(CAL.editId) : null, wasEdit = !!ev;
+    var prevKm = ev ? ev.km : null, prevRouteTitle = calRouteTitleOf(ev), prevTitle = ev ? String(ev.title || '') : '';
     if (ev) {
       ev.date = ds;
       if (fromTxt) {
@@ -13686,7 +14189,8 @@ function calcTrip(input) {
         if (CAL_AC_PICK.to && CAL_AC_PICK.to.name === toTxt) { ev.to = CAL_AC_PICK.to; }
         else if (!ev.to || ev.to.name !== toTxt) { ev.to = { name: toTxt }; }
       } else { ev.to = null; }
-      ev.title = title || routeTitle || ev.title || '일정';
+      var titleAuto = !prevTitle || prevTitle === prevRouteTitle;
+      ev.title = (titleAuto && (!title || title === prevTitle) && routeTitle) ? routeTitle : (title || routeTitle || ev.title || '일정');
       var msEl = $('calModeSel');
       if (msEl && msEl.value && CAL_SHEET_OPTS.map && CAL_SHEET_OPTS.map[msEl.value]) {
         var picked = CAL_SHEET_OPTS.map[msEl.value];
@@ -13713,6 +14217,12 @@ function calcTrip(input) {
         }
       }
       ev.people = pplNum;
+      var newKmE = (isFinite(CAL_SHEET_OPTS.km) && CAL_SHEET_OPTS.km > 0) ? Math.round(CAL_SHEET_OPTS.km) : ev.km;
+      if (!calNum(prevKm) || Math.abs(Number(prevKm) - Number(newKmE)) > 0.5) {
+        var faresE = calFaresFor(newKmE);
+        if (faresE) { ev.fares = faresE; }
+      }
+      if (isFinite(newKmE) && newKmE > 0) { ev.km = Math.round(newKmE); }
       ev.packs = CAL_SHEET_PACK.slice();
       ev.updated = Date.now();
       for (var i = 0; i < arr.length; i++) {
@@ -13720,27 +14230,49 @@ function calcTrip(input) {
       }
     } else {
       var snap = CAL.snap || {};
-      var fObj = fromTxt ? ((CAL_AC_PICK.from && CAL_AC_PICK.from.name === fromTxt) ? CAL_AC_PICK.from : ((snap.from && snap.from.name === fromTxt) ? snap.from : { name: fromTxt })) : (snap.from || null);
-      var tObj = toTxt ? ((CAL_AC_PICK.to && CAL_AC_PICK.to.name === toTxt) ? CAL_AC_PICK.to : ((snap.to && snap.to.name === toTxt) ? snap.to : { name: toTxt })) : (snap.to || null);
+      var fObj = fromTxt ? (CAL_AC_PICK.from || ((snap.from && snap.from.name === fromTxt) ? snap.from : { name: fromTxt })) : (snap.from || null);
+      var tObj = toTxt ? (CAL_AC_PICK.to || ((snap.to && snap.to.name === toTxt) ? snap.to : { name: toTxt })) : (snap.to || null);
+      var msN = $('calModeSel');
+      var pickN = (msN && CAL_SHEET_OPTS.map && CAL_SHEET_OPTS.map[msN.value]) ? CAL_SHEET_OPTS.map[msN.value] : null;
+      var sheetKm = (isFinite(CAL_SHEET_OPTS.km) && CAL_SHEET_OPTS.km > 0) ? Math.round(CAL_SHEET_OPTS.km) : (isFinite(snap.km) ? Math.round(snap.km) : null);
       var finalCost = costNum !== null ? costNum : ((snap.cost === undefined) ? null : snap.cost);
-      var tollC = (snap.tollCost !== undefined && snap.tollCost !== null && finalCost !== null) ? Math.min(finalCost, snap.tollCost) : null;
-      var parkC = (snap.parkCost !== undefined && snap.parkCost !== null) ? Math.round(snap.parkCost) : null;
-      var fuelC = (tollC !== null && finalCost !== null) ? Math.max(0, finalCost - tollC - (parkC || 0)) : null;
+      var modeV = snap.mode || '', fuelNameV = snap.fuelName || '';
+      var tollC = null, parkC = null, fuelC = null;
+      if (pickN) {
+        modeV = pickN.key;
+        fuelNameV = (pickN.key === 'car' && typeof fuelName === 'function') ? fuelName() : '';
+        var pickedCost = Math.round(pickN.cost);
+        if (costNum !== null) { finalCost = costNum; } else { finalCost = pickedCost; }
+        if (pickN.parts && (pickN.key === 'car' || pickN.key === 'ev')) {
+          tollC = Math.round(pickN.parts.toll || 0);
+          parkC = Math.round(pickN.parts.park || 0);
+          fuelC = Math.round((pickN.key === 'car' ? pickN.parts.fuel : pickN.parts.charge) || 0);
+          if (costNum !== null && finalCost !== pickedCost) { fuelC = Math.max(0, finalCost - tollC - parkC); }
+        }
+      } else {
+        tollC = (snap.tollCost !== undefined && snap.tollCost !== null && finalCost !== null) ? Math.min(finalCost, snap.tollCost) : null;
+        parkC = (snap.parkCost !== undefined && snap.parkCost !== null) ? Math.round(snap.parkCost) : null;
+        fuelC = (tollC !== null && finalCost !== null) ? Math.max(0, finalCost - tollC - (parkC || 0)) : null;
+      }
+      var routeChanged = (sheetKm !== null && (!isFinite(snap.km) || Math.abs(Number(snap.km) - Number(sheetKm)) > 0.5))
+        || !!(CAL_AC_PICK.from && !calPlaceSame(snap.from, CAL_AC_PICK.from))
+        || !!(CAL_AC_PICK.to && !calPlaceSame(snap.to, CAL_AC_PICK.to));
+      var faresN = routeChanged ? calFaresFor(sheetKm) : (snap.fares || calFaresFor(sheetKm));
       ev = {
         id: calNewId(),
         date: ds,
-        title: title || routeTitle || snap.label || '일정',
+        title: (!title || (snap.label && title === snap.label)) && routeTitle ? routeTitle : (title || routeTitle || snap.label || '일정'),
         from: fObj, via: snap.via || null, to: tObj,
-        km: isFinite(snap.km) ? snap.km : null,
+        km: sheetKm,
         people: pplNum,
-        round: !!snap.round,
-        mode: snap.mode || '',
-        fuelName: snap.fuelName || '',
+        round: (CAL_SHEET_OPTS.map ? !!CAL_SHEET_OPTS.round : !!snap.round),
+        mode: modeV,
+        fuelName: fuelNameV,
         cost: finalCost,
         fuelCost: fuelC,
         tollCost: tollC,
         parkCost: parkC,
-        fares: snap.fares || null,
+        fares: faresN,
         packs: CAL_SHEET_PACK.slice(),
         checks: { ticket: false, park: false },
         items: [],
@@ -13855,6 +14387,7 @@ function calcTrip(input) {
     calRenderDay();
     calRenderUpcoming();
     calRenderMonthSum();
+    calRenderSummary();
     ledgerRender();
     packRender();
   }
@@ -13882,6 +14415,7 @@ function calcTrip(input) {
       if (b) { bkBy[b] = (bkBy[b] || 0) + 1; }
     }
     var today = calTodayStr();
+    var lgMap = ledgerMonthMap(y, m);
     var total = Math.ceil((first + dim) / 7) * 7;
     if (total < 35) { total = 35; }
     var html = [];
@@ -13908,11 +14442,22 @@ function calcTrip(input) {
       var marks = '';
       if (bkBy[ds]) { marks += '<em class="cal-bk">예매</em>'; }
       if (evBy[ds]) { marks += '<i class="cal-e" aria-hidden="true"></i>'; }
+      var lgRec = lgMap[ds], amtHtml = '';
+      if (lgRec && (lgRec.out > 0 || lgRec.inc > 0)) {
+        amtHtml = '<span class="cal-amts">' +
+          (lgRec.out > 0 ? ('<span class="cal-amt">' + escHtml(lgAmtText(lgRec.out)) + '</span>') : '') +
+          (lgRec.inc > 0 ? ('<span class="cal-amt is-in">+' + escHtml(lgAmtText(lgRec.inc)) + '</span>') : '') +
+          '</span>';
+      }
+      var lgAria = '';
+      if (lgRec && lgRec.out > 0) { lgAria += ' 지출 ' + comma(lgRec.out) + '원'; }
+      if (lgRec && lgRec.inc > 0) { lgAria += ' 수입 ' + comma(lgRec.inc) + '원'; }
       html.push('<button class="' + cls + '" type="button" data-cal-day="' + ds + '"' +
-        ' aria-label="' + escHtml(calDateText(ds, true) + (hol ? ' ' + hol[0] : '') + (evBy[ds] ? ' 일정 ' + evBy[ds] + '개' : '')) + '">' +
+        ' aria-label="' + escHtml(calDateText(ds, true) + (hol ? ' ' + hol[0] : '') + (evBy[ds] ? ' 일정 ' + evBy[ds] + '개' : '') + lgAria) + '">' +
         '<span class="cal-n">' + dnum + '</span>' +
         (hol ? '<span class="cal-h">' + escHtml(hol[1]) + '</span>' : '') +
         '<span class="cal-marks">' + marks + '</span>' +
+        amtHtml +
         '</button>');
     }
     grid.innerHTML = html.join('');
@@ -14085,6 +14630,19 @@ function calcTrip(input) {
       holEl.hidden = !hol;
       holEl.textContent = hol ? hol[0] + ' · 공휴일' : '';
     }
+    var dTot = ledgerDayTotals(ledgerLoadAll(), ds), sumEl = $('calDaySum');
+    if (sumEl) {
+      if (dTot.out > 0 || dTot.inc > 0) {
+        var sums = [];
+        if (dTot.out > 0) { sums.push('지출 <b>' + escHtml(comma(dTot.out) + '원') + '</b>'); }
+        if (dTot.inc > 0) { sums.push('수입 <b class="is-in">' + escHtml(comma(dTot.inc) + '원') + '</b>'); }
+        sumEl.innerHTML = sums.join(' · ');
+        sumEl.hidden = false;
+      } else {
+        sumEl.innerHTML = '';
+        sumEl.hidden = true;
+      }
+    }
     var list = $('calDayList');
     var arr = calLoad(), html = [], i;
     for (i = 0; i < arr.length; i++) {
@@ -14095,7 +14653,9 @@ function calcTrip(input) {
     if (em) { em.hidden = html.length > 0; }
   }
   function calRenderUpcoming() {
-    var arr = calLoad().slice(), today = calTodayStr(), list = $('calUpList'), html = [], i;
+    var list = $('calUpList');
+    if (!list) { return; } /* 캘린더 탭의 '다가오는 일정' 카드를 빼도 다른 화면 호출이 깨지지 않게 */
+    var arr = calLoad().slice(), today = calTodayStr(), html = [], i;
     arr.sort(function (a, b) {
       if (a.date !== b.date) { return a.date < b.date ? -1 : 1; }
       return (a.createdAt || 0) - (b.createdAt || 0);
@@ -14129,6 +14689,7 @@ function calcTrip(input) {
         var ld = lAll[lk], li, lsum = 0;
         if (ld && ld.items) {
           for (li = 0; li < ld.items.length; li++) {
+            if (ledgerTypeOf(ld.items[li]) === 'income') { continue; }
             if (ld.items[li].checked !== false) { lsum += Math.max(0, Number(ld.items[li].amount) || 0); }
           }
         }
@@ -14394,6 +14955,10 @@ function calcTrip(input) {
   /* ---------- 날짜별 가계부 + N빵 정산 ---------- */
   var LEDGER_KEY = 'trip.ledger.v1';
   var NB_STATE = { ds: '', items: [], people: 2 };
+  var LG_CATS = { expense: ['식비', '교통비', '여가/취미', '생활용품', '쇼핑', '기타'], income: ['월급', '용돈', '부수입', '기타'] };
+  var LG_PAYS = ['카드', '체크카드', '현금'];
+  var LG = { ds: '', type: 'expense', cat: '', pay: '', expr: '', open: false, undo: null, timer: 0, inlineTimer: 0 };
+  var CALPOP = { y: 0 };
   function ledgerLoadAll() {
     try {
       var raw = localStorage.getItem(LEDGER_KEY);
@@ -14414,8 +14979,10 @@ function calcTrip(input) {
       autoOff: (d.autoOff && typeof d.autoOff === 'object') ? d.autoOff : {}
     };
   }
-  function ledgerAutoItems(ds) {
-    var out = [], arr = calLoad(), i;
+  /* 예전 항목(type 없음)은 모두 지출로 본다 */
+  function ledgerTypeOf(it) { return (it && it.type === 'income') ? 'income' : 'expense'; }
+  function ledgerAutoItemsOf(arr, ds) {
+    var out = [], i;
     for (i = 0; i < arr.length; i++) {
       var ev = arr[i];
       if (ev.date !== ds) { continue; }
@@ -14439,23 +15006,86 @@ function calcTrip(input) {
     }
     return out;
   }
+  function ledgerAutoItems(ds) { return ledgerAutoItemsOf(calLoad(), ds); }
   function ledgerSetDay(ds, data) {
     var all = ledgerLoadAll();
     all[ds] = data;
     ledgerSaveAll(all);
   }
-  function ledgerAddItem(name, amt) {
+  /* 한 날의 지출·수입 합계 (체크된 항목만, 일정에서 따라온 이동비 포함) */
+  function ledgerDayTotals(all, ds) {
+    var d = (all && all[ds] && typeof all[ds] === 'object') ? all[ds] : null;
+    var autoOff = (d && d.autoOff && typeof d.autoOff === 'object') ? d.autoOff : {};
+    var out = 0, inc = 0, i, autos = ledgerAutoItemsOf(calLoad(), ds);
+    for (i = 0; i < autos.length; i++) {
+      if (!autoOff[autos[i].key]) { out += Math.max(0, Math.round(Number(autos[i].amount) || 0)); }
+    }
+    if (d && Array.isArray(d.items)) {
+      for (i = 0; i < d.items.length; i++) {
+        var it = d.items[i];
+        if (!it || it.checked === false) { continue; }
+        var amt = Math.max(0, Math.round(Number(it.amount) || 0));
+        if (!amt) { continue; }
+        if (ledgerTypeOf(it) === 'income') { inc += amt; } else { out += amt; }
+      }
+    }
+    return { out: out, inc: inc, total: out + inc };
+  }
+  /* 달력 한 달치 — { 'YYYY-MM-DD': {out, inc} } */
+  function ledgerMonthMap(y, m) {
+    var all = ledgerLoadAll(), pre = y + '-' + calPad(m) + '-';
+    var map = {}, k, i, seen = {};
+    for (k in all) {
+      if (!Object.prototype.hasOwnProperty.call(all, k) || k.indexOf(pre) !== 0) { continue; }
+      var d = all[k];
+      if (!d || !Array.isArray(d.items)) { continue; }
+      for (i = 0; i < d.items.length; i++) {
+        var it = d.items[i];
+        if (!it || it.checked === false) { continue; }
+        var amt = Math.max(0, Math.round(Number(it.amount) || 0));
+        if (!amt) { continue; }
+        var rec = map[k] || (map[k] = { out: 0, inc: 0 });
+        if (ledgerTypeOf(it) === 'income') { rec.inc += amt; } else { rec.out += amt; }
+      }
+      seen[k] = true;
+    }
+    var evs = calLoad(), autoOffBy = {};
+    for (i = 0; i < evs.length; i++) {
+      var ds = evs[i] && evs[i].date;
+      if (!ds || ds.indexOf(pre) !== 0 || autoOffBy[ds]) { continue; }
+      autoOffBy[ds] = true;
+      var autos = ledgerAutoItemsOf(evs, ds);
+      var dd = all[ds], off = (dd && dd.autoOff && typeof dd.autoOff === 'object') ? dd.autoOff : {};
+      for (k = 0; k < autos.length; k++) {
+        if (off[autos[k].key]) { continue; }
+        var a2 = Math.max(0, Math.round(Number(autos[k].amount) || 0));
+        if (!a2) { continue; }
+        var r2 = map[ds] || (map[ds] = { out: 0, inc: 0 });
+        r2.out += a2;
+      }
+    }
+    return map;
+  }
+  function ledgerAddItem(name, amt, opts) {
+    var o = (opts && typeof opts === 'object') ? opts : {};
     var nm = String(name || '').replace(/^\s+|\s+$/g, '');
     var n = Math.max(0, Math.round(Number(amt) || 0));
     if (!nm) { toast('이름을 입력해 주세요'); return false; }
     if (!n) { toast('금액을 입력해 주세요'); return false; }
-    var ds = packDay(), d = ledgerGetDay(ds);
-    d.items.push({ id: 'lg' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), name: nm, amount: n, checked: true });
+    var ds = o.date || packDay(), d = ledgerGetDay(ds);
+    d.items.push({
+      id: o.id || ('lg' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36)),
+      name: nm, amount: n, checked: true,
+      type: (o.type === 'income') ? 'income' : 'expense',
+      cat: String(o.cat || ''), pay: String(o.pay || ''), createdAt: Date.now()
+    });
     ledgerSetDay(ds, d);
     ledgerRender();
     calRenderDay();
     calRenderUpcoming();
     calRenderMonthSum();
+    calRenderGrid();
+    calRenderSummary();
     return true;
   }
   function ledgerToggleItem(id) {
@@ -14472,6 +15102,8 @@ function calcTrip(input) {
     calRenderDay();
     calRenderUpcoming();
     calRenderMonthSum();
+    calRenderGrid();
+    calRenderSummary();
   }
   function ledgerDelItem(id) {
     var ds = packDay(), d = ledgerGetDay(ds), out = [], i;
@@ -14484,6 +15116,8 @@ function calcTrip(input) {
     calRenderDay();
     calRenderUpcoming();
     calRenderMonthSum();
+    calRenderGrid();
+    calRenderSummary();
   }
   function ledgerRender() {
     var list = $('ledgerList'), ds = packDay(), d = ledgerGetDay(ds);
@@ -14491,29 +15125,308 @@ function calcTrip(input) {
     var badge = $('ledgerDateBadge');
     if (badge) { badge.textContent = calDateText(ds, true); }
     var autos = ledgerAutoItems(ds);
-    var html = [], i, total = 0;
+    var html = [], i, tout = 0, tinc = 0;
     for (i = 0; i < autos.length; i++) {
       var au = autos[i], achk = !d.autoOff[au.key];
-      if (achk) { total += au.amount; }
+      if (achk) { tout += au.amount; }
       html.push('<li class="' + (achk ? '' : 'is-off') + '">' +
-        '<label><input type="checkbox" data-ledgerchk="' + escHtml(au.key) + '"' + (achk ? ' checked' : '') + '><span>' + escHtml(au.name) + '</span></label>' +
+        '<label><input type="checkbox" data-ledgerchk="' + escHtml(au.key) + '"' + (achk ? ' checked' : '') + '>' +
+        '<span class="lg-i-main"><span class="lg-i-name">' + escHtml(au.name) + '</span>' +
+        '<span class="lg-i-tags"><span class="lg-i-chip">일정</span><span class="lg-i-pay">이동비</span></span></span></label>' +
         '<em>' + escHtml(comma(au.amount) + '원') + '</em>' +
         '</li>');
     }
     for (i = 0; i < d.items.length; i++) {
       var it = d.items[i], chk = it.checked !== false, amt = Math.max(0, Math.round(Number(it.amount) || 0));
-      if (chk) { total += amt; }
+      var isIn = ledgerTypeOf(it) === 'income';
+      if (isIn) { tinc += amt; } else { tout += amt; }
+      var meta = [];
+      if (it.cat) { meta.push('<span class="lg-i-chip' + (isIn ? ' is-in' : '') + '">' + escHtml(it.cat) + '</span>'); }
+      if (it.pay) { meta.push('<span class="lg-i-pay">' + escHtml(it.pay) + '</span>'); }
       html.push('<li class="' + (chk ? '' : 'is-off') + '">' +
-        '<label><input type="checkbox" data-ledgerchk="' + escHtml(it.id) + '"' + (chk ? ' checked' : '') + '><span>' + escHtml(it.name) + '</span></label>' +
-        '<em>' + escHtml(comma(amt) + '원') + '</em>' +
+        '<label><input type="checkbox" data-ledgerchk="' + escHtml(it.id) + '"' + (chk ? ' checked' : '') + '>' +
+        '<span class="lg-i-main"><span class="lg-i-name">' + escHtml(it.name) + '</span>' +
+        (meta.length ? ('<span class="lg-i-tags">' + meta.join('') + '</span>') : '') + '</span></label>' +
+        '<em' + (isIn ? ' class="is-in"' : '') + '>' + escHtml((isIn ? '+' : '') + comma(amt) + '원') + '</em>' +
         '<button type="button" class="pack-del" data-ledgerdel="' + escHtml(it.id) + '" aria-label="' + escHtml(it.name) + ' 지우기">×</button>' +
         '</li>');
     }
     list.innerHTML = html.join('');
     var em = $('ledgerEmpty');
     if (em) { em.hidden = (autos.length + d.items.length) > 0; }
-    setTxt('ledgerTotal', comma(total) + '원');
+    setTxt('ledgerTotal', comma(tout) + '원');
+    var inEl = $('ledgerInSum');
+    if (inEl) {
+      inEl.textContent = '· 수입 ' + comma(tinc) + '원';
+      inEl.hidden = tinc <= 0;
+    }
   }
+
+  /* ---------- 가계부 숫자 키패드 시트 ---------- */
+  function lgAmtText(n) {
+    n = Math.round(Number(n) || 0);
+    if (n >= 100000000) { return (Math.round(n / 10000000) / 10) + '억'; }
+    if (n >= 1000000) { return Math.round(n / 10000) + '만'; }
+    return comma(n);
+  }
+  function lgTokens(expr) {
+    var s = String(expr || ''), out = [], cur = '', i, ch;
+    for (i = 0; i < s.length; i++) {
+      ch = s.charAt(i);
+      if (ch >= '0' && ch <= '9') { cur += ch; }
+      else if (ch === '+' || ch === '-' || ch === '×' || ch === '÷') {
+        if (cur) { out.push(Number(cur)); cur = ''; }
+        out.push(ch);
+      }
+    }
+    if (cur) { out.push(Number(cur)); }
+    return out;
+  }
+  function lgEval(expr) {
+    var t = lgTokens(expr), i;
+    while (t.length && typeof t[0] === 'string') { t.shift(); }
+    if (!t.length) { return 0; }
+    var s1 = [], v;
+    for (i = 0; i < t.length; i++) {
+      v = t[i];
+      if (v === '×' || v === '÷') {
+        var a = s1.length ? s1.pop() : 0;
+        var b = (typeof t[i + 1] === 'number') ? t[i + 1] : 0;
+        if (typeof t[i + 1] === 'number') { i++; }
+        if (typeof a !== 'number') { a = 0; }
+        s1.push(v === '×' ? a * b : (b ? a / b : 0));
+      } else { s1.push(v); }
+    }
+    var total = (typeof s1[0] === 'number') ? s1[0] : 0;
+    for (i = 1; i < s1.length - 1; i += 2) {
+      var op = s1[i], val = (typeof s1[i + 1] === 'number') ? s1[i + 1] : 0;
+      if (op === '+') { total += val; } else if (op === '-') { total -= val; }
+    }
+    return Math.round(total);
+  }
+  function lgExprText(expr) {
+    var t = lgTokens(expr), out = [], i;
+    for (i = 0; i < t.length; i++) { out.push(typeof t[i] === 'number' ? comma(t[i]) : t[i]); }
+    return out.join(' ');
+  }
+  function lgUpdateAmount() {
+    var total = lgEval(LG.expr), hasOp = /[+\-×÷]/.test(LG.expr);
+    var numEl = $('lgAmtNum'), boxEl = $('lgAmt'), exprEl = $('lgExpr'), saveEl = $('lgSave');
+    if (numEl) { numEl.textContent = comma(Math.max(0, total)); }
+    if (boxEl) { boxEl.className = 'lg-amt' + (total <= 0 ? ' is-zero' : '') + (LG.type === 'income' ? ' is-in' : ''); }
+    if (exprEl) { exprEl.textContent = hasOp ? (lgExprText(LG.expr) + (total > 0 ? (' = ' + comma(total) + '원') : '')) : ''; }
+    if (saveEl) {
+      saveEl.disabled = total <= 0;
+      saveEl.textContent = total > 0 ? ('= ' + comma(total) + '원 저장') : '금액을 입력하세요';
+    }
+  }
+  function lgKeyPress(k) {
+    if (k === 'del') {
+      LG.expr = LG.expr.slice(0, -1);
+    } else if (k === '+' || k === '-' || k === '×' || k === '÷') {
+      if (!LG.expr) { return; }
+      var last = LG.expr.slice(-1);
+      if ('+-×÷'.indexOf(last) >= 0) { LG.expr = LG.expr.slice(0, -1) + k; }
+      else { LG.expr += k; }
+    } else {
+      var digits = LG.expr.replace(/[^0-9]/g, '');
+      if (digits.length >= 12) { return; }
+      var seg = LG.expr.split(/[+\-×÷]/).pop();
+      if (seg === '0' && k !== '0' && k !== '00') { LG.expr = LG.expr.slice(0, -1) + k; }
+      else if (seg === '0' && (k === '0' || k === '00')) { /* 0은 그대로 */ }
+      else { LG.expr += k; }
+    }
+    lgUpdateAmount();
+  }
+  function lgSyncDate() {
+    var b = $('lgDate');
+    var p = calParse(LG.ds);
+    if (b) { b.textContent = p ? (p.m + '.' + p.d) : LG.ds; }
+    var din = $('lgDateInput');
+    if (din && din.value !== LG.ds) { din.value = LG.ds; }
+  }
+  function lgRenderChips() {
+    var catBox = $('lgCat'), payBox = $('lgPay'), payLbl = $('lgPayLbl');
+    var cats = LG_CATS[LG.type] || LG_CATS.expense, i, html = [];
+    for (i = 0; i < cats.length; i++) {
+      html.push('<button type="button" class="lg-chip' + (cats[i] === LG.cat ? ' is-on' : '') + '" data-lgcat="' + escHtml(cats[i]) + '" aria-pressed="' + (cats[i] === LG.cat) + '">' + escHtml(cats[i]) + '</button>');
+    }
+    if (catBox) { catBox.innerHTML = html.join(''); }
+    html = [];
+    for (i = 0; i < LG_PAYS.length; i++) {
+      html.push('<button type="button" class="lg-chip' + (LG_PAYS[i] === LG.pay ? ' is-on' : '') + '" data-lgpay="' + escHtml(LG_PAYS[i]) + '" aria-pressed="' + (LG_PAYS[i] === LG.pay) + '">' + escHtml(LG_PAYS[i]) + '</button>');
+    }
+    if (payBox) { payBox.innerHTML = html.join(''); payBox.hidden = (LG.type === 'income'); }
+    if (payLbl) { payLbl.hidden = (LG.type === 'income'); }
+    var nm = $('lgName');
+    if (nm) { nm.placeholder = LG.type === 'income' ? '월급' : '식비'; }
+  }
+  function lgSyncType() {
+    var box = $('lgType'), btns, i;
+    if (box) {
+      btns = box.querySelectorAll('[data-lgtype]');
+      for (i = 0; i < btns.length; i++) {
+        var on = btns[i].getAttribute('data-lgtype') === LG.type;
+        btns[i].className = on ? 'is-on' : '';
+        btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+    lgRenderChips();
+  }
+  function lgSetType(t) {
+    var next = (t === 'income') ? 'income' : 'expense';
+    if (next === LG.type) { return; }
+    LG.type = next;
+    var cats = LG_CATS[LG.type];
+    if (cats.indexOf(LG.cat) < 0) { LG.cat = cats[0]; }
+    lgSyncType();
+    lgUpdateAmount();
+  }
+  function lgHideInline() {
+    var el = $('lgInline');
+    if (el) { el.hidden = true; }
+    if (LG.inlineTimer) { clearTimeout(LG.inlineTimer); LG.inlineTimer = 0; }
+  }
+  function lgShowInline() {
+    var el = $('lgInline');
+    if (!el) { return; }
+    el.hidden = false;
+    if (LG.inlineTimer) { clearTimeout(LG.inlineTimer); }
+    LG.inlineTimer = setTimeout(lgHideInline, 5000);
+  }
+  function lgHideToast() {
+    var el = $('lgToast');
+    if (el) { el.hidden = true; }
+    if (LG.timer) { clearTimeout(LG.timer); LG.timer = 0; }
+  }
+  function lgToast(msg, undoable) {
+    var el = $('lgToast'), m = $('lgToastMsg'), b = $('lgUndo');
+    if (!el) { return; }
+    if (m) { m.textContent = msg; }
+    if (b) { b.hidden = !undoable; }
+    el.hidden = false;
+    if (LG.timer) { clearTimeout(LG.timer); }
+    LG.timer = setTimeout(lgHideToast, 5200);
+  }
+  function ledgerSheetOpen(ds) {
+    var sheet = $('lgSheet');
+    if (!sheet) { return; }
+    LG.ds = ds || packDay() || calTodayStr();
+    LG.type = 'expense';
+    LG.cat = LG_CATS.expense[0];
+    LG.pay = LG_PAYS[0];
+    LG.expr = '';
+    LG.undo = null;
+    var nm = $('lgName');
+    if (nm) { nm.value = ''; }
+    lgSyncDate();
+    lgSyncType();
+    lgUpdateAmount();
+    lgHideInline();
+    sheet.hidden = false;
+    LG.open = true;
+  }
+  function ledgerSheetClose() {
+    var sheet = $('lgSheet');
+    if (sheet) { sheet.hidden = true; }
+    LG.open = false;
+  }
+  function lgSaveEntry(keepOpen) {
+    var total = lgEval(LG.expr);
+    if (total <= 0) {
+      lgToast('금액을 입력해 주세요', false);
+      return;
+    }
+    var nameEl = $('lgName');
+    var name = nameEl ? String(nameEl.value || '').replace(/^\s+|\s+$/g, '') : '';
+    if (!name) { name = LG.cat || (LG.type === 'income' ? '수입' : '지출'); }
+    var ds = LG.ds || packDay();
+    var d = ledgerGetDay(ds);
+    var item = {
+      id: 'lg' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
+      name: name.slice(0, 40), amount: Math.round(total), checked: true,
+      type: LG.type, cat: LG.cat, pay: (LG.type === 'income' ? '' : LG.pay),
+      createdAt: Date.now()
+    };
+    d.items.push(item);
+    ledgerSetDay(ds, d);
+    LG.undo = { ds: ds, id: item.id };
+    var p = calParse(ds);
+    if (p) { CAL.y = p.y; CAL.m = p.m; CAL.sel = ds; }
+    calRender();
+    saveUiState();
+    if (keepOpen) {
+      LG.expr = '';
+      if (nameEl) { nameEl.value = ''; }
+      lgUpdateAmount();
+      lgShowInline();
+    } else {
+      ledgerSheetClose();
+      lgToast('저장했어요', true);
+    }
+  }
+  function lgUndoLast() {
+    var u = LG.undo;
+    if (!u) { return; }
+    LG.undo = null;
+    var d = ledgerGetDay(u.ds), out = [], i;
+    for (i = 0; i < d.items.length; i++) {
+      if (String(d.items[i].id) !== String(u.id)) { out.push(d.items[i]); }
+    }
+    d.items = out;
+    ledgerSetDay(u.ds, d);
+    calRender();
+    saveUiState();
+    lgHideToast();
+    lgHideInline();
+    toast('되돌렸어요');
+  }
+  function calRenderSummary() {
+    var map = ledgerMonthMap(CAL.y, CAL.m), k, inc = 0, out = 0;
+    for (k in map) {
+      if (!Object.prototype.hasOwnProperty.call(map, k)) { continue; }
+      inc += map[k].inc;
+      out += map[k].out;
+    }
+    setTxt('lgSumIn', comma(inc) + '원');
+    setTxt('lgSumOut', comma(out) + '원');
+    var net = inc - out, netEl = $('lgSumNet');
+    if (netEl) {
+      netEl.textContent = (net > 0 ? '+' : (net < 0 ? '-' : '')) + comma(net) + '원';
+      netEl.className = net < 0 ? 'is-neg' : '';
+    }
+  }
+  /* ---------- 월 선택 팝업 ---------- */
+  function calPopRender() {
+    setTxt('calPopYear', CALPOP.y + '년');
+    var box = $('calPopMonths'), html = [], m, t = calTodayParts();
+    for (m = 1; m <= 12; m++) {
+      var on = (CALPOP.y === CAL.y && m === CAL.m);
+      var cur = (CALPOP.y === t.y && m === t.m);
+      html.push('<button type="button" class="calpop-m' + (on ? ' is-on' : '') + (cur && !on ? ' is-cur' : '') + '" data-calpop-m="' + m + '" aria-pressed="' + on + '">' + m + '월</button>');
+    }
+    if (box) { box.innerHTML = html.join(''); }
+  }
+  function calPopOpen() {
+    var pop = $('calMonthPop');
+    if (!pop) { return; }
+    CALPOP.y = CAL.y || calTodayParts().y;
+    calPopRender();
+    pop.hidden = false;
+  }
+  function calPopClose() {
+    var pop = $('calMonthPop');
+    if (pop) { pop.hidden = true; }
+  }
+  function calPopGo(m) {
+    CAL.y = CALPOP.y;
+    CAL.m = m;
+    CAL.sel = '';
+    calRender();
+    saveUiState();
+    calPopClose();
+  }
+
   function nbreadBuildItems(ds) {
     var items = [], arr = calLoad(), i, ppl = 0;
     for (i = 0; i < arr.length; i++) {
@@ -14537,7 +15450,7 @@ function calcTrip(input) {
     var ld = ledgerGetDay(ds);
     for (i = 0; i < ld.items.length; i++) {
       var li = ld.items[i], amt = Math.max(0, Math.round(Number(li.amount) || 0));
-      if (li && li.type === 'income') { continue; }
+      if (ledgerTypeOf(li) === 'income') { continue; }
       if (amt > 0) {
         items.push({ key: 'lg:' + li.id, name: li.name, sub: '가계부', amount: amt, checked: li.checked !== false });
       }
@@ -14905,6 +15818,112 @@ function calcTrip(input) {
       });
     }
     if (lOpenNb) { lOpenNb.addEventListener('click', function () { nbreadOpen(packDay()); }); }
+    /* 가계부 키패드 시트 · 월 선택 팝업 (2026-12-03) */
+    var lgFab = $('lgFab'), lgOpenBtn = $('ledgerOpenSheet');
+    if (lgFab) { lgFab.addEventListener('click', function () { ledgerSheetOpen(packDay()); }); }
+    if (lgOpenBtn) { lgOpenBtn.addEventListener('click', function () { ledgerSheetOpen(packDay()); }); }
+    var lgSheet = $('lgSheet'), lgX = $('lgX'), lgTypeBox = $('lgType'), lgCatBox = $('lgCat'), lgPayBox = $('lgPay'),
+      lgPad = $('lgPad'), lgDateBtn = $('lgDate'), lgDateIn = $('lgDateInput'), lgSaveBtn = $('lgSave'), lgContBtn = $('lgCont');
+    if (lgX) { lgX.addEventListener('click', ledgerSheetClose); }
+    if (lgSheet) { lgSheet.addEventListener('click', function (e) { if (e.target === lgSheet) { ledgerSheetClose(); } }); }
+    if (lgTypeBox) {
+      lgTypeBox.addEventListener('click', function (e) {
+        var t = e.target;
+        while (t && t !== lgTypeBox && t.getAttribute) {
+          var ty = t.getAttribute('data-lgtype');
+          if (ty) { lgSetType(ty); return; }
+          t = t.parentNode;
+        }
+      });
+    }
+    if (lgCatBox) {
+      lgCatBox.addEventListener('click', function (e) {
+        var t = e.target;
+        while (t && t !== lgCatBox && t.getAttribute) {
+          var c = t.getAttribute('data-lgcat');
+          if (c) { LG.cat = c; lgRenderChips(); return; }
+          t = t.parentNode;
+        }
+      });
+    }
+    if (lgPayBox) {
+      lgPayBox.addEventListener('click', function (e) {
+        var t = e.target;
+        while (t && t !== lgPayBox && t.getAttribute) {
+          var p = t.getAttribute('data-lgpay');
+          if (p) { LG.pay = p; lgRenderChips(); return; }
+          t = t.parentNode;
+        }
+      });
+    }
+    if (lgPad) {
+      lgPad.addEventListener('click', function (e) {
+        var t = e.target;
+        while (t && t !== lgPad && t.getAttribute) {
+          var k = t.getAttribute('data-lgk');
+          if (k !== null) { lgKeyPress(k); return; }
+          t = t.parentNode;
+        }
+      });
+    }
+    if (lgDateBtn) {
+      lgDateBtn.addEventListener('click', function () {
+        if (!lgDateIn) { return; }
+        try {
+          if (lgDateIn.showPicker) { lgDateIn.showPicker(); } else { lgDateIn.click(); }
+        } catch (err) { try { lgDateIn.click(); } catch (e2) {} }
+      });
+    }
+    if (lgDateIn) {
+      lgDateIn.addEventListener('change', function () {
+        var v = String(lgDateIn.value || '');
+        if (/^\d{4}-\d{2}-\d{2}$/.test(v)) { LG.ds = v; lgSyncDate(); }
+      });
+    }
+    if (lgSaveBtn) { lgSaveBtn.addEventListener('click', function () { lgSaveEntry(false); }); }
+    if (lgContBtn) { lgContBtn.addEventListener('click', function () { lgSaveEntry(true); }); }
+    var lgUndoBtn = $('lgUndo'), lgInlineUndo = $('lgInlineUndo');
+    if (lgUndoBtn) { lgUndoBtn.addEventListener('click', lgUndoLast); }
+    if (lgInlineUndo) { lgInlineUndo.addEventListener('click', lgUndoLast); }
+    var lgNameEl = $('lgName');
+    if (lgNameEl) {
+      lgNameEl.addEventListener('keydown', function (e) {
+        if (e && (e.key === 'Enter' || e.keyCode === 13)) { e.preventDefault(); lgNameEl.blur(); }
+      });
+    }
+    /* 데스크톱 키보드로도 바로 입력 */
+    if (typeof document !== 'undefined' && document.addEventListener) {
+      document.addEventListener('keydown', function (e) {
+        if (!LG.open || !e) { return; }
+        var ae = document.activeElement;
+        if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) { return; }
+        var k = e.key;
+        if (k === 'Escape') { ledgerSheetClose(); return; }
+        if (k === 'Enter') { e.preventDefault(); lgSaveEntry(false); return; }
+        if (k === 'Backspace') { e.preventDefault(); lgKeyPress('del'); return; }
+        if (k === '*') { e.preventDefault(); lgKeyPress('×'); return; }
+        if (k === '/') { e.preventDefault(); lgKeyPress('÷'); return; }
+        if (k === '+') { e.preventDefault(); lgKeyPress('+'); return; }
+        if (k === '-') { e.preventDefault(); lgKeyPress('-'); return; }
+        if (/^[0-9]$/.test(k)) { e.preventDefault(); lgKeyPress(k); }
+      });
+    }
+    var ymBtn = $('calYmBtn'), calPop = $('calMonthPop'), popPrev = $('calPopPrev'), popNext = $('calPopNext'), popMonths = $('calPopMonths'), popToday = $('calPopToday');
+    if (ymBtn) { ymBtn.addEventListener('click', calPopOpen); }
+    if (calPop) { calPop.addEventListener('click', function (e) { if (e.target === calPop) { calPopClose(); } }); }
+    if (popPrev) { popPrev.addEventListener('click', function () { CALPOP.y -= 1; calPopRender(); }); }
+    if (popNext) { popNext.addEventListener('click', function () { CALPOP.y += 1; calPopRender(); }); }
+    if (popMonths) {
+      popMonths.addEventListener('click', function (e) {
+        var t = e.target;
+        while (t && t !== popMonths && t.getAttribute) {
+          var mv = t.getAttribute('data-calpop-m');
+          if (mv) { calPopGo(parseInt(mv, 10)); return; }
+          t = t.parentNode;
+        }
+      });
+    }
+    if (popToday) { popToday.addEventListener('click', function () { calGoToday(); calPopClose(); }); }
     var nbSheet = $('nbreadSheet'), nbList = $('nbreadList'), nbPpl = $('nbPeople'), nbMinus = $('nbPplMinus'), nbPlus = $('nbPplPlus'), nbClose = $('nbClose'), nbX = $('nbreadX'), nbShare = $('nbShare');
     if (nbClose) { nbClose.addEventListener('click', nbreadClose); }
     if (nbX) { nbX.addEventListener('click', nbreadClose); }
@@ -14996,8 +16015,13 @@ function calcTrip(input) {
           }, 260);
         });
         inp.addEventListener('blur', function () {
-          if (typeof setTimeout === 'function') { setTimeout(function () { calAcClose(side); }, 200); }
-          else { calAcClose(side); }
+          var want = String(inp.value || '').replace(/^\s+|\s+$/g, '');
+          if (typeof setTimeout === 'function') {
+            setTimeout(function () { calAcClose(side); calResolveTyped(side, want); }, 220);
+          } else {
+            calAcClose(side);
+            calResolveTyped(side, want);
+          }
         });
       }
       if (box) {
@@ -15084,6 +16108,15 @@ function calcTrip(input) {
       calHol: function (ds) { return calHolOf(ds); },
       calIcs: function (id) { return calIcsText(calFind(id)); },
       calMonth: function () { return calMonthStat(CAL.y, CAL.m); },
+      calOpts: function () { return CAL_SHEET_OPTS; },
+      calPick: function (side, name, lat, lng) {
+        var inp = $(side === 'from' ? 'calFrom' : 'calTo');
+        if (inp) { inp.value = name; }
+        CAL_AC_PICK[side] = { name: name, addr: '', lat: lat, lng: lng };
+        calAutoEstimateCost();
+        calSyncModeSelect();
+        return { km: CAL_SHEET_OPTS.km, keys: (CAL_SHEET_OPTS.map ? Object.keys(CAL_SHEET_OPTS.map) : []) };
+      },
       packList: function () { return packLoad(); },
       calMinus: function (ds) { return calMinusMonth(ds); },
       tab: function (id) { showTab(id); return TAB_NOW; },
