@@ -16739,7 +16739,7 @@ function calcTrip(input) {
       html.push('<label class="nb-row' + (it.checked ? '' : ' is-off') + '">' +
         '<span class="nb-row-l"><input type="checkbox" data-nbidx="' + i + '"' + (it.checked ? ' checked' : '') + '><span>' + escHtml(it.name) + (it.sub ? (' <small>(' + escHtml(it.sub) + ')</small>') : '') + '</span></span>' +
         '<span class="nb-row-amt"><b>' + escHtml(comma(it.amount) + '원') + '</b>' +
-          (it.checked && mine < it.amount ? ('<em>내 몫 ' + escHtml(comma(mine) + '원') + '</em>') : '') + '</span>' +
+          (NB_STATE.on && it.checked && mine < it.amount ? ('<em>내 몫 ' + escHtml(comma(mine) + '원') + '</em>') : '') + '</span>' +
         '</label>');
     }
     box.innerHTML = html.join('');
