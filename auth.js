@@ -61,6 +61,7 @@ const ERR_KO = {
   'auth/too-many-requests': '시도가 많았어요. 잠시 뒤 다시 눌러 주세요',
   'auth/timeout': '로그인 창이 응답하지 않아 취소했어요. 다시 눌러 주세요',
   'auth/apple-not-ready': '애플 로그인은 Apple 개발자 등록 뒤에 켤 수 있어요',
+  'auth/relay-web-only': '카카오·네이버 로그인은 지금은 브라우저(웹)에서만 돼요',
   'auth/relay-cancelled': '로그인을 취소했어요',
   'auth/relay-state': '로그인 요청이 만료됐어요. 다시 눌러 주세요',
   'auth/relay-code': '로그인 응답을 받지 못했어요. 다시 눌러 주세요',
@@ -338,9 +339,9 @@ async function signIn(providerId) {
 
   /* 카카오·네이버: 페이지를 통째로 중계 서버로 보냅니다(아이폰 사파리·PWA 팝업 차단 회피) */
   if (cfg.mode === 'relay') {
-    if (!APP_NEXT) {
-      const err = new Error('relay unavailable here');
-      err.code = 'auth/operation-not-supported-in-this-environment';
+    if (!APP_NEXT || inAppWebView()) {
+      const err = new Error('relay web only');
+      err.code = 'auth/relay-web-only';
       throw err;
     }
     emit({ status: 'connecting', provider: id, error: null });

@@ -109,6 +109,24 @@
 - Client ID는 네이버 클라우드 플랫폼 **Maps > 인증 정보**에서 발급하고, **Web 서비스 URL**에 `https://bnm1347-hue.github.io`를 등록해야 합니다.
 - 네이버 SDK는 네이버지도를 처음 고를 때만 내려받습니다. 키가 없거나 인증에 실패하면 조용히 카카오맵으로 남고, 메뉴에 그 상태가 표시됩니다.
 
+## 소셜 로그인 — 구글·카카오·네이버 (2026-12-03)
+
+- **구조**: 구글은 Firebase Authentication 이 직접 처리합니다. 카카오·네이버는 Firebase 가 기본 제공하지 않아 **Cloudflare Worker `motta-auth`** 가 중계합니다.
+  `앱 → /auth/<kakao|naver>/start → 제공자 로그인 → /auth/<…>/callback → 인가 코드를 토큰으로 교환·프로필 조회 → Firebase 커스텀 토큰(RS256 JWT) 발급 → 앱으로 리디렉션` → 앱 `auth.js` 가 `signInWithCustomToken` 으로 로그인합니다. 기존 Firestore 저장(`users/{uid}/kv`)이 그대로 이어집니다.
+- **계정 uid**: `kakao:<카카오 회원번호>`, `naver:<네이버 회원 id>`. 구글 계정(uid `4ofj…`)과는 별개 계정이며, 로그아웃·회원 탈퇴(`delete-account.html`)도 같은 경로로 동작합니다.
+- **Worker**: `https://motta-auth.bnm1347-hue.workers.dev` — 소스 `worker/motta-auth/index.js`
+  - `GET /health` → `{ok:true, providers:["kakao","naver"]}`
+  - `GET /auth/kakao/start?next=<앱주소>`, `GET /auth/naver/start?next=<앱주소>`
+  - `GET /auth/kakao/callback`, `/auth/naver/callback` → 성공 시 `<앱주소>#login=<provider>&t=<커스텀토큰>`(해시라 서버·Referer 로 안 나감, 앱이 읽고 즉시 지움), 실패 시 `#loginerr=<provider>&code=…&msg=…`
+  - `next` 는 `https://bnm1347-hue.github.io/car-cost-calculator/`(+`index.html`)과 `http://localhost` 만 허용(오픈 리다이렉트 방지). state 는 HMAC 서명·10분 만료.
+- **Worker 시크릿**(저장소·코드에 값 없음): `KAKAO_CLIENT_ID`(REST API 키) `KAKAO_CLIENT_SECRET` `NAVER_CLIENT_ID` `NAVER_CLIENT_SECRET` `FIREBASE_PROJECT_ID` `FIREBASE_CLIENT_EMAIL` `FIREBASE_PRIVATE_KEY` `FIREBASE_PRIVATE_KEY_ID` `STATE_SECRET`
+- **콘솔 등록**
+  - 카카오 디벨로퍼스 앱 `여행이동계산기`(ID 1674891): 카카오 로그인 사용 설정, REST API 키에 Redirect URI `https://motta-auth.bnm1347-hue.workers.dev/auth/kakao/callback`, 동의항목 닉네임·프로필 사진(선택)
+  - 네이버 개발자센터 앱 `뭐타`(Client ID `FW8cqiCD2EImqNvLbFgw`): 네이버 로그인, 서비스 URL `https://bnm1347-hue.github.io/car-cost-calculator/`, Callback `https://motta-auth.bnm1347-hue.workers.dev/auth/naver/callback`. **개발 중 상태**라 등록한 개발자 계정(관리자 ID)만 로그인되며, 누구나 쓰게 하려면 네이버 로그인 **검수 신청**이 필요합니다.
+- **배포·수정**(wrangler 없이 API): `PUT /accounts/<계정ID>/workers/scripts/motta-auth` 에 `metadata={"main_module":"index.js","compatibility_date":"2026-12-01"}` + `index.js=@worker/motta-auth/index.js` 를 multipart 로 올리고, 시크릿은 `PUT …/scripts/motta-auth/secrets` 에 `{name,text,type:"secret_text"}`. 워커를 새로 만들면 `POST …/scripts/motta-auth/subdomain {"enabled":true}` 로 `*.workers.dev` 주소를 켜야 합니다.
+- **애플 로그인**: `auth.js` 의 `PROVIDERS.apple` 에 코드를 준비해 두었고(`ready:false`) 화면에는 내지 않습니다. Apple Developer Program 가입 뒤 Firebase Authentication 에 Apple 제공자를 켜고 Services ID·Team ID·Key ID·`.p8` 키를 넣은 다음 `ready:true` 로 바꾸면 버튼이 살아납니다(버튼 마크업은 구글 버튼과 같은 `.acme-sbtn`).
+- **한계**: 카카오·네이버 로그인은 지금 **브라우저(웹) 전용**입니다. Capacitor 앱·인앱 웹뷰에서는 `auth/relay-web-only` 로 안내하고 구글 로그인만 동작합니다(앱은 딥링크 복귀가 필요).
+
 ## 도착지 맛집·카페 — 네이버 블로그 언급 수 순위
 
 - **무엇을 하나**: 여행 탭 > 맛집·카페 카드는 카카오 `categorySearch`로 도착지 **반경 5km**의 맛집(FD6)·카페(CE7) 후보를 받고(15곳 × 3페이지 = 최대 45곳), 각 가게를 **네이버 블로그 검색 결과 수**로 정렬해 상위 15곳에 1·2·3… 순위를 붙여 보여 줍니다. 카카오는 평점·리뷰 수를 주지 않아서, 사람들이 실제로 쓴 글 수를 대신 씁니다.
