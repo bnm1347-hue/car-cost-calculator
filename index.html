@@ -6050,6 +6050,17 @@ function calcTrip(input) {
     setTxt('toolCarSub', fuelName() + ' · 연비 ' + S.trip.eff + 'km/L · 유가 ' + comma(S.trip.unit) + '원/L');
   }
 
+  /* 시트에서 고친 연비·유가를 뭐타 탭 입력칸에도 그대로 보이게 (치는 중인 칸은 건드리지 않는다) */
+  function syncCarInputs(exceptEl) {
+    var map = [['tEff', S.trip.eff], ['tUnit', S.trip.unit], ['sheetEff', S.trip.eff], ['sheetUnit', S.trip.unit]];
+    for (var i = 0; i < map.length; i++) {
+      var el = $(map[i][0]);
+      if (!el || el === exceptEl) { continue; }
+      var v = String(map[i][1]);
+      if (el.value !== v) { el.value = v; }
+    }
+  }
+
   function openCarSheet() {
     closeQuick(); closePwa();
     writeInputs();
@@ -6174,7 +6185,11 @@ function calcTrip(input) {
         }
         setTimeout(syncToolCarSub, 0);
       });
-      csh.addEventListener('input', function () { syncToolCarSub(); });
+      csh.addEventListener('input', function (ev) {
+        syncToolCarSub();
+        var t = ev.target, p = (t && t.getAttribute) ? t.getAttribute('data-k') : '';
+        if (p === 'trip.eff' || p === 'trip.unit') { syncCarInputs(t); }
+      });
     }
     var px = $('pwaX'); if (px) { px.addEventListener('click', closePwa); }
     var po = $('pwaOk'); if (po) { po.addEventListener('click', closePwa); }
