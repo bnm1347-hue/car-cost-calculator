@@ -3768,45 +3768,58 @@ function calcTrip(input) {
     WX.hubKey = key;
     if (list) { list.innerHTML = '<p class="wx-skel">가까운 역·터미널을 찾는 중…</p>'; }
     if (empty) { empty.hidden = true; }
-    var loc = new kakao.maps.LatLng(p.lat, p.lng);
-    var sortBy = null;
-    try { sortBy = kakao.maps.services.SortBy.DISTANCE; } catch (e1) {}
-    var opts = { location: loc, radius: 20000, size: 5 };
-    if (sortBy) { opts.sort = sortBy; }
-    var words = ['기차역', 'KTX역', '고속버스터미널'];
+    /* 전국 이름 검색(정확도) → 도착지에서의 직선거리를 직접 계산해 25km 안만 남긴다 */
+    var words = ['기차역', '고속버스터미널'];
     var rh = railHint(p);
     if (rh && rh.station) { words.push(rh.station); }
     var got = [], left = words.length;
     var fin = function () {
       left = left - 1;
       if (left > 0) { return; }
-      /* 상점('KTX특송 서울역점') 말고 기차역·터미널만 — 카테고리가 없으면 이름으로 거른다 */
-      var pool = [], g;
+      var pool = [], g, i;
       for (g = 0; g < got.length; g++) {
-        var cat = String(got[g].category_name || '');
-        if (cat.indexOf('기차역') >= 0 || cat.indexOf('터미널') >= 0 || cat.indexOf('고속버스') >= 0) { pool.push(got[g]); }
+        var r = got[g];
+        var cat = String(r.category_name || '');
+        var okCat = cat.indexOf('기차역') >= 0 || cat.indexOf('터미널') >= 0 || cat.indexOf('고속버스') >= 0;
+        var la = parseFloat(r.y), ln = parseFloat(r.x);
+        if (!okCat || !isFinite(la) || !isFinite(ln)) { continue; }
+        var km = haversineKm({ lat: p.lat, lng: p.lng }, { lat: la, lng: ln });
+        if (!isFinite(km) || km > 25) { continue; }
+        pool.push({ r: r, km: km, term: cat.indexOf('터미널') >= 0 || cat.indexOf('고속버스') >= 0 });
       }
-      if (!pool.length) {
-        for (g = 0; g < got.length; g++) {
-          var gn = String(got[g].place_name || '');
-          if (gn.indexOf('역') >= 0 || gn.indexOf('터미널') >= 0) { pool.push(got[g]); }
-        }
-      }
-      got = pool;
-      got.sort(function (a, b) { return toNum(a.distance, 1e9) - toNum(b.distance, 1e9); });
-      /* '서울역 KTX'와 '서울역'처럼 이름이 겹치는 곳은 가까운 하나만 남긴다 */
-      var rows = [], i, j;
-      for (i = 0; i < got.length && rows.length < 4; i++) {
-        var nm = String(got[i].place_name || '');
+      /* 이름이 겹치는 곳('서울역 KTX' vs '서울역')은 가까운 하나만 */
+      pool.sort(function (a, b) { return a.km - b.km; });
+      var rows = [], j;
+      for (i = 0; i < pool.length && rows.length < 4; i++) {
+        var nm = String(pool[i].r.place_name || '');
         if (!nm) { continue; }
         var dup = false;
         for (j = 0; j < rows.length; j++) {
-          var kn = String(rows[j].place_name || '');
+          var kn = String(rows[j].r.place_name || '');
           if (kn === nm || kn.indexOf(nm) >= 0 || nm.indexOf(kn) >= 0) { dup = true; break; }
         }
-        if (!dup) { rows.push(got[i]); }
+        if (!dup) { rows.push(pool[i]); }
       }
-      if (list) { list.innerHTML = parkRowsHtml(rows, '역', 'ktx'); }
+      /* 터미널이 하나도 안 들어갔으면 가장 가까운 터미널로 마지막 칸을 바꾼다 */
+      var hasTerm = false, firstTerm = null;
+      for (i = 0; i < pool.length; i++) {
+        if (!pool[i].term) { continue; }
+        if (!firstTerm) { firstTerm = pool[i]; }
+        for (j = 0; j < rows.length; j++) { if (rows[j] === pool[i]) { hasTerm = true; } }
+      }
+      if (!hasTerm && firstTerm && rows.length >= 2) { rows[rows.length - 1] = firstTerm; }
+      var html = '';
+      for (i = 0; i < rows.length; i++) {
+        var rr = rows[i].r, addr = String(rr.road_address_name || rr.address_name || '');
+        var url = String(rr.place_url || ('https://map.kakao.com/?q=' + encodeURIComponent(rr.place_name)));
+        html += '<div class="parkrow">' +
+          '<span class="park-ic is-hub" aria-hidden="true">' + ico('ktx') + '</span>' +
+          '<span class="park-tx"><b>' + escHtml(String(rr.place_name || '')) + '</b>' +
+          '<span>' + fmtDistM(rows[i].km * 1000) + ' · ' + escHtml(addr) + '</span></span>' +
+          '<a class="park-go" href="' + escHtml(url) + '" target="_blank" rel="noopener">지도</a>' +
+          '</div>';
+      }
+      if (list) { list.innerHTML = html; }
       if (empty) { empty.hidden = rows.length > 0; }
       if (sub) { sub.textContent = rows.length ? '가까운 ' + rows.length + '곳' : '도착지 기준'; }
     };
@@ -3818,7 +3831,7 @@ function calcTrip(input) {
               for (var i = 0; i < res.length; i++) { got.push(res[i]); }
             }
             fin();
-          }, opts);
+          }, { size: 15 });
         } catch (e) { fin(); }
       })(words[w]);
     }
