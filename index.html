@@ -183,6 +183,21 @@ main{display:block;padding-top:12px}
 .mapcard .routebox{background:transparent;border:0;box-shadow:none;padding:0}
 .mapcard .rrow .iw input{background:var(--surface3)}
 
+/* ---------- 내 정보 수정 ---------- */
+.acme-edit{flex:0 0 auto;border:1px solid var(--line2);background:var(--card);color:var(--ink2b);border-radius:10px;padding:7px 12px;font-size:calc(12px * var(--fs,1));font-weight:800;cursor:pointer}
+.acme-edit:active{background:var(--surface2)}
+.acct-withdraw{border:0;background:transparent;color:var(--ink3);font-size:calc(12px * var(--fs,1));font-weight:700;text-decoration:underline;text-underline-offset:2px;padding:8px;cursor:pointer}
+.acct-withdraw.is-armed{color:#DC2626;background:#FEF2F2;border-radius:12px;text-decoration:none;padding:12px;width:100%;font-weight:800;line-height:1.5}
+.acct-withdraw[hidden]{display:none}
+.prof-top{display:flex;align-items:center;gap:14px;margin:4px 0 16px}
+.prof-av{flex:0 0 auto;width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--accent-bg2);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:calc(22px * var(--fs,1));font-weight:800}
+.prof-av img{width:100%;height:100%;object-fit:cover;display:block}
+.prof-btns{display:flex;flex-wrap:wrap;gap:6px}
+.prof-name{width:100%;min-height:46px;border:1px solid var(--line2);border-radius:12px;background:var(--surface3);color:var(--ink);font-size:calc(15px * var(--fs,1));font-weight:700;padding:0 12px;margin:4px 0 8px}
+.prof-name:focus{outline:none;border-color:var(--accent-3);background:var(--card)}
+.prof-foot{display:flex;gap:8px;margin-top:14px}
+.prof-foot .ap-cancel,.prof-foot .ap-save{flex:1 1 0}
+
 /* ---------- 내 계정 탭 ---------- */
 .acme{display:flex;align-items:center;gap:13px}
 .acme[hidden]{display:none}
@@ -3074,6 +3089,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
             <em id="acmeMail">—</em>
             <span class="acme-sync" id="acmeSync" hidden></span>
           </div>
+          <button class="acme-edit" id="acmeEdit" type="button">수정</button>
         </div>
         <div class="acme-out" id="acmeOut">
           <p class="acme-lead">로그인하면 자주 가는 길·캘린더·가계부가 <b>내 계정에 함께 저장</b>되고, 다른 기기에서도 그대로 불러와요.</p>
@@ -3107,6 +3123,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
 
       <div class="acct-foot">
         <button class="acct-logout" id="acmeLogout" type="button" hidden>로그아웃</button>
+        <button class="acct-withdraw" id="acmeWithdraw" type="button" hidden>회원 탈퇴</button>
         <p class="acct-note">내 계정에 저장된 내용은 로그아웃해도 이 기기에 그대로 남아요.</p>
       </div>
     </div>
@@ -3166,6 +3183,34 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
     </div>
   </div>
 </main>
+
+<!-- 내 정보 수정 -->
+<div class="sheetmask" id="profSheet" hidden>
+  <div class="sqpanel" id="profPanel" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="profTitle">
+    <div class="sqhead">
+      <div>
+        <h2 id="profTitle">내 정보 수정</h2>
+        <p class="sqsub">이름과 사진은 계정에 저장돼요</p>
+      </div>
+      <button class="sqx" id="profX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="prof-top">
+      <span class="prof-av" id="profAv" aria-hidden="true"></span>
+      <div class="prof-btns">
+        <button class="btn-chip" id="profPhotoBtn" type="button">사진 바꾸기</button>
+        <button class="btn-chip" id="profPhotoClear" type="button">기본 사진</button>
+        <input id="profPhotoIn" type="file" accept="image/*" hidden>
+      </div>
+    </div>
+    <label class="uirow-k" for="profName">표시 이름</label>
+    <input class="prof-name" id="profName" type="text" maxlength="20" autocomplete="nickname" placeholder="예: 종삼">
+    <p class="sqnote">이메일은 구글 계정 그대로예요. 여기서는 바꿀 수 없어요.</p>
+    <div class="prof-foot">
+      <button class="ap-cancel" id="profCancel" type="button">취소</button>
+      <button class="ap-save" id="profSave" type="button">저장</button>
+    </div>
+  </div>
+</div>
 
 <!-- 빠른 구간 검색 -->
 <div class="sheetmask" id="quickSheet" hidden>
@@ -5040,6 +5085,16 @@ function calcTrip(input) {
   /* ---------- 계정 로그인 (auth.js 연결) ---------- */
   var ACCT_PREV = '';
   var ACCT_BUSY = false;
+  /* 계정에 저장한 이름·사진(users/{uid} 문서) — 구글 프로필보다 우선한다 */
+  var PROF = { name: '', photo: '' };
+  function acctView(u) {
+    if (!u) { return null; }
+    return {
+      name: PROF.name || u.name || '',
+      email: u.email || '',
+      photo: PROF.photo || u.photo || ''
+    };
+  }
 
   function acctInitial(u) {
     var n = String((u && u.name) || (u && u.email) || '');
@@ -5072,10 +5127,11 @@ function calcTrip(input) {
     if (inBtn) { inBtn.hidden = on; }
     if (me) { me.hidden = !on; }
     if (on) {
-      var nm = u.name || String(u.email || '').split('@')[0] || '내 계정';
+      var v = acctView(u);
+      var nm = v.name || String(v.email || '').split('@')[0] || '내 계정';
       setTxt('acctName', nm);
-      setTxt('acctMail', u.email || '');
-      acctSetAvatar(u);
+      setTxt('acctMail', v.email || '');
+      avatarInto('acctAv', v);
     } else {
       var busy = st === 'connecting';
       if (inBtn) { inBtn.disabled = busy; }
@@ -5196,10 +5252,14 @@ function calcTrip(input) {
     if (out) { out.hidden = !!on; }
     if (lo) { lo.hidden = !on; }
     if (on) {
-      setTxt('acmeName', s.user.name || String(s.user.email || '').split('@')[0] || '내 계정');
-      setTxt('acmeMail', s.user.email || '');
-      avatarInto('acmeAv', s.user);
+      var v = acctView(s.user);
+      setTxt('acmeName', v.name || String(v.email || '').split('@')[0] || '내 계정');
+      setTxt('acmeMail', v.email || '');
+      avatarInto('acmeAv', v);
     }
+    var ed = $('acmeEdit'), wd = $('acmeWithdraw');
+    if (ed) { ed.hidden = !on; }
+    if (wd) { wd.hidden = !on; }
     var sv = loadSaved();
     setTxt('acRowSavedSub', sv.length ? sv.length + '개 · 눌러서 불러오기' : '저장된 길이 없어요');
     var rc = [];
@@ -5212,8 +5272,131 @@ function calcTrip(input) {
     acmeSyncRender(window.__mwotaCloud);
   }
 
+  /* ---------- 내 정보 수정 시트 ---------- */
+  var PROF_DRAFT = { name: '', photo: '' };
+
+  function profRenderAv() {
+    var u = (window.__mwotaAuth && window.__mwotaAuth.user) || null;
+    var v = { name: PROF_DRAFT.name || (u && u.name) || '', email: (u && u.email) || '', photo: PROF_DRAFT.photo || ((u && u.photo) || '') };
+    avatarInto('profAv', v);
+  }
+
+  function openProf() {
+    var u = (window.__mwotaAuth && window.__mwotaAuth.user) || null;
+    if (!u) { return; }
+    PROF_DRAFT = { name: PROF.name || u.name || '', photo: PROF.photo || '' };
+    var inp = $('profName');
+    if (inp) { inp.value = PROF_DRAFT.name; }
+    profRenderAv();
+    closeMenu(); closeQuick();
+    var sh = $('profSheet');
+    if (sh) { sh.hidden = false; }
+    var pan = $('profPanel');
+    if (pan && pan.focus) { try { pan.focus(); } catch (e) {} }
+  }
+
+  function closeProf() {
+    var sh = $('profSheet');
+    if (sh) { sh.hidden = true; }
+  }
+
+  function shrinkPhoto(file, cb) {
+    var img = new Image();
+    var url = URL.createObjectURL(file);
+    img.onload = function () {
+      try {
+        var side = Math.min(img.width, img.height) || 1;
+        var c = document.createElement('canvas');
+        c.width = 256; c.height = 256;
+        var ctx = c.getContext('2d');
+        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+        URL.revokeObjectURL(url);
+        cb(c.toDataURL('image/jpeg', 0.82));
+      } catch (e) {
+        URL.revokeObjectURL(url);
+        toast('사진을 바꾸지 못했어요');
+      }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); toast('사진을 읽지 못했어요'); };
+    img.src = url;
+  }
+
+  function saveProf() {
+    var C = window.MwotaCloud;
+    var inp = $('profName');
+    var name = String((inp && inp.value) || '').trim().slice(0, 20);
+    if (name.length < 1) { toast('이름을 한 글자 이상 적어 주세요'); return; }
+    if (!C || !C.saveProfile) { toast('지금은 저장할 수 없어요'); return; }
+    var btn = $('profSave');
+    if (btn) { btn.disabled = true; }
+    C.saveProfile({ name: name, photo: PROF_DRAFT.photo }).then(function (p) {
+      PROF = { name: p.name, photo: p.photo };
+      acctRender(window.__mwotaAuth || { status: 'idle' });
+      acPaneRender();
+      closeProf();
+      toast('내 정보를 저장했어요');
+    }).catch(function () {
+      toast('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요');
+    }).then(function () { if (btn) { btn.disabled = false; } });
+  }
+
+  var WITHDRAW_ARMED = false;
+  var WITHDRAW_TIMER = null;
+
+  function armWithdraw(btn) {
+    if (!WITHDRAW_ARMED) {
+      WITHDRAW_ARMED = true;
+      btn.className = 'acct-withdraw is-armed';
+      btn.textContent = '정말 탈퇴할까요? 한 번 더 누르면 계정 저장 데이터와 계정이 모두 지워져요 (되돌릴 수 없어요)';
+      WITHDRAW_TIMER = setTimeout(function () {
+        WITHDRAW_ARMED = false;
+        btn.className = 'acct-withdraw';
+        btn.textContent = '회원 탈퇴';
+      }, 6000);
+      return;
+    }
+    if (WITHDRAW_TIMER) { clearTimeout(WITHDRAW_TIMER); WITHDRAW_TIMER = null; }
+    WITHDRAW_ARMED = false;
+    btn.disabled = true;
+    var C = window.MwotaCloud;
+    if (!C || !C.deleteAccount) { btn.disabled = false; return; }
+    C.deleteAccount().then(function () {
+      PROF = { name: '', photo: '' };
+      btn.className = 'acct-withdraw';
+      btn.textContent = '회원 탈퇴';
+      acPaneRender();
+      acctRender(window.__mwotaAuth || { status: 'idle' });
+      toast('탈퇴했어요. 계정 저장 데이터를 지웠어요');
+    }).catch(function (err) {
+      var code = (err && err.code) || '';
+      btn.className = 'acct-withdraw';
+      btn.textContent = '회원 탈퇴';
+      toast(code === 'auth/requires-recent-login'
+        ? '보안을 위해 로그아웃 후 다시 로그인하고 탈퇴해 주세요'
+        : '탈퇴하지 못했어요. 잠시 뒤 다시 시도해 주세요');
+    }).then(function () { btn.disabled = false; });
+  }
+
   function bindAccountPane() {
     var l = $('acmeLogin'); if (l) { l.addEventListener('click', startGoogleSignIn); }
+    var ed = $('acmeEdit'); if (ed) { ed.addEventListener('click', openProf); }
+    var px = $('profX'); if (px) { px.addEventListener('click', closeProf); }
+    var pc = $('profCancel'); if (pc) { pc.addEventListener('click', closeProf); }
+    var ps = $('profSave'); if (ps) { ps.addEventListener('click', saveProf); }
+    var psh = $('profSheet');
+    if (psh) { psh.addEventListener('click', function (ev) { if (ev.target === psh) { closeProf(); } }); }
+    var pbtn = $('profPhotoBtn'), pin = $('profPhotoIn');
+    if (pbtn && pin) {
+      pbtn.addEventListener('click', function () { pin.value = ''; pin.click(); });
+      pin.addEventListener('change', function () {
+        var f = pin.files && pin.files[0];
+        if (!f) { return; }
+        shrinkPhoto(f, function (data) { PROF_DRAFT.photo = data; profRenderAv(); });
+      });
+    }
+    var pclr = $('profPhotoClear');
+    if (pclr) { pclr.addEventListener('click', function () { PROF_DRAFT.photo = ''; profRenderAv(); }); }
+    var wd = $('acmeWithdraw'); if (wd) { wd.addEventListener('click', function () { armWithdraw(wd); }); }
     var lo = $('acmeLogout'); if (lo) { lo.addEventListener('click', function () { doSignOut(lo); }); }
     var bk = $('acRowBook'); if (bk) { bk.addEventListener('click', function () { showTab('paneBook'); }); }
     var back = $('bookBack'); if (back) { back.addEventListener('click', function () { showTab('paneAccount'); }); }
@@ -5242,6 +5425,11 @@ function calcTrip(input) {
     if (document.addEventListener) {
       document.addEventListener('mwota:auth', function () { acPaneRender(); });
       document.addEventListener('mwota:cloud', function (ev) { acmeSyncRender(ev.detail); });
+      document.addEventListener('mwota:profile', function (ev) {
+        PROF = (ev.detail && ev.detail.profile) || { name: '', photo: '' };
+        acctRender(window.__mwotaAuth || { status: 'idle' });
+        acPaneRender();
+      });
     }
     acPaneRender();
   }

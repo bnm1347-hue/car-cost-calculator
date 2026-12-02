@@ -119,6 +119,37 @@ async function pull() {
   return out;
 }
 
+/* ---------- 내 정보(프로필) ---------- */
+async function loadProfileDoc() {
+  if (!uid) { return null; }
+  const d = await fs.getDoc(fs.doc(db, 'users', uid));
+  return d.exists() ? (d.data() || {}) : null;
+}
+
+async function saveProfile(p) {
+  if (!uid) { throw new Error('not-signed-in'); }
+  const name = String((p && p.name) || '').slice(0, 20);
+  const photo = String((p && p.photo) || '');
+  await fs.setDoc(fs.doc(db, 'users', uid), { name: name, photo: photo, updatedAt: fs.serverTimestamp() }, { merge: true });
+  emit('profile', { profile: { name: name, photo: photo } });
+  return { name: name, photo: photo };
+}
+
+/* 계정에 저장된 모든 문서를 지우고 Firebase 계정까지 삭제합니다. 되돌릴 수 없습니다. */
+async function deleteAccount() {
+  if (!uid) { throw new Error('not-signed-in'); }
+  const snap = await fs.getDocs(fs.collection(db, 'users', uid, 'kv'));
+  const batch = fs.writeBatch(db);
+  snap.forEach(function (d) { batch.delete(d.ref); });
+  await batch.commit();
+  await fs.deleteDoc(fs.doc(db, 'users', uid));
+  const sdk = await loadSdk();
+  await sdk.api.deleteUser(sdk.auth.currentUser);
+  uid = '';
+  emit('signedOut');
+  return true;
+}
+
 async function pushDirty() {
   if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
   if (!uid || pushing) { return; }
@@ -206,6 +237,8 @@ async function startSync(nextUid) {
   try {
     await ensureDb();
     const res = await pull();
+    const prof = await loadProfileDoc();
+    if (prof) { emit('profile', { profile: { name: prof.name || '', photo: prof.photo || '' } }); }
     /* 계정에 없는 키, 기기가 더 새로운 키는 올립니다. */
     const now = Date.now();
     localKeys().forEach(function (k) {
@@ -248,6 +281,9 @@ setTimeout(function () {
 
 window.MwotaCloud = {
   status: function () { return window.__mwotaCloud || { status: 'idle', signedIn: !!uid, uid: uid }; },
+  profile: function () { return loadProfileDoc(); },
+  saveProfile: saveProfile,
+  deleteAccount: deleteAccount,
   syncNow: function () { if (uid) { return startSync(uid); } return Promise.resolve(null); },
   flush: function () { return pushDirty(); }
 };
