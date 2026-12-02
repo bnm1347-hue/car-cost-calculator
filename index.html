@@ -15818,7 +15818,7 @@ function calcTrip(input) {
         var sums = [];
         if (dTot.out > 0) {
           sums.push('지출 <b>' + escHtml(comma(dTot.out) + '원') + '</b>' +
-            (dTot.gross > dTot.out ? (' <span class="cal-dayg">총 ' + escHtml(comma(dTot.gross) + '원') + ' · N빵 내 몫</span>') : ''));
+            (dTot.gross > dTot.out ? (' <span class="cal-dayg">N빵 내 몫 · 총 ' + escHtml(comma(dTot.gross) + '원') + '</span>') : ''));
         }
         if (dTot.inc > 0) { sums.push('수입 <b class="is-in">' + escHtml(comma(dTot.inc) + '원') + '</b>'); }
         sumEl.innerHTML = sums.join(' · ');
