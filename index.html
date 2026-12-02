@@ -2119,6 +2119,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
             <span class="chip-stage" id="geoStep" hidden></span>
           </div>
           <div class="chips" id="chipsExtra" role="group" aria-label="상세 이동 조건" style="margin-top:6px" hidden>
+            <button class="chip" id="chipDepTime" type="button" aria-pressed="false">출발: 일반</button>
             <button class="chip" id="chipVia" type="button" aria-pressed="false">+ 경유지</button>
             <button class="chip" id="chipTollFree" type="button" aria-pressed="false">고속도로 · 톨비</button>
             <button class="chip" id="chipDayType" type="button" aria-pressed="false">평일 요금</button>
@@ -2143,6 +2144,10 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           </div>
           <div class="mroute" id="mRoute" hidden>
             <div class="mroute-in">
+              <div id="recentRoutesWrap" style="margin-bottom:8px" hidden>
+                <div style="font-size:11.5px;font-weight:800;color:var(--ink2);margin-bottom:5px">최근 검색</div>
+                <div class="chips" id="recentRoutesList" style="margin-top:0"></div>
+              </div>
               <div class="routebox">
                         <div class="rrow">
                           <div class="rlab">
@@ -2372,7 +2377,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           </button>
           <button class="calsave is-share" id="shareResultImg" type="button">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="currentColor" stroke-width="1.8"/><circle cx="8.8" cy="10" r="1.5" fill="currentColor"/><path d="M4.5 16.5l4.8-4.5 3.6 3.2 2.8-2.4 4.3 3.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>이미지로 저장</span>
+            <span>이미지로 공유</span>
           </button>
         </div>
 
@@ -3673,7 +3678,8 @@ function calcTrip(input) {
   var evStops = dist > EV_RANGE_KM ? Math.ceil(dist / EV_RANGE_KM) - 1 : 0;
   var evChargeMin = evStops * EV_CHARGE_MIN;
 
-  var carOneMin = (toNum(i.driveMin, 0) > 0) ? toNum(i.driveMin, 0) : (km / 90 * 60 + 20);
+  var depMul = i.depTime === 'rush' ? 1.2 : (i.depTime === 'night' ? 0.88 : 1);
+  var carOneMin = Math.round(((toNum(i.driveMin, 0) > 0) ? toNum(i.driveMin, 0) : (km / 90 * 60 + 20)) * depMul);
   var options = [{
     key: 'car', name: '내 차', good: '기름값+톨비',
     cost: carCost, perPerson: carCost / people, time: carOneMin * trips,
@@ -3690,7 +3696,7 @@ function calcTrip(input) {
   var txIn = i.taxi || {};
   var tKey = TAXI_REGIONS[txIn.region] ? txIn.region : 'busan';
   var taxis = Math.ceil(people / TAXI_SEATS);
-  var tq = taxiFare(km, tKey, {night: !!txIn.night});
+  var tq = taxiFare(km, tKey, {night: !!(txIn.night || i.depTime === 'night')});
   var tFix = toNum(txIn.fix, 0);
   var tOne = tFix > 0 ? tFix : tq.fare;
   var tCost = tOne * taxis * trips;
@@ -4023,6 +4029,7 @@ function calcTrip(input) {
       driveMin: DIST.min > 0 ? DIST.min : 0,
       range: tripRange(S.trip.km, DIST.min),
       dayType: S.trip.dayType === 'weekend' ? 'weekend' : 'weekday',
+      depTime: S.trip.depTime || 'normal',
       airAccess: !!S.trip.airAccess, airBag: !!S.trip.airBag,
       taxi: {region: S.trip.taxiRegion === 'auto' ? autoRegion() : S.trip.taxiRegion,
              night: !!S.trip.taxiNight, fix: S.trip.taxiFix},
@@ -7328,6 +7335,7 @@ function calcTrip(input) {
   /* 도로 경로 조회 — 성공하면 실측 거리+경로 좌표, 실패하면 직선×1.28 근사치 유지 */
   function fetchRoadKm(f, v, t, drawOnly) {
     if (!f || !t) { return; }
+    if (!drawOnly && typeof window.saveRecentRoute === 'function') { window.saveRecentRoute(f, t); }
     if (typeof fetch !== 'function') { if (!drawOnly) { DIST.src = 'approx'; updateMapStat(); } return; }
     var key = distKey(f, v, t);
     if (DIST.key === key && DIST.src === 'real' && DIST.coords && DIST.coords.length >= 2) { return; }
@@ -11001,6 +11009,76 @@ function calcTrip(input) {
         }
       });
     }
+  })();
+
+  /* 출발 시간별 비교(일반/출퇴근/심야) & 최근 검색 기록(최대 5개) */
+  (function () {
+    var cd = $('chipDepTime');
+    if (cd) {
+      var order = ['normal', 'rush', 'night'];
+      var labels = { normal: '출발: 일반', rush: '출발: 출퇴근(+20%)', night: '출발: 심야(할증)' };
+      var syncDep = function () {
+        var cur = S.trip.depTime || 'normal';
+        cd.textContent = labels[cur] || '출발: 일반';
+        cd.setAttribute('aria-pressed', cur !== 'normal' ? 'true' : 'false');
+        cd.classList.toggle('is-on', cur !== 'normal');
+      };
+      syncDep();
+      cd.addEventListener('click', function () {
+        var cur = S.trip.depTime || 'normal';
+        var nxt = order[(order.indexOf(cur) + 1) % order.length];
+        S.trip.depTime = nxt;
+        syncDep();
+        render();
+      });
+    }
+    var REC_KEY = 'trip.recent.v1';
+    function readRecent() {
+      try {
+        var raw = localStorage.getItem(REC_KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function renderRecent() {
+      var wrap = $('recentRoutesWrap'), list = $('recentRoutesList');
+      if (!wrap || !list) { return; }
+      var arr = readRecent();
+      if (!arr.length) { wrap.hidden = true; list.innerHTML = ''; return; }
+      wrap.hidden = false;
+      list.innerHTML = arr.map(function (r, idx) {
+        return '<button class="chip" type="button" data-recent-idx="' + idx + '">' + escHtml(r.fn + ' → ' + r.tn) + '</button>';
+      }).join('');
+    }
+    window.saveRecentRoute = function (f, t) {
+      if (!f || !t || !f.name || !t.name || !isFinite(f.lat) || !isFinite(t.lat)) { return; }
+      try {
+        var arr = readRecent().filter(function (r) { return !(r.fn === f.name && r.tn === t.name); });
+        arr.unshift({ fn: f.name, fla: f.lat, fln: f.lng, tn: t.name, tla: t.lat, tln: t.lng });
+        if (arr.length > 5) { arr = arr.slice(0, 5); }
+        localStorage.setItem(REC_KEY, JSON.stringify(arr));
+        renderRecent();
+      } catch (e) {}
+    };
+    var listEl = $('recentRoutesList');
+    if (listEl) {
+      listEl.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-recent-idx]') : null;
+        if (!btn) { return; }
+        var arr = readRecent();
+        var r = arr[Number(btn.getAttribute('data-recent-idx'))];
+        if (!r) { return; }
+        GEO.from = { name: r.fn, addr: '', lat: r.fla, lng: r.fln, kind: '최근 검색' };
+        GEO.to = { name: r.tn, addr: '', lat: r.tla, lng: r.tln, kind: '최근 검색' };
+        if ($('geoFrom')) { $('geoFrom').value = r.fn; }
+        if ($('geoTo')) { $('geoTo').value = r.tn; }
+        if ($('bigSearchTxt')) { $('bigSearchTxt').textContent = r.fn + ' → ' + r.tn; }
+        if (typeof applyGeoRoute === 'function') { applyGeoRoute(); }
+        else { render(); }
+        toast('최근 검색 구간을 불러왔어요');
+      });
+    }
+    renderRecent();
   })();
 
   if (document.readyState === 'loading') {
