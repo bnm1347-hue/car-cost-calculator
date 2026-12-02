@@ -3510,15 +3510,16 @@ function calcTrip(input) {
   var evStops = dist > EV_RANGE_KM ? Math.ceil(dist / EV_RANGE_KM) - 1 : 0;
   var evChargeMin = evStops * EV_CHARGE_MIN;
 
+  var carOneMin = (toNum(i.driveMin, 0) > 0) ? toNum(i.driveMin, 0) : (km / 90 * 60 + 20);
   var options = [{
     key: 'car', name: '내 차', good: '기름값+톨비',
-    cost: carCost, perPerson: carCost / people, time: (km / 90 * 60 + 20) * trips,
+    cost: carCost, perPerson: carCost / people, time: carOneMin * trips,
     parts: {fuel: fuel, toll: toll}
   }];
   options.push({
     key: 'ev', name: '전기차', good: '충전 요금+톨비',
     cost: evCost, perPerson: evCost / people,
-    time: (km / 90 * 60 + 20) * trips + evChargeMin,
+    time: carOneMin * trips + evChargeMin,
     parts: {charge: evCharge, toll: evToll},
     kwh: evKwh, stops: evStops, chargeMin: evChargeMin
   });
@@ -3555,10 +3556,11 @@ function calcTrip(input) {
       time: (km / 175 * 60 + 50) * trips, parts: {fare: srtFare * pS.w * trips}});
   }
   if (range === 'far' && busFare > 0) {
+    var busOneMin = Math.max(km / 95 * 60 + 10, carOneMin + 12);
     options.push({key:'bus', name:'고속버스', good:'우등',
       cost: busFare * pB.w * trips, perPerson: busFare * pB.w * trips / pB.n, fare: busFare,
       paxN: pB.n, paxMix: pB.mix,
-      time: (km / 95 * 60 + 10) * trips, parts: {fare: busFare * pB.w * trips}});
+      time: busOneMin * trips, parts: {fare: busFare * pB.w * trips}});
   }
   if (range === 'far' && airFare > 0) {
     options.push({key:'air', name:'국내선 항공', good:'이코노미',
@@ -3852,6 +3854,7 @@ function calcTrip(input) {
       eff: S.trip.eff, unit: S.trip.unit, toll: S.trip.toll,
       ktx: fareOf('ktx'), srt: fareOf('srt'), bus: fareOf('bus'), air: fareOf('air'),
       evEff: S.trip.evEff, evUnit: S.trip.evUnit, evToll: S.trip.evToll,
+      driveMin: DIST.min > 0 ? DIST.min : 0,
       range: tripRange(S.trip.km, DIST.min),
       taxi: {region: S.trip.taxiRegion === 'auto' ? autoRegion() : S.trip.taxiRegion,
              night: !!S.trip.taxiNight, fix: S.trip.taxiFix},
@@ -4282,9 +4285,10 @@ function calcTrip(input) {
     toast('국내 평균 기본값으로 되돌렸어요');
   }
 
-  /* 알려진 민자·주요 구간 공시 톨비(1종 승용·편도) — 거리 비례보다 비싼 민자 구간을 보정 */
+  /* 알려진 민자·주요 구간 공시 톨비(1종 승용·편도) — 거리 비례보다 실제가 다른 주요 구간 보정 */
   function knownRouteToll(km) {
     if (!(GEO && GEO.from && GEO.to)) { return null; }
+    if (km !== undefined && km <= 15) { return null; }
     var a = String((GEO.from.name || '') + ' ' + (GEO.from.addr || ''));
     var b = String((GEO.to.name || '') + ' ' + (GEO.to.addr || ''));
     function hasPair(x, y) {
@@ -4292,6 +4296,17 @@ function calcTrip(input) {
     }
     if (hasPair('부산', '울산')) { return 4000; }
     if (hasPair('부산', '대구')) { return 7100; }
+    if (hasPair('부산', '창원')) { return 1800; }
+    if (hasPair('부산', '김해')) { return 1200; }
+    if (hasPair('부산', '양산')) { return 1500; }
+    if (hasPair('부산', '대전')) { return 13800; }
+    if (hasPair('부산', '광주')) { return 11800; }
+    if (hasPair('부산', '서울')) { return 18600; }
+    if (hasPair('서울', '대전')) { return 7700; }
+    if (hasPair('서울', '대구')) { return 14500; }
+    if (hasPair('서울', '광주')) { return 14800; }
+    if (hasPair('서울', '강릉')) { return 11000; }
+    if (hasPair('울산', '대구')) { return 5600; }
     return null;
   }
   /* 거리 기준 요금 근사 — 기본은 고속도로 톨비 포함, 무료도로를 골랐을 때만 0원 */
@@ -5545,7 +5560,7 @@ function calcTrip(input) {
         web: '', deep: '' },
       { key: 'kakao', sym: 'kakao', bg: '#F3D14C', fg: '#3E2A0B', tab: 'route',
         t: '카카오맵 길찾기',
-        d: kUrl ? route + (near ? ' · 좌표로 길찾기 (대중교통은 앱에서)' : ' · 좌표로 바로 길찾기') : '출발·도착을 정하면 좌표까지 채워서 열려요',
+        d: kUrl ? route + (near ? ' · 좌표로 길찾기 (대중교통은 앱에서)' : ' · 좌표로 바로 길찾기') : (t ? '도착지 "' + t.name + '" · 출발지를 정하면 바로 길찾기' : '출발·도착을 정하면 좌표까지 채워서 열려요'),
         web: kUrl || 'https://map.kakao.com/', deep: kApp },
       { key: 'naver', sym: 'naver', bg: '#3F9B62', fg: '#FFFFFF', tab: 'route',
         t: '네이버지도',
@@ -5976,7 +5991,12 @@ function calcTrip(input) {
     setRouteOpen(!ROUTE_OPEN);
     if (ROUTE_OPEN) {
       var inp = $('geoFrom');
-      if (inp && inp.focus) { try { inp.focus(); } catch (e) {} }
+      if (inp) {
+        if (inp.scrollIntoView && typeof setTimeout === 'function') {
+          setTimeout(function () { try { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }, 80);
+        }
+        if (inp.focus) { try { inp.focus(); } catch (e) {} }
+      }
     }
   }
 
