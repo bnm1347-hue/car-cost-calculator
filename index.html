@@ -7010,7 +7010,9 @@ function calcTrip(input) {
         if (DIST.key !== key) { return; }
         var rt = j && j.routes && j.routes[0];
         if (!rt || !isFinite(rt.distance) || rt.distance <= 0) { updateMapStat(); return; }
-        applyRoadKm(rt.distance / 1000, rt.duration / 60);
+        var rkm = rt.distance / 1000, rmin = rt.duration / 60;
+        var adjMin = rmin * ((rkm <= 80 || rmin <= 70) ? 1.22 : 1.10);
+        applyRoadKm(rkm, adjMin);
       })['catch'](function () {
         if (timer && typeof clearTimeout === 'function') { clearTimeout(timer); }
         updateMapStat();
