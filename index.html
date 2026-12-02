@@ -114,6 +114,7 @@ main{display:block;padding-top:12px}
 .tab:active{transform:scale(.98)}
 .tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:calc(10.5px * var(--fs,1))}
 .tabpane[hidden]{display:none}
+.tabbar .tab[hidden]{display:none}
 
 .linkbtn{
   margin-top:6px;border:1px solid var(--line2);background:var(--surface2);color:var(--accent-ink-2);
@@ -398,6 +399,9 @@ main{display:block;padding-top:12px}
 }
 .svdel:hover{background:var(--accent-bg2);color:var(--accent-deep-ink)}
 .trip-bars{display:grid;gap:9px}
+.tr-book{display:inline-flex;align-items:center;justify-content:center;margin-top:5px;padding:5px 9px;border-radius:999px;background:var(--ink);color:#fff;font-size:calc(10.5px * var(--fs,1));font-weight:800;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
+.tr-book:active{opacity:.82}
+html[data-theme="dark"] .tr-book{background:#fff;color:#111}
 .trow{
   border:1px solid var(--line);border-radius:13px;padding:11px 12px;background:var(--card);
   transition:.15s;
@@ -2213,6 +2217,10 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           </div>
         </section>
       </div>
+
+    </div>
+
+    <div class="tabpane" id="paneResult" role="tabpanel" aria-labelledby="tabResult" hidden>
       <div class="results" id="resultBlock">
         <section class="hero" id="heroTrip" aria-labelledby="resTitle">
           <h2 class="sr" id="resTitle">구간 비교 결과</h2>
@@ -3065,6 +3073,10 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
   <button class="tab is-on" type="button" id="tabRoute" data-tab="paneRoute" role="tab" aria-selected="true" aria-controls="paneRoute">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.8"/></svg>
     <span>어디로</span>
+  </button>
+  <button class="tab" type="button" id="tabResult" data-tab="paneResult" role="tab" aria-selected="false" aria-controls="paneResult" hidden>
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 18.5V11M9.5 18.5V6.5M14.5 18.5v-5M19.5 18.5V9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+    <span>결과</span>
   </button>
   <button class="tab" type="button" id="tabChoose" data-tab="paneChoose" role="tab" aria-selected="false" aria-controls="paneChoose">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="12.5" rx="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17" stroke="currentColor" stroke-width="1.8"/><circle cx="7.2" cy="15.2" r="1" fill="currentColor"/><circle cx="16.8" cy="15.2" r="1" fill="currentColor"/></svg>
@@ -4356,17 +4368,31 @@ function calcTrip(input) {
   }
 
   /* ---------- 상단 탭 ---------- */
-  var PANES = ['paneRoute', 'paneChoose', 'paneCalendar', 'paneWeather', 'paneBook'];
+  var PANES = ['paneRoute', 'paneResult', 'paneChoose', 'paneCalendar', 'paneWeather', 'paneBook'];
   var TAB_NOW = 'paneRoute';
 
   /* 결과 블록으로 스크롤 (1번 탭 안에서 지도와 결과를 한 화면 흐름으로 쓴다) */
   function goResults() {
-    if (TAB_NOW !== 'paneRoute') { showTab('paneRoute'); }
-    var el = $('resultBlock') || $('heroTrip');
-    if (el && el.scrollIntoView) {
-      try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } catch (e) {}
-      try { el.scrollIntoView(true); } catch (e) {}
-    }
+    /* 결과는 새 탭에서 — 확인을 누르면 결과 탭이 생기고 그쪽으로 넘어간다 */
+    var tb = $('tabResult');
+    if (tb) { tb.hidden = false; }
+    showTab('paneResult');
+  }
+  /* 수단별 바로 예매·길찾기 링크 (각 항목에 맞게 바로 이동) */
+  function modeActionOf(key) {
+    if (key === 'ktx') { return { label: '코레일 예매', url: 'https://www.korail.com/' }; }
+    if (key === 'srt') { return { label: 'SRT 예매', url: 'https://etk.srail.kr/main.do' }; }
+    if (key === 'bus') { return { label: '고속버스 예매', url: 'https://www.kobus.co.kr/' }; }
+    if (key === 'air') { return { label: '항공권 예매', url: 'https://www.skyscanner.co.kr/flights' }; }
+    if (key === 'taxi') { return { label: '카카오 T', url: storeUrl('kakaotaxi') || 'https://apps.apple.com/kr/app/id981110422' }; }
+    var f = bookFrom(), t = bookTo();
+    var mapUrl = (mapProviderNow() === 'naver')
+      ? (naverRouteWebUrl(f, t) || 'https://map.naver.com/')
+      : (kakaoRouteUrl(f, t) || 'https://map.kakao.com/');
+    if (key === 'car') { return { label: '길찾기', url: mapUrl }; }
+    if (key === 'ev') { return { label: '길찾기', url: mapUrl }; }
+    if (key === 'cbus' || key === 'sub') { return { label: '노선 보기', url: mapUrl }; }
+    return null;
   }
 
   function showTab(id) {
@@ -5639,6 +5665,11 @@ function calcTrip(input) {
     var bars = $('tripBars');
     if (bars) {
       bars.addEventListener('click', function (ev) {
+        var el = ev.target;
+        while (el && el !== bars) {
+          if (el.getAttribute && (el.getAttribute('data-bookgo') || el.tagName === 'A')) { return; }
+          el = el.parentNode;
+        }
         var t = ev.target;
         while (t && t !== bars && !(t.getAttribute && t.getAttribute('data-more'))) { t = t.parentNode; }
         if (!t || t === bars) { return; }
@@ -5661,10 +5692,11 @@ function calcTrip(input) {
     }
   }
 
-  /* 비교 목록 줄의 수단 키 (없으면 '') */
+  /* 비교 목록 줄의 수단 키 (없으면 '') — 예매·길찾기 버튼 클릭은 제외 */
   function pickModeOf(node, box) {
     var t = node;
     while (t && t !== box) {
+      if (t.tagName === 'A' || (t.getAttribute && t.getAttribute('data-bookgo'))) { return ''; }
       if (t.getAttribute && t.getAttribute('data-pick')) { return t.getAttribute('data-pick'); }
       t = t.parentNode;
     }
@@ -6031,6 +6063,7 @@ function calcTrip(input) {
       if (o.key === 'taxi' && o.taxis > 1) { extra = ' · 택시 ' + o.taxis + '대'; }
       if (o.key === 'cbus' && o.transfer) { extra = ' · 환승 1회'; }
       var fold = (i >= FOLD_KEEP) ? ' is-fold' : '';
+      var act = modeActionOf(o.key);
       html += '<div class="trow' + fold + ' mode-' + o.key + (o.isCheapest ? ' is-best' : '') + (o.isFastest && !o.isCheapest ? ' is-fast' : '') + '"' +
         ' data-pick="' + o.key + '" role="button" tabindex="0" aria-label="' + escHtml(o.name) + ' 상세 보기">' +
         '<div class="tr-main">' +
@@ -6043,6 +6076,7 @@ function calcTrip(input) {
         '</div>' +
         '<div class="tr-right"><span class="tr-cost">' + manText1(o.cost) + '</span>' +
         (trip.people > 1 ? '<span class="tr-per">1인 ' + manText1(o.perPerson) + '</span>' : '') +
+        (act ? '<a class="tr-book" href="' + escHtml(act.url) + '" target="_blank" rel="noopener" data-bookgo="' + o.key + '">' + escHtml(act.label) + '</a>' : '') +
         '</div>' +
         '</div>' +
         '<div class="tr-bar"><i class="bar-fill" style="width:' + Math.max(4, Math.round(o.barPct)) + '%"></i></div>' +
