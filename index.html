@@ -5034,6 +5034,7 @@ function calcTrip(input) {
   /* 계정에 저장한 이름·사진(users/{uid} 문서) — 구글 프로필보다 우선한다 */
   var PROF = { name: '', photo: '' };
   var PROF_LOADED = false;   /* 계정 문서를 한 번 읽었는지 */
+  var PROF_UID = '';         /* 어느 계정의 문서를 읽었는지 */
   function acctView(u) {
     if (!u) { return null; }
     return {
@@ -5179,20 +5180,22 @@ function calcTrip(input) {
       avatarInto('acmeAv', v);
     }
     /* 계정 문서(이름·사진)를 한 번 읽어온다 — 이벤트 순서에 기대지 않는다 */
-    if (on && !PROF_LOADED) {
+    var uidNow = on ? (s.user.uid || '') : '';
+    if (on && !PROF_LOADED && PROF_UID !== uidNow) {
       PROF_LOADED = true;
       var C = window.MwotaCloud;
       if (C && C.profile) {
         C.profile().then(function (p) {
-          if (!p) { return; }
+          if (!p) { PROF_LOADED = false; PROF_UID = ''; return; }   /* 아직 로그인 전이면 다음에 다시 */
+          PROF_UID = uidNow;
           PROF = { name: p.name || '', photo: p.photo || '' };
           acPaneRender();
-        })['catch'](function () { PROF_LOADED = false; });
+        })['catch'](function () { PROF_LOADED = false; PROF_UID = ''; });
       } else {
         PROF_LOADED = false;
       }
     }
-    if (!on) { PROF_LOADED = false; PROF = { name: '', photo: '' }; }
+    if (!on) { PROF_LOADED = false; PROF_UID = ''; PROF = { name: '', photo: '' }; }
     var ed = $('acmeEdit'), wd = $('acmeWithdraw');
     if (ed) { ed.hidden = !on; }
     if (wd) { wd.hidden = !on; }
@@ -5528,7 +5531,14 @@ function calcTrip(input) {
     }
     if (document.addEventListener) {
       document.addEventListener('mwota:auth', function () { acPaneRender(); });
-      document.addEventListener('mwota:cloud', function (ev) { acmeSyncRender(ev.detail); });
+      document.addEventListener('mwota:cloud', function (ev) {
+        acmeSyncRender(ev.detail);
+        var d = ev.detail || {};
+        if (d.signedIn && d.status !== 'loading' && !PROF.name) {
+          PROF_LOADED = false;
+          acPaneRender();
+        }
+      });
       document.addEventListener('mwota:profile', function (ev) {
         PROF = (ev.detail && ev.detail.profile) || { name: '', photo: '' };
           acPaneRender();
