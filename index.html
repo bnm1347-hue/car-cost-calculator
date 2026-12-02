@@ -9259,7 +9259,7 @@ function calcTrip(input) {
       var p = TRIP_PRESETS[S.trip.preset];
       if (p && p.from && p.to && S.trip.preset !== 'custom') {
         setDistBadge('공시');
-        el.innerHTML = '<b>' + escHtml(p.name) + '</b> 예시 구간 · 공시 거리 ' + comma(S.trip.km) + 'km로 계산 중 (지도 직선 ' + Math.round(g.sum) + 'km) — 출발지·도착지를 검색하면 바뀝니다';
+        el.innerHTML = '<b>' + escHtml(p.name) + '</b> 예시 구간 · 공시 거리 ' + comma(S.trip.km) + 'km로 계산 중 (직선 ' + Math.round(g.sum) + 'km) — 출발지·도착지를 검색하면 바뀝니다';
       } else if (DIST.src === 'real') {
         setDistBadge('실측');
         el.innerHTML = '실제 도로 거리 <b>' + comma(S.trip.km) + 'km</b>' +
