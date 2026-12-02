@@ -195,6 +195,8 @@ html{-webkit-tap-highlight-color:transparent}
 
 /* ---------- 어디로 탭 맨 위 지도 (카카오 · 네이버) ---------- */
 .mapcard-top{padding:6px}
+.mapcard .cheapbar{margin-top:10px;box-shadow:none;background:var(--surface3);border-color:var(--ios-sep)}
+.mapcard .mapfoot{margin:8px 2px 2px}
 .mapscreen{position:relative;height:200px;border-radius:15px;overflow:hidden;background:var(--surface3);border:.5px solid var(--ios-sep);isolation:isolate;-webkit-transform:translateZ(0);transform:translateZ(0)}
 @media (min-width:560px){.mapscreen{height:220px}}
 .mapscreen .mapcanvas{position:absolute;inset:0;width:100%;height:100%}
@@ -2139,24 +2141,6 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
 
     <div class="tabpane tabpane-map" id="paneRoute" role="tabpanel" aria-labelledby="tabRoute">
       <div class="under">
-        <div class="mapcard mapcard-top" id="mapTopCard">
-          <div class="mapscreen" id="mapScreen">
-            <div class="mapcanvas" id="kmap"></div>
-            <div class="mapcanvas" id="nmap" hidden></div>
-            <div class="mapseg" id="mapSel" role="group" aria-label="지도 종류" hidden>
-              <button class="mapopt is-on" id="mapOptKakao" type="button" aria-pressed="true">카카오</button>
-              <button class="mapopt" id="mapOptNaver" type="button" aria-pressed="false">네이버</button>
-            </div>
-            <span class="mapsel-note" id="mapSelNote" hidden></span>
-            <div class="mapctl">
-              <button class="mbtn" id="btnZoomIn" type="button" aria-label="지도 확대" title="지도 확대"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 6.5v11M6.5 12h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-              <button class="mbtn" id="btnZoomOut" type="button" aria-label="지도 축소" title="지도 축소"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 12h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-              <button class="mbtn" id="btnLocate" type="button" aria-label="현재 위치" title="현재 위치"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3.1" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="7.1" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
-            </div>
-            <p class="maphint" id="mapHint">출발지·도착지를 정하면 경로가 표시돼요</p>
-            <div class="mapfail" id="mapFail">지도를 불러오지 못했어요 · 아래에서 출발지·도착지를 검색하면 거리와 요금은 그대로 계산돼요</div>
-          </div>
-        </div>
         <div class="mapcard" id="mapCard">
           <div class="msearch">
             <button class="bigsearch" id="bigSearch" type="button" aria-expanded="false" aria-controls="mRoute">
@@ -2183,6 +2167,17 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
             <button class="chip" id="chipDayType" type="button" aria-pressed="false">평일 요금</button>
             <button class="chip" id="chipDoor" type="button" aria-pressed="false">문 앞까지: 끔</button>
             <button class="chip" id="btnFavQuick" type="button">+ 자주 가는 길</button>
+          </div>
+          <button class="cheapbar" id="btnGoCompare" type="button">
+            <span class="cheapbar-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M13 3L5 14h5l-1 7 8-11h-5l1-7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+            <span class="cheapbar-tx">가장 저렴한 방법</span>
+            <b id="goCheapAmt">-</b>
+          </button>
+
+          <div class="mapfoot">
+            <p class="mapstat" id="mapStat">출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
+            <span class="dbadge" id="distBadge" hidden></span>
+            <span class="dbadge" style="background:var(--bg2);color:var(--ink2)">요금 2026-12-02 기준</span>
           </div>
           <div class="calsaverow" id="whereShareRow" hidden>
             <button class="calsave" id="calAddWhere" type="button">
@@ -2257,17 +2252,6 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           </div>
         </div>
 
-        <button class="cheapbar" id="btnGoCompare" type="button">
-          <span class="cheapbar-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M13 3L5 14h5l-1 7 8-11h-5l1-7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
-          <span class="cheapbar-tx">가장 저렴한 방법</span>
-          <b id="goCheapAmt">-</b>
-        </button>
-
-        <div class="mapfoot">
-          <p class="mapstat" id="mapStat">출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
-          <span class="dbadge" id="distBadge" hidden></span>
-          <span class="dbadge" style="background:var(--bg2);color:var(--ink2)">요금 2026-12-02 기준</span>
-        </div>
         <button class="wx-mini" id="wxBadge" type="button" hidden>
           <span class="wx-mini-ic" id="wxBadgeIc" aria-hidden="true"></span>
           <span class="wx-mini-tx" id="wxBadgeTx">도착지 날씨</span>
@@ -3099,6 +3083,24 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
     </div>
 
     <div class="tabpane" id="paneWeather" role="tabpanel" aria-labelledby="tabWeather" hidden>
+      <div class="mapcard mapcard-top" id="mapTopCard">
+        <div class="mapscreen" id="mapScreen">
+          <div class="mapcanvas" id="kmap"></div>
+          <div class="mapcanvas" id="nmap" hidden></div>
+          <div class="mapseg" id="mapSel" role="group" aria-label="지도 종류" hidden>
+            <button class="mapopt is-on" id="mapOptKakao" type="button" aria-pressed="true">카카오</button>
+            <button class="mapopt" id="mapOptNaver" type="button" aria-pressed="false">네이버</button>
+          </div>
+          <span class="mapsel-note" id="mapSelNote" hidden></span>
+          <div class="mapctl">
+            <button class="mbtn" id="btnZoomIn" type="button" aria-label="지도 확대" title="지도 확대"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 6.5v11M6.5 12h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            <button class="mbtn" id="btnZoomOut" type="button" aria-label="지도 축소" title="지도 축소"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 12h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            <button class="mbtn" id="btnLocate" type="button" aria-label="현재 위치" title="현재 위치"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3.1" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="7.1" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+          </div>
+          <p class="maphint" id="mapHint">출발지·도착지를 정하면 경로가 표시돼요</p>
+          <div class="mapfail" id="mapFail">지도를 불러오지 못했어요 · 아래에서 출발지·도착지를 검색하면 거리와 요금은 그대로 계산돼요</div>
+        </div>
+      </div>
       <div class="uiseg wxtabs" id="wxTabs" role="group" aria-label="여행 정보">
         <button type="button" data-wxg="weather" class="is-on" aria-pressed="true">날씨</button>
         <button type="button" data-wxg="food" aria-pressed="false">맛집</button>
@@ -5045,10 +5047,7 @@ function calcTrip(input) {
       tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
     }
     /* 숨어 있는 동안 지도 영역 크기가 0이었을 수 있어 다시 잡는다 (값은 그대로) */
-    if (t === 'paneRoute' && K.ready && K.map && K.map.relayout) {
-      try { K.map.relayout(); } catch (e) {}
-      drawGeo();
-    }
+    if (t === 'paneWeather') { wakeMap(false); }
     var pane = $(t);
     if (pane) {
       pane.className = 'tabpane' + (t === 'paneRoute' ? ' tabpane-map' : (t === 'paneAccount' ? ' acct-pane' : '')) + ' is-in';
@@ -8259,7 +8258,7 @@ function calcTrip(input) {
     { k: 'to',   inp: 'geoTo',   clr: 'clrTo',   hint: 'hTo' }
   ];
   var K = {
-    ready: false, fail: false,
+    ready: false, fail: false, bound: false,
     map: null, geocoder: null, places: null, line: null, circle: null, area: null,
     mk: { from: null, via: null, to: null }, ov: { from: null, via: null, to: null }, ovBelow: {}
   };
@@ -9037,6 +9036,8 @@ function calcTrip(input) {
   }
 
   function bindKakaoView() {
+    if (K.bound) { return; }
+    K.bound = true;
     try {
       if (typeof kakao !== 'undefined' && kakao.maps && kakao.maps.event && kakao.maps.event.addListener) {
         kakao.maps.event.addListener(K.map, 'idle', readViewKakao);
@@ -9319,13 +9320,8 @@ function calcTrip(input) {
         K.geocoder = new kakao.maps.services.Geocoder();
         K.places = new kakao.maps.services.Places();
         K.ready = true;
-        if (box) {
-          K.map = new kakao.maps.Map(box, {
-            center: new kakao.maps.LatLng(MAP_HOME.lat, MAP_HOME.lng), level: 6,
-            draggable: false, scrollwheel: false, disableDoubleClickZoom: true
-          });
-          applyPanMode();
-          bindKakaoView();
+        if (box && mapPaneVisible()) {
+          createKakaoMap();
         }
         drawGeo();
         if (GEO.from && GEO.to) { fetchRoadKm(GEO.from, GEO.via, GEO.to, S.trip.preset !== 'custom'); }
@@ -9335,6 +9331,45 @@ function calcTrip(input) {
     try {
       if (kakao.maps && typeof kakao.maps.load === 'function') { kakao.maps.load(go); } else { go(); }
     } catch (e) { mapFail(); }
+  }
+
+  /* 여행 탭이 보이는 중일 때만 지도를 만든다 — 숨겨진 0px 컨테이너에서 만들면 깨진다 */
+  function mapPaneVisible() {
+    var p = $('paneWeather');
+    if (!p || p.hidden) { return false; }
+    var sc = $('mapScreen');
+    return !!(sc && sc.offsetHeight > 0);
+  }
+
+  function createKakaoMap() {
+    var box = $('kmap');
+    if (!box || K.map) { return false; }
+    try {
+      K.map = new kakao.maps.Map(box, {
+        center: new kakao.maps.LatLng(VIEW.center.lat, VIEW.center.lng), level: clampNum(VIEW.level, 1, 14),
+        draggable: false, scrollwheel: false, disableDoubleClickZoom: true
+      });
+      try { K.map.relayout(); } catch (e) {}
+      applyPanMode();
+      bindKakaoView();
+      return true;
+    } catch (e) { K.map = null; return false; }
+  }
+
+  /* 여행 탭을 열 때·창 크기가 바뀔 때 지도를 깨우고 크기를 다시 잡는다 */
+  function wakeMap(fit) {
+    if (!$('paneWeather')) { return; }
+    if (!K.ready) { return; }
+    if (K.map && !mapPaneVisible()) { return; }
+    var made = false;
+    if (!K.map && !K.fail) { made = createKakaoMap(); }
+    if (!K.map) { return; }
+    try { K.map.relayout(); } catch (e) {}
+    if (provider() === 'naver' && NK.ready && NK.map) {
+      try { naver.maps.Event.trigger(NK.map, 'resize'); } catch (e) {}
+    }
+    showMap();
+    if (fit || made) { paintGeo(true); }
   }
 
   function bootMap() {
@@ -10245,6 +10280,14 @@ function calcTrip(input) {
     pushUrl();
     drawGeo();
     bootMap();
+    /* 창 크기가 바뀌면 지도 크기를 다시 잡는다 (여행 탭이 열려 있을 때만) */
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      var mapRz = null;
+      window.addEventListener('resize', function () {
+        if (mapRz && typeof clearTimeout === 'function') { clearTimeout(mapRz); }
+        mapRz = setTimeout(function () { if (mapPaneVisible()) { wakeMap(false); } }, 200);
+      });
+    }
     /* 직전에 보던 탭·캘린더 선택 날짜·스크롤 위치 복원 */
     var savedUi = loadUiState();
     if (savedUi) {
