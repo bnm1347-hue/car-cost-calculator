@@ -3073,7 +3073,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
         </div>
         <div class="food-list" id="foodList"></div>
         <p class="wx-skel food-empty" id="foodEmpty">도착지를 정하면 주변 맛집을 찾아 드려요.</p>
-        <p class="card-note" id="foodNote" hidden>거리는 도착지에서 직선으로 잰 값이에요. 평점·영업시간은 카카오맵·네이버지도에서 확인하세요.</p>
+        <p class="card-note" id="foodNote" hidden>거리는 도착지에서 직선으로 잰 값이에요. 평점·영업시간은 카카오맵에서 확인하세요.</p>
       </section>
 
       <section class="appcard foodcard" id="favCard" aria-labelledby="favTitle" hidden>
@@ -6324,8 +6324,7 @@ function calcTrip(input) {
     return {
       id: id, name: nm, cat: foodCatOf(r), addr: addr, tel: String(r.phone || ''),
       m: m, dist: foodDistText(m), lat: la, lng: ln, dest: p ? String(p.name || '') : '',
-      kUrl: String(r.place_url || ('https://place.map.kakao.com/' + encodeURIComponent(id))),
-      nUrl: 'https://m.search.naver.com/search.naver?query=' + encodeURIComponent(nm + ' ' + addr)
+      kUrl: String(r.place_url || ('https://place.map.kakao.com/' + encodeURIComponent(id)))
     };
   }
 
@@ -6345,8 +6344,7 @@ function calcTrip(input) {
         '<button type="button" class="food-fav' + (on ? ' is-on' : '') + '" data-foodfav="' + escHtml(it.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + escHtml(it.name + (on ? ' 저장 취소' : ' 저장')) + '">' + ico('star') + '</button>' +
         '</div>' +
         '<div class="food-links">' +
-          '<a class="food-link is-kakao" href="' + escHtml(it.kUrl) + '" target="_blank" rel="noopener">카카오맵</a>' +
-          '<a class="food-link" href="' + escHtml(it.nUrl) + '" target="_blank" rel="noopener">네이버에서 보기</a>' +
+          '<a class="food-link is-kakao" href="' + escHtml(it.kUrl) + '" target="_blank" rel="noopener">카카오맵에서 보기</a>' +
         '</div>' +
       '</div>';
     }
@@ -6375,8 +6373,7 @@ function calcTrip(input) {
       var f = arr[i];
       items.push({
         id: f.id, name: f.name, cat: f.cat, addr: f.addr, tel: f.tel, dist: '', dest: f.dest, m: 0,
-        kUrl: 'https://place.map.kakao.com/' + encodeURIComponent(f.id),
-        nUrl: 'https://m.search.naver.com/search.naver?query=' + encodeURIComponent(f.name + ' ' + f.addr)
+        kUrl: 'https://place.map.kakao.com/' + encodeURIComponent(f.id)
       });
     }
     list.innerHTML = foodRowsHtml(items, true);
