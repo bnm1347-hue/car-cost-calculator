@@ -227,6 +227,22 @@ html{-webkit-tap-highlight-color:transparent}
 .mapscreen .mapfail.is-on{display:flex}
 .mapscreen .mapfail[hidden]{display:none !important}
 .darea{transform:translate(-50%,-50%);background:rgba(255,255,255,.84);border:1px dashed rgba(210,150,20,.6);color:var(--accent-deep-ink);font-size:calc(10.5px * var(--fs,1));font-weight:800;letter-spacing:-.01em;padding:2px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(17,24,39,.10)}
+/* 맛집 마커가 떠 있을 때는 원 가장자리의 '도착지 주변' 칩을 숨긴다(원·핀은 그대로) */
+.mapscreen.is-food .darea{display:none}
+/* 도착지 주변 맛집 마커 — 작은 점 + 짧은 이름 (출발·도착 핀과 구분) */
+.fmk{position:relative;display:block;width:11px;height:11px;transform:translate(-5.5px,-50%);cursor:pointer}
+.fmk-dot{position:absolute;left:0;top:50%;transform:translateY(-50%);width:8px;height:8px;border-radius:50%;background:var(--accent);border:1.5px solid #fff;box-shadow:0 1px 4px rgba(17,24,39,.38)}
+.fmk-nm{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:10px;line-height:1.25;font-weight:800;letter-spacing:-.02em;color:var(--ink);background:rgba(255,255,255,.93);border:1px solid rgba(217,162,27,.5);border-radius:5px;padding:1px 4px;max-width:94px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 1px 4px rgba(17,24,39,.12)}
+.fmk.is-left .fmk-nm{left:auto;right:12px}
+.fmk.is-on .fmk-dot{background:#1C1C1E;border-color:var(--accent)}
+.fmk.is-on .fmk-nm{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.fmi{transform:translate(-50%,-100%);margin-top:-12px;background:#fff;border:1px solid rgba(217,162,27,.55);border-radius:10px;box-shadow:0 10px 22px -10px rgba(17,24,39,.5);padding:6px 9px;display:grid;gap:2px;width:max-content;max-width:198px;position:relative}
+.fmi.is-below{transform:translate(-50%,0);margin-top:12px}
+.fmi-nm{font-size:11.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:14px;max-width:178px}
+.fmi-meta{font-size:10.5px;font-weight:700;color:var(--ink2)}
+.fmi-meta b{color:var(--ink);font-weight:800}
+.fmi-tel{font-size:10.5px;font-weight:800;color:var(--accent-deep-ink);text-decoration:none}
+.fmi-x{position:absolute;top:3px;right:3px;width:18px;height:18px;min-height:0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink2);font-size:11px;line-height:1;cursor:pointer}
 html[data-theme="dark"] .mapseg{background:rgba(44,44,46,.86)}
 html[data-theme="dark"] .mapseg .mapopt{color:#EBEBF5}
 html[data-theme="dark"] .mapseg .mapopt.is-on{background:rgba(var(--accent-rgb),.3) !important;color:#FFFFFF !important}
@@ -234,6 +250,15 @@ html[data-theme="dark"] .mapsel-note{background:rgba(44,44,46,.86);color:#EBEBF5
 html[data-theme="dark"] .mapctl .mbtn{background:rgba(44,44,46,.9) !important;border-color:rgba(255,255,255,.12) !important;color:#FFFFFF}
 html[data-theme="dark"] .maphint{background:rgba(44,44,46,.88);color:#EBEBF5}
 html[data-theme="dark"] .darea{background:rgba(44,44,46,.84);border-color:rgba(255,199,90,.5);color:#FFD76A}
+html[data-theme="dark"] .fmk-dot{border-color:#2C2C2E}
+html[data-theme="dark"] .fmk-nm{background:rgba(38,38,40,.93);color:#F2F2F7;border-color:rgba(255,199,90,.45)}
+html[data-theme="dark"] .fmk.is-on .fmk-nm{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+html[data-theme="dark"] .fmi{background:#2C2C2E;border-color:rgba(255,199,90,.5)}
+html[data-theme="dark"] .fmi-nm{color:#F2F2F7}
+html[data-theme="dark"] .fmi-meta{color:#C7C7CC}
+html[data-theme="dark"] .fmi-meta b{color:#FFFFFF}
+html[data-theme="dark"] .fmi-tel{color:#FFD76A}
+html[data-theme="dark"] .fmi-x{color:#C7C7CC}
 
 /* ---------- 설정 공용 (세그먼트·색 견본) ---------- */
 .uirow{margin-top:12px}
@@ -6909,6 +6934,8 @@ function calcTrip(input) {
         bs[j].setAttribute('aria-pressed', on ? 'true' : 'false');
       }
     }
+    /* 맛집 묶음이면 도착지 중심 기본 확대 + 마커, 다른 묶음이면 구간 전체 보기로 */
+    try { foodMapSeg(key); } catch (e) {}
   }
 
   function bindWxSeg() {
@@ -6936,7 +6963,7 @@ function calcTrip(input) {
   }
 
   /* ================= 도착지 주변 맛집·카페 (카카오 FD6·CE7 · 반경 1km) ================= */
-  var FOOD = { key:'', res:null, loading:false, bad:false, sort:'dist', byId:{}, favs:null, kind:'food', cache:{} };
+  var FOOD = { key:'', res:null, loading:false, bad:false, sort:'dist', byId:{}, favs:null, kind:'food', cache:{}, shown:[] };
   var FOOD_FAV_KEY = 'trip.foodFavs.v1';
   var FOOD_FAV_MAX = 120;
   var FOOD_RADIUS = 1000;
@@ -7195,9 +7222,10 @@ function calcTrip(input) {
     }
   }
 
-  function foodRender() {
+  function foodRenderBody() {
     var card = foodCard(), list = $('foodList'), empty = $('foodEmpty'), sub = $('foodSub'), note = $('foodNote');
     var title = $('foodTitle'), sorts = $('foodSorts');
+    FOOD.shown = [];
     if (!card) { return; }
     var cfg = foodKindCfg();
     if (title) { title.textContent = '도착지 주변 ' + cfg.word; }
@@ -7242,6 +7270,7 @@ function calcTrip(input) {
       items.sort(function (a, b) { return a.m - b.m; });
     }
     if (list) { list.innerHTML = items.length ? foodRowsHtml(items, false) : ''; }
+    FOOD.shown = items;
     if (empty) {
       empty.textContent = cfg.empty;
       empty.hidden = items.length > 0;
@@ -7253,6 +7282,12 @@ function calcTrip(input) {
     }
     foodSortBtns();
     foodFavRender();
+  }
+
+  /* 카드 목록을 그린 뒤 지도 위 마커도 같은 목록·정렬로 맞춘다 */
+  function foodRender() {
+    foodRenderBody();
+    try { foodMapSync(); } catch (e) {}
   }
 
   function foodSetSort(s) {
@@ -9603,7 +9638,13 @@ function calcTrip(input) {
       });
       NK.ready = true;
     } catch (e) { NK.map = null; NK.ready = false; box.hidden = wasHidden; return false; }
-    try { naver.maps.Event.addListener(NK.map, 'idle', readViewNaver); } catch (e) {}
+    try { naver.maps.Event.addListener(NK.map, 'idle', function () {
+      readViewNaver();
+      try { foodMapZoom(); } catch (e) {}
+    }); } catch (e) {}
+    try { naver.maps.Event.addListener(NK.map, 'click', function () {
+      try { fmkInfoClose(); fmkMarkSel(); } catch (e) {}
+    }); } catch (e) {}
     try { naver.maps.Event.trigger(NK.map, 'resize'); } catch (e) {}
     applyPanMode();
     return true;
@@ -9620,6 +9661,8 @@ function calcTrip(input) {
   /* 고른 지도에 마커·폴리라인을 그리고 시점을 맞춘다 (fit=구간에 맞추기) */
   function paintGeo(fit) {
     syncMapHint();
+    /* 맛집 묶음에서는 구간 전체 보기로 되돌리지 않는다 — 도착지 확대를 지킨다 */
+    if (WXSEG === 'food' && GEO.to) { fit = false; }
     if (provider() === 'naver') {
       if (!NK.ready || !NK.map) { return; }
       ndrawMarker('from');
@@ -9629,6 +9672,7 @@ function calcTrip(input) {
       if (GEO.from && GEO.to) { ndrawLine(); } else if (NK.line) { NK.line.setMap(null); }
       if (fit) { fitViewNaver(); } else { applyViewNaver(); }
       syncToPin();
+      try { foodMapSync(); } catch (e) {}
       return;
     }
     if (!K.ready || !K.map) { return; }
@@ -9639,6 +9683,7 @@ function calcTrip(input) {
     if (GEO.from && GEO.to) { drawLine(); } else if (K.line) { K.line.setMap(null); }
     if (fit) { fitViewKakao(); } else { applyViewKakao(); }
     syncToPin();
+    try { foodMapSync(); } catch (e) {}
   }
 
   /* 출발지·도착지 이름표 — 도착지가 지도 위쪽에 붙을 때는 핀을 가리지 않게 아래로 내린다 */
@@ -9805,7 +9850,14 @@ function calcTrip(input) {
     K.bound = true;
     try {
       if (typeof kakao !== 'undefined' && kakao.maps && kakao.maps.event && kakao.maps.event.addListener) {
-        kakao.maps.event.addListener(K.map, 'idle', readViewKakao);
+        kakao.maps.event.addListener(K.map, 'idle', function () {
+          readViewKakao();
+          try { foodMapZoom(); } catch (e) {}
+        });
+        /* 마커 밖을 누르면 열린 맛집 정보를 닫는다 */
+        kakao.maps.event.addListener(K.map, 'click', function () {
+          try { fmkInfoClose(); fmkMarkSel(); } catch (e) {}
+        });
       }
     } catch (e) {}
   }
@@ -9822,7 +9874,7 @@ function calcTrip(input) {
     }
     var ll = nLatLng(g);
     if (!NK.mk[w]) {
-      NK.mk[w] = new naver.maps.Marker({ position: ll, map: NK.map, title: postLabel(w) });
+      NK.mk[w] = new naver.maps.Marker({ position: ll, map: NK.map, title: postLabel(w), clickable: false, zIndex: (w === 'to' ? 4 : 4) });
     } else {
       NK.mk[w].setPosition(ll);
       NK.mk[w].setMap(NK.map);
@@ -9893,7 +9945,8 @@ function calcTrip(input) {
     }
     var ll = new kakao.maps.LatLng(g.lat, g.lng);
     if (!K.mk[w]) {
-      K.mk[w] = new kakao.maps.Marker({ position: ll, map: K.map, title: postLabel(w) });
+      /* 핀은 표시용 — 아래에 깔린 맛집 마커를 가리지 않게 클릭을 통과시킨다 */
+      K.mk[w] = new kakao.maps.Marker({ position: ll, map: K.map, title: postLabel(w), clickable: false });
     } else {
       K.mk[w].setPosition(ll); K.mk[w].setMap(K.map);
     }
@@ -9988,6 +10041,357 @@ function calcTrip(input) {
     if (!NK.ready || !NK.map) { return; }
     NK.map.setCenter(new naver.maps.LatLng(VIEW.center.lat, VIEW.center.lng));
     if (NK.map.setZoom) { NK.map.setZoom(naverZoomFromLevel(VIEW.level)); }
+  }
+
+  /* ================= 지도 위 도착지 주변 맛집 마커 =================
+     여행 > 맛집 묶음에서 도착지 반경 1km 맛집·카페(카드 목록과 같은 최대 15곳)를
+     지도에 작은 점 + 이름으로 얹는다. 목록은 다시 조회하지 않고 FOOD.shown을 쓴다. */
+  var FMK = {
+    items: [], seg: '', destKey: '', sig: '', built: '', vis: false, needFocus: false, sel: '', fitFor: '',
+    kk: [], nn: [], infoK: null, infoN: null
+  };
+  var FMK_LEVEL = 4;      /* '맛집'을 누를 때 기본 확대 — 목록이 모여 있으면 더 당긴다 (level 3~6 사이로 맞춤) */
+  var FMK_MAXLV = 6;      /* 이 레벨까지 확대했을 때만 마커를 보여준다 */
+
+  function fmkShort(n) {
+    n = String(n || '');
+    return n.length > 9 ? n.slice(0, 9) + '…' : n;
+  }
+
+  function fmkLevel() {
+    if (provider() === 'naver') {
+      return (NK.map && NK.map.getZoom) ? levelFromNaverZoom(NK.map.getZoom()) : VIEW.level;
+    }
+    return (K.map && K.map.getLevel) ? K.map.getLevel() : VIEW.level;
+  }
+
+  function fmkZoomOk() {
+    if (!activeMapReady()) { return false; }
+    return clampNum(fmkLevel(), 1, 14) <= FMK_MAXLV;
+  }
+
+  function fmkInfoClose() {
+    FMK.sel = '';
+    if (FMK.infoK) { try { FMK.infoK.setMap(null); } catch (e) {} FMK.infoK = null; }
+    if (FMK.infoN) { try { FMK.infoN.setMap(null); } catch (e) {} FMK.infoN = null; }
+  }
+
+  function fmkClearK() {
+    var i;
+    for (i = 0; i < FMK.kk.length; i++) { try { FMK.kk[i].setMap(null); } catch (e) {} }
+    FMK.kk = [];
+  }
+  function fmkClearN() {
+    var i;
+    for (i = 0; i < FMK.nn.length; i++) { try { FMK.nn[i].setMap(null); } catch (e) {} }
+    FMK.nn = [];
+  }
+
+  function foodMapClear() {
+    fmkClearK();
+    fmkClearN();
+    fmkInfoClose();
+    FMK.vis = false;
+    FMK.sig = '';
+    FMK.built = '';
+    fmkUi(false);
+  }
+
+  /* 맛집 마커가 떠 있는 동안 지도 화면에 표시 (원 가장자리 칩 숨김 등) */
+  function fmkUi(on) {
+    var sc = $('mapScreen');
+    if (!sc || !sc.classList) { return; }
+    if (on) { sc.classList.add('is-food'); } else { sc.classList.remove('is-food'); }
+  }
+
+  function fmkNode(it) {
+    var d = document.createElement('div'), dot, nm;
+    d.className = 'fmk' + (FMK.sel === it.id ? ' is-on' : '');
+    d.setAttribute('data-fmk', it.id);
+    d.setAttribute('role', 'button');
+    d.setAttribute('aria-label', it.name + (it.cat ? ' · ' + it.cat : ''));
+    dot = document.createElement('span'); dot.className = 'fmk-dot';
+    nm = document.createElement('span'); nm.className = 'fmk-nm'; nm.textContent = fmkShort(it.name);
+    d.appendChild(dot); d.appendChild(nm);
+    d.addEventListener('click', function (ev) {
+      if (ev && ev.stopPropagation) { ev.stopPropagation(); }
+      fmkPick(it.id);
+    });
+    return d;
+  }
+
+  function fmkInfoHtml(it) {
+    var bits = [];
+    if (it.cat) { bits.push(escHtml(it.cat)); }
+    if (it.dist) { bits.push('<b>' + escHtml(it.dist) + '</b>'); }
+    return '<b class="fmi-nm">' + escHtml(it.name) + '</b>' +
+      (bits.length ? '<span class="fmi-meta">' + bits.join(' · ') + '</span>' : '') +
+      (it.tel ? '<a class="fmi-tel" href="tel:' + escHtml(String(it.tel).replace(/[^0-9+]/g, '')) + '">' + escHtml(it.tel) + '</a>' : '') +
+      '<button type="button" class="fmi-x" aria-label="닫기">✕</button>';
+  }
+
+  function fmkMarkSel() {
+    var ns = document.querySelectorAll('.fmk'), i, on, flip;
+    for (i = 0; i < ns.length; i++) {
+      on = ns[i].getAttribute('data-fmk') === FMK.sel;
+      flip = (' ' + ns[i].className + ' ').indexOf(' is-left ') >= 0 ? ' is-left' : '';
+      ns[i].className = 'fmk' + flip + (on ? ' is-on' : '');
+    }
+  }
+
+  function fmkPick(id) {
+    var it = null, i;
+    for (i = 0; i < FMK.items.length; i++) {
+      if (FMK.items[i].id === id) { it = FMK.items[i]; break; }
+    }
+    if (!it) { return; }
+    FMK.sel = id;
+    fmkMarkSel();
+    fmkInfoOpen(it);
+    fmkFitLabelsSoon();
+  }
+
+  function fmkInfoOpen(it) {
+    fmkInfoClose();
+    FMK.sel = it.id;
+    var html = fmkInfoHtml(it), box, x;
+    if (provider() === 'naver') {
+      if (!NK.ready || !NK.map) { return; }
+      box = document.createElement('div');
+      box.className = 'fmi';
+      box.innerHTML = html;
+      FMK.infoN = new naver.maps.Marker({
+        position: new naver.maps.LatLng(it.lat, it.lng), map: NK.map, clickable: true, zIndex: 9,
+        icon: { content: box, anchor: new naver.maps.Point(0, 0) }
+      });
+      naver.maps.Event.addListener(FMK.infoN, 'click', function () { fmkInfoClose(); fmkMarkSel(); });
+      fmkInfoFit(box, '#nmap');
+      return;
+    }
+    if (!K.ready || !K.map) { return; }
+    box = document.createElement('div');
+    box.className = 'fmi';
+    box.innerHTML = html;
+    x = box.querySelector('.fmi-x');
+    if (x) {
+      x.addEventListener('click', function (ev) {
+        if (ev && ev.stopPropagation) { ev.stopPropagation(); }
+        fmkInfoClose();
+        fmkMarkSel();
+      });
+    }
+    FMK.infoK = new kakao.maps.CustomOverlay({
+      position: new kakao.maps.LatLng(it.lat, it.lng), content: box,
+      xAnchor: 0, yAnchor: 0, zIndex: 9
+    });
+    FMK.infoK.setMap(K.map);
+    fmkInfoFit(box, '#kmap');
+  }
+
+  /* 정보 상자가 지도 위·아래로 잘리면 아래로 뒤집고, 좌우로 넘치면 안으로 당긴다 */
+  function fmkInfoFit(box, sel) {
+    if (typeof setTimeout !== 'function') { return; }
+    setTimeout(function () {
+      try {
+        var mp = document.querySelector(sel);
+        if (!box || !mp || !box.getBoundingClientRect) { return; }
+        var r = box.getBoundingClientRect(), m = mp.getBoundingClientRect(), dx = 0;
+        if (r.top < m.top + 4) { box.className = 'fmi is-below'; r = box.getBoundingClientRect(); }
+        if (r.left < m.left + 4) { dx = (m.left + 4) - r.left; }
+        else if (r.right > m.right - 4) { dx = -((r.right) - (m.right - 4)); }
+        if (dx) { box.style.marginLeft = Math.round(dx) + 'px'; }
+      } catch (e) {}
+    }, 0);
+  }
+
+  function fmkDrawK(items) {
+    fmkClearK();
+    fmkClearN();
+    var i, it, ov;
+    for (i = 0; i < items.length; i++) {
+      it = items[i];
+      if (!isNum(it.lat) || !isNum(it.lng)) { continue; }
+      ov = new kakao.maps.CustomOverlay({
+        position: new kakao.maps.LatLng(it.lat, it.lng), content: fmkNode(it),
+        xAnchor: 0, yAnchor: 0, zIndex: 6
+      });
+      try { ov.getContent().__fmkOv = ov; } catch (e) {}
+      ov.setMap(K.map);
+      FMK.kk.push(ov);
+    }
+    fmkFitLabelsSoon();
+  }
+
+  function fmkDrawN(items) {
+    fmkClearN();
+    fmkClearK();
+    var i, it, mk;
+    for (i = 0; i < items.length; i++) {
+      it = items[i];
+      if (!isNum(it.lat) || !isNum(it.lng)) { continue; }
+      (function (item) {
+        var m = new naver.maps.Marker({
+          position: new naver.maps.LatLng(item.lat, item.lng), map: NK.map, clickable: true, zIndex: 6,
+          icon: {
+            content: '<div class="fmk' + (FMK.sel === item.id ? ' is-on' : '') + '" data-fmk="' + escHtml(item.id) + '">' +
+              '<span class="fmk-dot"></span><span class="fmk-nm">' + escHtml(fmkShort(item.name)) + '</span></div>',
+            anchor: new naver.maps.Point(0, 0)
+          }
+        });
+        naver.maps.Event.addListener(m, 'click', function () {
+          FMK.sel = item.id;
+          fmkMarkSel();
+          fmkInfoOpen(item);
+          fmkFitLabelsSoon();
+        });
+        m.__id = item.id;
+        FMK.nn.push(m);
+      })(it);
+    }
+    fmkFitLabelsSoon();
+  }
+
+  /* 이름표끼리·도착 핀과 겹치면 뒤에 오는 이름만 숨긴다(점은 그대로) — 가까운 곳이 먼저 보인다 */
+  function fmkFitLabels() {
+    var pre = (provider() === 'naver') ? '#nmap' : '#kmap';
+    var box = document.querySelector(pre);
+    if (!box) { return; }
+    var ns = box.querySelectorAll('.fmk'), keep = [], i, j, r, ok, br = box.getBoundingClientRect(), ov;
+    if (provider() === 'naver') {
+      for (i = 0; i < FMK.nn.length; i++) {
+        if (!FMK.nn[i].__id) { continue; }
+        var el = box.querySelector('.fmk[data-fmk="' + FMK.nn[i].__id + '"]');
+        if (el && !el.__fmkOv) { el.__fmkOv = FMK.nn[i]; }
+      }
+    }
+    var reserved = box.querySelectorAll('.kpin.to, .kpin.from');
+    for (i = 0; i < reserved.length; i++) {
+      try { keep.push(reserved[i].getBoundingClientRect()); } catch (e) {}
+    }
+    for (i = 0; i < ns.length; i++) {
+      var nm = ns[i].querySelector('.fmk-nm');
+      if (!nm) { continue; }
+      nm.style.visibility = '';
+      /* 지도 오른쪽으로 넘치면 이름표를 점 왼쪽으로 뒤집는다 */
+      ns[i].className = 'fmk' + (ns[i].getAttribute('data-fmk') === FMK.sel ? ' is-on' : '');
+      try { r = nm.getBoundingClientRect(); } catch (e) { continue; }
+      if (r.right > br.right - 4) {
+        ns[i].className = 'fmk is-left' + (ns[i].getAttribute('data-fmk') === FMK.sel ? ' is-on' : '');
+        try { r = nm.getBoundingClientRect(); } catch (e2) {}
+      }
+      ok = true;
+      for (j = 0; j < keep.length; j++) {
+        if (!(r.left > keep[j].right - 2 || r.right < keep[j].left + 2 || r.top > keep[j].bottom - 1 || r.bottom < keep[j].top + 1)) { ok = false; break; }
+      }
+      if (ok) { keep.push(r); if (ns[i].__fmkOv && ns[i].__fmkOv.setZIndex) { ns[i].__fmkOv.setZIndex(12); } } else {
+        nm.style.visibility = 'hidden';
+        if (ns[i].__fmkOv && ns[i].__fmkOv.setZIndex) { ns[i].__fmkOv.setZIndex(6); }
+      }
+    }
+  }
+
+  function fmkFitLabelsSoon() {
+    if (typeof setTimeout !== 'function') { return; }
+    setTimeout(function () { try { fmkFitLabels(); } catch (e) {} }, 0);
+  }
+
+  /* 지도를 도착지 중심으로, 맛집이 모인 만큼 당겨서 맞춘다 (level 3~6 사이) */
+  function fmkFocus(p, items) {
+    var box = null, i, it;
+    items = items || [];
+    if (items.length > 1 && typeof kakao !== 'undefined' && kakao.maps && kakao.maps.LatLngBounds) {
+      try {
+        box = new kakao.maps.LatLngBounds();
+        box.extend(new kakao.maps.LatLng(p.lat, p.lng));
+        for (i = 0; i < items.length; i++) {
+          it = items[i];
+          if (isNum(it.lat) && isNum(it.lng)) { box.extend(new kakao.maps.LatLng(it.lat, it.lng)); }
+        }
+      } catch (e) { box = null; }
+    }
+    if (provider() === 'naver') {
+      if (!NK.ready || !NK.map) { return; }
+      if (box) {
+        try {
+          NK.map.fitBounds(new naver.maps.LatLngBounds(
+            new naver.maps.LatLng(box.getSouthWest().getLat(), box.getSouthWest().getLng()),
+            new naver.maps.LatLng(box.getNorthEast().getLat(), box.getNorthEast().getLng())
+          ), { top: 52, right: 46, bottom: 52, left: 46 });
+        } catch (e2) { NK.map.fitBounds ? NK.map.fitBounds(box, {}) : null; }
+      } else {
+        NK.map.setCenter(new naver.maps.LatLng(p.lat, p.lng));
+        if (NK.map.setZoom) { NK.map.setZoom(naverZoomFromLevel(FMK_LEVEL)); }
+      }
+      if (NK.map.setZoom && NK.map.getZoom) {
+        var zmin = naverZoomFromLevel(6), zmax = naverZoomFromLevel(4), z = NK.map.getZoom();
+        if (z < zmin) { NK.map.setZoom(zmin); } else if (z > zmax) { NK.map.setZoom(zmax); }
+      }
+    } else {
+      if (!K.ready || !K.map) { return; }
+      if (box) {
+        try { K.map.setBounds(box, 52, 46, 52, 46); } catch (e3) {}
+      } else {
+        K.map.setCenter(new kakao.maps.LatLng(p.lat, p.lng));
+        if (K.map.setLevel) { K.map.setLevel(FMK_LEVEL); }
+      }
+      if (K.map.getLevel && K.map.setLevel) {
+        var lv = K.map.getLevel();
+        if (lv > 6) { K.map.setLevel(6); } else if (lv < 4) { K.map.setLevel(4); }
+      }
+    }
+    if (!box) {
+      VIEW.center = { lat: p.lat, lng: p.lng };
+      VIEW.level = FMK_LEVEL;
+    }
+    FMK.needFocus = false;
+  }
+
+  /* 카드 목록(FOOD.shown)과 지도 마커를 맞춘다. 같은 목록·같은 지도면 다시 그리지 않는다. */
+  function foodMapSync() {
+    try {
+      var p = destPlace(), items = FOOD.shown || [], idl = [], i, dk, sig, prov;
+      if (WXSEG !== 'food' || !p) { foodMapClear(); if (!p) { FMK.destKey = ''; FMK.fitFor = ''; } return; }
+      if (!activeMapReady()) { return; }
+      dk = wxKeyOf(p);
+      if (dk !== FMK.destKey) { FMK.destKey = dk; FMK.needFocus = true; FMK.sig = ''; }
+      if (items.length && (FMK.needFocus || FMK.fitFor !== dk)) {
+        FMK.fitFor = dk;
+        fmkFocus(p, items);
+        try { syncToPin(); } catch (e) {}
+      }
+      if (!items.length) { foodMapClear(); return; }
+      if (!fmkZoomOk()) { foodMapClear(); return; }
+      for (i = 0; i < items.length; i++) { idl.push(items[i].id); }
+      sig = dk + '|' + FOOD.kind + '|' + fmkLevel() + '|' + idl.join(',');
+      prov = provider();
+      if (sig === FMK.sig && prov === FMK.built && FMK.vis) { return; }
+      FMK.items = items;
+      FMK.sig = sig;
+      FMK.built = prov;
+      if (prov === 'naver') { fmkDrawN(items); } else { fmkDrawK(items); }
+      FMK.vis = true;
+      fmkUi(true);
+    } catch (e) {}
+  }
+
+  /* 확대 수준이 바뀔 때 — 축소하면 마커를 숨기고 다시 확대하면 보인다 */
+  function foodMapZoom() {
+    if (WXSEG !== 'food') { return; }
+    if (!fmkZoomOk()) { foodMapClear(); return; }
+    foodMapSync();
+  }
+
+  /* 여행 탭 묶음을 바꿀 때 — 맛집이면 도착지 확대 + 마커, 나오면 구간 전체 보기 */
+  function foodMapSeg(key) {
+    var prev = FMK.seg;
+    FMK.seg = key;
+    if (key === 'food') {
+      FMK.needFocus = true;
+      foodMapSync();
+      return;
+    }
+    foodMapClear();
+    if (prev === 'food') { try { paintGeo(true); } catch (e) {} }
   }
 
   /* ---------- 안내 문구 · 길찾기 링크 ---------- */
