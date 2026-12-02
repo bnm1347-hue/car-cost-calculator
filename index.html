@@ -244,6 +244,14 @@ a.acrow{text-decoration:none;color:inherit}
 .prof-foot .ap-cancel,.prof-foot .ap-save{flex:1 1 0}
 
 /* ---------- 내 계정 탭 ---------- */
+.acct-pane{display:grid;gap:14px;padding-top:2px}
+.acct-pane[hidden]{display:none}
+.acct-pane>*{min-width:0}
+@media (max-width:420px){
+  .acct-pane{gap:16px}
+  .acct-pane .appcard{padding:15px 14px}
+  .acct-pane .acct-list{padding:5px}
+}
 .acme{display:flex;align-items:center;gap:13px}
 .acme[hidden]{display:none}
 .acme-av{flex:0 0 auto;width:56px;height:56px;border-radius:50%;overflow:hidden;background:var(--accent-bg2);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:calc(20px * var(--fs,1));font-weight:800}
@@ -3025,7 +3033,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
       </section>
     </div>
 
-    <div class="tabpane" id="paneAccount" role="tabpanel" aria-labelledby="tabAccount" hidden>
+    <div class="tabpane acct-pane" id="paneAccount" role="tabpanel" aria-labelledby="tabAccount" hidden>
       <section class="appcard">
         <div class="acme" id="acmeIn" hidden>
           <span class="acme-av" id="acmeAv" aria-hidden="true"></span>
@@ -4832,7 +4840,7 @@ function calcTrip(input) {
     if (UI_RESTORING || !storageOk()) { return; }
     try {
       localStorage.setItem(UI_STATE_KEY, JSON.stringify({
-        tab: TAB_NOW || 'paneRoute',
+        tab: (TAB_NOW === 'paneBook') ? 'paneAccount' : (TAB_NOW || 'paneRoute'),
         calY: (typeof CAL !== 'undefined' && CAL.y) ? CAL.y : 0,
         calM: (typeof CAL !== 'undefined' && CAL.m) ? CAL.m : 0,
         calSel: (typeof CAL !== 'undefined' && CAL.sel) ? CAL.sel : '',
@@ -4850,9 +4858,10 @@ function calcTrip(input) {
       var p = $(PANES[i]);
       if (p) { p.hidden = (PANES[i] !== t); }
     }
+    var tabKey = (t === 'paneBook') ? 'paneAccount' : t;
     var tabs = document.querySelectorAll('.tabbar [data-tab]');
     for (i = 0; i < tabs.length; i++) {
-      var on = tabs[i].getAttribute('data-tab') === t;
+      var on = tabs[i].getAttribute('data-tab') === tabKey;
       tabs[i].className = 'tab' + (on ? ' is-on' : '');
       tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
     }
@@ -9507,7 +9516,8 @@ function calcTrip(input) {
       if (savedUi.calY && savedUi.calM) { CAL.y = savedUi.calY; CAL.m = savedUi.calM; }
       if (savedUi.calSel) { CAL.sel = savedUi.calSel; }
       if (savedUi.tab && savedUi.tab !== 'paneRoute') {
-        showTab(savedUi.tab, true);
+        /* 예약(하위 화면)은 시작 화면으로 복원하지 않고 계정 화면으로 연다 */
+        showTab(savedUi.tab === 'paneBook' ? 'paneAccount' : savedUi.tab, true);
       }
       if (savedUi.scrollY > 0 && typeof setTimeout === 'function' && window.scrollTo) {
         setTimeout(function () {
