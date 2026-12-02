@@ -9426,17 +9426,20 @@ function calcTrip(input) {
         '</button>' +
         (isRail ? ('<button type="button" class="calev-alarm" data-calalarm="' + id + '">예매 알람 06:50</button>') : '') +
       '</div>';
+    var simpleMeta = [modeTxt, calNum(ev.people) ? (ev.people + '명 ' + (ev.round ? '왕복' : '편도')) : '', grandTotal > 0 ? ('총 ' + comma(grandTotal) + '원') : ''].filter(Boolean).join(' · ') || (route || '저장한 일정');
     return '<li class="calev' + (dn === 0 ? ' is-today' : '') + '">' +
       '<div class="calev-top">' +
         '<span class="calev-date">' + escHtml(calMonthDayText(ev.date)) + '<br>' + calDtext(dn) + '</span>' +
-        '<div class="calev-main"><b>' + escHtml(title) + '</b><span>' + escHtml(meta) + '</span>' +
-        (fuelTollTxt ? ('<span style="display:block;margin-top:2px;font-size:11.5px;color:var(--ink2b);font-weight:700">' + escHtml(fuelTollTxt) + '</span>') : '') +
-        (ledgerTxt ? ('<span style="display:block;margin-top:2px;font-size:11.5px;color:var(--accent-ink-2);font-weight:700">' + escHtml(ledgerTxt) + '</span>') : '') +
-        (totalTxt ? ('<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--accent-ink);font-weight:900">' + escHtml(totalTxt) + '</span>') : '') +
-        packsHtml +
-        '</div>' +
+        (compact
+          ? ('<div class="calev-main"><b>' + escHtml(title) + '</b><span>' + escHtml(simpleMeta) + '</span></div>')
+          : ('<div class="calev-main"><b>' + escHtml(title) + '</b><span>' + escHtml(meta) + '</span>' +
+            (fuelTollTxt ? ('<span style="display:block;margin-top:2px;font-size:11.5px;color:var(--ink2b);font-weight:700">' + escHtml(fuelTollTxt) + '</span>') : '') +
+            (ledgerTxt ? ('<span style="display:block;margin-top:2px;font-size:11.5px;color:var(--accent-ink-2);font-weight:700">' + escHtml(ledgerTxt) + '</span>') : '') +
+            (totalTxt ? ('<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--accent-ink);font-weight:900">' + escHtml(totalTxt) + '</span>') : '') +
+            packsHtml +
+            '</div>')) +
       '</div>' +
-      (isRail ? ('<div class="calev-book' + bcls + '"><span>' + escHtml(btx) + '</span><em>' + escHtml(calDateText(book) + ' 오전 7시') + '</em></div>') : '') +
+      (!compact && isRail ? ('<div class="calev-book' + bcls + '"><span>' + escHtml(btx) + '</span><em>' + escHtml(calDateText(book) + ' 오전 7시') + '</em></div>') : '') +
       '<div class="calev-acts">' +
         '<button type="button" class="is-go" data-calload="' + id + '">불러오기</button>' +
         '<button type="button" data-calnbread="' + escHtml(ev.date) + '">N빵 정산</button>' +
