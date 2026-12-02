@@ -5427,6 +5427,103 @@ function calcTrip(input) {
   /* 앱 빌드·다른 화면에서도 같은 계산을 쓰도록 노출 */
   window.mwotaNotifyAt = notifyAt;
 
+  /* ---------- 출발 전 알림 실제 발송 ----------
+     저장한 일정(캘린더)의 날짜를 출발일로 보고, 설정한 만큼 앞선 날에 브라우저 알림을 띄운다.
+     앱(탭)이 열려 있는 동안에만 동작한다. 푸시 서버가 없어 앱을 닫으면 배경 알림은 못 보낸다.
+     나중에 Capacitor 같은 앱 빌드로 옮기면 이 타이머 대신 로컬 알림 플러그인을 쓰면 된다. */
+  var NOTIFY_SENT_KEY = 'trip.notifySent.v1';
+  var NOTIFY_DEPART_HOUR = 9;            /* 일정에 시각이 없으면 그날 오전 9시 출발로 본다 */
+  var NOTIFY_TICK_MS = 60 * 1000;        /* 1분마다 도래한 알림이 있는지 확인 */
+  var NOTIFY_GRACE_MS = 10 * 60 * 1000;  /* 앱이 잠깐 멈춰도 10분 안에 확인했으면 보낸다 */
+  var NOTIFY_WATCH = { t: null };
+
+  function notifySentLoad() {
+    try {
+      var raw = storeGet(NOTIFY_SENT_KEY);
+      var o = raw ? JSON.parse(raw) : null;
+      return (o && typeof o === 'object') ? o : {};
+    } catch (e) { return {}; }
+  }
+  function notifySentSave(o) { storeSet(NOTIFY_SENT_KEY, JSON.stringify(o || {})); }
+
+  /* 일정의 출발 시각(ms) — 날짜 + (있으면) 시각, 없으면 그날 오전 9시 */
+  function notifyDepartMs(ev) {
+    if (!ev || !ev.date) { return null; }
+    var p = calParse(ev.date);
+    if (!p) { return null; }
+    var h = (ev.hour === undefined || ev.hour === null || !isFinite(Number(ev.hour))) ? NOTIFY_DEPART_HOUR : Math.max(0, Math.min(23, Math.round(Number(ev.hour))));
+    var mi = (ev.min === undefined || ev.min === null || !isFinite(Number(ev.min))) ? 0 : Math.max(0, Math.min(59, Math.round(Number(ev.min))));
+    return new Date(p.y, p.m - 1, p.d, h, mi, 0, 0).getTime();
+  }
+
+  function notifyBodyText(ev, when, departMs) {
+    var d = new Date(departMs);
+    var md = (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    var rel = (when === '3d') ? '3일 뒤' : ((when === '7d') ? '1주일 뒤' : '내일');
+    var name = (ev && ev.title) ? String(ev.title) : '일정';
+    return rel + '(' + md + ') ' + name + ' 출발이에요';
+  }
+
+  function notifyReady() {
+    return (typeof Notification !== 'undefined') && Notification.permission === 'granted';
+  }
+
+  /* 서비스 워커 알림을 쓰면 누르고 앱을 열 수 있다. 없으면 페이지 알림으로 대신한다. */
+  function notifyFire(title, body, tag) {
+    var opts = { body: body, tag: tag, icon: './icon-192.png', badge: './icon-192.png', data: { url: './' } };
+    try {
+      if (typeof navigator !== 'undefined' && navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+        navigator.serviceWorker.getRegistration().then(function (reg) {
+          if (reg && reg.showNotification) { reg.showNotification(title, opts); }
+          else { new Notification(title, opts); }
+        }).catch(function () { try { new Notification(title, opts); } catch (e) {} });
+        return true;
+      }
+    } catch (e) {}
+    try { new Notification(title, opts); return true; } catch (e) { return false; }
+  }
+
+  /* 지금 도래한 알림을 보낸다. 보낸 것은 id|시점으로 기록해 다시 띄우지 않는다. */
+  function notifyScan(nowMs) {
+    var out = [];
+    var o = notifyLoad();
+    if (!o.on || !notifyReady()) { return out; }
+    var now = (nowMs === undefined || nowMs === null) ? Date.now() : Number(nowMs);
+    if (!isFinite(now)) { return out; }
+    var sent = notifySentLoad(), changed = false;
+    var arr = calLoad();
+    for (var i = 0; i < arr.length; i++) {
+      var ev = arr[i];
+      var dep = notifyDepartMs(ev);
+      if (!dep) { continue; }
+      var at = notifyAt(dep, o.when);
+      if (!at) { continue; }
+      var key = String(ev.id) + '|' + o.when;
+      if (sent[key]) { continue; }
+      /* 아직 이르거나, 앱을 닫아 둔 사이에 지나간 알림은 띄우지 않는다 */
+      if (now < at || (now - at) > NOTIFY_GRACE_MS) { continue; }
+      var body = notifyBodyText(ev, o.when, dep);
+      if (!notifyFire('출발 전 알림', body, key)) { continue; }
+      sent[key] = now;
+      changed = true;
+      out.push({ id: String(ev.id), when: o.when, at: at, title: '출발 전 알림', body: body });
+    }
+    if (changed) { notifySentSave(sent); }
+    return out;
+  }
+
+  function notifyWatchStart() {
+    if (NOTIFY_WATCH.t || typeof setInterval !== 'function') { return; }
+    NOTIFY_WATCH.t = setInterval(function () { notifyScan(Date.now()); }, NOTIFY_TICK_MS);
+    notifyScan(Date.now());
+  }
+
+  /* 같은 페이지에서 알림 동작을 직접 확인할 때 쓰는 창구 */
+  window.mwotaNotify = {
+    at: notifyAt, departMs: notifyDepartMs, body: notifyBodyText,
+    scan: notifyScan, start: notifyWatchStart, sent: notifySentLoad
+  };
+
   function setSegRender(box, attr, val) {
     if (!box || !box.querySelectorAll) { return; }
     var bs = box.querySelectorAll('button');
@@ -5445,16 +5542,17 @@ function calcTrip(input) {
     var note = $('setNotifyNote');
     if (!note) { return; }
     var perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+    var lab = NOTIFY_WHEN_LABEL[o.when] || '하루 전';
     if (!o.on) {
-      note.textContent = '출발 전에 알려 드려요. 켜 두면 저장한 일정이 있을 때 알림을 보내요.';
+      note.textContent = '켜 두면 저장한 일정에 맞춰 출발 ' + lab + '에 알려 드려요. 앱을 열어 둔 동안에만 떠요.';
     } else if (perm === 'granted') {
-      note.textContent = '켜져 있어요 · 출발 ' + (NOTIFY_WHEN_LABEL[o.when] || '하루 전') + '에 브라우저 알림으로 알려 드려요.';
+      note.textContent = '켜져 있어요 · 출발 ' + lab + '에 알려 드려요. 일정 날짜의 오전 9시를 출발 시각으로 보고, 앱을 열어 둔 동안에만 떠요.';
     } else if (perm === 'denied') {
-      note.textContent = '브라우저에서 알림이 차단돼 있어요. 설정을 저장해 두고, 알림은 앱 빌드 때 붙일 예정이에요.';
+      note.textContent = '브라우저가 알림을 막고 있어요. 주소창 옆 사이트 설정에서 알림을 허용하면 출발 ' + lab + '에 떠요.';
     } else if (perm === 'unsupported') {
-      note.textContent = '이 환경에서는 알림을 띄울 수 없어 설정만 저장돼요. 알림은 앱 빌드 때 붙일 예정이에요.';
+      note.textContent = '이 브라우저에서는 알림을 띄울 수 없어 알림 시점만 저장돼요.';
     } else {
-      note.textContent = '알림 권한을 허용하면 브라우저 알림으로 알려 드려요.';
+      note.textContent = '알림을 허용하면 출발 ' + lab + '에 알려 드려요. 앱을 열어 둔 동안에만 떠요.';
     }
   }
 
@@ -5641,8 +5739,9 @@ function calcTrip(input) {
         o.on = !o.on;
         notifySave(o);
         if (o.on && ('Notification' in window) && Notification.permission === 'default') {
-          try { Notification.requestPermission().then(function () { notifyRender(); }); } catch (e) {}
+          try { Notification.requestPermission().then(function () { notifyRender(); notifyScan(Date.now()); }); } catch (e) {}
         }
+        if (o.on) { notifyWatchStart(); }
         notifyRender();
         toast(o.on ? '출발 전 알림을 켰어요' : '출발 전 알림을 껐어요');
       });
@@ -5656,6 +5755,7 @@ function calcTrip(input) {
         o.when = b.getAttribute('data-when');
         o.on = true;
         notifySave(o);
+        notifyWatchStart();
         notifyRender();
         toast('출발 ' + (NOTIFY_WHEN_LABEL[o.when] || '하루 전') + '에 알려 드릴게요');
       });
@@ -10336,9 +10436,13 @@ function calcTrip(input) {
       if (typeof document !== 'undefined' && document.addEventListener) {
         document.addEventListener('visibilitychange', function () {
           if (document.visibilityState === 'hidden') { saveUiState(); }
+          /* 화면으로 돌아오면 그동안 도래한 알림을 바로 확인한다 */
+          else { notifyScan(Date.now()); }
         });
       }
     }
+    /* 출발 전 알림 — 앱을 열어 둔 동안 1분마다 도래한 알림을 확인한다 */
+    notifyWatchStart();
   }
 
   /* ================= 캘린더 · 일정 저장 (localStorage) ================= */

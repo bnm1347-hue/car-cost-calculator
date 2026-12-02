@@ -3,7 +3,7 @@
  * HTML은 네트워크 우선(3.5초) → 실패하면 캐시로 폴백. 배포하면 아래 VERSION을 올리면
  * 이전 캐시가 지워지고 새 셸이 설치됩니다.
  */
-const VERSION = '2026-12-02-99';
+const VERSION = '2026-12-02-100';
 const CACHE = 'yeoga-shell-' + VERSION;
 const SHELL = [
   './',
@@ -53,6 +53,21 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('message', (event) => {
   if (event.data === 'SKIP_WAITING') self.skipWaiting();
+});
+
+// 출발 전 알림을 누르면 앱을 연다 (이미 열린 창이 있으면 그 창으로)
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const scope = self.registration.scope;
+    const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of list) {
+      if (c.url.indexOf(scope) === 0 && 'focus' in c) {
+        try { await c.focus(); return; } catch (e) {}
+      }
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(scope);
+  })());
 });
 
 self.addEventListener('fetch', (event) => {
