@@ -183,6 +183,27 @@ main{display:block;padding-top:12px}
 .mapcard .routebox{background:transparent;border:0;box-shadow:none;padding:0}
 .mapcard .rrow .iw input{background:var(--surface3)}
 
+/* ---------- 내 계정 · 설정 ---------- */
+.acct-settings .appcard-h{margin-bottom:6px}
+.set-block{padding:10px 2px;border-bottom:1px solid var(--line)}
+.set-block:last-of-type{border-bottom:0;padding-bottom:2px}
+.set-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.set-head span{font-size:calc(14px * var(--fs,1));font-weight:800;color:var(--ink)}
+.set-note{font-size:calc(11.5px * var(--fs,1));font-weight:600;color:var(--ink3);margin-top:4px;line-height:1.5}
+.set-sw{position:relative;flex:0 0 auto;width:48px;height:28px;border-radius:999px;border:1px solid var(--line2);background:var(--surface2);cursor:pointer;padding:0;transition:background .16s}
+.set-sw i{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(17,24,39,.25);transition:transform .16s}
+.set-sw[aria-checked="true"]{background:var(--accent-3);border-color:var(--accent-3)}
+.set-sw[aria-checked="true"] i{transform:translateX(20px)}
+.setseg{margin-top:8px}
+.set-rows{padding:2px 0 0!important}
+.set-rows .acrow{min-height:56px}
+.set-rows .acrow{border-radius:12px}
+.aclist.terms{padding-left:8px;font-size:calc(12.5px * var(--fs,1));color:var(--ink2);line-height:1.6}
+.aclist.terms p{margin:0 0 8px}
+.aclist.terms b{color:var(--ink);font-weight:800}
+.aclist.terms a{color:var(--accent-deep-ink);font-weight:800}
+a.acrow{text-decoration:none;color:inherit}
+
 /* ---------- 내 정보 수정 ---------- */
 .acme-edit{flex:0 0 auto;border:1px solid var(--line2);background:var(--card);color:var(--ink2b);border-radius:10px;padding:7px 12px;font-size:calc(12px * var(--fs,1));font-weight:800;cursor:pointer}
 .acme-edit:active{background:var(--surface2)}
@@ -3121,6 +3142,62 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
         <div class="aclist" id="acRecentList" hidden></div>
       </section>
 
+      <section class="appcard acct-settings" aria-labelledby="acSetTitle">
+        <div class="appcard-h"><h3 id="acSetTitle">설정</h3><span class="appcard-sub">알림·화면·안내</span></div>
+
+        <div class="set-block">
+          <div class="set-head"><span>출발 전 알림</span><button class="set-sw" id="setNotifySw" type="button" role="switch" aria-checked="false"><i></i></button></div>
+          <p class="set-note" id="setNotifyNote">웹에서는 브라우저 알림으로 알려 드려요.</p>
+          <div class="uiseg setseg" id="setNotifyWhen" role="group" aria-label="알림 시점">
+            <button type="button" data-when="1d" aria-pressed="true">하루 전</button>
+            <button type="button" data-when="3h" aria-pressed="false">3시간 전</button>
+            <button type="button" data-when="1h" aria-pressed="false">1시간 전</button>
+          </div>
+        </div>
+
+        <div class="set-block">
+          <div class="set-head"><span>글자 크기</span></div>
+          <div class="uiseg setseg" id="setFs" role="group" aria-label="글자 크기">
+            <button type="button" data-fs="n" aria-pressed="true">보통</button>
+            <button type="button" data-fs="lg" aria-pressed="false">크게</button>
+            <button type="button" data-fs="xl" aria-pressed="false">아주 크게</button>
+          </div>
+        </div>
+
+        <div class="set-block">
+          <div class="set-head"><span>화면 테마</span></div>
+          <div class="uiseg setseg" id="setTheme" role="group" aria-label="화면 테마">
+            <button type="button" data-theme="yellow" aria-pressed="true">밝게</button>
+            <button type="button" data-theme="dark" aria-pressed="false">어둡게</button>
+          </div>
+        </div>
+
+        <div class="acct-list set-rows">
+          <button class="acrow" id="setInvite" type="button">
+            <span class="acrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8.4" r="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M3.4 19.6c.6-3 3-4.8 5.6-4.8s5 1.8 5.6 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16.4 8.6h5.2M19 6v5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+            <span class="acrow-tx"><b>친구 초대</b><em>링크로 뭐타를 알려 주세요</em></span>
+            <span class="acrow-chev" aria-hidden="true">›</span>
+          </button>
+          <a class="acrow" id="setContact" href="mailto:bnm1347@naver.com?subject=%EB%BB%90%ED%83%80%20%EB%AC%B8%EC%9D%98">
+            <span class="acrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.4" y="5.4" width="17.2" height="13.2" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M4.6 7.4 12 12.6l7.4-5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="acrow-tx"><b>문의하기</b><em id="setContactSub">bnm1347@naver.com</em></span>
+            <span class="acrow-chev" aria-hidden="true">›</span>
+          </a>
+          <button class="acrow" id="setTerms" type="button" aria-expanded="false" aria-controls="setTermsBody">
+            <span class="acrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4.4" y="3.4" width="15.2" height="17.2" rx="2.8" stroke="currentColor" stroke-width="1.8"/><path d="M8.2 8h7.6M8.2 12h7.6M8.2 16h4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <span class="acrow-tx"><b>약관·개인정보</b><em>이용약관 · 개인정보 처리방침</em></span>
+            <span class="acrow-chev" aria-hidden="true">›</span>
+          </button>
+          <div class="aclist terms" id="setTermsBody" hidden>
+            <p><b>이용약관 요약</b></p>
+            <p>뭐타가 보여 주는 요금·시간은 공개된 자료로 계산한 <b>참고용 추정치</b>입니다. 실제 결제 금액과 다를 수 있으니 예매 전에 코레일·버스·항공사에서 확인해 주세요.</p>
+            <p>지도·장소 검색과 날씨는 외부 서비스(카카오, 네이버, OSRM, Open-Meteo)를 이용하며, 입력한 장소 이름과 좌표만 전달합니다. 서비스는 있는 그대로 제공되며, 계산 결과로 생긴 결정은 이용자의 몫입니다.</p>
+            <p><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전문 보기 ›</a></p>
+          </div>
+        </div>
+        <p class="acct-note" id="setVersion">뭐타 웹</p>
+      </section>
+
       <div class="acct-foot">
         <button class="acct-logout" id="acmeLogout" type="button" hidden>로그아웃</button>
         <button class="acct-withdraw" id="acmeWithdraw" type="button" hidden>회원 탈퇴</button>
@@ -5270,6 +5347,79 @@ function calcTrip(input) {
     if (sl && !sl.hidden) { acSavedRender(); }
     if (rl && !rl.hidden) { acRecentRender(); }
     acmeSyncRender(window.__mwotaCloud);
+    notifyRender();
+    setFsRender();
+  }
+
+  /* ---------- 계정 탭 · 설정 ---------- */
+  var NOTIFY_KEY = 'trip.notify.v1';
+  var APP_VER = '2026.12.2';
+
+  function notifyLoad() {
+    var o = { on: false, when: '1d' };
+    try {
+      var raw = storeGet(NOTIFY_KEY);
+      var p = raw ? JSON.parse(raw) : null;
+      if (p && typeof p === 'object') {
+        o.on = !!p.on;
+        if (p.when === '1d' || p.when === '3h' || p.when === '1h') { o.when = p.when; }
+      }
+    } catch (e) {}
+    return o;
+  }
+  function notifySave(o) { storeSet(NOTIFY_KEY, JSON.stringify(o)); }
+
+  function setSegRender(box, attr, val) {
+    if (!box || !box.querySelectorAll) { return; }
+    var bs = box.querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) {
+      var on = bs[i].getAttribute(attr) === val;
+      bs[i].className = on ? 'is-on' : '';
+      bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function notifyRender() {
+    var o = notifyLoad();
+    var sw = $('setNotifySw');
+    if (sw) { sw.setAttribute('aria-checked', o.on ? 'true' : 'false'); }
+    setSegRender($('setNotifyWhen'), 'data-when', o.when);
+    var note = $('setNotifyNote');
+    if (!note) { return; }
+    var perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+    if (!o.on) {
+      note.textContent = '출발 전에 알려 드려요. 켜 두면 저장한 일정이 있을 때 알림을 보내요.';
+    } else if (perm === 'granted') {
+      note.textContent = '켜져 있어요 · 브라우저 알림으로 알려 드려요.';
+    } else if (perm === 'denied') {
+      note.textContent = '브라우저에서 알림이 차단돼 있어요. 설정을 저장해 두고, 알림은 앱 빌드 때 붙일 예정이에요.';
+    } else if (perm === 'unsupported') {
+      note.textContent = '이 환경에서는 알림을 띄울 수 없어 설정만 저장돼요. 알림은 앱 빌드 때 붙일 예정이에요.';
+    } else {
+      note.textContent = '알림 권한을 허용하면 브라우저 알림으로 알려 드려요.';
+    }
+  }
+
+  function setFsRender() {
+    setSegRender($('setFs'), 'data-fs', UI.fs);
+    setSegRender($('setTheme'), 'data-theme', UI.theme === 'dark' ? 'dark' : 'yellow');
+  }
+
+  function shareInvite() {
+    var url = 'https://bnm1347-hue.github.io/car-cost-calculator/';
+    var text = '내 차·택시·버스·지하철 vs KTX·SRT·고속버스·항공, 총비용과 시간을 한 번에 비교하는 뭐타';
+    if (navigator.share) {
+      navigator.share({ title: '뭐타 — 이동 비용 비교', text: text, url: url }).catch(function () {});
+      return;
+    }
+    var full = text + '\n' + url;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(full).then(function () { toast('초대 링크를 복사했어요'); })
+        .catch(function () { fallbackCopy(full); toast('초대 링크를 복사했어요'); });
+      return;
+    }
+    fallbackCopy(full);
+    toast('초대 링크를 복사했어요');
   }
 
   /* ---------- 내 정보 수정 시트 ---------- */
@@ -5397,6 +5547,67 @@ function calcTrip(input) {
     var pclr = $('profPhotoClear');
     if (pclr) { pclr.addEventListener('click', function () { PROF_DRAFT.photo = ''; profRenderAv(); }); }
     var wd = $('acmeWithdraw'); if (wd) { wd.addEventListener('click', function () { armWithdraw(wd); }); }
+
+    /* 설정 */
+    var nsw = $('setNotifySw');
+    if (nsw) {
+      nsw.addEventListener('click', function () {
+        var o = notifyLoad();
+        o.on = !o.on;
+        notifySave(o);
+        if (o.on && ('Notification' in window) && Notification.permission === 'default') {
+          try { Notification.requestPermission().then(function () { notifyRender(); }); } catch (e) {}
+        }
+        notifyRender();
+        toast(o.on ? '출발 전 알림을 켰어요' : '출발 전 알림을 껐어요');
+      });
+    }
+    var nw = $('setNotifyWhen');
+    if (nw) {
+      nw.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('[data-when]') : null;
+        if (!b) { return; }
+        var o = notifyLoad();
+        o.when = b.getAttribute('data-when');
+        o.on = true;
+        notifySave(o);
+        notifyRender();
+        toast('알림 시점을 바꿨어요');
+      });
+    }
+    var fsel = $('setFs');
+    if (fsel) {
+      fsel.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('[data-fs]') : null;
+        if (!b) { return; }
+        UI.fs = b.getAttribute('data-fs');
+        uiApply(true);
+        setFsRender();
+      });
+    }
+    var tsel = $('setTheme');
+    if (tsel) {
+      tsel.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('[data-theme]') : null;
+        if (!b) { return; }
+        UI.theme = b.getAttribute('data-theme');
+        uiApply(true);
+        setFsRender();
+      });
+    }
+    var inv = $('setInvite'); if (inv) { inv.addEventListener('click', shareInvite); }
+    var trm = $('setTerms');
+    if (trm) {
+      trm.addEventListener('click', function () {
+        var box = $('setTermsBody');
+        if (!box) { return; }
+        var open = box.hidden;
+        box.hidden = !open;
+        trm.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+    var ver = $('setVersion');
+    if (ver) { ver.textContent = '뭐타 웹 v' + APP_VER + ' · bnm1347@naver.com'; }
     var lo = $('acmeLogout'); if (lo) { lo.addEventListener('click', function () { doSignOut(lo); }); }
     var bk = $('acRowBook'); if (bk) { bk.addEventListener('click', function () { showTab('paneBook'); }); }
     var back = $('bookBack'); if (back) { back.addEventListener('click', function () { showTab('paneAccount'); }); }
