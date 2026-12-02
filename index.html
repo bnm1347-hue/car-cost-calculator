@@ -3515,6 +3515,7 @@ function calcTrip(input) {
     if (toNum(pop, 0) >= 60 || (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) {
       return '비 예보가 있어요. 우산을 챙기고 KTX·대중교통이 편할 수 있어요.';
     }
+    if (toNum(pop, 0) >= 40) { return '비 올 가능성이 있어요. 우산을 챙기면 좋아요.'; }
     if (toNum(tmax, 0) >= 33) { return '무더위 예보예요. 물과 그늘을 챙기세요.'; }
     if (toNum(tmax, 0) <= 3) { return '쌀쌀해요. 따뜻하게 입으세요.'; }
     return '이동하기 무난한 날씨예요.';
@@ -3633,8 +3634,12 @@ function calcTrip(input) {
         var wl = (wi === 1) ? '내일' : (wdt ? WEEK[wdt.getDay()] + '요일' : '');
         if (wl) { wet.push(wl); }
       }
-      WX.note = wxAdvice(d0.code, d0.tmax, d0.tmin, d0.pop) +
-        (wet.length ? ' 이번 주 비·눈: ' + wet.join('·') : '');
+      var wetTxt = '';
+      if (wet.length) {
+        wetTxt = ' 이번 주 비·눈: ' + wet.slice(0, 3).join('·') +
+          (wet.length > 3 ? ' 외 ' + (wet.length - 3) + '일' : '');
+      }
+      WX.note = wxAdvice(d0.code, d0.tmax, d0.tmin, d0.pop) + wetTxt;
       note.textContent = WX.note;
       note.hidden = false;
     }
@@ -3768,11 +3773,26 @@ function calcTrip(input) {
     try { sortBy = kakao.maps.services.SortBy.DISTANCE; } catch (e1) {}
     var opts = { location: loc, radius: 20000, size: 5 };
     if (sortBy) { opts.sort = sortBy; }
-    var words = ['KTX역', '기차역', '고속버스터미널'];
+    var words = ['기차역', 'KTX역', '고속버스터미널'];
+    var rh = railHint(p);
+    if (rh && rh.station) { words.push(rh.station); }
     var got = [], left = words.length;
     var fin = function () {
       left = left - 1;
       if (left > 0) { return; }
+      /* 상점('KTX특송 서울역점') 말고 기차역·터미널만 — 카테고리가 없으면 이름으로 거른다 */
+      var pool = [], g;
+      for (g = 0; g < got.length; g++) {
+        var cat = String(got[g].category_name || '');
+        if (cat.indexOf('기차역') >= 0 || cat.indexOf('터미널') >= 0 || cat.indexOf('고속버스') >= 0) { pool.push(got[g]); }
+      }
+      if (!pool.length) {
+        for (g = 0; g < got.length; g++) {
+          var gn = String(got[g].place_name || '');
+          if (gn.indexOf('역') >= 0 || gn.indexOf('터미널') >= 0) { pool.push(got[g]); }
+        }
+      }
+      got = pool;
       got.sort(function (a, b) { return toNum(a.distance, 1e9) - toNum(b.distance, 1e9); });
       /* '서울역 KTX'와 '서울역'처럼 이름이 겹치는 곳은 가까운 하나만 남긴다 */
       var rows = [], i, j;
