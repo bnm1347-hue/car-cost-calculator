@@ -12904,10 +12904,15 @@ function calcTrip(input) {
         if (!inp) { return; }
         inp.addEventListener('focus', function () {
           GEO_FOCUS = w; syncGoCheap();
-          /* 이미 값이 들어 있어도 탭하면 그 자리에서 후보를 바로 보여준다.
-             다만 손가락·마우스로 누른 칸은 아래 pointerup이 비우고 최근 목록을 띄운다. */
+          /* 정해진 장소 이름이 그대로 들어 있으면 후보를 미리 띄우지 않는다 — 다음에 누를 때 비우고 새로 검색한다.
+             이름과 다른 글자가 남아 있을 때만 그 글자로 후보를 보여준다. */
           if (GEO_TAP && GEO_TAP.w === w) { return; }
-          if (!GEO_EDIT[w]) { geoPrimeAc(w); }
+          if (GEO_EDIT[w]) { return; }
+          var g = GEO[w];
+          var cur = String(inp.value || '').replace(/^\s+|\s+$/g, '');
+          if (!cur) { return; }
+          if (g && String(g.name) === cur) { return; }
+          geoPrimeAc(w);
         });
         inp.addEventListener('blur', function () {
           if (GEO_FOCUS === w) { GEO_FOCUS = ''; }
