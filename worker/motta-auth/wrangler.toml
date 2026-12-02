@@ -1,0 +1,12 @@
+name = "motta-auth"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# 카카오·네이버 로그인 중계 → Firebase 커스텀 토큰 발급
+# 값(시크릿)은 여기에 쓰지 않습니다. Worker Secret 으로만 넣습니다:
+#   KAKAO_CLIENT_ID, KAKAO_CLIENT_SECRET
+#   NAVER_CLIENT_ID, NAVER_CLIENT_SECRET
+#   FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, FIREBASE_PRIVATE_KEY_ID
+#   STATE_SECRET
+# 배포: README.md 의 "소셜 로그인 Worker" 참고
