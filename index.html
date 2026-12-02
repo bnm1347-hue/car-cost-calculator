@@ -2468,6 +2468,13 @@ html[data-theme="dark"] .lg-seg button.is-on{background:#3A3A3C;color:#fff}
 .lg-chip{border:.5px solid var(--ios-sep);background:var(--surface3);color:var(--ink2b);border-radius:999px;padding:7px 12px;font-size:calc(12.5px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit;line-height:1.15;white-space:nowrap;min-height:34px}
 .lg-chip.is-on{background:var(--accent-bg);border:1px solid var(--accent-3);color:var(--accent-ink)}
 .lg-chip:active{background:var(--press)}
+.lg-chip.is-custom::before{content:'✎ ';font-weight:900;opacity:.7}
+.lg-catinput{display:flex;align-items:center;gap:6px;margin-top:6px;flex:0 0 auto;border:.5px solid var(--accent-3);background:var(--surface3);border-radius:12px;padding:0 6px 0 12px;min-height:42px;box-sizing:border-box}
+.lg-catinput[hidden]{display:none}
+.lg-catinput input{flex:1 1 auto;min-width:0;border:0;background:transparent;padding:10px 0;font-size:calc(14.5px * var(--fs,1));font-weight:700;color:var(--ink);font-family:inherit;outline:0}
+.lg-catinput input::placeholder{font-weight:600;color:var(--ink3)}
+.lg-catinput button{flex:0 0 auto;border:0;border-radius:9px;background:var(--accent-bg);color:var(--accent-ink);font-family:inherit;font-size:calc(12px * var(--fs,1));font-weight:900;padding:7px 11px;min-height:30px;cursor:pointer}
+.lg-catinput button:active{background:var(--accent-bg2)}
 .lg-name{display:flex;align-items:center;gap:8px;margin-top:10px;flex:0 0 auto;border:.5px solid var(--ios-sep);background:var(--surface3);border-radius:12px;padding:0 12px;min-height:44px;box-sizing:border-box}
 .lg-name span{flex:0 0 auto;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--ink3)}
 .lg-name input{flex:1 1 auto;min-width:0;border:0;background:transparent;padding:11px 0;font-size:calc(15px * var(--fs,1));font-weight:700;color:var(--ink);font-family:inherit;outline:0}
@@ -4289,6 +4296,10 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
     <div class="lg-amt is-zero" id="lgAmt"><b id="lgAmtNum">0</b><span>원</span></div>
     <em class="lg-expr" id="lgExpr"></em>
     <div class="lg-chips" id="lgCat" role="group" aria-label="카테고리"></div>
+    <div class="lg-catinput" id="lgCatInput" hidden>
+      <input type="text" id="lgCatName" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="예: 반려동물, 경조사" aria-label="카테고리 이름 직접 입력">
+      <button type="button" id="lgCatDone" aria-label="카테고리 이름 확인">확인</button>
+    </div>
     <p class="lg-lbl" id="lgPayLbl">결제수단</p>
     <div class="lg-chips" id="lgPay" role="group" aria-label="결제수단"></div>
     <label class="lg-name"><span>내역</span><input type="text" id="lgName" maxlength="30" autocomplete="off" enterkeyhint="done" placeholder="식비"></label>
@@ -6474,7 +6485,7 @@ function calcTrip(input) {
      지출은 캘린더 탭 가계부(trip.ledger.v1)를 읽기만 한다.
      예산·N빵 인원만 새 키 trip.budget.v1에 저장한다. */
   var BUDGET_KEY = 'trip.budget.v1';
-  var BUDGET_CATS = ['식비', '교통비', '여가/취미', '생활용품', '쇼핑', '기타'];
+  var BUDGET_CATS = ['식비', '교통비', '여가/취미', '생활용품', '쇼핑'];
   var BUD_VIEW = { view: 'month', y: 0, m: 0, wk: '', edit: '', nbAll: false };
 
   function budgetLoad() {
@@ -15221,9 +15232,10 @@ function calcTrip(input) {
   /* ---------- 날짜별 가계부 + N빵 정산 ---------- */
   var LEDGER_KEY = 'trip.ledger.v1';
   var NB_STATE = { ds: '', items: [], people: 2 };
-  var LG_CATS = { expense: ['식비', '교통비', '여가/취미', '생활용품', '쇼핑', '기타'], income: ['월급', '용돈', '부수입', '기타'] };
+  var LG_CUSTOM = '직접 입력';
+  var LG_CATS = { expense: ['식비', '교통비', '여가/취미', '생활용품', '쇼핑', LG_CUSTOM], income: ['월급', '용돈', '부수입', LG_CUSTOM] };
   var LG_PAYS = ['카드', '체크카드', '현금'];
-  var LG = { ds: '', type: 'expense', cat: '', pay: '', expr: '', open: false, undo: null, timer: 0, inlineTimer: 0 };
+  var LG = { ds: '', type: 'expense', cat: '', pay: '', expr: '', custom: false, catName: '', open: false, undo: null, timer: 0, inlineTimer: 0 };
   var CALPOP = { y: 0 };
   function ledgerLoadAll() {
     try {
@@ -15511,13 +15523,46 @@ function calcTrip(input) {
     var din = $('lgDateInput');
     if (din && din.value !== LG.ds) { din.value = LG.ds; }
   }
+  /* 직접 입력한 카테고리 이름 — 앞뒤 공백을 지우고 12자까지 */
+  function lgCustomCat() {
+    return String(LG.catName || '').replace(/^\s+|\s+$/g, '').slice(0, 12);
+  }
+  /* 저장에 쓸 실제 카테고리 값 (직접 입력이면 입력한 이름) */
+  function lgCatValue() {
+    if (LG.custom) { return lgCustomCat() || LG_CUSTOM; }
+    return LG.cat || '';
+  }
+  function lgFocusCatName() {
+    var el = $('lgCatName');
+    if (!el) { return; }
+    try { el.focus(); } catch (e) {}
+    /* iOS에서 키보드가 올라와도 입력칸이 가려지지 않게 */
+    setTimeout(function () {
+      try { el.scrollIntoView({ block: 'center' }); } catch (e2) {}
+    }, 280);
+  }
+  function lgShowCatInput() {
+    LG.custom = true;
+    lgRenderChips();
+    lgFocusCatName();
+  }
   function lgRenderChips() {
     var catBox = $('lgCat'), payBox = $('lgPay'), payLbl = $('lgPayLbl');
     var cats = LG_CATS[LG.type] || LG_CATS.expense, i, html = [];
+    var customName = lgCustomCat();
     for (i = 0; i < cats.length; i++) {
-      html.push('<button type="button" class="lg-chip' + (cats[i] === LG.cat ? ' is-on' : '') + '" data-lgcat="' + escHtml(cats[i]) + '" aria-pressed="' + (cats[i] === LG.cat) + '">' + escHtml(cats[i]) + '</button>');
+      var c = cats[i], isCustom = (c === LG_CUSTOM);
+      var on = isCustom ? !!LG.custom : (!LG.custom && c === LG.cat);
+      var lbl = (isCustom && customName) ? customName : c;
+      html.push('<button type="button" class="lg-chip' + (on ? ' is-on' : '') + (isCustom ? ' is-custom' : '') + '" data-lgcat="' + escHtml(c) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + escHtml(lbl) + '</button>');
     }
     if (catBox) { catBox.innerHTML = html.join(''); }
+    var cin = $('lgCatName'), crow = $('lgCatInput');
+    if (crow) { crow.hidden = !LG.custom; }
+    if (cin) {
+      if (document.activeElement !== cin) { cin.value = LG.catName || ''; }
+      cin.placeholder = (LG.type === 'income') ? '예: 이자, 중고판매' : '예: 반려동물, 경조사';
+    }
     html = [];
     for (i = 0; i < LG_PAYS.length; i++) {
       html.push('<button type="button" class="lg-chip' + (LG_PAYS[i] === LG.pay ? ' is-on' : '') + '" data-lgpay="' + escHtml(LG_PAYS[i]) + '" aria-pressed="' + (LG_PAYS[i] === LG.pay) + '">' + escHtml(LG_PAYS[i]) + '</button>');
@@ -15543,6 +15588,8 @@ function calcTrip(input) {
     var next = (t === 'income') ? 'income' : 'expense';
     if (next === LG.type) { return; }
     LG.type = next;
+    LG.custom = false;
+    LG.catName = '';
     var cats = LG_CATS[LG.type];
     if (cats.indexOf(LG.cat) < 0) { LG.cat = cats[0]; }
     lgSyncType();
@@ -15580,6 +15627,8 @@ function calcTrip(input) {
     LG.ds = ds || packDay() || calTodayStr();
     LG.type = 'expense';
     LG.cat = LG_CATS.expense[0];
+    LG.custom = false;
+    LG.catName = '';
     LG.pay = LG_PAYS[0];
     LG.expr = '';
     LG.undo = null;
@@ -15603,15 +15652,21 @@ function calcTrip(input) {
       lgToast('금액을 입력해 주세요', false);
       return;
     }
+    if (LG.custom && !lgCustomCat()) {
+      lgToast('카테고리 이름을 입력해 주세요', false);
+      lgShowCatInput();
+      return;
+    }
+    var cat = lgCatValue();
     var nameEl = $('lgName');
     var name = nameEl ? String(nameEl.value || '').replace(/^\s+|\s+$/g, '') : '';
-    if (!name) { name = LG.cat || (LG.type === 'income' ? '수입' : '지출'); }
+    if (!name) { name = cat || (LG.type === 'income' ? '수입' : '지출'); }
     var ds = LG.ds || packDay();
     var d = ledgerGetDay(ds);
     var item = {
       id: 'lg' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
       name: name.slice(0, 40), amount: Math.round(total), checked: true,
-      type: LG.type, cat: LG.cat, pay: (LG.type === 'income' ? '' : LG.pay),
+      type: LG.type, cat: cat, pay: (LG.type === 'income' ? '' : LG.pay),
       createdAt: Date.now()
     };
     d.items.push(item);
@@ -16252,14 +16307,66 @@ function calcTrip(input) {
       });
     }
     if (lgCatBox) {
-      lgCatBox.addEventListener('click', function (e) {
-        var t = e.target;
+      /* 데스크톱 클릭과 iOS 터치 모두 — 손을 뗀 순간(pointerup)에 반영하고, 뒤따르는 click은 무시한다.
+         스크롤 중에 손가락이 칩 위에서 끝나도 선택되지 않도록 움직임을 확인한다. */
+      var lgCatPtr = null, lgCatHandled = 0;
+      var lgCatTap = function (t) {
         while (t && t !== lgCatBox && t.getAttribute) {
           var c = t.getAttribute('data-lgcat');
-          if (c) { LG.cat = c; lgRenderChips(); return; }
+          if (c) {
+            if (c === LG_CUSTOM) { lgShowCatInput(); }
+            else { LG.custom = false; LG.cat = c; lgRenderChips(); }
+            lgCatHandled = Date.now();
+            return;
+          }
           t = t.parentNode;
         }
+      };
+      lgCatBox.addEventListener('pointerdown', function (e) {
+        lgCatPtr = (e && typeof e.clientX === 'number') ? { x: e.clientX, y: e.clientY } : null;
       });
+      lgCatBox.addEventListener('pointerup', function (e) {
+        var p = lgCatPtr; lgCatPtr = null;
+        if (!p || !e) { return; }
+        if (Math.abs((Number(e.clientX) || 0) - p.x) > 10 || Math.abs((Number(e.clientY) || 0) - p.y) > 10) { return; }
+        lgCatTap(e.target);
+      });
+      lgCatBox.addEventListener('pointercancel', function () { lgCatPtr = null; });
+      lgCatBox.addEventListener('click', function (e) {
+        if (Date.now() - lgCatHandled < 700) { return; }
+        lgCatTap(e.target);
+      });
+    }
+    var lgCatNameEl = $('lgCatName'), lgCatDoneBtn = $('lgCatDone');
+    if (lgCatNameEl) {
+      lgCatNameEl.addEventListener('input', function () {
+        LG.catName = String(lgCatNameEl.value || '');
+        lgRenderChips();
+      });
+      lgCatNameEl.addEventListener('keydown', function (e) {
+        if (e && (e.key === 'Enter' || e.keyCode === 13)) {
+          e.preventDefault();
+          LG.catName = String(lgCatNameEl.value || '');
+          try { lgCatNameEl.blur(); } catch (err) {}
+          lgRenderChips();
+        }
+      });
+      lgCatNameEl.addEventListener('blur', function () {
+        LG.catName = String(lgCatNameEl.value || '');
+        lgRenderChips();
+      });
+    }
+    if (lgCatDoneBtn) {
+      var lgCatDone = function (e) {
+        if (e && e.preventDefault) { e.preventDefault(); }
+        if (lgCatNameEl) {
+          LG.catName = String(lgCatNameEl.value || '');
+          try { lgCatNameEl.blur(); } catch (err) {}
+        }
+        lgRenderChips();
+      };
+      lgCatDoneBtn.addEventListener('pointerup', lgCatDone);
+      lgCatDoneBtn.addEventListener('click', lgCatDone);
     }
     if (lgPayBox) {
       lgPayBox.addEventListener('click', function (e) {
