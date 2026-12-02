@@ -1825,10 +1825,11 @@ html[data-theme="dark"] .tabbar{box-shadow:0 12px 34px -16px rgba(0,0,0,.9),0 0 
 .mcard{padding-left:14px}
 .cs-card{padding-left:11px}
 .mcard .m-ic,.tr-ic{
-  background:color-mix(in srgb,var(--mode,#8E8E93) 12%,var(--card));
-  color:color-mix(in srgb,var(--mode,#8E8E93) 78%,var(--card));border-radius:13px;
+  background:#FFFFFF;
+  border-radius:13px;
 }
-html[data-theme="dark"] .mcard .m-ic,html[data-theme="dark"] .tr-ic{background:color-mix(in srgb,var(--mode,#8E8E93) 22%,var(--card));color:color-mix(in srgb,var(--mode,#8E8E93) 55%,#FFFFFF);filter:none}
+html[data-theme="dark"] .mcard .m-ic,html[data-theme="dark"] .tr-ic{background:rgba(255,255,255,.10);filter:none}
+html[data-theme="black"] .mcard .m-ic,html[data-theme="black"] .tr-ic{background:rgba(255,255,255,.10);filter:none}
 
 /* 수단 아이콘 — B안 PNG(파랑→민트 그라데이션 + 흰 테두리). 흰 테두리가 보이도록 타일 배경(파스텔)은 그대로 둔다 */
 .mi{display:inline-block;object-fit:contain;image-rendering:auto;flex:0 0 auto;background:none;border:0}
