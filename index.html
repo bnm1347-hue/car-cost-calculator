@@ -8807,7 +8807,7 @@ function calcTrip(input) {
     if (kmap) { kmap.hidden = (cur === 'naver'); }
     if (nmap) { nmap.hidden = (cur !== 'naver'); }
     syncMapSelUi();
-    syncMenuMap();
+    if (typeof syncMenuMap === 'function') { syncMenuMap(); }
     syncMapLinks();
     if (cur === 'naver' && NK.ready) {
       try { naver.maps.Event.trigger(NK.map, 'resize'); } catch (e) {}
@@ -12148,10 +12148,11 @@ function calcTrip(input) {
       mapDebug: function () {
         var p = provider();
         var m = (p === 'naver') ? NK : K;
-        var out = { provider: p, ready: !!m.ready, circle: !!m.circle, areaLabel: !!m.area, line: !!m.line,
+        var out = { provider: p, ready: !!m.ready, circle: !!m.circle, areaLabel: !!m.area, line: false,
           markers: (m.mk.from ? 1 : 0) + (m.mk.via ? 1 : 0) + (m.mk.to ? 1 : 0),
           pins: (m.ov.from ? 1 : 0) + (m.ov.via ? 1 : 0) + (m.ov.to ? 1 : 0),
           center: VIEW.center, level: VIEW.level, zoom: null, areaHtml: '' };
+        try { out.line = !!(m.line && (m.line.getMap ? m.line.getMap() : true)); } catch (e) {}
         try {
           if (p === 'naver' && NK.map) {
             var c = NK.map.getCenter();
@@ -12176,7 +12177,7 @@ function calcTrip(input) {
         MP.naverFail = '';
         saveMapSel(MP.provider);
         syncMapSelUi();
-        syncMenuMap();
+        if (typeof syncMenuMap === 'function') { syncMenuMap(); }
         syncMapLinks();
         return mapProviderNow();
       },
