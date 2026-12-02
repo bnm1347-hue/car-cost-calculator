@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>여가 | 여행가자 — 내 차·택시·버스·지하철 vs KTX 비용·시간 비교</title>
-<meta name="description" content="여가 — 이번 여행, 내 차로 갈까 대중교통으로 갈까? 지도에서 출발지·도착지를 검색하면 거리에 따라 가까운 곳은 택시·시내버스·지하철, 먼 곳은 KTX·고속버스·비행기까지 총비용과 소요시간을 인원·왕복 조건에 맞춰 한 번에 비교합니다.">
+<title>뭐타 — 내 차·택시·버스·지하철 vs KTX·SRT·고속버스·항공 비용·시간 비교</title>
+<meta name="description" content="뭐타 — 이번 여행, 내 차로 갈까 대중교통으로 갈까? 지도에서 출발지·도착지를 검색하면 거리에 따라 가까운 곳은 택시·시내버스·지하철, 먼 곳은 KTX·고속버스·비행기까지 총비용과 소요시간을 인원·왕복 조건에 맞춰 한 번에 비교합니다.">
 <meta name="theme-color" content="#FFC93C">
 <meta property="og:type" content="website">
-<meta property="og:title" content="여가 | 여행가자 — 이동 비용 비교">
+<meta property="og:title" content="뭐타 — 이동 비용 비교">
 <meta property="og:description" content="출발지·도착지만 고르면 가까운 곳은 택시·시내버스·지하철, 먼 곳은 KTX·고속버스·비행기까지 총비용과 소요시간을 같은 조건에서 비교합니다.">
 <meta property="og:url" content="https://bnm1347-hue.github.io/car-cost-calculator/">
-<meta property="og:site_name" content="여가">
+<meta property="og:site_name" content="뭐타">
 <link rel="canonical" href="https://bnm1347-hue.github.io/car-cost-calculator/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FFD43B'/%3E%3Cstop offset='0.55' stop-color='%23FFB703'/%3E%3Cstop offset='1' stop-color='%23FF8500'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='19' y='13' width='26' height='28' rx='8' stroke='%232A1704' stroke-width='4' fill='none'/%3E%3Cpath d='M25 22h14M25 30h14' stroke='%232A1704' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M23 45l-4 7M41 45l4 7M20 51h24' stroke='%232A1704' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -513,7 +513,7 @@ details .dbody{padding-top:10px}
 .gwrap .gclear.is-on{display:block}
 .gwrap .gclear svg{width:10px;height:10px;display:block;margin:0 auto}
 .gwrap .gclear:hover{background:#F0E2CB;color:var(--ink)}
-/* ---------- 구간 입력 (여가 톤: 크림 카드 + 골드/코랄 점) ---------- */
+/* ---------- 구간 입력 (뭐타 톤: 크림 카드 + 골드/코랄 점) ---------- */
 .routebox{
   background:#FFFFFF;border:1px solid #EEF0F3;border-radius:18px;
   padding:12px 13px 13px;box-shadow:0 14px 30px -26px rgba(17,24,39,.7);
@@ -1047,17 +1047,201 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .mcard.is-off .mc-price,.mcard.is-off .mc-per{color:#9CA3AF}
 .mcard.is-off .mc-desc{white-space:normal;line-height:1.35}
 .mc-off{display:block;font-size:11px;font-weight:700;color:#B45309;line-height:1.4;margin-top:2px}
+
+/* ================= 2026-12-02 고시인성·고정돈 개편 ================= */
+:root{
+  --ink3:#6B7280;
+  --mode-ktx:#1D4ED8;--mode-srt:#7E22CE;--mode-bus:#047857;--mode-air:#0369A1;
+  --mode-car:#D97706;--mode-ev:#0D9488;--mode-taxi:#B45309;--mode-cbus:#15803D;--mode-sub:#1E40AF;
+}
+.mode-car{--mode:#D97706;--mode-bg:#FFFBEB}
+.mode-ev{--mode:#0D9488;--mode-bg:#F0FDFA}
+.mode-ktx{--mode:#1D4ED8;--mode-bg:#EFF6FF}
+.mode-srt{--mode:#7E22CE;--mode-bg:#FAF5FF}
+.mode-bus{--mode:#047857;--mode-bg:#ECFDF5}
+.mode-air{--mode:#0369A1;--mode-bg:#F0F9FF}
+.mode-taxi{--mode:#B45309;--mode-bg:#FEF3C7}
+.mode-cbus{--mode:#15803D;--mode-bg:#F0FDF4}
+.mode-sub{--mode:#1E40AF;--mode-bg:#EEF2FF}
+
+/* 헤더 — 이름 한 줄, 부제 두 줄까지 */
+.brand-txt strong{font-size:19px;font-weight:800;letter-spacing:-.5px;color:#111827}
+.brand-txt span{font-size:10.5px;color:#4B5563;font-weight:600;line-height:1.3;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* 「뭐 타고 갈까」 — 컨트롤 2줄 */
+#chooseCard{padding:15px 14px 17px;border-radius:20px}
+#chooseCard .card-h{margin-bottom:10px}
+#chooseCard .card-h h2{font-size:22px}
+.choose-cond{position:static;display:flex;flex-direction:column;align-items:stretch;gap:8px;background:transparent;border:0;padding:0;margin:0 0 11px}
+.cc-top{display:flex;align-items:stretch;gap:8px;min-width:0}
+.cc-top .seg.mode{flex:1 1 auto;min-width:0;padding:4px;gap:4px;border-radius:13px}
+.cc-top .seg.mode button{padding:10px 4px;font-size:15px;font-weight:800;border-radius:10px;min-height:44px}
+.cc-top .pickwrap{flex:0 0 auto;width:106px}
+.cc-top .pickbtn{width:100%;height:100%;min-height:44px;justify-content:center;font-size:15px;font-weight:800;padding:0 10px;border-radius:13px}
+.choose-cond .seg.sortrun{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0;background:transparent}
+.choose-cond .seg.sortrun button{min-height:40px;border:1px solid #E6E9ED;border-radius:11px;background:#fff;color:#4B5563;font-size:13.5px;font-weight:800;letter-spacing:-.03em;padding:8px 2px}
+.choose-cond .seg.sortrun button.is-on{background:var(--accent-bg) !important;border-color:var(--accent-strong) !important;color:#111827 !important}
+
+/* 한눈 요약 — 가장 싼 / 가장 빠른 */
+.choose-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px}
+.choose-sum:empty{display:none}
+.cs-card{position:relative;display:flex;flex-direction:column;gap:1px;min-width:0;padding:9px 11px 10px 14px;border:1px solid #E9ECF0;border-radius:14px;background:#FAFBFC;overflow:hidden}
+.cs-card::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--mode,#CBD5E1)}
+.cs-k{font-size:12px;font-weight:800;color:#6B7280;letter-spacing:-.01em}
+.cs-v{font-size:15px;font-weight:800;color:#111827;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-n{font-size:17px;font-weight:800;color:#111827;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cs-basis{margin:0 2px 11px;font-size:12.5px;font-weight:700;color:#6B7280}
+
+/* 수단 카드 — 44px 컬러 타일 · 이름+배지 1개 · 소요 시간+등급 · 총액 */
+.mode-grid{display:grid;grid-template-columns:1fr;gap:9px;margin-bottom:12px}
+.mcard{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:11px;width:100%;text-align:left;border:1px solid #E6E9ED;background:#fff;border-radius:16px;padding:12px 13px 12px 15px;box-shadow:0 10px 24px -30px rgba(17,24,39,.55);overflow:hidden}
+.mcard::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:4px;border-radius:0 4px 4px 0;background:var(--mode,#CBD5E1)}
+.mcard .m-ic{width:44px;height:44px;border-radius:13px;background:var(--mode-bg,#F1F3F5);color:var(--mode,#4B5563)}
+.mcard .m-ic svg{width:24px;height:24px}
+.mc-body{min-width:0;display:flex;flex-direction:column;gap:2px}
+.mc-title{display:flex;align-items:center;gap:6px;min-width:0;font-size:17px;line-height:1.25;font-weight:800;letter-spacing:-.02em;color:#111827;white-space:nowrap}
+.mc-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mc-badges{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
+.mc-badges:empty{display:none}
+.mc-desc{display:flex;align-items:center;gap:5px;min-width:0;font-size:13px;line-height:1.35;font-weight:600;color:#4B5563;white-space:nowrap;overflow:hidden}
+.mc-desc b{font-size:14px;font-weight:800;color:#1F2937;font-variant-numeric:tabular-nums}
+.mc-desc .dot{flex:0 0 auto;width:3px;height:3px;border-radius:50%;background:#CBD5E1;font-size:0}
+.mc-desc .mc-grade{min-width:0;overflow:hidden;text-overflow:ellipsis;color:#6B7280;font-weight:700;font-size:12.5px}
+.mc-note{font-size:12.5px;font-weight:700;color:#B45309;white-space:normal;line-height:1.35}
+.mc-right{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:0;flex:0 0 auto;min-width:0;text-align:right}
+.mc-price{display:block;font-size:19px;font-weight:800;line-height:1.2;color:#111827;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mc-per{display:block;font-size:12.5px;font-weight:700;line-height:1.3;color:#6B7280;white-space:nowrap}
+.mc-per[hidden]{display:none}
+.mcard.is-on{border-color:#FFC53D !important;border-width:2px !important;background:#FFFDF0 !important;box-shadow:0 8px 20px -18px rgba(245,158,11,.6) !important}
+.mcard.is-on .mc-price,.mcard.is-on .mc-desc b{color:#92400E !important}
+.mcard.is-off{opacity:1;background:#F8FAFC !important;border-style:dashed !important}
+.mcard.is-off::before{background:#CBD5E1}
+
+/* 배지 — 최대 1개 */
+.tbadge{font-size:11px;line-height:1.45;font-weight:800;padding:2px 7px;border-radius:6px;letter-spacing:-.01em}
+.tbadge.money{background:#FEF0C7;color:#92400E}
+.tbadge.time{background:#DBEAFE;color:#1D4ED8}
+
+/* 「어디서 어디로」 결론 */
+.hero{padding:16px 16px 14px;border-radius:20px}
+.hero-k{font-size:13px;color:#B45309}
+.hero-tag{font-size:12px}
+.hero-num{font-size:38px}
+.hero-sub{font-size:14px;color:#4B5563}
+.hero-chips{gap:8px}
+.hchip{padding:10px 11px;border-radius:12px}
+.hchip span{font-size:11.5px;color:#4B5563}
+.hchip b{font-size:16px}
+.hero-be{font-size:13px}
+.cmpsec-h h2{font-size:21px}
+.trip-sum{padding:10px 12px;border-radius:12px;background:#F8FAFC;border:1px solid #EEF0F3;font-size:13.5px;line-height:1.5;color:#374151}
+.trip-sum .k{font-size:11.5px;color:#6B7280}
+.trow{position:relative;padding:13px 13px 12px;border-radius:16px;border:1px solid #E6E9ED;box-shadow:0 10px 24px -30px rgba(17,24,39,.55);overflow:hidden}
+.trow::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:4px;border-radius:0 4px 4px 0;background:var(--mode,#CBD5E1)}
+.trow.is-best{border-color:#FFD36B;background:#FFFDF0}
+.trow.is-fast{border-color:#E6E9ED;background:#fff}
+.tr-main{grid-template-columns:auto minmax(0,1fr) auto;gap:11px}
+.tr-ic{width:42px;height:42px;border-radius:12px;background:var(--mode-bg,#F1F3F5);color:var(--mode,#4B5563)}
+.tr-ic svg{width:23px;height:23px}
+.tr-name{font-size:16.5px;gap:6px;white-space:nowrap;min-width:0}
+.tr-sub{display:flex;align-items:center;gap:5px;font-size:13px;color:#4B5563;white-space:nowrap;overflow:hidden}
+.tr-sub b{font-size:14px;font-weight:800;color:#1F2937;font-variant-numeric:tabular-nums}
+.tr-sub .dot{flex:0 0 auto;width:3px;height:3px;border-radius:50%;background:#CBD5E1;font-size:0}
+.tr-sub .tr-grade{color:#6B7280;font-weight:700;font-size:12.5px;flex:0 0 auto}
+.tr-sub .tr-when{color:#6B7280;font-weight:700;font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tr-cost{font-size:19px}
+.tr-per{font-size:12.5px;font-weight:700;color:#6B7280;white-space:nowrap}
+.trow.is-best .tr-cost{color:#92400E}
+.tr-badges{margin:0;gap:4px}
+.tr-bar{height:4px;margin-top:10px;background:#EEF1F4}
+.trow .tr-bar i{background:var(--mode,#94A3B8)}
+
+/* 예약·길찾기 */
+.book-h h2{font-size:26px}
+.book-h p{font-size:14px;color:#4B5563}
+.bookseg button{font-size:13.5px;min-height:42px}
+.bookcard{border-color:#E6E9ED;border-radius:16px}
+.book-t{font-size:16.5px}
+.book-d{font-size:13px;color:#4B5563;line-height:1.45}
+.book-d2{font-size:12px;color:#6B7280}
+.book-note{font-size:12.5px;color:#6B7280;line-height:1.6}
+
+/* 작은 글씨·대비 일괄 상향 */
+.card-note,.appcard-sub{font-size:12.5px;color:#6B7280}
+.tr-foot{font-size:12px;color:#6B7280}
+.tip{font-size:13px;color:#4B5563;line-height:1.6}
+.tip b{color:#B45309}
+.cau{font-size:12.5px;color:#6B7280;line-height:1.65}
+.cau b{color:#4B5563}
+.hint{font-size:12px;color:#6B7280}
+.pd-line{font-size:13px}
+.pd-line > em{font-size:12px;color:#6B7280}
+.pd-line > b{font-size:14px}
+.pd-line.total > b{font-size:16.5px}
+.mapstat{font-size:12.5px;color:#6B7280}
+.empty p{font-size:14px;color:#6B7280}
+.lede{font-size:13.5px;color:#4B5563}
+
+/* ---------- 날씨·주차 탭 ---------- */
+.tabbar{gap:2px;padding:5px}
+.tab{padding:7px 2px 6px;font-size:10px}
+.tab svg{width:19px;height:19px}
+#paneWeather{display:grid;gap:12px}
+#paneWeather[hidden]{display:none}
+.wxcard{padding:16px;border:1px solid #E6E9ED;border-radius:20px;background:#fff;box-shadow:0 10px 26px -30px rgba(17,24,39,.55)}
+.wx-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.wx-head-tx{min-width:0}
+.wx-k{font-size:12.5px;font-weight:800;color:#B45309;letter-spacing:.01em}
+.wx-head h2{font-size:22px;font-weight:800;letter-spacing:-.03em;color:#111827;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wx-head p{font-size:13px;color:#4B5563;font-weight:600;margin-top:3px;line-height:1.45}
+.wx-nowic{flex:0 0 auto;width:54px;height:54px;border-radius:16px;background:#FFFBEB;color:#D97706;display:flex;align-items:center;justify-content:center}
+.wx-nowic svg{width:30px;height:30px}
+.wx-nowic:empty{display:none}
+.wx-list{display:grid;gap:6px;margin-top:14px}
+.wx-row{display:grid;grid-template-columns:52px 30px minmax(0,1fr) auto 42px;align-items:center;gap:8px;padding:9px 8px;border-radius:12px;background:#F8FAFC}
+.wx-row.is-today{background:#FFF8E1;box-shadow:inset 0 0 0 1px #FFE4A8}
+.wx-day{font-size:13px;font-weight:800;color:#111827;line-height:1.25}
+.wx-day em{display:block;font-style:normal;font-size:11px;font-weight:700;color:#6B7280}
+.wx-row .wx-ic{width:30px;height:30px;display:flex;align-items:center;justify-content:center}
+.wx-row .wx-ic svg{width:22px;height:22px}
+.wx-tx{font-size:13.5px;font-weight:700;color:#1F2937;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wx-temp{font-size:13.5px;font-weight:800;color:#1F2937;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wx-pop{font-size:12px;font-weight:800;color:#0369A1;text-align:right;white-space:nowrap}
+.wx-note{margin-top:12px;padding:10px 12px;border-radius:12px;background:#F1F5F9;font-size:13px;font-weight:700;color:#334155;line-height:1.5}
+.wx-note[hidden]{display:none}
+.wx-skel{font-size:13.5px;font-weight:700;color:#6B7280;padding:12px 4px;text-align:center;line-height:1.5}
+.wx-skel[hidden]{display:none}
+
+.park-list{display:grid;gap:8px}
+.park-list:empty{display:none}
+.parkrow{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px;border:1px solid #E9ECF0;border-radius:13px;background:#fff}
+.park-ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;background:#EEF2FF;color:#1E40AF}
+.park-ic.is-hub{background:#FFF7ED;color:#C2410C}
+.park-tx{min-width:0}
+.park-tx b{display:block;font-size:15px;font-weight:800;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.park-tx span{display:block;font-size:12.5px;color:#6B7280;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.park-go{font-size:12.5px;font-weight:800;color:#1D4ED8;background:#EFF6FF;border-radius:9px;padding:9px 10px;white-space:nowrap}
+.wx-actions{display:flex;gap:8px;margin-top:11px}
+.wx-act{flex:1 1 0;text-align:center;font-size:13px;font-weight:800;color:#111827;background:#F3F4F6;border-radius:11px;padding:11px 8px;text-decoration:none;white-space:nowrap}
+.wx-act.is-dark{background:#111827;color:#fff}
+
+.wx-mini{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:10px 12px;border:1px solid #FFE4A8;border-radius:13px;background:#FFFBEB;text-align:left}
+.wx-mini[hidden]{display:none}
+.wx-mini-ic{width:22px;height:22px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:#D97706}
+.wx-mini-ic svg{width:22px;height:22px}
+.wx-mini-tx{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;color:#78350F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wx-mini-go{flex:0 0 auto;font-size:12px;font-weight:800;color:#B45309}
 </style>
-<!-- 여가 PWA: 홈 화면에 추가 -->
+<!-- 뭐타 PWA: 홈 화면에 추가 -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="여가">
-<meta name="application-name" content="여가">
+<meta name="apple-mobile-web-app-title" content="뭐타">
+<meta name="application-name" content="뭐타">
 <script defer src="pwa.js"></script>
-<!-- /여가 PWA -->
+<!-- /뭐타 PWA -->
 </head>
 <body>
 
@@ -1072,8 +1256,8 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
         </svg>
       </span>
       <span class="brand-txt">
-        <strong>여가</strong>
-        <span>여행가자 · 가까우면 택시·버스·지하철, 멀면 차 vs KTX</span>
+        <strong>뭐타</strong>
+        <span>내 차·택시·버스·지하철 vs KTX·SRT·고속버스·항공 비용 비교</span>
       </span>
     </div>
     <button class="ghost-btn" id="btnShare" type="button">링크 복사</button>
@@ -1081,7 +1265,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 </header>
 
 <main>
-  <h1 class="sr">여가 — 여행가자, 내 차·택시·시내버스·지하철 vs KTX·고속버스·비행기 비용·시간 비교 계산기</h1>
+  <h1 class="sr">뭐타 — 내 차·택시·시내버스·지하철 vs KTX·SRT·고속버스·비행기 비용·시간 비교 계산기</h1>
   <div class="wrap">
 
     <div class="tabpane tabpane-map" id="paneRoute" role="tabpanel" aria-labelledby="tabRoute">
@@ -1115,6 +1299,11 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
           <p class="mapstat" id="mapStat">지도에서 출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
           <span class="dbadge" id="distBadge" hidden></span>
         </div>
+        <button class="wx-mini" id="wxBadge" type="button" hidden>
+          <span class="wx-mini-ic" id="wxBadgeIc" aria-hidden="true"></span>
+          <span class="wx-mini-tx" id="wxBadgeTx">도착지 날씨</span>
+          <span class="wx-mini-go">날씨·주차 ›</span>
+        </button>
 
         <div class="mapcard" id="mapCard">
           <div class="msearch">
@@ -1344,7 +1533,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
             <div class="hchip"><span>최저 비용</span><b id="heroCheap">KTX 43.5만원</b></div>
             <div class="hchip"><span>최단 시간</span><b id="heroFast">항공 4시간</b></div>
             <div class="hchip"><span id="heroAltK">내 차</span><b id="heroCar">19.9만원</b></div>
-            <div class="hchip"><span>1인 환산</span><b id="heroPer">21.8만원</b></div>
+            <div class="hchip"><span id="heroPerK">왕복이면</span><b id="heroPer">43.5만원</b></div>
           </div>
           <p class="hero-be" id="breakEven" aria-live="polite"></p>
         </section>
@@ -1376,139 +1565,134 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
     <section class="card" id="chooseCard">
       <div class="card-h"><h2>뭐 타고 갈까?</h2></div>
       <div class="choose-cond" id="chooseCond">
-        <div class="cc-row">
-        <span class="cc-k">이동 방식</span>
-        <div class="seg mode small" data-k="trip.round" data-type="bool" aria-label="이동 방식">
-          <button type="button" data-val="0" class="is-on" aria-pressed="true">→ 편도</button>
-          <button type="button" data-val="1" aria-pressed="false">↔ 왕복</button>
-        </div>
-        </div>
-        <div class="cc-row">
-        <span class="cc-k">인원</span>
-        <div class="pickwrap">
-          <button class="pickbtn" id="btnPeople2" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="peopleList2">
-            <span id="btnPeople2Tx">1명</span>
-          </button>
-          <div class="sortlist picklist" id="peopleList2" role="listbox" aria-label="인원" hidden>
-            <button class="sortopt is-on" type="button" role="option" data-people="1" aria-selected="true">1명</button>
-            <button class="sortopt" type="button" role="option" data-people="2" aria-selected="false">2명</button>
-            <button class="sortopt" type="button" role="option" data-people="3" aria-selected="false">3명</button>
-            <button class="sortopt" type="button" role="option" data-people="4" aria-selected="false">4명</button>
-            <button class="sortopt" type="button" role="option" data-people="5" aria-selected="false">5명</button>
-            <button class="sortopt" type="button" role="option" data-people="6" aria-selected="false">6명</button>
-            <button class="sortopt" type="button" role="option" data-people="7" aria-selected="false">7명</button>
-            <button class="sortopt" type="button" role="option" data-people="8" aria-selected="false">8명</button>
-            <button class="sortopt" type="button" role="option" data-people="9" aria-selected="false">9명</button>
+        <div class="cc-top">
+          <div class="seg mode small" id="segRound2" data-k="trip.round" data-type="bool" aria-label="이동 방식">
+            <button type="button" data-val="0" class="is-on" aria-pressed="true">→ 편도</button>
+            <button type="button" data-val="1" aria-pressed="false">↔ 왕복</button>
+          </div>
+          <div class="pickwrap">
+            <button class="pickbtn" id="btnPeople2" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="peopleList2" aria-label="인원">
+              <span id="btnPeople2Tx">1명</span>
+            </button>
+            <div class="sortlist picklist" id="peopleList2" role="listbox" aria-label="인원" hidden>
+              <button class="sortopt is-on" type="button" role="option" data-people="1" aria-selected="true">1명</button>
+              <button class="sortopt" type="button" role="option" data-people="2" aria-selected="false">2명</button>
+              <button class="sortopt" type="button" role="option" data-people="3" aria-selected="false">3명</button>
+              <button class="sortopt" type="button" role="option" data-people="4" aria-selected="false">4명</button>
+              <button class="sortopt" type="button" role="option" data-people="5" aria-selected="false">5명</button>
+              <button class="sortopt" type="button" role="option" data-people="6" aria-selected="false">6명</button>
+              <button class="sortopt" type="button" role="option" data-people="7" aria-selected="false">7명</button>
+              <button class="sortopt" type="button" role="option" data-people="8" aria-selected="false">8명</button>
+              <button class="sortopt" type="button" role="option" data-people="9" aria-selected="false">9명</button>
+            </div>
           </div>
         </div>
-        </div>
-        <div class="cc-row">
-        <span class="cc-k">정렬</span>
         <div class="seg small sortrun" id="segChooseSort" role="radiogroup" aria-label="정렬 기준">
           <button type="button" role="radio" data-chsort="cheap" aria-checked="true">최저가 순</button>
           <button type="button" role="radio" data-chsort="fast" aria-checked="false">빠른 순</button>
           <button type="button" role="radio" data-chsort="per" aria-checked="false">1인당 순</button>
         </div>
-        </div>
       </div>
+      <div class="choose-sum" id="chooseSum"></div>
+      <p class="cs-basis" id="chooseBasis">1명 편도 기준 · 평균 요금</p>
       <div class="mode-grid" id="modeGrid" role="tablist" aria-label="이동 수단 선택">
-        <button class="mcard is-on" type="button" id="mc_car" data-mode="car" role="tab" aria-selected="true" aria-controls="panel_car">
-          <span class="m-ic" data-ico="car" style="--tile-bg:#F4EFE9;--tile-fg:#8A6A45" aria-hidden="true"></span>
+        <button class="mcard mode-car is-on" type="button" id="mc_car" data-mode="car" role="tab" aria-selected="true" aria-controls="panel_car">
+          <span class="m-ic" data-ico="car" aria-hidden="true"></span>
           <span class="mc-body">
-            <span class="mc-title">내 차<span class="mc-state" id="mstate_car">휘발유</span><span class="mc-badges" id="mbadge_car"></span></span>
-            <span class="mc-desc" id="mdesc_car">기름값 + 통행료</span>
+            <span class="mc-title"><span class="mc-name">내 차</span><span class="mc-badges" id="mbadge_car"></span></span>
+            <span class="mc-desc" id="mdesc_car"><b>-</b><i class="dot" aria-hidden="true"></i><span class="mc-grade">휘발유</span></span>
           </span>
           <span class="mc-right">
             <span class="mc-price" id="mcost_car">-</span>
-            <span class="mc-per" id="mper_car">1인 -</span>
+            <span class="mc-per" id="mper_car" hidden></span>
           </span>
         </button>
-        <button class="mcard" type="button" id="mc_ev" data-mode="ev" role="tab" aria-selected="false" aria-controls="panel_ev">
-          <span class="m-ic" data-ico="ev" style="--tile-bg:#E7F4EF;--tile-fg:#17876A" aria-hidden="true"></span>
+        <button class="mcard mode-ev" type="button" id="mc_ev" data-mode="ev" role="tab" aria-selected="false" aria-controls="panel_ev">
+          <span class="m-ic" data-ico="ev" aria-hidden="true"></span>
           <span class="mc-body">
-            <span class="mc-title">전기차<span class="mc-state" id="mstate_ev">급속</span><span class="mc-badges" id="mbadge_ev"></span></span>
-            <span class="mc-desc" id="mdesc_ev">충전 요금 + 통행료</span>
+            <span class="mc-title"><span class="mc-name">전기차</span><span class="mc-badges" id="mbadge_ev"></span></span>
+            <span class="mc-desc" id="mdesc_ev"><b>-</b><i class="dot" aria-hidden="true"></i><span class="mc-grade">급속</span></span>
           </span>
           <span class="mc-right">
             <span class="mc-price" id="mcost_ev">-</span>
-            <span class="mc-per" id="mper_ev">1인 -</span>
+            <span class="mc-per" id="mper_ev" hidden></span>
           </span>
         </button>
-        <button class="mcard" type="button" id="mc_taxi" data-mode="taxi" role="tab" aria-selected="false" aria-controls="panel_taxi" hidden>
-          <span class="m-ic" data-ico="taxi" style="--tile-bg:#FDF1DC;--tile-fg:#A9761F" aria-hidden="true"></span>
+        <button class="mcard mode-taxi" type="button" id="mc_taxi" data-mode="taxi" role="tab" aria-selected="false" aria-controls="panel_taxi" hidden>
+          <span class="m-ic" data-ico="taxi" aria-hidden="true"></span>
           <span class="mc-body">
-            <span class="mc-title">택시<span class="mc-state" id="mstate_taxi">부산</span><span class="mc-badges" id="mbadge_taxi"></span></span>
-            <span class="mc-desc" id="mdesc_taxi">중형택시 요금 · 4인 1대</span>
+            <span class="mc-title"><span class="mc-name">택시</span><span class="mc-badges" id="mbadge_taxi"></span></span>
+            <span class="mc-desc" id="mdesc_taxi"><b>-</b><i class="dot" aria-hidden="true"></i><span class="mc-grade">부산</span></span>
           </span>
           <span class="mc-right">
             <span class="mc-price" id="mcost_taxi">-</span>
-            <span class="mc-per" id="mper_taxi">1인 -</span>
+            <span class="mc-per" id="mper_taxi" hidden></span>
           </span>
         </button>
-        <button class="mcard" type="button" id="mc_cbus" data-mode="cbus" role="tab" aria-selected="false" aria-controls="panel_cbus" hidden>
-          <span class="m-ic" data-ico="cbus" style="--tile-bg:#EAF4E6;--tile-fg:#3F7A33" aria-hidden="true"></span>
+        <button class="mcard mode-cbus" type="button" id="mc_cbus" data-mode="cbus" role="tab" aria-selected="false" aria-controls="panel_cbus" hidden>
+          <span class="m-ic" data-ico="cbus" aria-hidden="true"></span>
           <span class="mc-body">
-            <span class="mc-title">시내버스<span class="mc-state" id="mstate_cbus">부산</span><span class="mc-badges" id="mbadge_cbus"></span></span>
-            <span class="mc-desc" id="mdesc_cbus">시내버스 요금 × 인원</span>
+            <span class="mc-title"><span class="mc-name">시내버스</span><span class="mc-badges" id="mbadge_cbus"></span></span>
+            <span class="mc-desc" id="mdesc_cbus"><b>-</b><i class="dot" aria-hidden="true"></i><span class="mc-grade">부산</span></span>
           </span>
           <span class="mc-right">
             <span class="mc-price" id="mcost_cbus">-</span>
-            <span class="mc-per" id="mper_cbus">1인 -</span>
+            <span class="mc-per" id="mper_cbus" hidden></span>
           </span>
         </button>
-        <button class="mcard" type="button" id="mc_sub" data-mode="sub" role="tab" aria-selected="false" aria-controls="panel_sub" hidden>
-          <span class="m-ic" data-ico="sub" style="--tile-bg:#E8EFFA;--tile-fg:#2F5C9E" aria-hidden="true"></span>
+        <button class="mcard mode-sub" type="button" id="mc_sub" data-mode="sub" role="tab" aria-selected="false" aria-controls="panel_sub" hidden>
+          <span class="m-ic" data-ico="sub" aria-hidden="true"></span>
           <span class="mc-body">
-            <span class="mc-title">지하철<span class="mc-state" id="mstate_sub">부산</span><span class="mc-badges" id="mbadge_sub"></span></span>
-            <span class="mc-desc" id="mdesc_sub">도시철도 운임 × 인원</span>
+            <span class="mc-title"><span class="mc-name">지하철</span><span class="mc-badges" id="mbadge_sub"></span></span>
+            <span class="mc-desc" id="mdesc_sub"><b>-</b><i class="dot" aria-hidden="true"></i><span class="mc-grade">부산</span></span>
           </span>
           <span class="mc-right">
             <span class="mc-price" id="mcost_sub">-</span>
-            <span class="mc-per" id="mper_sub">1인 -</span>
+            <span class="mc-per" id="mper_sub" hidden></span>
           </span>
         </button>
-        <button class="mcard" type="button" id="mc_ktx" data-mode="ktx" role="tab" aria-selected="false" aria-controls="panel_ktx">
-          <span class="m-ic" data-ico="ktx" style="--tile-bg:#EAEEF7;--tile-fg:#2F4A7C" aria-hidden="true"></span>
+        <button class="mcard mode-ktx" type="button" id="mc_ktx" data-mode="ktx" role="tab" aria-selected="false" aria-controls="panel_ktx">
+          <span class="m-ic" data-ico="ktx" aria-hidden="true"></span>
           <span class="mc-body">
-            <span class="mc-title">KTX<span class="mc-state" id="mstate_ktx">일반실</span><span class="mc-badges" id="mbadge_ktx"></span></span>
-            <span class="mc-desc" id="mdesc_ktx">열차 요금 × 승객</span>
+            <span class="mc-title"><span class="mc-name">KTX</span><span class="mc-badges" id="mbadge_ktx"></span></span>
+            <span class="mc-desc" id="mdesc_ktx"><b>-</b><i class="dot" aria-hidden="true"></i><span class="mc-grade">일반실</span></span>
           </span>
           <span class="mc-right">
             <span class="mc-price" id="mcost_ktx">-</span>
-            <span class="mc-per" id="mper_ktx">1인 -</span>
+            <span class="mc-per" id="mper_ktx" hidden></span>
           </span>
         </button>
-        <button class="mcard" type="button" id="mc_srt" data-mode="srt" role="tab" aria-selected="false" aria-controls="panel_srt">
-          <span class="m-ic" data-ico="srt" style="--tile-bg:#E4F1F2;--tile-fg:#1F6F78" aria-hidden="true"></span>
+        <button class="mcard mode-srt" type="button" id="mc_srt" data-mode="srt" role="tab" aria-selected="false" aria-controls="panel_srt">
+          <span class="m-ic" data-ico="srt" aria-hidden="true"></span>
           <span class="mc-body">
-            <span class="mc-title">SRT<span class="mc-state" id="mstate_srt">일반실</span><span class="mc-badges" id="mbadge_srt"></span></span>
-            <span class="mc-desc" id="mdesc_srt">수서발 열차 요금</span>
+            <span class="mc-title"><span class="mc-name">SRT</span><span class="mc-badges" id="mbadge_srt"></span></span>
+            <span class="mc-desc" id="mdesc_srt"><b>-</b><i class="dot" aria-hidden="true"></i><span class="mc-grade">일반실</span></span>
           </span>
           <span class="mc-right">
             <span class="mc-price" id="mcost_srt">-</span>
-            <span class="mc-per" id="mper_srt">1인 -</span>
+            <span class="mc-per" id="mper_srt" hidden></span>
           </span>
         </button>
-        <button class="mcard" type="button" id="mc_bus" data-mode="bus" role="tab" aria-selected="false" aria-controls="panel_bus">
-          <span class="m-ic" data-ico="bus" style="--tile-bg:#FBEDF0;--tile-fg:#C4586F" aria-hidden="true"></span>
+        <button class="mcard mode-bus" type="button" id="mc_bus" data-mode="bus" role="tab" aria-selected="false" aria-controls="panel_bus">
+          <span class="m-ic" data-ico="bus" aria-hidden="true"></span>
           <span class="mc-body">
-            <span class="mc-title">고속버스<span class="mc-state" id="mstate_bus">일반</span><span class="mc-badges" id="mbadge_bus"></span></span>
-            <span class="mc-desc" id="mdesc_bus">버스 요금 × 승객</span>
+            <span class="mc-title"><span class="mc-name">고속버스</span><span class="mc-badges" id="mbadge_bus"></span></span>
+            <span class="mc-desc" id="mdesc_bus"><b>-</b><i class="dot" aria-hidden="true"></i><span class="mc-grade">일반</span></span>
           </span>
           <span class="mc-right">
             <span class="mc-price" id="mcost_bus">-</span>
-            <span class="mc-per" id="mper_bus">1인 -</span>
+            <span class="mc-per" id="mper_bus" hidden></span>
           </span>
         </button>
-        <button class="mcard" type="button" id="mc_air" data-mode="air" role="tab" aria-selected="false" aria-controls="panel_air">
-          <span class="m-ic" data-ico="air" style="--tile-bg:#EFEDF9;--tile-fg:#6E5EC4" aria-hidden="true"></span>
+        <button class="mcard mode-air" type="button" id="mc_air" data-mode="air" role="tab" aria-selected="false" aria-controls="panel_air">
+          <span class="m-ic" data-ico="air" aria-hidden="true"></span>
           <span class="mc-body">
-            <span class="mc-title">국내선 항공<span class="mc-state" id="mstate_air">이코노미</span><span class="mc-badges" id="mbadge_air"></span></span>
-            <span class="mc-desc" id="mdesc_air">항공 요금 × 승객</span>
+            <span class="mc-title"><span class="mc-name">국내선 항공</span><span class="mc-badges" id="mbadge_air"></span></span>
+            <span class="mc-desc" id="mdesc_air"><b>-</b><i class="dot" aria-hidden="true"></i><span class="mc-grade">이코노미</span></span>
           </span>
           <span class="mc-right">
             <span class="mc-price" id="mcost_air">-</span>
-            <span class="mc-per" id="mper_air">1인 -</span>
+            <span class="mc-per" id="mper_air" hidden></span>
           </span>
         </button>
       </div>
@@ -1868,6 +2052,45 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
     </section>
     </div>
 
+    <div class="tabpane" id="paneWeather" role="tabpanel" aria-labelledby="tabWeather" hidden>
+      <section class="wxcard" aria-labelledby="wxTitle">
+        <div class="wx-head">
+          <div class="wx-head-tx">
+            <span class="wx-k">도착지 날씨</span>
+            <h2 id="wxTitle">도착지를 먼저 정해 주세요</h2>
+            <p id="wxSub">지도에서 도착지를 고르면 오늘부터 이번 주 날씨가 나와요</p>
+          </div>
+          <span class="wx-nowic" id="wxNowIc" aria-hidden="true"></span>
+        </div>
+        <div class="wx-list" id="wxList"></div>
+        <p class="wx-note" id="wxNote" hidden></p>
+        <button class="linkbtn" id="btnWxRetry" type="button" hidden>다시 불러오기</button>
+      </section>
+
+      <section class="appcard" aria-labelledby="parkTitle">
+        <div class="appcard-h">
+          <h3 id="parkTitle">도착지 공영주차장</h3>
+          <span class="appcard-sub" id="parkSub">가까운 5곳</span>
+        </div>
+        <div class="park-list" id="parkList"></div>
+        <p class="wx-skel" id="parkEmpty">도착지를 정하면 주변 공영주차장을 찾아 드려요.</p>
+        <div class="wx-actions">
+          <a class="wx-act is-dark" id="parkKakao" href="https://map.kakao.com/" target="_blank" rel="noopener">카카오맵에서 보기</a>
+          <a class="wx-act" id="parkWeb" href="https://www.moduparking.com/" target="_blank" rel="noopener">모두의주차장</a>
+        </div>
+      </section>
+
+      <section class="appcard" aria-labelledby="hubTitle">
+        <div class="appcard-h">
+          <h3 id="hubTitle">가까운 역·터미널</h3>
+          <span class="appcard-sub" id="hubSub">도착지 기준</span>
+        </div>
+        <div class="park-list" id="hubList"></div>
+        <p class="wx-skel" id="hubEmpty">도착지를 정하면 가까운 KTX역·기차역·버스터미널을 찾아 드려요.</p>
+        <p class="card-note">역·터미널까지의 거리는 도착지에서 직선으로 잰 값이에요. 예매는 「예약·길찾기」에서 앱으로 열 수 있어요.</p>
+      </section>
+    </div>
+
     <div class="tabpane" id="paneBook" role="tabpanel" aria-labelledby="tabBook" hidden>
       <div class="book-h">
         <h2>바로 예약·길찾기</h2>
@@ -1887,7 +2110,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
   <div class="wrap site-foot">
     <div class="foot-card basis-card" id="basisCard">
       <button class="basis-head" id="basisToggle" type="button" aria-expanded="false" aria-controls="basisBody">
-        <span class="basis-title">여가 계산 기준 · 유의사항</span>
+        <span class="basis-title">뭐타 계산 기준 · 유의사항</span>
         <span class="basis-chev" id="basisChev" aria-hidden="true"></span>
       </button>
       <div class="basis-body" id="basisBody">
@@ -1907,13 +2130,15 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
         <li><b>택시</b> — 중형택시 기준 부산 4,800원(2km)·132m당 100원·33초당 100원, 서울 4,800원(1.6km)·131m당 100원·30초당 100원이에요(2023년 조정 요금이 2026-12-01 현재 그대로). 심야 할증은 부산 23~04시 20%(00~02시 30%), 서울 22~04시 20%(23~02시 40%)인데 계산은 낮은 쪽인 +20%로 잡았습니다. 정원 4명이라 5명부터는 택시 2대로 계산하고, 호출료·통행료·시계외 할증은 넣지 않았어요. 장거리도 같은 미터 요금으로 계산하며, 시외할증(부산 30%·서울 20%)과 고속도로 통행료는 따로 붙을 수 있습니다.</li>
         <li><b>시내버스</b> — 교통카드 성인 기준 부산 1,550원·서울 1,500원·대구 1,500원·대전 1,500원·광주 1,250원(2026-12-01 확인)을 기본값으로 씁니다. 시간은 평균 19km/h로만 계산해 <b>정류장 정차·환승 대기</b>가 빠졌고, 8km 이상이면 환승 1회를 예상값으로 표시합니다(요금은 1회 승차 기준 단순화).</li>
         <li><b>지하철</b> — 수도권 전철 1,550원(10km까지, 10~50km는 5km마다·50km 넘으면 8km마다 100원), 부산 도시철도 1,600원(1구간 10km까지)·1,800원(2구간), 대구 1,500원(전 구간), 대전 1,550·1,650원, 광주 1,250원(전 구간)을 교통카드 성인 기준으로 넣었습니다. 시간은 표정속도 34km/h에 대기 4분을 더했고 <b>역 접근·환승 도보</b>는 빠졌습니다. 출발·도착이 모두 도시철도 권역이 아니면 해당 카드를 「이 구간엔 지하철 노선이 없어요」로 비활성 표시합니다.</li>
+        <li><b>날씨</b> — 도착지 좌표로 무료 예보 서비스(Open-Meteo)의 7일 예보(날씨·최저/최고 기온·강수확률)를 불러옵니다. 예보는 시간이 지나면 달라지고 실제 날씨와 다를 수 있어요. 인터넷이 끊기면 「날씨 정보를 불러오지 못했어요」로만 표시됩니다.</li>
+        <li><b>주차장·역</b> — 카카오맵 장소 검색으로 도착지 반경 3km 안의 공영주차장, 20km 안의 KTX역·기차역·고속버스터미널을 가까운 순으로 보여 줍니다. 거리는 직선거리이고 영업시간·요금·만차 여부는 확인하지 않아요.</li>
         <li>기본값은 국내 평균이라 내 차·충전기·할인 조건과 맞지 않을 수 있어요. 고친 값은 이 브라우저에 저장되고 아래 버튼으로 되돌릴 수 있습니다.</li>
       </ul>
       <button class="ghost-btn basis-reset" id="btnResetDefaults" type="button">차 기본값 되돌리기</button>
       </div>
     </div>
     <div class="disc">
-      <b>참고용 시뮬레이션입니다.</b> 열차·버스·항공 요금과 톨비는 시점, 구간, 할인 상품에 따라 크게 달라집니다. 실제 예매 전에는 코레일·버스 예매처·항공사에서 요금을 확인하세요. 주소 검색은 카카오맵, 도로 거리 조회는 공개 경로 서비스(OSRM)로 위치 좌표만 보내며, 입력값은 우리 서버에 저장되지 않고 지금 쓰는 브라우저 안에서만 계산됩니다.
+      <b>참고용 시뮬레이션입니다.</b> 열차·버스·항공 요금과 톨비는 시점, 구간, 할인 상품에 따라 크게 달라집니다. 실제 예매 전에는 코레일·버스 예매처·항공사에서 요금을 확인하세요. 주소 검색은 카카오맵, 도로 거리 조회는 공개 경로 서비스(OSRM), 날씨는 Open-Meteo로 위치 좌표만 보내며, 입력값은 우리 서버에 저장되지 않고 지금 쓰는 브라우저 안에서만 계산됩니다.
     </div>
   </div>
 </main>
@@ -1926,6 +2151,10 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
   <button class="tab" type="button" id="tabChoose" data-tab="paneChoose" role="tab" aria-selected="false" aria-controls="paneChoose">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="12.5" rx="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17" stroke="currentColor" stroke-width="1.8"/><circle cx="7.2" cy="15.2" r="1" fill="currentColor"/><circle cx="16.8" cy="15.2" r="1" fill="currentColor"/></svg>
     <span>뭐 타고 갈까</span>
+  </button>
+  <button class="tab" type="button" id="tabWeather" data-tab="paneWeather" role="tab" aria-selected="false" aria-controls="paneWeather">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M9 3.3v1.7M3.3 9H5M4.7 4.7l1.2 1.2M13.3 4.7l-1.2 1.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M10.6 19.2h6.2a2.9 2.9 0 0 0 .3-5.8 3.9 3.9 0 0 0-7.4-1 2.9 2.9 0 0 0-.4 5.8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+    <span>날씨·주차</span>
   </button>
   <button class="tab" type="button" id="tabBook" data-tab="paneBook" role="tab" aria-selected="false" aria-controls="paneBook">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="14" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.5v3M16 3.5v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 14.2l2 2 4.5-4.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -2414,7 +2643,14 @@ function calcTrip(input) {
     app: '<rect x="6.3" y="3.2" width="11.4" height="17.6" rx="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M10.3 17.5h3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
     globe: '<circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.7"/><path d="M3.6 12h16.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12 3.6c2.3 2.3 3.5 5.2 3.5 8.4s-1.2 6.1-3.5 8.4c-2.3-2.3-3.5-5.2-3.5-8.4S9.7 5.9 12 3.6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
     pin: '<path d="M12 20.6c3.4-3.2 5.3-5.9 5.3-8.4a5.3 5.3 0 0 0-10.6 0c0 2.5 1.9 5.2 5.3 8.4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="11.7" r="1.9" stroke="currentColor" stroke-width="1.8"/>',
-    edit: '<path d="M15.6 5.2l3.2 3.2M5.6 18.4l.8-3.4 8.2-8.2a1.6 1.6 0 0 1 2.3 0l1.1 1.1a1.6 1.6 0 0 1 0 2.3l-8.2 8.2-3.4.8z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+    edit: '<path d="M15.6 5.2l3.2 3.2M5.6 18.4l.8-3.4 8.2-8.2a1.6 1.6 0 0 1 2.3 0l1.1 1.1a1.6 1.6 0 0 1 0 2.3l-8.2 8.2-3.4.8z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    sun: '<circle cx="12" cy="12" r="4.1" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.2v2.2M12 18.6v2.2M3.2 12h2.2M18.6 12h2.2M5.9 5.9l1.6 1.6M16.5 16.5l1.6 1.6M18.1 5.9l-1.6 1.6M7.5 16.5l-1.6 1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    cloudsun: '<circle cx="8.4" cy="8.2" r="2.7" stroke="currentColor" stroke-width="1.7"/><path d="M8.4 3v1.5M3.2 8.2h1.5M4.5 4.3l1.1 1.1M12.3 4.3l-1.1 1.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M9.6 19.6h7.6a3.1 3.1 0 0 0 .3-6.2 4.2 4.2 0 0 0-8-1 3.1 3.1 0 0 0 .1 7.2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+    cloud: '<path d="M6.6 18.4h10a3.6 3.6 0 0 0 .4-7.2 5 5 0 0 0-9.6-1.1 3.6 3.6 0 0 0-.8 8.3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+    rain: '<path d="M6.6 15.2h10a3.5 3.5 0 0 0 .4-7 4.9 4.9 0 0 0-9.4-1 3.5 3.5 0 0 0-1 8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 17.4l-.7 2.6M12 17.4l-.7 2.6M15.4 17.4l-.7 2.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    snow: '<path d="M6.6 15.2h10a3.5 3.5 0 0 0 .4-7 4.9 4.9 0 0 0-9.4-1 3.5 3.5 0 0 0-1 8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8.6" cy="18.6" r="1" fill="currentColor"/><circle cx="12" cy="19.6" r="1" fill="currentColor"/><circle cx="15.4" cy="18.6" r="1" fill="currentColor"/>',
+    storm: '<path d="M6.6 14.6h10a3.5 3.5 0 0 0 .4-7 4.9 4.9 0 0 0-9.4-1 3.5 3.5 0 0 0-1 8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12.8 15.2l-2.3 3.6h2.4l-.9 2.8 3.1-3.9h-2.5l1-2.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+    fog: '<path d="M5.4 9.4h13.2M4.4 13.2h15.2M6.4 17h11.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
   };
   function ico(name, cls) {
     var d = ICO[name];
@@ -2433,15 +2669,15 @@ function calcTrip(input) {
 
   /* 수단별 타일 톤 (예약 탭보다 옅게) */
   var MODE_TILE = {
-    car: { bg: '#F4EFE9', fg: '#8A6A45' },
-    ev: { bg: '#E7F4EF', fg: '#17876A' },
-    ktx: { bg: '#EAEEF7', fg: '#2F4A7C' },
-    bus: { bg: '#FBEDF0', fg: '#C4586F' },
-    srt: { bg: '#E4F1F2', fg: '#1F6F78' },
-    air: { bg: '#EFEDF9', fg: '#6E5EC4' },
-    taxi: { bg: '#FDF1DC', fg: '#A9761F' },
-    cbus: { bg: '#EAF4E6', fg: '#3F7A33' },
-    sub: { bg: '#E8EFFA', fg: '#2F5C9E' }
+    car: { bg: '#FFFBEB', fg: '#D97706' },
+    ev: { bg: '#F0FDFA', fg: '#0D9488' },
+    ktx: { bg: '#EFF6FF', fg: '#1D4ED8' },
+    bus: { bg: '#ECFDF5', fg: '#047857' },
+    srt: { bg: '#FAF5FF', fg: '#7E22CE' },
+    air: { bg: '#F0F9FF', fg: '#0369A1' },
+    taxi: { bg: '#FEF3C7', fg: '#B45309' },
+    cbus: { bg: '#F0FDF4', fg: '#15803D' },
+    sub: { bg: '#EEF2FF', fg: '#1E40AF' }
   };
   var MODE_SUM = {
     car: '기름값 + 통행료', ev: '충전 요금 + 통행료', ktx: '열차 요금 × 승객',
@@ -3175,7 +3411,7 @@ function calcTrip(input) {
   }
 
   /* ---------- 상단 탭 ---------- */
-  var PANES = ['paneRoute', 'paneChoose', 'paneBook'];
+  var PANES = ['paneRoute', 'paneChoose', 'paneWeather', 'paneBook'];
   var TAB_NOW = 'paneRoute';
 
   /* 결과 블록으로 스크롤 (1번 탭 안에서 지도와 결과를 한 화면 흐름으로 쓴다) */
@@ -3211,6 +3447,7 @@ function calcTrip(input) {
     if (pane) {
       pane.className = 'tabpane' + (t === 'paneRoute' ? ' tabpane-map' : '') + ' is-in';
     }
+    if (t === 'paneWeather') { refreshDest(false); }
     if (typeof window !== 'undefined' && window.scrollTo) {
       try { window.scrollTo(0, 0); } catch (e) {}
     }
@@ -3232,6 +3469,368 @@ function calcTrip(input) {
       (function (btn) {
         btn.addEventListener('click', function () { showTab(btn.getAttribute('data-tab')); });
       })(tabs[i]);
+    }
+  }
+
+
+  /* ================= 도착지 날씨 · 주차 · 역 ================= */
+  var WX = { key:'', days:null, err:false, loading:false, parkKey:'', hubKey:'', note:'' };
+  var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  var WX_TONE = { sun:'#D97706', cloudsun:'#D97706', cloud:'#475569', rain:'#0369A1', snow:'#0284C7', storm:'#7C3AED', fog:'#64748B' };
+
+  function destPlace() {
+    var p = placeOf('to');
+    if (!p || typeof p.lat !== 'number' || typeof p.lng !== 'number' || !isFinite(p.lat) || !isFinite(p.lng)) { return null; }
+    return p;
+  }
+
+  function wxKeyOf(p) { return p ? (p.lat.toFixed(3) + ',' + p.lng.toFixed(3)) : ''; }
+
+  function wxDate(dstr) {
+    if (!dstr) { return null; }
+    var a = String(dstr).split('-');
+    if (a.length !== 3) { return null; }
+    return new Date(+a[0], (+a[1]) - 1, +a[2]);
+  }
+
+  function wxInfo(code) {
+    code = toNum(code, 0);
+    if (code === 0) { return { ic:'sun', t:'맑음', tone:WX_TONE.sun }; }
+    if (code === 1) { return { ic:'sun', t:'대체로 맑음', tone:WX_TONE.sun }; }
+    if (code === 2) { return { ic:'cloudsun', t:'구름 조금', tone:WX_TONE.cloudsun }; }
+    if (code === 3) { return { ic:'cloud', t:'흐림', tone:WX_TONE.cloud }; }
+    if (code === 45 || code === 48) { return { ic:'fog', t:'안개', tone:WX_TONE.fog }; }
+    if (code >= 51 && code <= 57) { return { ic:'rain', t:'이슬비', tone:WX_TONE.rain }; }
+    if (code >= 61 && code <= 67) { return { ic:'rain', t:'비', tone:WX_TONE.rain }; }
+    if (code === 71 || code === 73 || code === 75 || code === 77) { return { ic:'snow', t:'눈', tone:WX_TONE.snow }; }
+    if (code >= 80 && code <= 82) { return { ic:'rain', t:'소나기', tone:WX_TONE.rain }; }
+    if (code === 85 || code === 86) { return { ic:'snow', t:'소나기 눈', tone:WX_TONE.snow }; }
+    if (code >= 95) { return { ic:'storm', t:'천둥번개', tone:WX_TONE.storm }; }
+    return { ic:'cloud', t:'흐림', tone:WX_TONE.cloud };
+  }
+
+  function wxAdvice(code, tmax, tmin, pop) {
+    code = toNum(code, 0);
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) { return '눈 예보가 있어요. KTX·대중교통이 편할 수 있어요.'; }
+    if (toNum(pop, 0) >= 60 || (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) {
+      return '비 예보가 있어요. 우산을 챙기고 KTX·대중교통이 편할 수 있어요.';
+    }
+    if (toNum(tmax, 0) >= 33) { return '무더위 예보예요. 물과 그늘을 챙기세요.'; }
+    if (toNum(tmax, 0) <= 3) { return '쌀쌀해요. 따뜻하게 입으세요.'; }
+    return '이동하기 무난한 날씨예요.';
+  }
+
+  /* 비·눈이 올 것 같은 날인지 (아이콘 판단과 같은 기준) */
+  function isWet(code, pop) {
+    code = toNum(code, 0);
+    if (toNum(pop, 0) >= 60) { return true; }
+    if (code >= 51 && code <= 67) { return true; }
+    if (code >= 71 && code <= 77) { return true; }
+    if (code >= 80 && code <= 86) { return true; }
+    return code >= 95;
+  }
+
+  function fmtTemp(v) {
+    if (v === null || v === undefined) { return '-'; }
+    var n = Math.round(toNum(v, 0));
+    return (n > 0 ? n : n) + '°';
+  }
+
+  function fmtDistM(m) {
+    m = toNum(m, 0);
+    if (!m) { return ''; }
+    if (m < 1000) { return Math.round(m) + 'm'; }
+    return (Math.round(m / 100) / 10).toFixed(1) + 'km';
+  }
+
+  function weatherFetch(force) {
+    var p = destPlace();
+    var list = $('wxList');
+    if (!p) {
+      WX.days = null; WX.err = false; WX.key = '';
+      renderWeather();
+      return;
+    }
+    var key = wxKeyOf(p);
+    if (!force && WX.key === key && (WX.days || WX.err || WX.loading)) { return; }
+    WX.key = key; WX.loading = true; WX.err = false; WX.days = null;
+    renderWeather();
+    var done = function (days) {
+      if (WX.key !== key) { return; }
+      WX.loading = false;
+      WX.days = days;
+      WX.err = !days;
+      renderWeather();
+      renderWxBadge();
+    };
+    if (typeof fetch !== 'function') { done(null); return; }
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + p.lat + '&longitude=' + p.lng +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+      '&timezone=Asia%2FSeoul&forecast_days=7';
+    /* 응답이 오지 않으면 8초 뒤 그만 기다리고 안내로 바꾼다 */
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = null;
+    if (ctrl && typeof setTimeout === 'function') {
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 8000);
+    }
+    try {
+      fetch(url, ctrl ? { signal: ctrl.signal } : undefined).then(function (r) { return r.json(); }).then(function (j) {
+        if (timer && typeof clearTimeout === 'function') { clearTimeout(timer); }
+        var d = j && j.daily;
+        if (!d || !d.time || !d.time.length) { done(null); return; }
+        var out = [], i;
+        for (i = 0; i < d.time.length; i++) {
+          out.push({
+            date: d.time[i],
+            code: d.weather_code ? d.weather_code[i] : 0,
+            tmax: d.temperature_2m_max ? d.temperature_2m_max[i] : null,
+            tmin: d.temperature_2m_min ? d.temperature_2m_min[i] : null,
+            pop: d.precipitation_probability_max ? d.precipitation_probability_max[i] : null
+          });
+        }
+        done(out);
+      })['catch'](function () { done(null); });
+    } catch (e) { done(null); }
+  }
+
+  function renderWeather() {
+    var p = destPlace(), list = $('wxList'), title = $('wxTitle'), sub = $('wxSub');
+    var nowIc = $('wxNowIc'), note = $('wxNote'), retry = $('btnWxRetry');
+    if (title) { title.textContent = p ? String(p.name) : '도착지를 먼저 정해 주세요'; }
+    if (nowIc) { nowIc.innerHTML = ''; }
+    if (retry) { retry.hidden = !(p && WX.err); }
+    if (!p) {
+      if (sub) { sub.textContent = '지도에서 도착지를 고르면 오늘부터 이번 주 날씨가 나와요'; }
+      if (list) { list.innerHTML = '<p class="wx-skel">도착지를 정하면 날씨가 채워져요.</p>'; }
+      if (note) { note.hidden = true; }
+      return;
+    }
+    if (WX.loading) {
+      if (sub) { sub.textContent = '날씨를 불러오는 중…'; }
+      if (list) { list.innerHTML = '<p class="wx-skel">날씨를 불러오는 중…</p>'; }
+      if (note) { note.hidden = true; }
+      return;
+    }
+    if (WX.err || !WX.days || !WX.days.length) {
+      if (sub) { sub.textContent = '날씨 정보를 불러오지 못했어요'; }
+      if (list) { list.innerHTML = '<p class="wx-skel">날씨 정보를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</p>'; }
+      if (note) { note.hidden = true; }
+      return;
+    }
+    var d0 = WX.days[0], i0 = wxInfo(d0.code);
+    if (nowIc) { nowIc.innerHTML = ico(i0.ic); nowIc.style.color = i0.tone; }
+    if (sub) {
+      sub.textContent = '오늘 ' + i0.t + ' ' + fmtTemp(d0.tmin) + '~' + fmtTemp(d0.tmax) +
+        (d0.pop !== null && d0.pop !== undefined ? ' · 강수 ' + Math.round(toNum(d0.pop, 0)) + '%' : '');
+    }
+    if (note) {
+      /* 오늘 조언 + 이번 주에 비·눈이 오는 날을 한 줄로 */
+      var wet = [], wd, wi;
+      for (wi = 1; wi < WX.days.length; wi++) {
+        wd = WX.days[wi];
+        if (!isWet(wd.code, wd.pop)) { continue; }
+        var wdt = wxDate(wd.date);
+        var wl = (wi === 1) ? '내일' : (wdt ? WEEK[wdt.getDay()] + '요일' : '');
+        if (wl) { wet.push(wl); }
+      }
+      WX.note = wxAdvice(d0.code, d0.tmax, d0.tmin, d0.pop) +
+        (wet.length ? ' 이번 주 비·눈: ' + wet.join('·') : '');
+      note.textContent = WX.note;
+      note.hidden = false;
+    }
+    if (!list) { return; }
+    var html = '';
+    for (var i = 0; i < WX.days.length; i++) {
+      var d = WX.days[i], inf = wxInfo(d.code), dt = wxDate(d.date);
+      var day = i === 0 ? '오늘' : (i === 1 ? '내일' : (dt ? WEEK[dt.getDay()] + '요일' : ''));
+      var md = dt ? ((dt.getMonth() + 1) + '/' + dt.getDate()) : '';
+      if (day === '오늘' || day === '내일') {
+        html += '<div class="wx-row' + (i === 0 ? ' is-today' : '') + '">' +
+          '<span class="wx-day">' + day + '<em>' + md + ' ' + (dt ? WEEK[dt.getDay()] : '') + '</em></span>' +
+          '<span class="wx-ic" style="color:' + inf.tone + '">' + ico(inf.ic) + '</span>' +
+          '<span class="wx-tx">' + inf.t + '</span>' +
+          '<span class="wx-temp">' + fmtTemp(d.tmin) + ' ~ ' + fmtTemp(d.tmax) + '</span>' +
+          '<span class="wx-pop">' + (d.pop === null || d.pop === undefined ? '-' : Math.round(toNum(d.pop, 0)) + '%') + '</span>' +
+          '</div>';
+      } else {
+        html += '<div class="wx-row">' +
+          '<span class="wx-day">' + day + '<em>' + md + '</em></span>' +
+          '<span class="wx-ic" style="color:' + inf.tone + '">' + ico(inf.ic) + '</span>' +
+          '<span class="wx-tx">' + inf.t + '</span>' +
+          '<span class="wx-temp">' + fmtTemp(d.tmin) + ' ~ ' + fmtTemp(d.tmax) + '</span>' +
+          '<span class="wx-pop">' + (d.pop === null || d.pop === undefined ? '-' : Math.round(toNum(d.pop, 0)) + '%') + '</span>' +
+          '</div>';
+      }
+    }
+    list.innerHTML = html;
+  }
+
+  function renderWxBadge() {
+    var el = $('wxBadge'), tx = $('wxBadgeTx'), ic = $('wxBadgeIc');
+    if (!el) { return; }
+    var p = destPlace();
+    if (!p || !WX.days || !WX.days.length) { el.hidden = true; return; }
+    var d = WX.days[0], inf = wxInfo(d.code);
+    if (ic) { ic.innerHTML = ico(inf.ic); ic.style.color = inf.tone; }
+    if (tx) {
+      tx.textContent = p.name + ' 오늘 ' + inf.t + ' ' + fmtTemp(d.tmin) + '~' + fmtTemp(d.tmax);
+    }
+    el.hidden = false;
+  }
+
+  function placesReady() {
+    return typeof kakao !== 'undefined' && !!kakao && !!kakao.maps && !!K.places && !!K.ready &&
+      !!kakao.maps.services && !!kakao.maps.services.Status;
+  }
+
+  function parkNotice(msg) {
+    var list = $('parkList'), empty = $('parkEmpty');
+    if (list) { list.innerHTML = ''; }
+    if (empty) { empty.textContent = msg; empty.hidden = false; }
+    var sub = $('parkSub');
+    if (sub) { sub.textContent = '가까운 공영주차장'; }
+  }
+
+  function parkFetch(force) {
+    var p = destPlace();
+    if (!p) { parkNotice('도착지를 정하면 주변 공영주차장을 찾아 드려요.'); return; }
+    var key = wxKeyOf(p);
+    if (!force && WX.parkKey === key) { return; }
+    if (!placesReady()) { parkNotice('지도를 불러오면 주변 공영주차장도 찾아볼 수 있어요.'); return; }
+    WX.parkKey = key;
+    var list = $('parkList'), empty = $('parkEmpty');
+    if (list) { list.innerHTML = '<p class="wx-skel">주변 공영주차장을 찾는 중…</p>'; }
+    if (empty) { empty.hidden = true; }
+    var loc = new kakao.maps.LatLng(p.lat, p.lng);
+    var sortBy = null;
+    try { sortBy = kakao.maps.services.SortBy.DISTANCE; } catch (e0) {}
+    var opts = { location: loc, radius: 3000, size: 8 };
+    if (sortBy) { opts.sort = sortBy; }
+    var fill = function (res) {
+      if (list) { list.innerHTML = parkRowsHtml(res, 'P'); }
+      if (empty) { empty.hidden = !!(res && res.length); }
+      var sub = $('parkSub');
+      if (sub) { sub.textContent = (res && res.length ? '가까운 ' + Math.min(5, res.length) + '곳' : '가까운 공영주차장'); }
+    };
+    var fail = function () { WX.parkKey = ''; parkNotice('도착지 주변에서 공영주차장을 찾지 못했어요.'); };
+    try {
+      K.places.keywordSearch('공영주차장', function (res, st) {
+        if (st === kakao.maps.services.Status.OK && res && res.length) { fill(res); return; }
+        try {
+          K.places.categorySearch('PK6', function (r2, s2) {
+            if (s2 === kakao.maps.services.Status.OK && r2 && r2.length) { fill(r2); } else { fail(); }
+          }, opts);
+        } catch (e2) { fail(); }
+      }, opts);
+    } catch (e) { fail(); }
+  }
+
+  function parkRowsHtml(res, label, icon) {
+    var out = '', n = 0, seen = {}, i;
+    for (i = 0; i < res.length && n < 5; i++) {
+      var r = res[i];
+      var nm = String(r.place_name || '');
+      if (!nm || seen[nm]) { continue; }
+      seen[nm] = 1; n++;
+      var addr = String(r.road_address_name || r.address_name || '');
+      var dist = fmtDistM(r.distance);
+      var url = String(r.place_url || ('https://map.kakao.com/?q=' + encodeURIComponent(nm)));
+      out += '<div class="parkrow">' +
+        '<span class="park-ic' + (label === 'P' ? '' : ' is-hub') + '" aria-hidden="true">' + (icon ? ico(icon) : escHtml(label)) + '</span>' +
+        '<span class="park-tx"><b>' + escHtml(nm) + '</b>' +
+        '<span>' + (dist ? dist + ' · ' : '') + escHtml(addr) + '</span></span>' +
+        '<a class="park-go" href="' + escHtml(url) + '" target="_blank" rel="noopener">지도</a>' +
+        '</div>';
+    }
+    return out;
+  }
+
+  function hubFetch(force) {
+    var p = destPlace();
+    var list = $('hubList'), empty = $('hubEmpty'), sub = $('hubSub');
+    if (!p) {
+      if (list) { list.innerHTML = ''; }
+      if (empty) { empty.textContent = '도착지를 정하면 가까운 KTX역·기차역·버스터미널을 찾아 드려요.'; empty.hidden = false; }
+      return;
+    }
+    var key = wxKeyOf(p);
+    if (!force && WX.hubKey === key) { return; }
+    if (!placesReady()) {
+      if (list) { list.innerHTML = ''; }
+      if (empty) { empty.textContent = '지도를 불러오면 가까운 역·터미널도 찾아볼 수 있어요.'; empty.hidden = false; }
+      return;
+    }
+    WX.hubKey = key;
+    if (list) { list.innerHTML = '<p class="wx-skel">가까운 역·터미널을 찾는 중…</p>'; }
+    if (empty) { empty.hidden = true; }
+    var loc = new kakao.maps.LatLng(p.lat, p.lng);
+    var sortBy = null;
+    try { sortBy = kakao.maps.services.SortBy.DISTANCE; } catch (e1) {}
+    var opts = { location: loc, radius: 20000, size: 5 };
+    if (sortBy) { opts.sort = sortBy; }
+    var words = ['KTX역', '기차역', '고속버스터미널'];
+    var got = [], left = words.length;
+    var fin = function () {
+      left = left - 1;
+      if (left > 0) { return; }
+      got.sort(function (a, b) { return toNum(a.distance, 1e9) - toNum(b.distance, 1e9); });
+      /* '서울역 KTX'와 '서울역'처럼 이름이 겹치는 곳은 가까운 하나만 남긴다 */
+      var rows = [], i, j;
+      for (i = 0; i < got.length && rows.length < 4; i++) {
+        var nm = String(got[i].place_name || '');
+        if (!nm) { continue; }
+        var dup = false;
+        for (j = 0; j < rows.length; j++) {
+          var kn = String(rows[j].place_name || '');
+          if (kn === nm || kn.indexOf(nm) >= 0 || nm.indexOf(kn) >= 0) { dup = true; break; }
+        }
+        if (!dup) { rows.push(got[i]); }
+      }
+      if (list) { list.innerHTML = parkRowsHtml(rows, '역', 'ktx'); }
+      if (empty) { empty.hidden = rows.length > 0; }
+      if (sub) { sub.textContent = rows.length ? '가까운 ' + rows.length + '곳' : '도착지 기준'; }
+    };
+    for (var w = 0; w < words.length; w++) {
+      (function (word) {
+        try {
+          K.places.keywordSearch(word, function (res, st) {
+            if (st === kakao.maps.services.Status.OK && res) {
+              for (var i = 0; i < res.length; i++) { got.push(res[i]); }
+            }
+            fin();
+          }, opts);
+        } catch (e) { fin(); }
+      })(words[w]);
+    }
+  }
+
+  function updateParkLinks() {
+    var p = destPlace();
+    var q = p ? (p.name + ' 공영주차장') : '공영주차장';
+    var k = $('parkKakao');
+    if (k) { k.href = 'https://map.kakao.com/?q=' + encodeURIComponent(q); }
+    var w = $('parkWeb');
+    if (w) { w.href = 'https://www.moduparking.com/'; }
+  }
+
+  /* 도착지가 바뀌었을 때만 실제로 부른다 (키가 같으면 즉시 반환) */
+  function refreshDest(force) {
+    /* 지도 SDK·날씨 API가 없거나 막혀도 계산·화면은 그대로 굴러가야 한다 */
+    try { updateParkLinks(); } catch (e1) {}
+    try { weatherFetch(force); } catch (e2) {}
+    try { parkFetch(force); } catch (e3) {}
+    try { hubFetch(force); } catch (e4) {}
+  }
+
+  function bindWeatherTab() {
+    var badge = $('wxBadge');
+    if (badge) { badge.addEventListener('click', function () { showTab('paneWeather'); }); }
+    var retry = $('btnWxRetry');
+    if (retry) {
+      retry.addEventListener('click', function () {
+        WX.key = '';
+        refreshDest(true);
+      });
     }
   }
 
@@ -3909,7 +4508,7 @@ function calcTrip(input) {
     }
     $('heroTag').textContent = trip.people + '명 ' + (trip.round ? '왕복' : '편도') + ' · ' + comma(trip.dist) + 'km';
     $('heroSub').innerHTML = ico(cheap.key) + escHtml(cheap.name) + ' · ' + trip.people + '명 ' +
-      (trip.round ? '왕복' : '편도') + ' · 1인 ' + manText1(cheap.perPerson);
+      (trip.round ? '왕복' : '편도') + (trip.people > 1 ? ' · 1인 ' + manText1(cheap.perPerson) : '');
     $('heroCheap').innerHTML = ico(cheap.key) + escHtml(cheap.name) + ' ' + manText1(cheap.cost);
     $('heroFast').innerHTML = ico(fast.key) + escHtml(fast.name) + ' ' + timeText(fast.time);
     /* 내 차가 가장 저렴할 때는 같은 값이 두 번 보이지 않도록 다음 후보(KTX→버스→항공)를 보여준다 */
@@ -3925,7 +4524,8 @@ function calcTrip(input) {
     }
     $('heroAltK').textContent = (alt.key === 'car') ? '내 차' : alt.name;
     $('heroCar').innerHTML = ico(alt.key) + manText1(alt.cost);
-    $('heroPer').textContent = manText1(cheap.perPerson);
+    if ($('heroPerK')) { $('heroPerK').textContent = trip.round ? '1인 환산' : '왕복이면'; }
+    $('heroPer').textContent = manText1(trip.round ? cheap.perPerson : cheap.cost * 2);
     if ($('goCheapAmt')) { $('goCheapAmt').textContent = manText1(cheap.cost); }
     if ($('breakEven')) { $('breakEven').textContent = breakEvenText(trip); }
   }
@@ -3991,24 +4591,25 @@ function calcTrip(input) {
         badges += '<span class="tbadge money">최저가</span>';
       }
       if (o.isFastest) { badges += '<span class="tbadge time">최단 시간</span>'; }
-      var state = modeState(o);
+      var state = cardGrade(o.key, o);
       var tile = MODE_TILE[o.key] || MODE_TILE.car;
       var extra = '';
       if (o.key === 'taxi' && o.taxis > 1) { extra = ' · 택시 ' + o.taxis + '대'; }
-      if (o.key === 'cbus' && o.transfer) { extra = ' · 환승 1회 예상'; }
-      var meta = (trip.round ? '왕복' : '편도') + (o.paxN && o.paxMix ? ' · ' + o.paxN + '명' : '') + extra + ' · ' + timeText(o.time);
+      if (o.key === 'cbus' && o.transfer) { extra = ' · 환승 1회'; }
       var fold = (i >= FOLD_KEEP) ? ' is-fold' : '';
       html += '<div class="trow' + fold + ' mode-' + o.key + (o.isCheapest ? ' is-best' : '') + (o.isFastest && !o.isCheapest ? ' is-fast' : '') + '"' +
         ' data-pick="' + o.key + '" role="button" tabindex="0" aria-label="' + escHtml(o.name) + ' 상세 보기">' +
         '<div class="tr-main">' +
         '<span class="tr-ic" style="--tile-bg:' + tile.bg + ';--tile-fg:' + tile.fg + '" aria-hidden="true">' + ico(o.key) + '</span>' +
         '<div class="tr-body">' +
-        '<span class="tr-name">' + escHtml(o.name) + '<span class="tr-tag">' + escHtml(state) + '</span></span>' +
-        '<span class="tr-sub">' + meta + '</span>' +
+        '<span class="tr-name">' + escHtml(o.name) + '<span class="tr-badges">' + badges + '</span></span>' +
+        '<span class="tr-sub"><b>' + timeText(o.time) + '</b><i class="dot" aria-hidden="true"></i>' +
+        '<span class="tr-grade">' + escHtml(state) + '</span><i class="dot" aria-hidden="true"></i>' +
+        '<span class="tr-when">' + (trip.round ? '왕복' : '편도') + extra + '</span></span>' +
         '</div>' +
         '<div class="tr-right"><span class="tr-cost">' + manText1(o.cost) + '</span>' +
-        '<span class="tr-sub">1인 ' + manText1(o.perPerson) + '</span>' +
-        '<span class="tr-badges">' + badges + '</span></div>' +
+        (trip.people > 1 ? '<span class="tr-per">1인 ' + manText1(o.perPerson) + '</span>' : '') +
+        '</div>' +
         '</div>' +
         '<div class="tr-bar"><i class="bar-fill" style="width:' + Math.max(4, Math.round(o.barPct)) + '%"></i></div>' +
         '</div>';
@@ -4055,6 +4656,7 @@ function calcTrip(input) {
     syncTollUI();
     syncGoCheap();
     renderBooking();
+    refreshDest(false);
   }
 
   /* ---------- KTX·SRT 주요 정보 요약 (상세 패널 맨 위, 비교 목록에서도 같은 블록) ---------- */
@@ -4112,6 +4714,48 @@ function calcTrip(input) {
     if (e.value !== s) { e.value = s; }
   }
 
+  /* 카드 둘째 줄에 붙는 한 단어 등급 (일반실·급속·부산 …) */
+  function cardGrade(k, o) {
+    if (k === 'taxi') { return (o.regionName || '부산') + (o.night ? ' · 심야' : ' · 주간'); }
+    if (k === 'cbus') { return o.regionName || '부산'; }
+    if (k === 'sub') { return o.zoneName || '도시철도'; }
+    return modeState(o);
+  }
+
+  /* 목록을 내려 보지 않아도 결론이 보이게 — 가장 싼 것 / 가장 빠른 것 2단 요약 */
+  function renderChooseSummary(trip, map) {
+    var basis = $('chooseBasis');
+    if (basis) {
+      basis.textContent = trip.people + '명 ' + (trip.round ? '왕복' : '편도') + ' · ' +
+        comma(trip.dist) + 'km 기준 · 평균 요금';
+    }
+    var sum = $('chooseSum');
+    if (!sum) { return; }
+    var cheap = null, fast = null, i, o;
+    for (i = 0; i < trip.options.length; i++) {
+      o = trip.options[i];
+      if (!map[o.key]) { continue; }
+      if (!cheap || o.cost < cheap.cost) { cheap = o; }
+      if (!fast || o.time < fast.time) { fast = o; }
+    }
+    var html = '';
+    if (cheap) {
+      var ct = MODE_TILE[cheap.key] || MODE_TILE.car;
+      html += '<div class="cs-card" style="--mode:' + ct.fg + '">' +
+        '<span class="cs-k">가장 싼 것</span>' +
+        '<span class="cs-v">' + escHtml(cheap.name) + '</span>' +
+        '<span class="cs-n">' + manText1(cheap.cost) + '</span></div>';
+    }
+    if (fast) {
+      var ft = MODE_TILE[fast.key] || MODE_TILE.car;
+      html += '<div class="cs-card" style="--mode:' + ft.fg + '">' +
+        '<span class="cs-k">가장 빠른 것</span>' +
+        '<span class="cs-v">' + escHtml(fast.name) + '</span>' +
+        '<span class="cs-n">' + timeText(fast.time) + '</span></div>';
+    }
+    sum.innerHTML = html;
+  }
+
   function renderChoose(trip) {
     var map = {}, i, k;
     for (i = 0; i < trip.options.length; i++) { map[trip.options[i].key] = trip.options[i]; }
@@ -4137,27 +4781,33 @@ function calcTrip(input) {
       if (card) {
         card.hidden = (!o && !off);
         var on = (k === MODE.sel) && !!o;
-        card.className = 'mcard' + (on ? ' is-on' : '') + (off ? ' is-off' : '');
+        card.className = 'mcard mode-' + k + (on ? ' is-on' : '') + (off ? ' is-off' : '');
         card.setAttribute('aria-selected', on ? 'true' : 'false');
         if (o) {
           setTxt('mcost_' + k, manText1(o.cost));
-          setTxt('mper_' + k, '1인 ' + manText1(o.perPerson));
-          setTxt('mdesc_' + k, (MODE_SUM[k] || '') + ' · ' + timeText(o.time));
-          setTxt('mstate_' + k, modeState(o));
+          var perEl = $('mper_' + k);
+          if (perEl) {
+            perEl.hidden = trip.people < 2;
+            perEl.textContent = '1인 ' + manText1(o.perPerson);
+          }
+          /* 소요 시간은 굵게, 등급은 한 단어만 — '버스 요금 × 승객' 같은 반복 문구는 넣지 않는다 */
+          setHtml('mdesc_' + k, '<b>' + escHtml(timeText(o.time)) + '</b>' +
+            '<i class="dot" aria-hidden="true"></i><span class="mc-grade">' + escHtml(cardGrade(k, o)) + '</span>');
           var tags = '';
-          if (o.isCheapest) { tags += '<span class="tbadge money">최저가</span>'; }
-          if (o.isFastest) { tags += '<span class="tbadge time">최단 시간</span>'; }
+          if (o.isCheapest) { tags = '<span class="tbadge money">최저가</span>'; }
+          else if (o.isFastest) { tags = '<span class="tbadge time">최단 시간</span>'; }
           if ($('mbadge_' + k)) { $('mbadge_' + k).innerHTML = tags; }
         } else if (off) {
-          setTxt('mcost_' + k, '-');
-          setTxt('mper_' + k, '');
-          setTxt('mstate_' + k, '');
-          setTxt('mdesc_' + k, '이 구간엔 지하철 노선이 없어요');
+          setTxt('mcost_' + k, '');
+          var perEl2 = $('mper_' + k);
+          if (perEl2) { perEl2.hidden = true; perEl2.textContent = ''; }
+          setHtml('mdesc_' + k, '<span class="mc-note">이 구간엔 지하철 노선이 없어요</span>');
           if ($('mbadge_' + k)) { $('mbadge_' + k).innerHTML = ''; }
         }
       }
       if (panel) { panel.hidden = (k !== MODE.sel) || !o; }
     }
+    renderChooseSummary(trip, map);
 
     var t = S.trip, trips = trip.round ? 2 : 1;
     var car = map.car;
@@ -5241,6 +5891,7 @@ function calcTrip(input) {
         applyPanMode();
         bindKakaoView();
         drawGeo();
+        refreshDest(false);
         /* 지난번에 네이버 지도를 골라두었으면 그 지도로 이어서 */
         if (MP.provider === 'naver' && hasNaverKey() && !MP.naverFail) { setProvider('naver', true); }
       } catch (e) { mapFail(); }
@@ -6058,6 +6709,7 @@ function calcTrip(input) {
     bindMapCtl();
     bindToll();
     bindBasis();
+  bindWeatherTab();
     if (S.trip.basisOpen) {
       var bc = $('basisCard'), bt = $('basisToggle');
       if (bc) { bc.className = 'foot-card basis-card is-open'; }

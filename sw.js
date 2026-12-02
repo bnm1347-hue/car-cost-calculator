@@ -1,9 +1,9 @@
-/* 여가 — 서비스 워커
+/* 뭐타 — 서비스 워커
  * 앱 셸(index.html·manifest·아이콘·pwa.js)만 캐시하고, 지도 타일·외부 API는 건드리지 않습니다.
  * HTML은 네트워크 우선(3.5초) → 실패하면 캐시로 폴백. 배포하면 아래 VERSION을 올리면
  * 이전 캐시가 지워지고 새 셸이 설치됩니다.
  */
-const VERSION = '2026-12-02-02';
+const VERSION = '2026-12-02-03';
 const CACHE = 'yeoga-shell-' + VERSION;
 const SHELL = [
   './',

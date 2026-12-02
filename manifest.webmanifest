@@ -1,8 +1,8 @@
 {
   "id": "/car-cost-calculator/",
-  "name": "여가",
-  "short_name": "여가",
-  "description": "이번 여행, 내 차로 갈까 대중교통으로 갈까? 내 차·택시·시내버스·지하철과 KTX·SRT·고속버스·항공까지 같은 조건에서 총비용과 시간을 한 번에 비교합니다.",
+  "name": "뭐타",
+  "short_name": "뭐타",
+  "description": "뭐타 — 이번 여행, 내 차로 갈까 대중교통으로 갈까? 내 차·택시·시내버스·지하철과 KTX·SRT·고속버스·항공까지 같은 조건에서 총비용과 시간을 한 번에 비교합니다.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "/car-cost-calculator/",

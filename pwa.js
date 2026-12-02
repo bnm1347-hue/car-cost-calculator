@@ -1,4 +1,4 @@
-/* 여가 — PWA 등록·설치 안내·오프라인 표시
+/* 뭐타 — PWA 등록·설치 안내·오프라인 표시
  * index.html은 <head>에서 이 파일만 불러옵니다. 화면 마크업은 건드리지 않고
  * 필요한 요소를 여기서 만들어 붙입니다.
  */
@@ -203,11 +203,11 @@
       el.setAttribute('aria-label', '홈 화면에 추가 안내');
       var title, sub, action = '';
       if (kind === 'android') {
-        title = '여가를 홈 화면에 추가';
+        title = '뭐타를 홈 화면에 추가';
         sub = '앱처럼 한 번에 열 수 있어요.';
         action = '<button class="yg-go" type="button">설치</button>';
       } else {
-        title = '여가를 홈 화면에 추가';
+        title = '뭐타를 홈 화면에 추가';
         sub = 'Safari 공유 버튼 → 홈 화면에 추가';
       }
       el.innerHTML =
