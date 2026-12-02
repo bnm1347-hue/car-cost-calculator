@@ -126,109 +126,19 @@ main{display:block;padding-top:12px}
 .linkbtn[hidden]{display:none}
 .linkbtn:active{transform:scale(.98)}
 
-/* ---------- 지도 화면 (탭1) ---------- */
+/* ---------- 탭1 — 지도 없이 검색으로 ---------- */
 .tabpane-map{padding-top:0}
-.mapscreen{
-  position:relative;height:min(48svh,380px);min-height:300px;
-  margin:0 -16px 4px;background:var(--surface2);overflow:visible;
-  touch-action:pan-y;
+.cheapbar{
+  display:flex;align-items:center;gap:9px;width:100%;
+  border:1px solid var(--line);background:var(--card);border-radius:16px;
+  padding:11px 14px;color:var(--ink);cursor:pointer;
+  font-size:calc(13px * var(--fs,1));font-weight:800;letter-spacing:-.01em;
+  box-shadow:0 10px 24px -22px rgba(17,24,39,.6);
 }
-/* 지도 알갱이만 둥근 테두리로 잘라 낸다 */
-.mapbox-full{border:0;border-radius:0 0 22px 22px;height:100%;background:var(--surface2);overflow:hidden}
-.mapscreen.pan-on{touch-action:auto}
-.mapscreen .mapctl,.mapscreen .gocheap{touch-action:pan-y}
-@media (min-width:760px){
-  .mapscreen{height:min(62svh,520px);max-height:520px;margin:0 0 4px;border-radius:26px}
-}
-.mapbox-full #kmap{height:100%;display:block}
-/* 네이버 지도는 카카오 지도 위에 겹쳐 둔다 — 고를 때만 보인다 */
-.mapbox-full #nmap{position:absolute;inset:0;height:100%;display:block;background:var(--surface2)}
-#nmap{width:100%;height:238px;background:var(--surface2)}
-#kmap[hidden],#nmap[hidden]{display:none}
-/* 출발·도착 입력 카드 — 지도 아래, 자주 가는 길 위 */
-.mapcard{
-  position:relative;z-index:1;
-  background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;
-  box-shadow:0 16px 36px -30px rgba(17,24,39,.55);
-}
-.msearch{display:flex;gap:8px;align-items:center}
-.bigsearch{
-  flex:1 1 auto;display:flex;align-items:center;gap:9px;min-width:0;
-  border:1px solid var(--line);background:var(--surface3);border-radius:16px;
-  padding:13px 14px;font-size:calc(15px * var(--fs,1));font-weight:700;color:var(--ink);
-  text-align:left;cursor:pointer;transition:.15s;
-}
-.bigsearch:active{transform:scale(.995)}
-.bigsearch-ic{color:var(--accent-deep-ink);flex:0 0 auto;display:flex}
-.bigsearch-tx{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
-.bigsearch.is-ph .bigsearch-tx{color:var(--ink3);font-weight:600}
-.bigsearch-chev{flex:0 0 auto;width:8px;height:8px;border-right:1.8px solid var(--ink3);border-bottom:1.8px solid var(--ink3);transform:rotate(45deg);margin:-4px 3px 0 2px;transition:transform .2s ease}
-.bigsearch-chev.is-up{transform:rotate(-135deg);margin-top:2px}
-.roundgo{
-  flex:0 0 auto;width:48px;height:48px;border:0;border-radius:50%;
-  background:linear-gradient(140deg,var(--accent-2),var(--accent-deep));color:var(--ink);
-  display:flex;align-items:center;justify-content:center;cursor:pointer;
-  box-shadow:0 12px 22px -12px rgba(var(--accent-deep-rgb), .9);
-}
-.roundgo:active{transform:scale(.96)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-.chips[hidden]{display:none !important}
-.chips::-webkit-scrollbar{display:none}
-.chip{
-  flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink2b);
-  font-size:calc(13px * var(--fs,1));font-weight:600;padding:8px 13px;border-radius:999px;
-  cursor:pointer;white-space:nowrap;transition:.15s;
-}
-.chip.is-on{background:var(--surface2);border-color:var(--accent-line);color:var(--accent-ink-2);font-weight:800}
-.chip:active{transform:scale(.98)}
-.chip-stage{flex:0 0 auto;align-self:center;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink2)}
-.chip-stage[hidden]{display:none}
-/* 지도 선택 (카카오/네이버) — 네이버 키가 있을 때만 보인다 */
-.mapsel{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap}
-.mapsel[hidden]{display:none}
-.mapsel-k{font-size:calc(11px * var(--fs,1));font-weight:800;color:var(--ink3);letter-spacing:.2px}
-.mapopt{
-  border:1px solid var(--line);background:var(--card);color:var(--ink2);
-  font-size:calc(12px * var(--fs,1));font-weight:800;letter-spacing:-.01em;
-  padding:6px 12px;border-radius:999px;cursor:pointer;transition:.15s;
-  font-family:inherit;
-}
-.mapopt.is-on{background:var(--dark-chip);border-color:var(--dark-chip);color:#fff}
-.mapopt:active{transform:scale(.98)}
-.mapsel-note{font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--accent-ink-2);line-height:1.4}
-.mapsel-note[hidden]{display:none}
-.mroute{margin-top:9px}
-.mroute[hidden]{display:none}
-.mapcard .routebox{background:transparent;border:0;box-shadow:none;padding:0}
-.mapcard .rrow .iw input{background:var(--surface3)}
-.mapctl{
-  position:absolute;right:10px;bottom:14px;z-index:32;
-  display:flex;flex-direction:column;gap:7px;
-  pointer-events:auto;
-}
-.mapctl .mbtn{touch-action:manipulation;pointer-events:auto}
-.mbtn{
-  width:40px;height:40px;border:1px solid rgba(240,230,215,.95);
-  background:rgba(255,255,255,.96);color:var(--ink2b);border-radius:14px;
-  font-size:calc(17px * var(--fs,1));font-weight:800;line-height:1;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:0 10px 22px -16px rgba(17,24,39,.75);
-}
-.mbtn:active{transform:scale(.96);background:var(--surface2)}
-.mbtn svg{width:17px;height:17px}
-.mbtn.is-on{background:var(--dark-chip);border-color:var(--dark-chip);color:#fff}
-.gocheap{
-  position:absolute;left:50%;transform:translateX(-50%);bottom:16px;z-index:31;
-  display:flex;align-items:center;gap:7px;border:0;
-  background:linear-gradient(135deg,var(--dark-chip),var(--dark-grad-2));color:var(--on-dark);
-  font-size:calc(13.5px * var(--fs,1));font-weight:800;letter-spacing:-.01em;
-  padding:13px 20px;border-radius:999px;white-space:nowrap;cursor:pointer;
-  box-shadow:0 18px 34px -18px rgba(17,24,39,.85);
-}
-.gocheap:active{transform:translateX(-50%) scale(.98)}
-.gocheap.is-hide{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(8px);transition:opacity .15s ease,transform .15s ease}
-.gocheap-ic{display:flex;color:var(--accent-2)}
-.gocheap b{color:var(--accent-2);font-variant-numeric:tabular-nums}
+.cheapbar:active{transform:scale(.995);background:var(--surface2)}
+.cheapbar-ic{display:flex;flex:0 0 auto;color:var(--accent-deep-ink)}
+.cheapbar-tx{flex:1 1 auto;text-align:left}
+.cheapbar b{color:var(--accent-deep-ink);font-variant-numeric:tabular-nums}
 
 /* ---------- 지도 아래 카드들 ---------- */
 .under{padding-top:14px;display:grid;gap:12px}
@@ -598,7 +508,7 @@ details .dbody{padding-top:10px}
   max-height:266px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
 }
 /* 검색 카드(.mapcard)가 만든 쌓임 문맥 밖에서도 지도·버튼 위에 보이게 */
-.mapscreen .mapcard .ac.is-on{z-index:60}
+.mapcard .ac.is-on{z-index:60}
 .ac.is-on{display:block}
 .ac li{display:flex;flex-direction:column;gap:2px;padding:8px 9px;border-radius:9px;cursor:pointer}
 .ac li:hover,.ac li.is-cur{background:var(--surface2)}
@@ -609,9 +519,6 @@ details .dbody{padding-top:10px}
 .ac li.ac-empty{font-size:calc(11.5px * var(--fs,1));color:var(--ink3);font-weight:600;cursor:default;padding:10px 9px;line-height:1.45}
 .ac li.ac-empty:hover{background:transparent}
 .mapbox{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface2)}
-#kmap{width:100%;height:238px;background:var(--surface2)}
-#kmap.picking{cursor:crosshair}
-@media (min-width:760px){#kmap{height:268px}}
 .mapfail{display:none;padding:20px 14px;font-size:calc(12px * var(--fs,1));color:var(--ink2);line-height:1.55;text-align:center;background:var(--card)}
 .mapfail.is-on{display:block}
 .mapfail b{color:var(--ink)}
@@ -737,11 +644,11 @@ button,a,[role="tab"],.chip,.tab{cursor:pointer;touch-action:manipulation}
 .chip:active,.calsave:active,.mcard:active,.btn-chip:active,.tab:active{transform:scale(.97);transition:transform .08s ease}
 @keyframes fadePop{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
 .ressheet-panel,.calsheet-panel{animation:fadePop .18s cubic-bezier(.22,1,.36,1)}
-button,.chip,.tab,.mcard,.trow,.svbtn,.addroute,.mbtn,.roundgo,.gocheap,.bigsearch,.searchpill,.goldbanner,.linkbtn{
+button,.chip,.tab,.mcard,.trow,.svbtn,.addroute,.roundgo,.cheapbar,.bigsearch,.searchpill,.goldbanner,.linkbtn{
   transition:transform .13s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease;
 }
 button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,.addroute:active,
-.mbtn:active,.roundgo:active,.gocheap:active,.bigsearch:active,.searchpill:active,.goldbanner:active,.linkbtn:active{
+.roundgo:active,.cheapbar:active,.bigsearch:active,.searchpill:active,.goldbanner:active,.linkbtn:active{
   transform:scale(.97);
 }
 .tab:active{transform:scale(.96)}
@@ -941,7 +848,6 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .chip.is-on,.filterrow .chip.is-on{background:var(--press);border-color:var(--press-line);color:var(--ink);font-weight:800}
 .tab.is-on{background:var(--press);color:var(--ink)}
 .tab.is-on svg{color:var(--accent-deep-ink)}
-.gocheap:active{background:linear-gradient(135deg,#1d1003,#3A2107) !important}
 .goldbanner:active,.roundgo:active,.ap-save:active,.maplink:active{filter:brightness(.95);background:initial}
 .goldbanner:active{background:linear-gradient(120deg,var(--accent-3) 0%,var(--accent-deep) 55%,var(--accent-deep) 100%) !important}
 .roundgo:active{background:linear-gradient(140deg,var(--accent-3),var(--accent-3)) !important}
@@ -1739,8 +1645,6 @@ html[data-theme="dark"]{
 .tabbar{background:var(--bar);border-color:var(--line)}
 .brand-mark{color:var(--on-accent)}
 html[data-theme="dark"] .mbtn{background:var(--card);border-color:var(--line2);color:var(--ink2b)}
-html[data-theme="dark"] .gocheap{background:linear-gradient(135deg,#223047,#3A2A08);box-shadow:0 10px 24px -14px rgba(0,0,0,.8)}
-html[data-theme="dark"] .mapbox,html[data-theme="dark"] #kmap,html[data-theme="dark"] #nmap{background:#0F1726}
 html[data-theme="dark"] .calsheet,html[data-theme="dark"] .sheetmask,html[data-theme="dark"] .drawer{background:rgba(2,6,14,.62)}
 html[data-theme="dark"] .mcard.is-on{box-shadow:0 14px 30px -26px rgba(0,0,0,.9)}
 
@@ -1748,10 +1652,6 @@ html[data-theme="dark"] .mcard.is-on{box-shadow:0 14px 30px -26px rgba(0,0,0,.9)
 @keyframes uiFlash{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.55)}60%{box-shadow:0 0 0 10px rgba(var(--accent-rgb),.18)}100%{box-shadow:0 0 0 16px rgba(var(--accent-rgb),0)}}
 
 html[data-theme="dark"] .m-ic,html[data-theme="dark"] .tr-ic{filter:invert(1) hue-rotate(180deg) saturate(1.15)}
-html[data-theme="blue"] .gocheap{color:#DBEAFE}
-html[data-theme="blue"] .gocheap b{color:#BFDBFE}
-html[data-theme="green"] .gocheap{color:#D1FAE5}
-html[data-theme="green"] .gocheap b{color:#A7F3D0}
 html[data-theme="dark"] .yg-install{background:var(--glass);border-color:var(--glass-line);box-shadow:0 18px 38px -22px rgba(0,0,0,.8)}
 html[data-theme="dark"] .yg-install b{color:#F3F5F9}
 html[data-theme="dark"] .yg-install span{color:#C3CBD9}
@@ -1943,9 +1843,6 @@ html[data-theme="dark"] .calsheet-acts .is-save{background:var(--accent);color:v
 .maplink:active,.goldbanner:active,.ap-save:active{background:var(--press) !important}
 .roundgo{background:var(--accent);color:var(--on-accent);box-shadow:0 8px 20px -10px rgba(var(--accent-rgb),.6)}
 .roundgo:active{background:var(--accent) !important}
-.gocheap{background:rgba(17,24,39,.92);color:#FFFFFF;box-shadow:0 14px 30px -16px rgba(0,0,0,.55)}
-.gocheap b{color:var(--accent-2)}
-.gocheap:active{background:rgba(17,24,39,.92) !important}
 .mbtn{background:rgba(255,255,255,.88);border:.5px solid var(--ios-sep);border-radius:12px;color:var(--ink2b);box-shadow:0 2px 10px rgba(0,0,0,.10)}
 html[data-theme="dark"] .mbtn{background:rgba(44,44,46,.9);border-color:rgba(255,255,255,.14);color:#FFFFFF}
 .mbtn.is-on{background:rgba(var(--accent-rgb),.14);border-color:transparent;color:var(--accent-deep-ink)}
@@ -2097,34 +1994,15 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
   <div class="wrap">
 
     <div class="tabpane tabpane-map" id="paneRoute" role="tabpanel" aria-labelledby="tabRoute">
-      <section class="mapscreen" aria-labelledby="mmTitle">
-        <h2 class="sr" id="mmTitle">어디서 어디로 갈까?</h2>
-        <div class="mapbox mapbox-full">
-          <div id="kmap" role="application" aria-label="지도 — 고른 구간이 표시됩니다"></div>
-          <div id="nmap" role="application" aria-label="지도 — 고른 구간이 표시됩니다" hidden></div>
-          <div class="mapfail" id="mapFail">지도를 불러오지 못했어요. 지도 검색 대신 아래에서 <b>편도 거리와 출발·도착명</b>을 바로 입력해 보세요. <button type="button" class="btn-chip" style="margin-top:6px;display:inline-block" onclick="var el=document.getElementById('km');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){el.focus();},250);}">거리 직접 입력하기 ↓</button></div>
-        </div>
-
-        <div class="mapctl" role="group" aria-label="지도 조작">
-          <button class="mbtn" id="btnZoomIn" type="button" aria-label="지도 확대" title="확대"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
-          <button class="mbtn" id="btnZoomOut" type="button" aria-label="지도 축소" title="축소"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.5 12h13" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
-          <button class="mbtn" id="btnLocate" type="button" aria-label="현재 위치로 이동" title="현재 위치"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.4v3M12 17.6v3M3.4 12h3M17.6 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-          <button class="mbtn" id="btnMapReset" type="button" aria-label="지도 처음 위치로" title="구간 보기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.4 12a7.4 7.4 0 1 1-2.5-5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19.6 4.2v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <button class="mbtn" id="btnMapPan" type="button" aria-label="지도 움직이기" title="지도 움직이기" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.6v16.8M3.6 12h16.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9.6 6 12 3.6 14.4 6M9.6 18 12 20.4 14.4 18M6 9.6 3.6 12 6 14.4M18 9.6 20.4 12 18 14.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        </div>
-
-        <button class="gocheap" id="btnGoCompare" type="button">
-          <span class="gocheap-ic" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M13 3L5 14h5l-1 7 8-11h-5l1-7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-          </span>
-          <span>가장 저렴한 방법</span>
+      <div class="under">
+        <button class="cheapbar" id="btnGoCompare" type="button">
+          <span class="cheapbar-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M13 3L5 14h5l-1 7 8-11h-5l1-7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <span class="cheapbar-tx">가장 저렴한 방법</span>
           <b id="goCheapAmt">-</b>
         </button>
-      </section>
 
-      <div class="under">
         <div class="mapfoot">
-          <p class="mapstat" id="mapStat">지도에서 출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
+          <p class="mapstat" id="mapStat">출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
           <span class="dbadge" id="distBadge" hidden></span>
           <span class="dbadge" style="background:var(--bg2);color:var(--ink2)">요금 2026-12-02 기준</span>
         </div>
@@ -2172,12 +2050,6 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
             </button>
           </div>
           <div class="rangebar" id="rangeChip" hidden></div>
-          <div class="mapsel" id="mapSel" role="group" aria-label="지도 선택" hidden>
-            <span class="mapsel-k">지도</span>
-            <button class="mapopt is-on" id="mapOptKakao" type="button" aria-pressed="true">카카오맵</button>
-            <button class="mapopt" id="mapOptNaver" type="button" aria-pressed="false">네이버지도</button>
-            <span class="mapsel-note" id="mapSelNote" hidden></span>
-          </div>
           <div class="mroute" id="mRoute" hidden>
             <div class="mroute-in">
               <div id="recentRoutesWrap" style="margin-bottom:8px" hidden>
@@ -3270,13 +3142,6 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
         </div>
       </li>
     </ul>
-    <div class="menu-sec">
-      <div class="menu-sec-h"><span>지도 선택</span><em id="mapSelState">카카오맵 사용 중</em></div>
-      <div class="uiseg mapsel-seg" id="uiMap" role="group" aria-label="지도 선택">
-        <button type="button" data-map="kakao" aria-pressed="true">카카오맵</button>
-        <button type="button" data-map="naver" aria-pressed="false">네이버지도</button>
-      </div>
-    </div>
     <div class="menu-sec">
       <div class="menu-sec-h"><span>화면 · 글꼴 설정</span><button id="uiReset" type="button">기본으로</button></div>
       <div class="uirow">
@@ -7433,13 +7298,10 @@ function calcTrip(input) {
   var GEO_FOCUS = '';
 
   function syncGoCheap() {
+    /* 지도 알약(z-index 위에 떠 있던 버튼)을 없애면서 숨김 처리도 필요 없어졌다. */
     var el = $('btnGoCompare');
     if (!el) { return; }
-    var hide = !!AC_OPEN_W || !!GEO_FOCUS;
-    el.className = 'gocheap' + (hide ? ' is-hide' : '');
-    el.setAttribute('aria-hidden', hide ? 'true' : 'false');
-    if (hide) { el.setAttribute('tabindex', '-1'); }
-    else if (el.removeAttribute) { el.removeAttribute('tabindex'); }
+    el.className = 'cheapbar';
   }
 
   function escHtml(s) {
@@ -8318,21 +8180,21 @@ function calcTrip(input) {
   }
 
   function initMap() {
+    /* 지도 화면은 걷어냈지만, 장소 검색·지오코딩은 같은 SDK를 쓰므로 서비스는 그대로 준비한다. */
     var box = $('kmap');
-    if (!box) { return; }
     var go = function () {
       try {
-        K.map = new kakao.maps.Map(box, { center: new kakao.maps.LatLng(36.4, 127.9), level: 13 });
         K.geocoder = new kakao.maps.services.Geocoder();
         K.places = new kakao.maps.services.Places();
         K.ready = true;
-        applyPanMode();
-        bindKakaoView();
+        if (box) {
+          K.map = new kakao.maps.Map(box, { center: new kakao.maps.LatLng(36.4, 127.9), level: 13 });
+          applyPanMode();
+          bindKakaoView();
+        }
         drawGeo();
         if (GEO.from && GEO.to) { fetchRoadKm(GEO.from, GEO.via, GEO.to, S.trip.preset !== 'custom'); }
         refreshDest(false);
-        /* 지난번에 네이버 지도를 골라두었으면 그 지도로 이어서 */
-        if (MP.provider === 'naver' && hasNaverKey() && !MP.naverFail) { setProvider('naver', true); }
       } catch (e) { mapFail(); }
     };
     try {
