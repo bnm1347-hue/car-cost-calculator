@@ -12145,6 +12145,30 @@ function calcTrip(input) {
       routeOpen: function (v) { if (v === undefined) { return ROUTE_OPEN; } setRouteOpen(v); },
       mapPan: function (v) { if (v === undefined) { return MAP_PAN; } setMapPan(v); return MAP_PAN; },
       mapProvider: function (p) { if (p === undefined) { return mapProviderNow(); } setProvider(p); return mapProviderNow(); },
+      mapDebug: function () {
+        var p = provider();
+        var m = (p === 'naver') ? NK : K;
+        var out = { provider: p, ready: !!m.ready, circle: !!m.circle, areaLabel: !!m.area, line: !!m.line,
+          markers: (m.mk.from ? 1 : 0) + (m.mk.via ? 1 : 0) + (m.mk.to ? 1 : 0),
+          pins: (m.ov.from ? 1 : 0) + (m.ov.via ? 1 : 0) + (m.ov.to ? 1 : 0),
+          center: VIEW.center, level: VIEW.level, zoom: null, areaHtml: '' };
+        try {
+          if (p === 'naver' && NK.map) {
+            var c = NK.map.getCenter();
+            out.center = { lat: c.lat(), lng: c.lng() };
+            out.zoom = NK.map.getZoom();
+          } else if (K.map) {
+            var c2 = K.map.getCenter();
+            out.center = { lat: c2.getLat(), lng: c2.getLng() };
+            out.zoom = K.map.getLevel();
+          }
+        } catch (e) {}
+        try {
+          var d = document.querySelector('.darea');
+          out.areaHtml = d ? d.textContent : '';
+        } catch (e) {}
+        return out;
+      },
       /* 검증용 — 지도 선택만 바꾸고 SDK는 새로 열지 않는다 (링크가 따라오는지 보는 창구) */
       mapPref: function (p) {
         if (p === undefined) { return mapProviderNow(); }
