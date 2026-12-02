@@ -5641,6 +5641,14 @@ function calcTrip(input) {
 
   /* 거리·요금 일괄 반영 (등급별 요금까지 다시 채운다) */
   function applyFares(km, ktx, bus, air, toll, srt) {
+    /* 공유 링크로 받은 톨비(tollLinkKm)는 그 구간에서만 유지한다 —
+       친구가 링크를 열고 다른 구간을 고르면 거리 기준으로 다시 계산되게 */
+    if (S.trip.tollLinkKm !== undefined && S.trip.tollLinkKm !== null &&
+        Math.abs(toNum(km, 0) - toNum(S.trip.tollLinkKm, 0)) > 1) {
+      S.trip.tollAuto = true;
+      S.trip.evTollAuto = true;
+      S.trip.tollLinkKm = null;
+    }
     var est = tollEstimate(km);
     /* 통행료: 기본은 거리 × 단가 자동. 화면에서 직접 고친 값이 있으면 그대로 둔다 */
     var gaveToll = (toll !== undefined && toll !== null);
@@ -10931,6 +10939,10 @@ function calcTrip(input) {
     var est0 = tripFareEstimate(S.trip.km);
     if (map.tt !== undefined && Math.abs(toNum(S.trip.toll, est0.toll) - est0.toll) > 1) { S.trip.tollAuto = false; }
     if (map.et !== undefined && Math.abs(toNum(S.trip.evToll, est0.toll) - est0.toll) > 1) { S.trip.evTollAuto = false; }
+    /* 링크가 들고 온 톨비는 이 거리에서만 유효 — 거리가 바뀌면 applyFares가 다시 계산한다 */
+    if ((map.tt !== undefined || map.et !== undefined) && (S.trip.tollAuto === false || S.trip.evTollAuto === false)) {
+      S.trip.tollLinkKm = S.trip.km;
+    }
   }
 
   /* ---------- share / toast ---------- */
