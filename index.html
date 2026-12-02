@@ -156,6 +156,13 @@ html{-webkit-tap-highlight-color:transparent}
   box-shadow:0 16px 36px -30px rgba(17,24,39,.55);
 }
 .msearch{display:flex;gap:8px;align-items:center}
+@media (max-width:365px){
+  .msearch{gap:6px}
+  .msearch .bigsearch{font-size:calc(13.5px * var(--fs,1));padding:11px 11px;gap:7px}
+  .msearch .ms-swap{width:34px;height:34px}
+  .msearch .ms-swap svg{width:16px;height:16px}
+  .msearch .roundgo{width:44px;height:44px}
+}
 .bigsearch{
   flex:1 1 auto;display:flex;align-items:center;gap:9px;min-width:0;
   border:1px solid var(--line);background:var(--surface3);border-radius:16px;
@@ -164,10 +171,15 @@ html{-webkit-tap-highlight-color:transparent}
 }
 .bigsearch:active{transform:scale(.995)}
 .bigsearch-ic{color:var(--accent-deep-ink);flex:0 0 auto;display:flex}
-.bigsearch-tx{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.bigsearch-tx{flex:1 1 auto;min-width:0;white-space:normal;overflow:hidden;letter-spacing:-.01em;line-height:1.28}
+.bigsearch-tx .bs-l{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bigsearch.is-ph .bigsearch-tx{color:var(--ink3);font-weight:600}
 .bigsearch-chev{flex:0 0 auto;width:8px;height:8px;border-right:1.8px solid var(--ink3);border-bottom:1.8px solid var(--ink3);transform:rotate(45deg);margin:-4px 3px 0 2px;transition:transform .2s ease}
 .bigsearch-chev.is-up{transform:rotate(-135deg);margin-top:2px}
+.ms-swap{flex:0 0 auto;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink2b);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ms-swap svg{width:18px;height:18px}
+.ms-swap:active{background:var(--press)}
+.ms-swap[hidden]{display:none}
 .roundgo{
   flex:0 0 auto;width:48px;height:48px;border:0;border-radius:50%;
   background:linear-gradient(140deg,var(--accent-2),var(--accent-deep));color:var(--ink);
@@ -188,26 +200,19 @@ html{-webkit-tap-highlight-color:transparent}
 .chip-stage{flex:0 0 auto;align-self:center;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink2)}
 .chip-stage[hidden]{display:none}
 
-.mroute{margin-top:9px}
+.mroute{margin-top:8px;border:1px solid var(--line);border-radius:16px;background:var(--surface3);padding:11px 11px 9px}
 .mroute[hidden]{display:none}
 .mapcard .routebox{background:transparent;border:0;box-shadow:none;padding:0}
-.mapcard .rrow .iw input{background:var(--surface3)}
+.mapcard .rrow .iw input{background:var(--card)}
+html[data-theme="dark"] .mroute{background:var(--surface2);border-color:var(--ios-sep)}
 
 /* ---------- 어디로 탭 맨 위 지도 (카카오 · 네이버) ---------- */
 .mapcard-top{padding:6px}
-/* 가장 저렴한 방법 + 구간·기준 안내 — 이동 조건 카드 안의 별도 테두리 카드 */
+/* 지도 아래 상태·기준 안내 — 가장 저렴한 방법 카드는 없애고 상태 줄만 남긴다 */
 .mapcard .cheapcard{
-  margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;
-  box-shadow:var(--ios-shadow);overflow:hidden;
+  margin-top:6px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;
 }
-.mapcard .cheapcard .cheapbar{
-  margin:0;padding:13px 14px;border:0;border-radius:0;background:transparent;box-shadow:none;
-}
-.mapcard .cheapcard .cheapbar:active{background:var(--surface2)}
-.mapcard .cheapcard .cheapbar b{white-space:nowrap}
-.mapcard .cheapcard .mapfoot{margin:0;padding:9px 14px 11px;border-top:1px solid var(--line)}
-/* 기존처럼 버튼에 is-hide가 붙으면 카드째로 숨긴다 (판단 기준은 그대로 #btnGoCompare) */
-.cheapcard:has(#btnGoCompare.is-hide){display:none}
+.mapcard .cheapcard .mapfoot{margin:0;padding:2px 2px 0;border-top:0}
 .mapscreen{position:relative;height:200px;border-radius:15px;overflow:hidden;background:var(--surface3);border:.5px solid var(--ios-sep);isolation:isolate;-webkit-transform:translateZ(0);transform:translateZ(0)}
 @media (min-width:560px){.mapscreen{height:220px}}
 .mapscreen .mapcanvas{position:absolute;inset:0;width:100%;height:100%}
@@ -1669,26 +1674,42 @@ html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 .cal-empty{margin-top:8px;font-size:calc(13px * var(--fs,1));font-weight:700;color:var(--ink2);line-height:1.5}
 .cal-addbtn{width:100%;margin-top:10px;border:1px dashed var(--line2);background:var(--card);color:var(--accent-ink-2);font-size:calc(13px * var(--fs,1));font-weight:800;padding:11px 8px;border-radius:12px;cursor:pointer}
 .cal-addbtn:hover{border-color:var(--accent-3);background:var(--accent-bg)}
-.calev{border:1px solid var(--line2);border-radius:14px;padding:10px;background:var(--card);box-sizing:border-box;width:100%;max-width:100%;overflow:hidden}
+.calev{border:1px solid var(--line2);border-radius:16px;padding:12px 12px 11px;background:var(--card);box-sizing:border-box;width:100%;max-width:100%;overflow:hidden}
 .calev.is-today{border-color:var(--accent-line);background:var(--accent-bg)}
-.calev-top{display:flex;align-items:flex-start;gap:8px;min-width:0;max-width:100%}
-.calev-date{flex:0 0 auto;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--accent-ink);background:var(--accent-bg);border-radius:8px;padding:4px 7px;white-space:nowrap;line-height:1.3;font-variant-numeric:tabular-nums}
+.calev-top{display:flex;align-items:flex-start;gap:9px;min-width:0;max-width:100%}
+.calev-date{flex:0 0 auto;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--accent-ink);background:var(--accent-bg);border:.5px solid var(--accent-line);border-radius:9px;padding:5px 8px;white-space:nowrap;line-height:1.35;font-variant-numeric:tabular-nums}
 .calev-main{flex:1 1 0;min-width:0;max-width:100%}
-.calev-main b{display:block;font-size:calc(14.5px * var(--fs,1));font-weight:800;color:var(--ink);letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
-.calev-main span{display:block;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink2);margin-top:2px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.38}
-.calev-book{display:flex;align-items:center;gap:6px;margin-top:8px;padding:7px 9px;border-radius:10px;background:#EFF6FF;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:#1D4ED8;line-height:1.3}
-.calev-book.is-today{background:#FFE4E6;color:#BE123C}
-.calev-book.is-done{background:var(--surface3);color:var(--ink2)}
-.calev-book em{font-style:normal;margin-left:auto;font-size:calc(10.5px * var(--fs,1));font-weight:700;color:#3B82F6;white-space:nowrap}
+.calev-main b{display:block;font-size:calc(15.5px * var(--fs,1));font-weight:800;color:var(--ink);letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3}
+.calev-main span{display:block;font-size:calc(12px * var(--fs,1));font-weight:700;color:var(--ink2);margin-top:3px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.4}
+.calev-total{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-top:10px;padding:9px 11px;border-radius:12px;background:var(--surface3);border:.5px solid var(--ios-sep);min-width:0}
+.calev-total span{font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--ink2);white-space:nowrap}
+.calev-total b{margin-left:auto;font-size:calc(17px * var(--fs,1));font-weight:900;color:var(--accent-ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.calev-total em{flex:1 0 100%;font-style:normal;font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink2b);line-height:1.35;overflow-wrap:anywhere}
+.calev-parts,.calev-ledger{margin-top:6px;font-size:calc(11px * var(--fs,1));font-weight:700;line-height:1.45;color:var(--ink2b);overflow-wrap:anywhere}
+.calev-ledger{color:var(--accent-ink-2);margin-top:3px}
+.calev-book{display:flex;align-items:center;gap:6px;margin-top:8px;padding:6px 2px 0;border-top:.5px solid var(--ios-sep);border-radius:0;background:transparent;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink2b);line-height:1.35}
+.calev-book.is-today{color:var(--accent-ink)}
+.calev-book.is-done{color:var(--ink3)}
+.calev-book em{font-style:normal;margin-left:auto;font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink2);white-space:nowrap}
 .calev-book.is-today em,.calev-book.is-done em{color:inherit}
 .calev-chk{display:flex;gap:5px;margin-top:8px}
 .calev-chk label{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:5px;border:1px solid var(--line2);border-radius:9px;padding:6px 7px;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--ink2b);background:var(--surface3);cursor:pointer}
 .calev-chk label.is-on{background:var(--accent-bg);border-color:var(--accent-line);color:var(--accent-ink)}
 .calev-chk input{flex:0 0 auto;width:14px;height:14px;margin:0;accent-color:var(--accent-3)}
-.calev-acts{display:flex;gap:5px;margin-top:8px}
-.calev-acts button{flex:1 1 0;min-width:0;border:1px solid var(--line2);background:var(--card);border-radius:9px;padding:8px 3px;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--ink2b);white-space:nowrap;cursor:pointer}
+.calev-acts{display:flex;gap:6px;margin-top:10px}
+.calev-acts button{flex:1 1 0;min-width:0;border:1px solid var(--line2);background:var(--card);border-radius:10px;padding:9px 4px;font-size:calc(12px * var(--fs,1));font-weight:800;color:var(--ink2b);white-space:nowrap;cursor:pointer}
 .calev-acts button.is-go{background:var(--dark-chip);color:#fff;border-color:var(--dark-chip)}
-.calev-acts button.is-del{flex:0 0 auto;color:#B91C1C;border-color:#FECACA;padding:8px 9px}
+.calev-acts button.is-del{flex:0 0 auto;color:#B91C1C;border-color:#FECACA;padding:9px 10px}
+html[data-theme="dark"] .calev-acts button.is-del{color:#FF8A8A;border-color:#5A2020}
+.calev-more{margin-top:6px;border-top:.5px solid var(--ios-sep)}
+.calev-more summary{list-style:none;display:flex;align-items:center;gap:5px;min-height:34px;padding:4px 2px 0;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--ink2b);cursor:pointer}
+.calev-more summary::-webkit-details-marker{display:none}
+.calev-more summary::after{content:'⌄';margin-left:auto;color:var(--ink3);line-height:1}
+.calev-more[open] summary::after{content:'⌃'}
+.calev-more-body{display:flex;gap:6px;margin-top:2px;flex-wrap:wrap}
+.calev-more-body .calev-ics{flex:1 1 0;margin-top:0}
+.calev-more-body .calev-alarm{flex:0 0 auto}
+.calev-pack-more{display:inline-flex;align-items:center;border:1px dashed var(--line2);background:transparent;color:var(--ink2b);border-radius:999px;padding:3px 9px;font-size:calc(11px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit}
 .calev-ics{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:6px;min-height:40px;border:1px dashed var(--accent-line);background:var(--accent-bg);color:var(--accent-ink);border-radius:10px;font-size:calc(12px * var(--fs,1));font-weight:800;cursor:pointer;box-sizing:border-box}
 .calev-ics:active{background:var(--accent-bg2)}
 .calev-ics svg{width:15px;height:15px;flex:0 0 auto}
@@ -1867,6 +1888,34 @@ html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 .calsheet-acts .is-save{background:linear-gradient(150deg,var(--accent-2),var(--accent-3));color:var(--ink);border:0}
 .calsheet-acts .is-cancel{background:var(--surface3);color:var(--ink2b);border:0}
 .calsheet-note{margin-top:9px;font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink2);line-height:1.5}
+/* 이동비 직접 수정 */
+.calcost{margin-top:2px;border:1px solid var(--line2);background:var(--surface3);border-radius:14px;padding:10px 12px 11px;box-sizing:border-box;min-width:0;max-width:100%}
+.calcost-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.calcost-lbl{font-size:calc(12px * var(--fs,1));font-weight:800;color:var(--ink2)}
+.calcost-src{font-size:calc(10.5px * var(--fs,1));font-weight:800;color:var(--ink3);background:var(--card);border:.5px solid var(--ios-sep);border-radius:999px;padding:2px 7px;white-space:nowrap}
+.calcost-src.is-manual{color:var(--accent-ink);background:var(--accent-bg);border-color:var(--accent-line)}
+.calcost-toggle{margin-left:auto;flex:0 0 auto;border:.5px solid var(--accent-line);background:var(--accent-bg);color:var(--accent-ink);border-radius:999px;padding:5px 10px;font-size:calc(11px * var(--fs,1));font-weight:800;cursor:pointer;white-space:nowrap;font-family:inherit}
+.calcost-toggle:active{opacity:.65}
+.calcost-amt{display:flex;align-items:baseline;gap:5px;margin-top:3px;min-width:0}
+.calcost-amt input{flex:1 1 auto;width:auto;max-width:100%;min-width:0;margin:0;border:0;background:transparent;border-radius:8px;padding:3px 0;text-align:right;font-size:calc(22px * var(--fs,1));font-weight:900;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-family:inherit;box-shadow:none;-webkit-appearance:none;appearance:none}
+.calcost-amt input:focus{outline:0;background:var(--card);box-shadow:0 0 0 2px var(--accent-line);padding-right:6px}
+.calcost-amt input::placeholder{font-size:calc(13px * var(--fs,1));font-weight:700;color:var(--ink3);letter-spacing:0}
+.calcost-won{flex:0 0 auto;font-size:calc(13px * var(--fs,1));font-weight:800;color:var(--ink2)}
+.calcost-note{margin:5px 0 0;font-size:calc(11px * var(--fs,1));font-weight:800;color:var(--accent-ink-2);line-height:1.4}
+.calcost-note[hidden]{display:none}
+.calcost-more{display:flex;align-items:center;gap:6px;width:100%;margin-top:7px;border:0;border-top:.5px dashed var(--line2);background:transparent;padding:7px 0 1px;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--accent-ink-2);cursor:pointer;text-align:left;font-family:inherit;min-width:0}
+.calcost-more[hidden]{display:none}
+.calcost-more em{font-style:normal;margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--ink3)}
+.calcost-more-t{flex:0 0 auto;white-space:nowrap}
+.calcost-more::after{content:'⌄';flex:0 0 auto;font-size:calc(12px * var(--fs,1));color:var(--ink3);line-height:1}
+.calcost-more[aria-expanded="true"]::after{content:'⌃'}
+.calcost-detail{display:grid;gap:6px;margin-top:7px}
+.calcost-detail[hidden]{display:none}
+.calcost-detail label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:8px;font-size:calc(12px * var(--fs,1));font-weight:800;color:var(--ink2);margin:0}
+.calcost-detail label span{min-width:0;overflow-wrap:anywhere}
+.calcost-detail input{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin-top:0;text-align:right;font-variant-numeric:tabular-nums}
+.calcost-detail-hint{margin:1px 0 0;font-size:calc(10.5px * var(--fs,1));font-weight:700;color:var(--ink3);line-height:1.4}
+html[data-theme="dark"] .calcost{background:var(--surface2);border-color:var(--line)}
 @media (max-width:420px){
   .tabbar{gap:1px;padding:5px}
   .tab{padding:7px 1px 6px}
@@ -2565,35 +2614,11 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
               <span class="bigsearch-tx" id="bigSearchTxt">어디서 어디로 갈까요?</span>
               <span class="bigsearch-chev" id="bigSearchChev" aria-hidden="true"></span>
             </button>
+            <button class="ms-swap" id="btnSwap" type="button" aria-label="출발지와 도착지 바꾸기" title="출발지 ↔ 도착지"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.5 8.5h10l-2.8-2.8M16.5 15.5h-10l2.8 2.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <button class="roundgo" id="btnBigCalc" type="button" aria-label="비교 결과 보기" title="비교 결과 보기">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
           </div>
-          <div class="chips" role="group" aria-label="이동 조건">
-            <button class="chip" id="chipRound" type="button" aria-pressed="false">→ 편도</button>
-            <button class="chip" id="chipPeople" type="button" aria-pressed="false">인원 2명</button>
-            <button class="chip" id="btnChipsMore" type="button" aria-expanded="false" aria-controls="chipsExtra" onclick="var ex=document.getElementById('chipsExtra');if(!ex)return;var open=ex.hidden;ex.hidden=!open;this.setAttribute('aria-expanded',open?'true':'false');this.textContent=open?'상세 설정 ▴':'상세 설정 ▾';">상세 설정 ▾</button>
-            <span class="chip-stage" id="geoStep" hidden></span>
-          </div>
-          <div class="chips" id="chipsExtra" role="group" aria-label="상세 이동 조건" style="margin-top:6px" hidden>
-            <button class="chip" id="chipDepTime" type="button" aria-pressed="false">출발: 일반</button>
-            <button class="chip" id="chipVia" type="button" aria-pressed="false">+ 경유지</button>
-            <button class="chip" id="chipTollFree" type="button" aria-pressed="false">고속도로 · 톨비</button>
-            <button class="chip" id="chipDayType" type="button" aria-pressed="false">평일 요금</button>
-            <button class="chip" id="chipDoor" type="button" aria-pressed="false">문 앞까지: 끔</button>
-            <button class="chip" id="btnFavQuick" type="button">+ 자주 가는 길</button>
-          </div>
-          <div class="calsaverow" id="whereShareRow" hidden>
-            <button class="calsave" id="calAddWhere" type="button">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.6v3M16 3.6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.2 13.4h7.6M8.2 16.4h4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-              <span>캘린더에 담기</span>
-            </button>
-            <button class="calsave is-share" id="shareWhere" type="button">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.5V3.6M8.2 7.4 12 3.6l3.8 3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 13.2v5.4a1.8 1.8 0 0 0 1.8 1.8h10.4a1.8 1.8 0 0 0 1.8-1.8v-5.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-              <span>친구에게 공유</span>
-            </button>
-          </div>
-          <div class="rangebar" id="rangeChip" hidden></div>
           <div class="mroute" id="mRoute" hidden>
             <div class="mroute-in">
               <div id="recentRoutesWrap" style="margin-bottom:8px" hidden>
@@ -2604,7 +2629,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
                         <div class="rrow">
                           <div class="rlab">
                             <label class="rlab-k" for="geoFrom"><i class="rdot from" aria-hidden="true"></i>출발</label>
-                            <button class="rmini" id="btnSwap" type="button" aria-label="출발지와 도착지 바꾸기" title="출발지 ↔ 도착지"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.5 8.5h10l-2.8-2.8M16.5 15.5h-10l2.8 2.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>바꾸기</button>
+                            
                           </div>
                           <div class="rfield">
                             <div class="iw gwrap">
@@ -2658,14 +2683,25 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
                       </div>
             </div>
           </div>
-          <div class="cheapcard" id="cheapCard">
-            <button class="cheapbar" id="btnGoCompare" type="button">
-              <span class="cheapbar-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M13 3L5 14h5l-1 7 8-11h-5l1-7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
-              <span class="cheapbar-tx">가장 저렴한 방법</span>
-              <b id="goCheapAmt">-</b>
+          <div class="chips" role="group" aria-label="이동 조건">
+            <button class="chip" id="chipRound" type="button" aria-pressed="false">→ 편도</button>
+            <button class="chip" id="chipPeople" type="button" aria-pressed="false">인원 2명</button>
+            <button class="chip" id="chipVia" type="button" aria-pressed="false">+ 경유지</button>
+            <button class="chip" id="btnFavQuick" type="button">+ 자주 가는 길</button>
+            <span class="chip-stage" id="geoStep" hidden></span>
+          </div>
+          <div class="calsaverow" id="whereShareRow" hidden>
+            <button class="calsave" id="calAddWhere" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.6v3M16 3.6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.2 13.4h7.6M8.2 16.4h4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span>캘린더에 담기</span>
             </button>
-            <p class="cheap-toll" id="goCheapToll" hidden></p>
-
+            <button class="calsave is-share" id="shareWhere" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.5V3.6M8.2 7.4 12 3.6l3.8 3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 13.2v5.4a1.8 1.8 0 0 0 1.8 1.8h10.4a1.8 1.8 0 0 0 1.8-1.8v-5.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span>친구에게 공유</span>
+            </button>
+          </div>
+          <div class="rangebar" id="rangeChip" hidden></div>
+          <div class="cheapcard" id="cheapCard">
             <div class="mapfoot">
               <p class="mapstat" id="mapStat">출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
               <span class="dbadge" id="distBadge" hidden></span>
@@ -3948,8 +3984,8 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
         <li><b>전기차</b> — 평균 전비 4.3km/kWh(공시 전기 승용 평균 4.32)와 2026년 8월 1일부터 적용되는 공공 충전요금(완속 295 · 급속 326 · 초급속 393원/kWh)을 기본값으로 씁니다. 계절·충전기·요금제·회원 여부에 따라 달라지고, 충전 시간은 만충 출발에 300km마다 급속 25분으로 단순 가정했어요.</li>
         <li><b>대중교통 요금</b> — KTX 2026년 9월 통합운임 일반실, 고속버스 2026년 10월 운임 상한 인상 반영, 국내선 항공 평균 70,000원을 기준으로 합니다. <b>좌석 등급 배율</b>(우등실 1.4·특실 1.6 / 우등 1.5·프리미엄 1.8 / 비즈니스 2.8·퍼스트 4.5)은 평균적 배율을 적용한 근사치라 실제 노선·시간대·조기예매·할인에 따라 달라집니다.</li>
         <li><b>승객 구성 할인</b> — KTX 어린이 50%·경로 30%(평일, 주말·공휴일 미적용)·청소년 20%(청소년 드림 10~30% 중간값), 고속버스 청소년·경로 20%·어린이 50%, 항공 어린이 25%를 근사 적용했습니다. 할인은 운임에만 적용되고 등급 요금에는 붙지 않으며, 실제 발권 조건과 다를 수 있어요.</li>
-        <li><b>내 차·전기차 비용</b> — 기름값(전비)과 통행료에, 상세 설정에 넣은 <b>예상 주차비</b>(도착지 1회 기준)를 더합니다. <b>감가상각·보험·정비·차량 구입비·통행료 할인(경차·전기차)은 제외</b>한 순수 이동비입니다.</li>
-        <li><b>예상 이동시간</b> — 고속도로 평균 90km/h, KTX 175km/h + 역 접근·대기 50분, 버스 95km/h + 10분, 항공 200분 + 순항 같은 단순 가정값입니다. 상세 설정에서 <b>문 앞까지</b>를 켜면 수단별 접근·대기(열차 40분·고속버스 35분·항공 90분·시내버스·지하철 15분·내 차 5분)를 편도마다 더합니다. 휴게·정체·환승·대기시간에 따라 실제와 달라져요.</li>
+        <li><b>내 차·전기차 비용</b> — 기름값(전비)과 통행료에, 내 차 카드에 넣은 <b>예상 주차비</b>(도착지 1회 기준)를 더합니다. <b>감가상각·보험·정비·차량 구입비·통행료 할인(경차·전기차)은 제외</b>한 순수 이동비입니다.</li>
+        <li><b>예상 이동시간</b> — 고속도로 평균 90km/h, KTX 175km/h + 역 접근·대기 50분, 버스 95km/h + 10분, 항공 200분 + 순항 같은 단순 가정값입니다. 휴게·정체·환승·대기시간에 따라 실제와 달라져요.</li>
         <li><b>수단별 편차</b> — 모든 금액은 국내 <b>평균값</b> 기준이라 확정 견적이 아니에요. 내 차(유가·연비·정체), 전기차(계절·충전 방식), 택시(지역·심야·시외할증), 시내버스·지하철(교통카드 성인 기준·대기 시간 제외), KTX·SRT(출발역·시각·등급), 고속버스(등급·터미널·시간대), 항공(항공사·운임 등급·예약 시점)에 따라 달라집니다.</li>
         <li><b>결과는 참고용 추정치</b>입니다. 실제 결제 금액과 다를 수 있으니 최종 금액은 코레일·버스 예매처·항공사에서 확인하세요.</li>
         <li><b>손익분기 문장</b> — 차(내 차·전기차 중 싼 쪽) 총액을 가장 저렴한 대중교통 1인당 요금과 비교해 몇 명부터 유리한지 계산한 값입니다.</li>
@@ -4177,6 +4213,25 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
       <label for="calModeSel">이용 수단 (고르면 평균 금액이 바로 잡혀요)
         <select id="calModeSel" style="width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--surface3);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700"></select>
       </label>
+      <div class="calcost" id="calCostBox">
+        <div class="calcost-h">
+          <span class="calcost-lbl">이동비</span>
+          <span class="calcost-src" id="calCostSrc">자동 계산</span>
+          <button type="button" class="calcost-toggle" id="calCostToggle">직접 입력</button>
+        </div>
+        <div class="calcost-amt">
+          <input type="text" id="calCost" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="이동비 금액" readonly placeholder="경로를 고르면 계산돼요">
+          <span class="calcost-won">원</span>
+        </div>
+        <p class="calcost-note" id="calCostNote" hidden></p>
+        <button type="button" class="calcost-more" id="calCostMore" aria-expanded="false" aria-controls="calCostDetail" hidden><span class="calcost-more-t">상세 금액</span> <em id="calCostMoreSum"></em></button>
+        <div class="calcost-detail" id="calCostDetail" hidden>
+          <label for="calCostFuel"><span id="calCostFuelLbl">기름값</span><input type="text" id="calCostFuel" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="기름값"></label>
+          <label for="calCostToll">톨비<input type="text" id="calCostToll" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="톨비"></label>
+          <label for="calCostPark">주차비<input type="text" id="calCostPark" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="주차비"></label>
+          <p class="calcost-detail-hint">셋을 고치면 합계가 다시 계산돼요.</p>
+        </div>
+      </div>
       <label for="calFrom">출발지 (비워도 돼요)
         <div class="calac-wrap">
           <input type="text" id="calFrom" maxlength="40" placeholder="예: 부산 사하구" autocomplete="off">
@@ -9869,7 +9924,19 @@ function calcTrip(input) {
   function syncRouteUI() {
     var sum = routeSummary();
     var txt = $('bigSearchTxt'), btn = $('bigSearch'), chev = $('bigSearchChev');
-    if (txt) { txt.textContent = sum || '어디서 어디로 갈까요?'; }
+    if (txt) {
+      if (sum) {
+        /* 출발 / → 도착을 두 줄로 — 칸이 좁아도 어디서 어디로인지 다 보이게 */
+        var ix = sum.indexOf(' → ');
+        if (ix > 0) {
+          txt.innerHTML = '<span class="bs-l">' + escHtml(sum.slice(0, ix)) + '</span><span class="bs-l">→ ' + escHtml(sum.slice(ix + 3)) + '</span>';
+        } else {
+          txt.textContent = sum;
+        }
+      } else {
+        txt.textContent = '어디서 어디로 갈까요?';
+      }
+    }
     if (btn) {
       btn.className = 'bigsearch' + (sum ? '' : ' is-ph');
       btn.setAttribute('aria-expanded', ROUTE_OPEN ? 'true' : 'false');
@@ -9884,40 +9951,21 @@ function calcTrip(input) {
     var cp = $('chipPeople');
     if (cp) {
       cp.textContent = '인원 ' + S.trip.people + '명';
-      cp.className = 'chip' + (S.trip.people !== 2 ? ' is-on' : '');
-      cp.setAttribute('aria-pressed', S.trip.people !== 2 ? 'true' : 'false');
+      cp.className = 'chip' + (S.trip.people > 1 ? ' is-on' : '');
+      cp.setAttribute('aria-pressed', S.trip.people > 1 ? 'true' : 'false');
+      var nextN = (Math.round(toNum(S.trip.people, 1)) >= 5) ? 1 : (Math.round(toNum(S.trip.people, 1)) + 1);
+      cp.setAttribute('aria-label', '인원 ' + S.trip.people + '명, 누르면 ' + nextN + '명');
+      cp.title = '누르면 ' + nextN + '명 · 길게 누르면 직접 고르기';
     }
     var cv = $('chipVia');
     if (cv) {
       cv.textContent = VIA_OPEN ? '경유지 사용 중' : '+ 경유지';
       cv.className = 'chip' + (VIA_OPEN ? ' is-on' : '');
       cv.setAttribute('aria-pressed', VIA_OPEN ? 'true' : 'false');
+      cv.setAttribute('aria-label', VIA_OPEN ? '경유지 사용 중, 누르면 경유지 빼기' : '경유지 추가');
     }
-    var ctf = $('chipTollFree');
-    if (ctf) {
-      var tf = !!(S.trip && S.trip.tollFree);
-      ctf.textContent = tf ? '무료도로 · 0원' : '고속도로 · 톨비';
-      ctf.className = 'chip' + (tf ? ' is-on' : '');
-      ctf.setAttribute('aria-pressed', tf ? 'true' : 'false');
-    }
-    var cdt = $('chipDayType');
-    if (cdt) {
-      var wk = (S.trip && S.trip.dayType === 'weekend');
-      cdt.textContent = wk ? '주말·공휴일 요금' : '평일 요금';
-      cdt.className = 'chip' + (wk ? ' is-on' : '');
-      cdt.setAttribute('aria-pressed', wk ? 'true' : 'false');
-    }
-    var cdr = $('chipDoor');
-    if (cdr) {
-      var dr = !!(S.trip && S.trip.door);
-      cdr.textContent = dr ? '문 앞까지: 포함' : '문 앞까지: 끔';
-      cdr.className = 'chip' + (dr ? ' is-on' : '');
-      cdr.setAttribute('aria-pressed', dr ? 'true' : 'false');
-    }
+    /* 상세 설정 칩(톨비·평일 요금·문 앞까지)은 화면에서 뺐다 */
     syncParkChips();
-    var amt = $('goCheapAmt');
-    if (amt && !amt.textContent) { amt.textContent = '-'; }
-
     syncRangeChip();
     syncPeopleUI();
     syncSortLabel();
@@ -9974,58 +10022,68 @@ function calcTrip(input) {
     }
     var p = $('chipPeople');
     if (p) {
+      /* 한 번 누를 때마다 1→2→3→4→5명 → 1명 순환. 6명 이상은 길게 눌러 목록에서 고른다. */
+      var peopleTimer = null;
+      var longPressed = false;
+      var stepPeople = function () {
+        var n = Math.round(toNum(S.trip.people, 1));
+        n = (n >= 5) ? 1 : (n + 1);
+        setPeople(n);
+        pushUrl();
+      };
       p.addEventListener('click', function () {
-        /* 인원은 목록에서 고른다 — 이동 조건 카드로 안내하고 목록을 펼친다 */
-        var box = $('segPeopleWrap') || $('btnPeople');
-        if (box && box.scrollIntoView) { try { box.scrollIntoView({ block: 'center' }); } catch (e) {} }
-        peopleOpen('peopleList', true);
+        if (longPressed) { longPressed = false; return; }
+        stepPeople();
+      });
+      p.addEventListener('pointerdown', function () {
+        longPressed = false;
+        if (peopleTimer) { clearTimeout(peopleTimer); }
+        peopleTimer = setTimeout(function () {
+          peopleTimer = null;
+          longPressed = true;
+          peopleOpen('peopleList', true);
+          var box = $('peopleList');
+          if (box && box.scrollIntoView) { try { box.scrollIntoView({ block: 'center' }); } catch (e) {} }
+        }, 480);
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (evName) {
+        p.addEventListener(evName, function () {
+          if (peopleTimer) { clearTimeout(peopleTimer); peopleTimer = null; }
+        });
       });
     }
     var v = $('chipVia');
     if (v) {
       v.addEventListener('click', function () {
-        setRouteOpen(true);
-        if (!VIA_OPEN) { addStop(); } else { var i = $('geoVia'); if (i && i.focus) { try { i.focus(); } catch (e) {} } }
+        if (VIA_OPEN) {
+          /* 경유지 사용 중에 다시 누르면 해제 (같은 칩으로 끄기) */
+          removeStop();
+        } else {
+          setRouteOpen(true);
+          addStop();
+        }
         syncRouteUI();
       });
     }
-    var ctfBtn = $('chipTollFree');
-    if (ctfBtn) {
-      ctfBtn.addEventListener('click', function () {
-        S.trip.tollFree = !S.trip.tollFree;
-        S.trip.tollAuto = true;
-        S.trip.evTollAuto = true;
-        applyFares(S.trip.km);
-        writeInputs();
-        render();
-        pushUrl();
-        toast(S.trip.tollFree ? '무료도로(톨비 0원)로 바꿨어요' : '고속도로(톨비 포함)로 바꿨어요');
-      });
-    }
-    var cdtBtn = $('chipDayType');
-    if (cdtBtn) {
-      cdtBtn.addEventListener('click', function () {
-        S.trip.dayType = (S.trip.dayType === 'weekend') ? 'weekday' : 'weekend';
-        render();
-        pushUrl();
-        toast(S.trip.dayType === 'weekend' ? '주말·공휴일 요금(버스 +10%·항공 +25%·KTX 경로할인 제외)으로 계산해요' : '평일 기본 요금으로 계산해요');
-      });
-    }
-    var cdrBtn = $('chipDoor');
-    if (cdrBtn) {
-      cdrBtn.addEventListener('click', function () {
-        S.trip.door = !S.trip.door;
-        render();
-        pushUrl();
-        toast(S.trip.door ? '문 앞까지 이동·대기 시간을 소요 시간에 더했어요' : '순수 주행·운행 시간으로 계산해요');
-      });
-    }
+    /* 상세 설정 칩(출발 시간·톨비·평일 요금·문 앞까지)은 화면에서 뺐다. 값은 resetOptionChips()가 기본으로 고정한다. */
     var bs = $('bigSearch');
     if (bs) { bs.addEventListener('click', toggleRoute); }
     var bc = $('btnBigCalc');
     if (bc) { bc.addEventListener('click', function () { goResults(); }); }
-    var gc = $('btnGoCompare');
-    if (gc) { gc.addEventListener('click', function () { goResults(); }); }
+  }
+
+  /* 사라진 상세 설정 칩이 남긴 값 — 계산이 평균값에서 벗어나지 않게 기본으로 되돌린다 */
+  function resetOptionChips() {
+    S.trip.tollFree = false;
+    S.trip.depTime = 'normal';
+    S.trip.door = false;
+    var wk = false;
+    try {
+      var t = new Date();
+      var ds = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
+      wk = (t.getDay() === 0 || t.getDay() === 6) || (typeof CAL_HOL !== 'undefined' && CAL_HOL && !!CAL_HOL[ds]);
+    } catch (e) { wk = false; }
+    S.trip.dayType = wk ? 'weekend' : 'weekday';
   }
 
   /* ---------- 지도 조작 ---------- */
@@ -13619,6 +13677,8 @@ function calcTrip(input) {
     loadState();
     MP.provider = loadMapSel();
     readUrl();
+    /* 화면에서 빼 상세 설정 칩의 값은 기본으로 고정 (예전 링크·저장값으로 요금이 달라지지 않게) */
+    resetOptionChips();
     /* 이동 방식(편도·왕복)은 마지막에 고른 값을 그대로 이어 쓴다. 처음 쓰는 사람은 편도가 기본값이고,
        예전 버전이 브라우저에 남긴 trip.round 계열 키만 아래에서 지운다. */
     syncPaxAdults(S.trip.people);
@@ -13728,6 +13788,14 @@ function calcTrip(input) {
   var CAL_MAX = 60;
   var CAL_WEEK = ['일', '월', '화', '수', '목', '금', '토'];
   var CAL = { y: 0, m: 0, sel: '', editId: '', snap: null };
+  /* 이동비 직접 수정 — manual이면 자동 계산이 덮어쓰지 않는다 */
+  var CAL_COST = {
+    manual: false,     /* 직접 입력한 금액을 쓰는 중 */
+    saved: false,      /* 저장된 일정을 열어 금액을 그대로 보여 주는 중 */
+    total: null, fuel: null, toll: null, park: null,
+    auto: { total: null, fuel: null, toll: null, park: null }
+  };
+  var CAL_PACK_OPEN = {};
   var CAL_MODE_NAME = {
     car: '내 차', ev: '전기차', ktx: 'KTX', srt: 'SRT', bus: '고속버스',
     air: '비행기', taxi: '택시', cbus: '시내버스', sub: '지하철'
@@ -14050,7 +14118,7 @@ function calcTrip(input) {
     var res = calcTrip(baseIn);
     return { km: km, people: ppl, round: round, options: (res && res.options) ? res.options : [] };
   }
-  function calSyncModeSelect(keepMode) {
+  function calSyncModeSelect(keepMode, reason) {
     var sel = $('calModeSel'), dEl = $('calDate'), sum = $('calSheetSum');
     if (!sel) { return; }
     var ds = dEl ? dEl.value : (CAL.sel || calTodayStr());
@@ -14072,6 +14140,12 @@ function calcTrip(input) {
       if (sum) {
         sum.innerHTML = '<b>예상 이동비</b><span>출발지·도착지를 입력하면 평균 금액이 계산돼요</span>';
       }
+      /* 경로가 없으면 자동 계산값도 없다 — 직접 입력한 금액은 그대로 둔다 */
+      CAL_COST.auto = { total: null, fuel: null, toll: null, park: null };
+      if (!CAL_COST.manual) {
+        CAL_COST.total = null; CAL_COST.fuel = null; CAL_COST.toll = null; CAL_COST.park = null;
+      }
+      calCostRender();
       return;
     }
     var calc = calComputeOptions(ds, ev);
@@ -14091,9 +14165,180 @@ function calcTrip(input) {
     sel.innerHTML = html.join('');
     if (cur && map[cur]) { sel.value = cur; }
     else if (opts.length && sel.options.length) { sel.selectedIndex = 0; }
-    calApplyModePick();
+    calApplyModePick(reason);
   }
-  function calApplyModePick() {
+  /* ---------- 이동비 직접 수정 ---------- */
+  /* 입력칸 숫자만 남기고 콤마(천 단위)로 다시 쓴다. 커서는 숫자 개수 기준으로 되돌린다. */
+  function calMoneyDigits(s) {
+    return String(s === null || s === undefined ? '' : s).replace(/[^0-9]/g, '').slice(0, 11);
+  }
+  function calMoneyFmt(el) {
+    if (!el) { return null; }
+    var raw = String(el.value || '');
+    var caret = (typeof el.selectionStart === 'number') ? el.selectionStart : raw.length;
+    var before = raw.slice(0, caret).replace(/[^0-9]/g, '').length;
+    var d = calMoneyDigits(raw);
+    var n = d ? parseInt(d, 10) : null;
+    if (n !== null && !isFinite(n)) { n = null; }
+    el.value = (n === null) ? '' : comma(n);
+    if (n !== null && el.setSelectionRange) {
+      var pos = 0, seen = 0;
+      for (var i = 0; i < el.value.length && seen < before; i++) {
+        var ch = el.value.charAt(i);
+        if (ch >= '0' && ch <= '9') { seen++; pos = i + 1; }
+      }
+      if (seen < before) { pos = el.value.length; }
+      try { el.setSelectionRange(pos, pos); } catch (e) {}
+    }
+    return n;
+  }
+  function calCostNote(msg) {
+    var el = $('calCostNote');
+    if (!el) { return; }
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+  function calCostSetVal(el, n) {
+    if (!el) { return; }
+    if (el === document.activeElement) { return; }
+    el.value = (n === null || n === undefined) ? '' : comma(Math.round(n));
+  }
+  function calCostIsCar() {
+    var sel = $('calModeSel');
+    var key = sel ? String(sel.value || '') : (CAL.snap ? String(CAL.snap.mode || '') : '');
+    return key === 'car' || key === 'ev';
+  }
+  function calCostChrome() {
+    var box = $('calCostBox'), src = $('calCostSrc'), tog = $('calCostToggle');
+    var el = $('calCost'), isCar = calCostIsCar(), manual = !!CAL_COST.manual;
+    if (el) { el.readOnly = !manual; el.dataset.manual = manual ? '1' : ''; }
+    if (box) { box.classList.toggle('is-manual', manual); }
+    if (src) {
+      src.textContent = manual ? '직접 입력한 금액' : '자동 계산';
+      src.className = 'calcost-src' + (manual ? ' is-manual' : '');
+    }
+    if (tog) {
+      tog.textContent = manual ? '자동 계산으로' : '직접 입력';
+      tog.setAttribute('aria-pressed', manual ? 'true' : 'false');
+    }
+    var sel = $('calModeSel'), fl = $('calCostFuelLbl');
+    if (fl) { fl.textContent = (sel && sel.value === 'ev') ? '충전비' : '기름값'; }
+    var more = $('calCostMore'), det = $('calCostDetail'), em = $('calCostMoreSum');
+    if (more) { more.hidden = !isCar; }
+    if (det && !isCar) { det.hidden = true; if (more) { more.setAttribute('aria-expanded', 'false'); } }
+    if (em) {
+      em.textContent = (manual && (CAL_COST.fuel !== null || CAL_COST.toll !== null))
+        ? ('기름값 ' + comma(CAL_COST.fuel || 0) + ' · 톨비 ' + comma(CAL_COST.toll || 0))
+        : '기름값·톨비·주차비';
+    }
+  }
+  function calCostRender() {
+    calCostSetVal($('calCost'), CAL_COST.total);
+    calCostSetVal($('calCostFuel'), CAL_COST.fuel);
+    calCostSetVal($('calCostToll'), CAL_COST.toll);
+    calCostSetVal($('calCostPark'), CAL_COST.park);
+    calCostChrome();
+  }
+  function calCostManualOn() {
+    if (!CAL_COST.manual) {
+      CAL_COST.manual = true;
+      if (CAL_COST.total === null && CAL_COST.auto.total !== null) { CAL_COST.total = CAL_COST.auto.total; }
+      calCostNote('');
+    }
+    calCostRender();
+    calApplyModePick('cost');
+  }
+  function calCostManualOff(msg) {
+    CAL_COST.manual = false;
+    CAL_COST.total = CAL_COST.auto.total;
+    CAL_COST.fuel = CAL_COST.auto.fuel;
+    CAL_COST.toll = CAL_COST.auto.toll;
+    CAL_COST.park = CAL_COST.auto.park;
+    calCostNote(msg || '');
+    calCostRender();
+    calApplyModePick('cost');
+  }
+  function calCostSetAuto(a) {
+    function n(v) { return (typeof v === 'number' && isFinite(v)) ? Math.round(v) : null; }
+    CAL_COST.auto = {
+      total: a ? n(a.total) : null,
+      fuel: a ? n(a.fuel) : null,
+      toll: a ? n(a.toll) : null,
+      park: a ? n(a.park) : null
+    };
+  }
+  /* 합계를 직접 고치면 톨비·주차비는 두고 기름값을 맞춘다 (입력 중에는 건드리지 않고 마무리할 때 정리) */
+  function calCostTotalInput(el) {
+    var v = calMoneyFmt(el);
+    CAL_COST.total = v;
+    CAL_COST.manual = true;
+    calCostNote('');
+    calCostChrome();
+  }
+  /* 합계와 구성(기름값·톨비·주차비)을 다시 맞춘다 */
+  function calCostBalance() {
+    var v = CAL_COST.total;
+    if (v === null || !calCostIsCar()) { return; }
+    if (CAL_COST.toll === null && CAL_COST.park === null && CAL_COST.fuel === null) {
+      CAL_COST.fuel = v;
+      calCostSetVal($('calCostFuel'), v);
+      return;
+    }
+    var t = Math.min(v, CAL_COST.toll || 0);
+    var p = Math.min(Math.max(0, v - t), CAL_COST.park || 0);
+    CAL_COST.toll = t;
+    CAL_COST.park = p;
+    CAL_COST.fuel = Math.max(0, v - t - p);
+    calCostSetVal($('calCostToll'), t);
+    calCostSetVal($('calCostPark'), p);
+    calCostSetVal($('calCostFuel'), CAL_COST.fuel);
+  }
+  function calCostPartInput(which, el) {
+    var v = calMoneyFmt(el);
+    CAL_COST[which] = v;
+    CAL_COST.manual = true;
+    calCostNote('');
+    if (CAL_COST.fuel === null && CAL_COST.toll === null && CAL_COST.park === null) {
+      CAL_COST.total = null;
+      calCostSetVal($('calCost'), null);
+    } else {
+      CAL_COST.total = (CAL_COST.fuel || 0) + (CAL_COST.toll || 0) + (CAL_COST.park || 0);
+      calCostSetVal($('calCost'), CAL_COST.total);
+    }
+    calCostChrome();
+  }
+  function calCostBlurTotal() {
+    if (CAL_COST.total === null) {
+      if (CAL_COST.auto.total !== null) { calCostManualOff('빈 값이라 자동 계산으로 돌아갔어요'); }
+      else { calCostRender(); }
+    } else {
+      calCostBalance();
+      calCostChrome();
+    }
+  }
+  function calCostBlurPart() {
+    if (CAL_COST.fuel === null && CAL_COST.toll === null && CAL_COST.park === null) {
+      if (CAL_COST.auto.total !== null) { calCostManualOff('빈 값이라 자동 계산으로 돌아갔어요'); }
+      else { CAL_COST.total = null; calCostRender(); }
+    }
+  }
+  function calCostState() {
+    var sel = $('calModeSel');
+    var key = (sel && sel.value) || (CAL.snap && CAL.snap.mode) || '';
+    var isCar = (key === 'car' || key === 'ev');
+    var total = CAL_COST.total;
+    if (total === null && !CAL_COST.manual) { total = CAL_COST.auto.total; }
+    var fuel = CAL_COST.fuel, toll = CAL_COST.toll, park = CAL_COST.park;
+    if (!isCar) { fuel = null; toll = null; park = null; }
+    else if (total !== null && (fuel !== null || toll !== null || park !== null)) {
+      var t = Math.min(total, toll || 0);
+      var p = Math.min(Math.max(0, total - t), park || 0);
+      toll = t; park = p; fuel = Math.max(0, total - t - p);
+    }
+    function r(v) { return (v === null || v === undefined || !isFinite(v)) ? null : Math.round(v); }
+    return { key: key, isCar: isCar, total: r(total), fuel: r(fuel), toll: r(toll), park: r(park) };
+  }
+  function calApplyModePick(reason) {
     var sel = $('calModeSel'), sum = $('calSheetSum');
     if (!sel) { return; }
     if (CAL_SHEET_OPTS.pending) { return; }
@@ -14123,6 +14368,20 @@ function calcTrip(input) {
         cost: cost, fuelCost: fuelC, tollCost: tollC, parkCost: parkC
       };
     }
+    calCostSetAuto({ total: cost, fuel: fuelC, toll: tollC, park: parkC });
+    if (CAL_COST.manual && (reason === 'mode' || reason === 'route')) {
+      /* 수단·경로를 바꾸면 평균값 기준으로 다시 계산한다는 것을 화면에서 알린다 */
+      calCostManualOff(reason === 'mode' ? '수단을 바꿔 자동 계산했어요' : '출발·도착을 바꿔 자동 계산했어요');
+    } else if (!CAL_COST.manual) {
+      CAL_COST.total = CAL_COST.auto.total;
+      CAL_COST.fuel = CAL_COST.auto.fuel;
+      CAL_COST.toll = CAL_COST.auto.toll;
+      CAL_COST.park = CAL_COST.auto.park;
+      if (reason === 'mode' || reason === 'route') { calCostNote(''); }
+      calCostRender();
+    } else {
+      calCostRender();
+    }
     if (sum) {
       var fEl = $('calFrom'), tEl = $('calTo');
       var fTxt = fEl ? String(fEl.value || '').trim() : '';
@@ -14130,7 +14389,8 @@ function calcTrip(input) {
       var titleTxt = (fTxt && tTxt) ? (fTxt + ' → ' + tTxt) : ((CAL.snap && CAL.snap.label) || '예상 이동비');
       var mLbl = (o.key === 'car' && typeof fuelName === 'function') ? ('내 차(' + fuelName() + ')') : o.name;
       sum.hidden = false;
-      sum.innerHTML = '<b>' + escHtml(titleTxt) + '</b>' + escHtml(mLbl + ' · ' + (CAL_SHEET_OPTS.people || 1) + '명 ' + (CAL_SHEET_OPTS.round ? '왕복' : '편도') + ' · 약 ' + manText1(cost));
+      /* 금액은 바로 아래 이동비 칸에 크게 보이므로 요약에는 넣지 않는다 (직접 입력 때 옛 금액이 남지 않게) */
+      sum.innerHTML = '<b>' + escHtml(titleTxt) + '</b>' + escHtml(mLbl + ' · ' + (CAL_SHEET_OPTS.people || 1) + '명 ' + (CAL_SHEET_OPTS.round ? '왕복' : '편도') + (CAL_COST.manual ? ' · 직접 입력' : ''));
     }
   }
   function calAcChoose(side, idx) {
@@ -14141,7 +14401,7 @@ function calcTrip(input) {
     CAL_AC_PICK[side] = { name: it.name, addr: it.addr || '', lat: it.lat, lng: it.lng };
     calAcClose(side);
     calAutoEstimateCost();
-    calSyncModeSelect();
+    calSyncModeSelect(undefined, 'route');
   }
   /* 추천을 누르지 않고 이름만 쓰고 빠져나갈 때 — 카카오 검색으로 좌표를 찾아 거리·요금을 다시 계산한다 */
   function calResolveTyped(side, q) {
@@ -14159,7 +14419,7 @@ function calcTrip(input) {
       if (inp && String(inp.value || '').replace(/^\s+|\s+$/g, '') !== want) { return false; }
       CAL_AC_PICK[side] = { name: it.name, addr: it.addr || '', lat: it.lat, lng: it.lng };
       calAutoEstimateCost();
-      calSyncModeSelect();
+      calSyncModeSelect(undefined, 'route');
       return true;
     };
     var tryLocal = function () {
@@ -14201,9 +14461,29 @@ function calcTrip(input) {
     if (tEl) { tEl.value = ev ? ((ev.to && ev.to.name) || '') : (CAL.snap && CAL.snap.to ? CAL.snap.to.name : ''); }
     if (nEl) { nEl.value = ev ? (ev.title || '') : (CAL.snap ? CAL.snap.label : ''); }
     if (cEl) {
-      var initCost = ev ? (calNum(ev.cost) ? Math.round(ev.cost) : '') : (CAL.snap && calNum(CAL.snap.cost) ? Math.round(CAL.snap.cost) : '');
-      cEl.value = initCost === '' ? '' : String(initCost);
-      if (cEl.dataset) { cEl.dataset.manual = (ev && calNum(ev.cost)) ? '1' : ''; }
+      /* 금액 상태 초기화 — 저장된 일정은 그 금액을 그대로 쓰는 '직접 입력' 상태로 연다 */
+      CAL_COST.manual = false;
+      CAL_COST.total = null; CAL_COST.fuel = null; CAL_COST.toll = null; CAL_COST.park = null;
+      CAL_COST.auto = { total: null, fuel: null, toll: null, park: null };
+      calCostNote('');
+      var detEl = $('calCostDetail'), moreEl = $('calCostMore');
+      if (detEl) { detEl.hidden = true; }
+      if (moreEl) { moreEl.setAttribute('aria-expanded', 'false'); }
+      if (ev) {
+        if (calNum(ev.cost)) {
+          CAL_COST.total = Math.round(ev.cost);
+          CAL_COST.fuel = calNum(ev.fuelCost) ? Math.round(ev.fuelCost) : null;
+          CAL_COST.toll = calNum(ev.tollCost) ? Math.round(ev.tollCost) : null;
+          CAL_COST.park = calNum(ev.parkCost) ? Math.round(ev.parkCost) : null;
+          CAL_COST.manual = true;
+        }
+      } else if (CAL.snap && calNum(CAL.snap.cost)) {
+        CAL_COST.total = Math.round(CAL.snap.cost);
+        CAL_COST.fuel = calNum(CAL.snap.fuelCost) ? Math.round(CAL.snap.fuelCost) : null;
+        CAL_COST.toll = calNum(CAL.snap.tollCost) ? Math.round(CAL.snap.tollCost) : null;
+        CAL_COST.park = calNum(CAL.snap.parkCost) ? Math.round(CAL.snap.parkCost) : null;
+      }
+      calCostRender();
     }
     if (pEl) {
       var initPpl = ev ? (calNum(ev.people) && ev.people > 0 ? Math.round(ev.people) : 1) : ((CAL.snap && calNum(CAL.snap.people) && CAL.snap.people > 0) ? Math.round(CAL.snap.people) : ((S && S.trip && S.trip.people) || 1));
@@ -14212,7 +14492,7 @@ function calcTrip(input) {
     calUpdateNbreadPreview();
     CAL_SHEET_PACK = (ev && ev.packs && ev.packs.length) ? ev.packs.slice() : [];
     calSheetRenderPack(targetDs);
-    calSyncModeSelect(ev ? ev.mode : (CAL.snap ? CAL.snap.mode : ''));
+    calSyncModeSelect(ev ? ev.mode : (CAL.snap ? CAL.snap.mode : ''), 'open');
     if (sum && !CAL_SHEET_OPTS.map) {
       var s = CAL.snap;
       if (ev && ev.from && ev.to) {
@@ -14261,9 +14541,8 @@ function calcTrip(input) {
     var toTxt = tEl ? String(tEl.value || '').replace(/^\s+|\s+$/g, '') : '';
     var routeTitle = (fromTxt && toTxt) ? (fromTxt + ' → ' + toTxt) : (fromTxt || toTxt);
     var title = nEl ? String(nEl.value || '').replace(/^\s+|\s+$/g, '') : '';
-    var costRaw = cEl ? String(cEl.value || '').replace(/^\s+|\s+$/g, '') : '';
-    var hasCost = costRaw !== '' && isFinite(Number(costRaw));
-    var costNum = hasCost ? Math.max(0, Math.round(Number(costRaw))) : null;
+    var cs = calCostState();
+    var costNum = cs.total;
     var pplNum = pEl ? Math.max(1, Math.min(50, Math.round(Number(pEl.value) || 1))) : 1;
     var arr = calLoad(), ev = CAL.editId ? calFind(CAL.editId) : null, wasEdit = !!ev;
     var prevKm = ev ? ev.km : null, prevRouteTitle = calRouteTitleOf(ev), prevTitle = ev ? String(ev.title || '') : '';
@@ -14279,31 +14558,15 @@ function calcTrip(input) {
       } else { ev.to = null; }
       var titleAuto = !prevTitle || prevTitle === prevRouteTitle;
       ev.title = (titleAuto && (!title || title === prevTitle) && routeTitle) ? routeTitle : (title || routeTitle || ev.title || '일정');
-      var msEl = $('calModeSel');
-      if (msEl && msEl.value && CAL_SHEET_OPTS.map && CAL_SHEET_OPTS.map[msEl.value]) {
-        var picked = CAL_SHEET_OPTS.map[msEl.value];
-        ev.mode = picked.key;
-        ev.fuelName = (picked.key === 'car' && typeof fuelName === 'function') ? fuelName() : '';
-        ev.cost = Math.round(picked.cost);
-        if (picked.parts && picked.key === 'car') {
-          ev.fuelCost = Math.round(picked.parts.fuel || 0);
-          ev.tollCost = Math.round(picked.parts.toll || 0);
-        } else if (picked.parts && picked.key === 'ev') {
-          ev.fuelCost = Math.round(picked.parts.charge || 0);
-          ev.tollCost = Math.round(picked.parts.toll || 0);
-        } else {
-          ev.fuelCost = null;
-          ev.tollCost = null;
-        }
-        ev.parkCost = (picked.parts && (picked.key === 'car' || picked.key === 'ev')) ? Math.round(picked.parts.park || 0) : null;
-      } else if (ev.cost !== costNum) {
-        ev.cost = costNum;
-        if (ev.tollCost !== undefined && calNum(ev.tollCost) && costNum !== null) {
-          var tKeep = Math.min(costNum, ev.tollCost);
-          ev.tollCost = tKeep;
-          ev.fuelCost = Math.max(0, costNum - tKeep);
-        }
+      /* 금액은 시트의 이동비 상태(자동 계산·직접 입력)를 그대로 따른다 */
+      if (cs.key) {
+        ev.mode = cs.key;
+        ev.fuelName = (cs.key === 'car' && typeof fuelName === 'function') ? fuelName() : '';
       }
+      ev.cost = costNum;
+      ev.fuelCost = cs.isCar ? cs.fuel : null;
+      ev.tollCost = cs.isCar ? cs.toll : null;
+      ev.parkCost = cs.isCar ? cs.park : null;
       ev.people = pplNum;
       var newKmE = (isFinite(CAL_SHEET_OPTS.km) && CAL_SHEET_OPTS.km > 0) ? Math.round(CAL_SHEET_OPTS.km) : ev.km;
       if (!calNum(prevKm) || Math.abs(Number(prevKm) - Number(newKmE)) > 0.5) {
@@ -14323,25 +14586,10 @@ function calcTrip(input) {
       var msN = $('calModeSel');
       var pickN = (msN && CAL_SHEET_OPTS.map && CAL_SHEET_OPTS.map[msN.value]) ? CAL_SHEET_OPTS.map[msN.value] : null;
       var sheetKm = (isFinite(CAL_SHEET_OPTS.km) && CAL_SHEET_OPTS.km > 0) ? Math.round(CAL_SHEET_OPTS.km) : (isFinite(snap.km) ? Math.round(snap.km) : null);
-      var finalCost = costNum !== null ? costNum : ((snap.cost === undefined) ? null : snap.cost);
-      var modeV = snap.mode || '', fuelNameV = snap.fuelName || '';
-      var tollC = null, parkC = null, fuelC = null;
-      if (pickN) {
-        modeV = pickN.key;
-        fuelNameV = (pickN.key === 'car' && typeof fuelName === 'function') ? fuelName() : '';
-        var pickedCost = Math.round(pickN.cost);
-        if (costNum !== null) { finalCost = costNum; } else { finalCost = pickedCost; }
-        if (pickN.parts && (pickN.key === 'car' || pickN.key === 'ev')) {
-          tollC = Math.round(pickN.parts.toll || 0);
-          parkC = Math.round(pickN.parts.park || 0);
-          fuelC = Math.round((pickN.key === 'car' ? pickN.parts.fuel : pickN.parts.charge) || 0);
-          if (costNum !== null && finalCost !== pickedCost) { fuelC = Math.max(0, finalCost - tollC - parkC); }
-        }
-      } else {
-        tollC = (snap.tollCost !== undefined && snap.tollCost !== null && finalCost !== null) ? Math.min(finalCost, snap.tollCost) : null;
-        parkC = (snap.parkCost !== undefined && snap.parkCost !== null) ? Math.round(snap.parkCost) : null;
-        fuelC = (tollC !== null && finalCost !== null) ? Math.max(0, finalCost - tollC - (parkC || 0)) : null;
-      }
+      var finalCost = cs.total;
+      var modeV = cs.key || snap.mode || '', fuelNameV = snap.fuelName || '';
+      if (cs.key === 'car' && typeof fuelName === 'function') { fuelNameV = fuelName(); }
+      var tollC = cs.isCar ? cs.toll : null, parkC = cs.isCar ? cs.park : null, fuelC = cs.isCar ? cs.fuel : null;
       var routeChanged = (sheetKm !== null && (!isFinite(snap.km) || Math.abs(Number(snap.km) - Number(sheetKm)) > 0.5))
         || !!(CAL_AC_PICK.from && !calPlaceSame(snap.from, CAL_AC_PICK.from))
         || !!(CAL_AC_PICK.to && !calPlaceSame(snap.to, CAL_AC_PICK.to));
@@ -14628,7 +14876,6 @@ function calcTrip(input) {
     if (modeTxt) { metaParts.push(modeTxt); }
     if (calNum(ev.people)) { metaParts.push(ev.people + '명 ' + (ev.round ? '왕복' : '편도')); }
     if (calNum(ev.km)) { metaParts.push(comma(ev.km) + 'km'); }
-    if (calNum(ev.cost) && ev.cost > 0) { metaParts.push('이동비 ' + comma(Math.round(ev.cost)) + '원'); }
     var meta = metaParts.join(' · ') || (route ? route : '저장한 일정');
     var fuelTollParts = [];
     if (calNum(ev.fuelCost) && ev.fuelCost > 0) {
@@ -14653,56 +14900,76 @@ function calcTrip(input) {
     var moveCost = (calNum(ev.cost) && ev.cost > 0) ? Math.round(ev.cost) : 0;
     var grandTotal = moveCost + lSum;
     var totalTxt = '';
+    var totalBig = '';
     if (grandTotal > 0) {
-      if (moveCost > 0 && lSum > 0) {
-        totalTxt = '합계 ' + comma(grandTotal) + '원 (이동비 ' + comma(moveCost) + '원 + 가계부 ' + comma(lSum) + '원)';
-      } else {
-        totalTxt = '합계 ' + comma(grandTotal) + '원';
-      }
+      var bigLabel = moveCost > 0 ? (lSum > 0 ? '합계' : '이동비') : '지출 합계';
+      totalBig = '<div class="calev-total"><span>' + escHtml(bigLabel) + '</span><b>' + escHtml(comma(grandTotal) + '원') + '</b>' +
+        ((moveCost > 0 && lSum > 0) ? ('<em>이동비 ' + escHtml(comma(moveCost)) + ' + 가계부 ' + escHtml(comma(lSum)) + '</em>') : '') +
+        '</div>';
+      totalTxt = '합계 ' + comma(grandTotal) + '원';
     }
     var packsHtml = '';
     if (ev.packs && ev.packs.length) {
       var pd = (ev.packDone && typeof ev.packDone === 'object') ? ev.packDone : {}, pDoneCnt = 0, pChips = [], pi;
+      var packOpen = !!CAL_PACK_OPEN[String(ev.id)];
       for (pi = 0; pi < ev.packs.length; pi++) {
-        var pn = ev.packs[pi], isPd = !!pd[pn];
+        var pn = ev.packs[pi], isPd = !!pd[pn], isExtra = pi >= 3;
         if (isPd) { pDoneCnt++; }
-        pChips.push('<button type="button" class="calev-pack-chip' + (isPd ? ' is-done' : '') + '" data-calpack-toggle="' + id + '|' + escHtml(pn) + '">' + (isPd ? '✓ ' : '') + escHtml(pn) + '</button>');
+        pChips.push('<button type="button" class="calev-pack-chip' + (isPd ? ' is-done' : '') + (isExtra ? ' is-extra' : '') + '"' +
+          ((isExtra && !packOpen) ? ' hidden' : '') +
+          ' data-calpack-toggle="' + id + '|' + escHtml(pn) + '">' + (isPd ? '✓ ' : '') + escHtml(pn) + '</button>');
       }
-      packsHtml = '<div class="calev-packs"><span class="calev-packs-lbl">준비물 ' + pDoneCnt + '/' + ev.packs.length + ' 챙김</span>' + pChips.join('') + '</div>';
+      var packMore = '';
+      if (ev.packs.length > 3) {
+        packMore = '<button type="button" class="calev-pack-more" data-calpack-more="' + id + '" aria-expanded="' + (packOpen ? 'true' : 'false') + '">' + (packOpen ? '접기' : '+' + (ev.packs.length - 3)) + '</button>';
+      }
+      packsHtml = '<div class="calev-packs"><span class="calev-packs-lbl">준비물 ' + pDoneCnt + '/' + ev.packs.length + ' 챙김</span>' + pChips.join('') + packMore + '</div>';
     }
     var book = calMinusMonth(ev.date), bn = calDiffDays(book);
     var bcls = bn < 0 ? ' is-done' : (bn === 0 ? ' is-today' : '');
     var btx = bn > 0 ? ('예매 오픈 D-' + bn) : (bn === 0 ? '오늘 예매 오픈' : '예매 오픈 지남');
     var isRail = ev.mode === 'ktx' || ev.mode === 'srt';
     var extraHtml =
-      '<div class="calev-ics-row">' +
-        '<button type="button" class="calev-ics" data-calics="' + id + '">' +
-          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.6v3M16 3.6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12.4v4.2M10.2 14.8 12 16.6l1.8-1.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-          '<span>폰 캘린더에 추가</span>' +
-        '</button>' +
-        (isRail ? ('<button type="button" class="calev-alarm" data-calalarm="' + id + '">예매 알람 06:50</button>') : '') +
-      '</div>';
+      '<details class="calev-more">' +
+        '<summary>더 보기</summary>' +
+        '<div class="calev-more-body">' +
+          '<button type="button" class="calev-ics" data-calics="' + id + '">' +
+            '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.6v3M16 3.6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12.4v4.2M10.2 14.8 12 16.6l1.8-1.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+            '<span>폰 캘린더에 추가</span>' +
+          '</button>' +
+          (isRail ? ('<button type="button" class="calev-alarm" data-calalarm="' + id + '">예매 알람 06:50</button>') : '') +
+        '</div>' +
+      '</details>';
     var simpleMeta = [modeTxt, calNum(ev.people) ? (ev.people + '명 ' + (ev.round ? '왕복' : '편도')) : '', grandTotal > 0 ? ('총 ' + comma(grandTotal) + '원') : ''].filter(Boolean).join(' · ') || (route || '저장한 일정');
-    return '<li class="calev' + (dn === 0 ? ' is-today' : '') + '">' +
-      '<div class="calev-top">' +
-        '<span class="calev-date">' + escHtml(calMonthDayText(ev.date)) + '<br>' + calDtext(dn) + '</span>' +
-        (compact
-          ? ('<div class="calev-main"><b>' + escHtml(title) + '</b><span>' + escHtml(simpleMeta) + '</span></div>')
-          : ('<div class="calev-main"><b>' + escHtml(title) + '</b><span>' + escHtml(meta) + '</span>' +
-            (fuelTollTxt ? ('<span style="display:block;margin-top:2px;font-size:11.5px;color:var(--ink2b);font-weight:700">' + escHtml(fuelTollTxt) + '</span>') : '') +
-            (ledgerTxt ? ('<span style="display:block;margin-top:2px;font-size:11.5px;color:var(--accent-ink-2);font-weight:700">' + escHtml(ledgerTxt) + '</span>') : '') +
-            (totalTxt ? ('<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--accent-ink);font-weight:900">' + escHtml(totalTxt) + '</span>') : '') +
-            packsHtml +
-            '</div>')) +
-      '</div>' +
-      (!compact && isRail ? ('<div class="calev-book' + bcls + '"><span>' + escHtml(btx) + '</span><em>' + escHtml(calDateText(book) + ' 오전 7시') + '</em></div>') : '') +
-      '<div class="calev-acts">' +
-        '<button type="button" class="is-go" data-calload="' + id + '">불러오기</button>' +
+    var actsHtml = '<div class="calev-acts">' +
         '<button type="button" data-calnbread="' + escHtml(ev.date) + '">N빵 정산</button>' +
         '<button type="button" data-caledit="' + id + '">수정</button>' +
         '<button type="button" class="is-del" data-caldel="' + id + '">삭제</button>' +
+      '</div>';
+    if (compact) {
+      return '<li class="calev' + (dn === 0 ? ' is-today' : '') + '">' +
+        '<div class="calev-top">' +
+          '<span class="calev-date">' + escHtml(calMonthDayText(ev.date)) + '<br>' + calDtext(dn) + '</span>' +
+          '<div class="calev-main"><b>' + escHtml(title) + '</b><span>' + escHtml(simpleMeta) + '</span></div>' +
+        '</div>' +
+        actsHtml +
+      '</li>';
+    }
+    return '<li class="calev' + (dn === 0 ? ' is-today' : '') + '">' +
+      '<div class="calev-top">' +
+        '<span class="calev-date">' + escHtml(calMonthDayText(ev.date)) + '<br>' + calDtext(dn) + '</span>' +
+        '<div class="calev-main">' +
+          '<b>' + escHtml(title) + '</b>' +
+          '<span class="calev-meta">' + escHtml(meta) + '</span>' +
+        '</div>' +
       '</div>' +
-      (compact ? '' : extraHtml) +
+      totalBig +
+      (fuelTollTxt ? ('<div class="calev-parts">' + escHtml(fuelTollTxt) + '</div>') : '') +
+      (ledgerTxt ? ('<div class="calev-ledger">' + escHtml(ledgerTxt) + '</div>') : '') +
+      packsHtml +
+      (isRail ? ('<div class="calev-book' + bcls + '"><span>' + escHtml(btx) + '</span><em>' + escHtml(calDateText(book) + ' 오전 7시') + '</em></div>') : '') +
+      actsHtml +
+      extraHtml +
     '</li>';
   }
   function calRenderDay() {
@@ -15922,8 +16189,7 @@ function calcTrip(input) {
         toast(wk ? '주말·공휴일 요금 기준이에요' : '평일 요금 기준이에요');
         return;
       }
-      var load = t.getAttribute('data-calload');
-      if (load) { calOpenTrip(load); return; }
+      /* 불러오기 버튼은 없앴다. 함수(calOpenTrip)는 calApply API가 계속 쓴다. */
       var wx = t.getAttribute('data-calwx');
       if (wx) { calOpenWeather(wx); return; }
       var sh = t.getAttribute('data-calshare');
@@ -15934,6 +16200,13 @@ function calcTrip(input) {
       if (cpt) {
         var idx = cpt.indexOf('|');
         if (idx > 0) { calTogglePackItem(cpt.slice(0, idx), cpt.slice(idx + 1)); }
+        return;
+      }
+      var cpm = t.getAttribute('data-calpack-more');
+      if (cpm) {
+        CAL_PACK_OPEN[String(cpm)] = !CAL_PACK_OPEN[String(cpm)];
+        calRenderDay();
+        calRenderUpcoming();
         return;
       }
       var ldel = t.getAttribute('data-ledgerdel');
@@ -16196,14 +16469,41 @@ function calcTrip(input) {
     if (save) { save.addEventListener('click', calSaveNow); }
     if (cancel) { cancel.addEventListener('click', calSheetClose); }
     if (x) { x.addEventListener('click', calSheetClose); }
-    if (msEl) { msEl.addEventListener('change', calApplyModePick); }
-    if (dEl) { dEl.addEventListener('change', function () { calSyncModeSelect(); }); }
-    if (cEl) {
-      cEl.addEventListener('input', function () {
-        if (cEl.dataset) { cEl.dataset.manual = '1'; }
-        calUpdateNbreadPreview();
+    if (msEl) { msEl.addEventListener('change', function () { calApplyModePick('mode'); }); }
+    if (dEl) { dEl.addEventListener('change', function () { calSyncModeSelect(undefined, 'date'); }); }
+    var costToggle = $('calCostToggle');
+    if (costToggle) {
+      costToggle.addEventListener('click', function () {
+        if (CAL_COST.manual) { calCostManualOff(''); }
+        else { calCostManualOn(); }
       });
     }
+    var costMore = $('calCostMore');
+    if (costMore) {
+      costMore.addEventListener('click', function () {
+        var det = $('calCostDetail');
+        if (!det) { return; }
+        det.hidden = !det.hidden;
+        costMore.setAttribute('aria-expanded', det.hidden ? 'false' : 'true');
+        if (!det.hidden) {
+          if (!CAL_COST.manual) { calCostManualOn(); }
+          var fi = $('calCostFuel');
+          if (fi && !fi.value) { fi.focus(); }
+        }
+      });
+    }
+    if (cEl) {
+      cEl.addEventListener('focus', function () { if (!CAL_COST.manual) { calCostManualOn(); } });
+      cEl.addEventListener('input', function () { calCostTotalInput(cEl); });
+      cEl.addEventListener('blur', calCostBlurTotal);
+    }
+    ['calCostFuel', 'calCostToll', 'calCostPark'].forEach(function (fid) {
+      var f = $(fid);
+      if (!f) { return; }
+      f.addEventListener('focus', function () { if (!CAL_COST.manual) { calCostManualOn(); } });
+      f.addEventListener('input', function () { calCostPartInput(fid === 'calCostFuel' ? 'fuel' : (fid === 'calCostToll' ? 'toll' : 'park'), f); });
+      f.addEventListener('blur', calCostBlurPart);
+    });
     if (pEl) {
       pEl.addEventListener('input', calUpdateNbreadPreview);
     }
