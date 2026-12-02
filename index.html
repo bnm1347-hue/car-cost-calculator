@@ -464,7 +464,7 @@ a.acrow{text-decoration:none;color:inherit}
 .bud-duo{display:flex;gap:8px;margin-top:10px;text-align:left}
 .bud-duo>div{flex:1 1 0;min-width:0;background:var(--surface3);border-radius:12px;padding:9px 11px}
 .bud-duo span{display:block;font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink3)}
-.bud-duo b{display:block;margin-top:1px;font-size:calc(15px * var(--fs,1));font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.bud-duo b{display:block;margin-top:1px;font-size:calc(15px * var(--fs,1));font-weight:900;color:var(--ink);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .bud-duo b.is-over{color:var(--coral)}
 .bud-cta{display:block;width:100%;min-height:44px;margin-top:11px;border:1px solid var(--accent-line);background:var(--accent-bg);color:var(--accent-ink);border-radius:12px;font-size:calc(13.5px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit}
 .bud-cta:active{background:var(--accent-bg2)}
@@ -513,6 +513,7 @@ a.acrow{text-decoration:none;color:inherit}
 @media (max-width:360px){
   .bud-seg{width:96px}
   .bud-big{font-size:calc(28px * var(--fs,1))}
+  .bud-duo b{font-size:calc(12.5px * var(--fs,1))}
 }
 .plan-note{margin:7px 0 0;font-size:calc(11.5px * var(--fs,1));font-weight:600;color:var(--ink3);line-height:1.45}
 .plan-mini{margin-top:8px;border:1px dashed var(--line2);background:var(--card);color:var(--accent-ink-2);border-radius:10px;padding:9px 12px;font-size:calc(12.5px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit}
@@ -3746,7 +3747,7 @@ button:active,.chip:active,.mcard:active,.trow:active,.svbtn:active,.calsave:act
         <div class="bud-duo" id="budDuo"></div>
         <button class="bud-cta" id="budSetTotal" type="button" data-budedit="total">예산 입력</button>
         <div class="bud-edit" id="budTotalEdit" hidden>
-          <input class="bud-input" id="budTotalIn" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="예: 1,000,000" aria-label="한 달 예산">
+          <input class="bud-input" id="budTotalIn" type="text" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="예: 1,000,000" aria-label="한 달 예산">
           <button type="button" class="bud-save" id="budTotalSave" data-budsave="total">저장</button>
           <button type="button" class="bud-cancel" data-budcancel="1">취소</button>
         </div>
@@ -6275,7 +6276,7 @@ function calcTrip(input) {
     var ds = from, n = 0;
     while (ds <= to && n < 400) { fn(ds); ds = budAddDays(ds, 1); n++; }
   }
-  function budDigits(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, '').slice(0, 12); }
+  function budDigits(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, '').slice(0, 9); } /* 최대 999,999,999원 */
   function budInt(v) { var d = budDigits(v); return d ? Math.min(999999999999, Math.round(Number(d))) : 0; }
   function budPct(n) { return Math.max(0, Math.min(999, Math.round(Number(n) || 0))); }
 
@@ -6489,7 +6490,7 @@ function calcTrip(input) {
       html.push('</button>');
       if (editing) {
         html.push('<div class="bud-edit">' +
-          '<input class="bud-input" id="budCatIn" type="text" inputmode="numeric" autocomplete="off" maxlength="14" value="' + (cb ? comma(cb) : '') + '" placeholder="예: 300,000" aria-label="' + escHtml(cat) + ' 한 달 예산">' +
+          '<input class="bud-input" id="budCatIn" type="text" inputmode="numeric" autocomplete="off" maxlength="11" value="' + (cb ? comma(cb) : '') + '" placeholder="예: 300,000" aria-label="' + escHtml(cat) + ' 한 달 예산">' +
           '<button type="button" class="bud-save" data-budsave="cat:' + escHtml(cat) + '">저장</button>' +
           '<button type="button" class="bud-cancel" data-budcancel="1">취소</button></div>');
         html.push('<p class="bud-edit-note">비우고 저장하면 이 카테고리 예산이 없어져요.</p>');
