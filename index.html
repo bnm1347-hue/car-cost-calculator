@@ -2053,6 +2053,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
             <button class="chip" id="chipRound" type="button" aria-pressed="false">→ 편도</button>
             <button class="chip" id="chipPeople" type="button" aria-pressed="false">인원 2명</button>
             <button class="chip" id="chipVia" type="button" aria-pressed="false">+ 경유지</button>
+            <button class="chip" id="btnFavQuick" type="button" hidden>+ 자주 가는 길</button>
             <span class="chip-stage" id="geoStep" hidden></span>
           </div>
           <div class="rangebar" id="rangeChip" hidden></div>
@@ -2080,9 +2081,8 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
                           </div>
                         </div>
 
-                        <div class="addstop-wrap" id="addStopWrap" style="display:flex;gap:6px;flex-wrap:wrap">
+                        <div class="addstop-wrap" id="addStopWrap">
                           <button class="addstop" id="btnAddStop" type="button">+ 경유지 추가</button>
-                          <button class="addstop" id="btnFavQuick" type="button">+ 자주 가는 길 추가</button>
                         </div>
 
                         <div class="rrow" id="stopRow" hidden>
@@ -7930,7 +7930,7 @@ function calcTrip(input) {
     var name = nowRouteName();
     if (nm) { nm.textContent = name || '위에서 구간을 먼저 골라 주세요'; }
     if (btn) { btn.disabled = !name; }
-    if (qk) { qk.disabled = !name; }
+    if (qk) { qk.hidden = !name; qk.disabled = !name; }
   }
 
   function hasSavedId(id) {
