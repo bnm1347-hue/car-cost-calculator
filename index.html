@@ -965,6 +965,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .book-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
 .book-t{display:block;font-size:calc(15px * var(--fs,1));line-height:1.32;font-weight:800;color:var(--ink);letter-spacing:-.02em}
 .book-d{display:block;font-size:calc(12px * var(--fs,1));line-height:1.42;font-weight:600;color:var(--ink2)}
+.book-badge{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid var(--accent-line);border-radius:999px;background:var(--accent-bg);color:var(--accent-ink);font-size:calc(10px * var(--fs,1));font-weight:800;letter-spacing:0;vertical-align:2px}
 .book-d2{margin-top:2px;font-size:calc(10.5px * var(--fs,1));color:var(--ink3)}
 .book-chev{display:flex;align-items:center;color:#C7CCD3}
 .book-chev svg{width:15px;height:15px}
@@ -1310,9 +1311,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .cal-sum em{font-style:normal;margin-left:auto;flex:0 0 auto;font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--accent-ink-2)}
 /* 여행 준비물 체크리스트 */
 .pack-prog{font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--accent-ink-2);white-space:nowrap}
-.pack-quick{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
-.pack-quick button{flex:0 1 auto;min-width:0;min-height:34px;border:1px solid var(--line2);background:var(--surface3);color:var(--ink2b);border-radius:999px;padding:6px 10px;font-size:calc(11.5px * var(--fs,1));font-weight:800;cursor:pointer;white-space:nowrap}
-.pack-quick button:active{background:var(--press)}
+.pack-when{margin-top:3px;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--accent-ink-2);line-height:1.45;word-break:keep-all}
 .pack-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .pack-list li{display:flex;align-items:center;gap:8px;min-width:0;border:1px solid var(--line2);border-radius:11px;background:var(--card);padding:4px 8px 4px 6px;box-sizing:border-box}
 .pack-list label{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;min-height:40px;font-size:calc(13px * var(--fs,1));font-weight:700;color:var(--ink);cursor:pointer}
@@ -2235,7 +2234,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           </div>
           <div class="trip-bars" id="tripBars"></div>
           <p class="card-note" id="tripNote">내 차는 기름값 + 톨비만 넣었어요. 감가상각·보험·정비·현지 주차비는 빼고 순수 이동비만 비교합니다.</p>
-          <a class="maplink wide" id="kakaoRoute" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="maplink wide" id="kakaoRoute" href="https://map.kakao.com" target="_blank" rel="noopener" hidden><span class="maplink-tx">카카오맵 길찾기</span> <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </section>
       </div>
     </div>
@@ -2413,7 +2412,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
             <button class="linkbtn" id="btnTollAuto" type="button" hidden>거리 기준으로 자동 계산</button>
           </div>
         </div>
-        <a class="maplink wide" id="kakaoRoute2" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 열기 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="maplink wide" id="kakaoRoute2" href="https://map.kakao.com" target="_blank" rel="noopener" hidden><span class="maplink-tx">카카오맵 길찾기 열기</span> <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <p class="cau"><b>평균값 기준</b>이에요. 유가·연비·통행료는 실제와 다를 수 있어요. 정체가 심하면 기름값과 시간이 더 들어요.</p>
       </div>
 
@@ -2447,7 +2446,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           </div>
         </div>
         <p class="tip"><b>기본값은 국내 평균 근사치</b> 전비 4.3km/kWh(전기 승용 공시 평균), 급속 326원/kWh(2026년 8월 공공 급속 50~100kW), 급속 1회 25분·300km 기준이에요.</p>
-        <a class="maplink wide" id="kakaoRouteEv" href="https://map.kakao.com" target="_blank" rel="noopener" hidden>카카오맵 길찾기 열기 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="maplink wide" id="kakaoRouteEv" href="https://map.kakao.com" target="_blank" rel="noopener" hidden><span class="maplink-tx">카카오맵 길찾기 열기</span> <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <p class="cau"><b>평균값 기준</b>이에요. 충전 단가·전비는 계절과 충전 방식에 따라 크게 달라지고, 급속 충전은 더 비쌀 수 있어요.</p>
       </div>
 
@@ -2787,18 +2786,11 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           <b id="packTitle">여행 준비물 체크리스트</b>
           <span class="pack-prog" id="packProg">0 / 0 챙김</span>
         </div>
-        <div class="pack-quick" id="packQuick" role="group" aria-label="자주 챙기는 준비물">
-          <button type="button" data-pack-add="신분증·면허증">신분증·면허증</button>
-          <button type="button" data-pack-add="충전기·보조배터리">충전기·보조배터리</button>
-          <button type="button" data-pack-add="우산">우산</button>
-          <button type="button" data-pack-add="상비약">상비약</button>
-          <button type="button" data-pack-add="세면도구">세면도구</button>
-          <button type="button" data-pack-add="주차·예매 확인">주차·예매 확인</button>
-        </div>
+        <p class="pack-when" id="packWhen"></p>
         <ul class="pack-list" id="packList"></ul>
-        <p class="cal-empty" id="packEmpty">준비물을 하나씩 담아 두면 나갈 때 덜 까먹어요.</p>
+        <p class="cal-empty" id="packEmpty">이 날 준비물을 하나씩 담아 두면 나갈 때 덜 까먹어요.</p>
         <div class="pack-add">
-          <input id="packInput" type="text" autocomplete="off" placeholder="직접 입력 (예: 멀미약)" maxlength="40">
+          <input id="packInput" type="text" autocomplete="off" placeholder="직접 입력 (예: 충전기, 우산, 상비약)" maxlength="40">
           <button type="button" id="packAdd">+ 추가</button>
         </div>
         <div class="pack-foot">
@@ -4997,6 +4989,7 @@ function calcTrip(input) {
     var opts = { location: loc, radius: 3000, size: 8 };
     if (sortBy) { opts.sort = sortBy; }
     var fill = function (res) {
+      WX.parkRes = res;
       if (list) { list.innerHTML = parkRowsHtml(res, 'P'); }
       if (empty) { empty.hidden = !!(res && res.length); }
       var sub = $('parkSub');
@@ -5024,15 +5017,31 @@ function calcTrip(input) {
       seen[nm] = 1; n++;
       var addr = String(r.road_address_name || r.address_name || '');
       var dist = fmtDistM(r.distance);
-      var url = String(r.place_url || ('https://map.kakao.com/?q=' + encodeURIComponent(nm)));
+      var url = mapPlaceUrl(nm, r.place_url);
       out += '<div class="parkrow">' +
         '<span class="park-ic' + (label === 'P' ? '' : ' is-hub') + '" aria-hidden="true">' + (icon ? ico(icon) : escHtml(label)) + '</span>' +
         '<span class="park-tx"><b>' + escHtml(nm) + '</b>' +
         '<span>' + (dist ? dist + ' · ' : '') + escHtml(addr) + '</span></span>' +
-        '<a class="park-go" href="' + escHtml(url) + '" target="_blank" rel="noopener">지도</a>' +
+        '<a class="park-go" href="' + escHtml(url) + '" target="_blank" rel="noopener" aria-label="' + escHtml(nm + ' ' + mapPlaceLabel() + '에서 보기') + '">' + escHtml(mapPlaceLabel()) + '</a>' +
         '</div>';
     }
     return out;
+  }
+
+  function hubRowsHtml(rows) {
+    var html = '', i;
+    for (i = 0; i < rows.length; i++) {
+      var rr = rows[i].r, addr = String(rr.road_address_name || rr.address_name || '');
+      var nm = String(rr.place_name || '');
+      var url = mapPlaceUrl(nm, rr.place_url);
+      html += '<div class="parkrow">' +
+        '<span class="park-ic is-hub" aria-hidden="true">' + ico('ktx') + '</span>' +
+        '<span class="park-tx"><b>' + escHtml(nm) + '</b>' +
+        '<span>' + fmtDistM(rows[i].km * 1000) + ' · ' + escHtml(addr) + '</span></span>' +
+        '<a class="park-go" href="' + escHtml(url) + '" target="_blank" rel="noopener" aria-label="' + escHtml(nm + ' ' + mapPlaceLabel() + '에서 보기') + '">' + escHtml(mapPlaceLabel()) + '</a>' +
+        '</div>';
+    }
+    return html;
   }
 
   function hubFetch(force) {
@@ -5093,18 +5102,8 @@ function calcTrip(input) {
         for (j = 0; j < rows.length; j++) { if (rows[j] === pool[i]) { hasTerm = true; } }
       }
       if (!hasTerm && firstTerm && rows.length >= 2) { rows[rows.length - 1] = firstTerm; }
-      var html = '';
-      for (i = 0; i < rows.length; i++) {
-        var rr = rows[i].r, addr = String(rr.road_address_name || rr.address_name || '');
-        var url = String(rr.place_url || ('https://map.kakao.com/?q=' + encodeURIComponent(rr.place_name)));
-        html += '<div class="parkrow">' +
-          '<span class="park-ic is-hub" aria-hidden="true">' + ico('ktx') + '</span>' +
-          '<span class="park-tx"><b>' + escHtml(String(rr.place_name || '')) + '</b>' +
-          '<span>' + fmtDistM(rows[i].km * 1000) + ' · ' + escHtml(addr) + '</span></span>' +
-          '<a class="park-go" href="' + escHtml(url) + '" target="_blank" rel="noopener">지도</a>' +
-          '</div>';
-      }
-      if (list) { list.innerHTML = html; }
+      WX.hubRows = rows;
+      if (list) { list.innerHTML = hubRowsHtml(rows); }
       if (empty) { empty.hidden = rows.length > 0; }
       if (sub) { sub.textContent = rows.length ? '가까운 ' + rows.length + '곳' : '도착지 기준'; }
     };
@@ -5125,10 +5124,31 @@ function calcTrip(input) {
   function updateParkLinks() {
     var p = destPlace();
     var q = p ? (p.name + ' 공영주차장') : '공영주차장';
+    var naver = mapProviderNow() === 'naver';
     var k = $('parkKakao');
-    if (k) { k.href = 'https://map.kakao.com/?q=' + encodeURIComponent(q); }
+    if (k) {
+      k.href = naver
+        ? 'https://map.naver.com/p/search/' + encodeURIComponent(q)
+        : 'https://map.kakao.com/?q=' + encodeURIComponent(q);
+      k.textContent = naver ? '네이버지도에서 보기' : '카카오맵에서 보기';
+    }
     var w = $('parkWeb');
     if (w) { w.href = 'https://www.moduparking.com/'; }
+  }
+
+  /* 지도를 바꾸면 화면 밖으로 나가는 지도·길찾기 버튼을 한 번에 다시 맞춘다 */
+  function syncMapLinks() {
+    try { updateRouteLink(); } catch (e1) {}
+    try { updateParkLinks(); } catch (e2) {}
+    try {
+      var pl = $('parkList');
+      if (pl && WX.parkRes) { pl.innerHTML = parkRowsHtml(WX.parkRes, 'P'); }
+    } catch (e3) {}
+    try {
+      var hl = $('hubList');
+      if (hl && WX.hubRows) { hl.innerHTML = hubRowsHtml(WX.hubRows); }
+    } catch (e4) {}
+    try { renderBooking(); } catch (e5) {}
   }
 
   /* 도착지가 바뀌었을 때만 실제로 부른다 (키가 같으면 즉시 반환) */
@@ -5228,6 +5248,28 @@ function calcTrip(input) {
     p.push('appname=' + encodeURIComponent('https://bnm1347-hue.github.io/car-cost-calculator/'));
     return 'nmap://route/car?' + p.join('&');
   }
+
+  /* 네이버지도 웹 길찾기 — 출발/도착/경유지/이동수단을 경로 칸으로 나눠 담는다.
+     지점 칸은 '경도,위도,이름,장소ID,종류' 순이고, 없는 칸은 '-'로 둔다. */
+  function naverSpotWeb(pt) {
+    if (!pt || !isNum(pt.lat) || !isNum(pt.lng)) { return '-'; }
+    return pt.lng.toFixed(6) + ',' + pt.lat.toFixed(6) + ',' +
+      encodeURIComponent(pt.name || '지점') + ',,';
+  }
+  function naverRouteWebUrl(f, t) {
+    if (!t || !isNum(t.lat) || !isNum(t.lng)) { return ''; }
+    var via = '-';
+    if (GEO.via && isNum(GEO.via.lat) && isNum(GEO.via.lng)) { via = naverSpotWeb(GEO.via); }
+    return 'https://map.naver.com/p/directions/' + naverSpotWeb(f) + '/' + naverSpotWeb(t) + '/' + via + '/car';
+  }
+
+  /* 장소 하나를 여는 링크 — 고른 지도에 맞춰 네이버 검색 / 카카오 장소로 */
+  function mapPlaceUrl(name, kakaoUrl) {
+    var nm = String(name || '');
+    if (mapProviderNow() === 'naver') { return 'https://map.naver.com/p/search/' + encodeURIComponent(nm); }
+    return String(kakaoUrl || ('https://map.kakao.com/?q=' + encodeURIComponent(nm)));
+  }
+  function mapPlaceLabel() { return mapProviderNow() === 'naver' ? '네이버지도' : '카카오맵'; }
 
   /* 티맵 앱 딥링크 — 이름과 좌표만 넣는다(확실치 않은 파라미터는 뺐다). 좌표가 없으면 앱만 연다 */
   function tmapAppUrl(t) {
@@ -5340,12 +5382,22 @@ function calcTrip(input) {
       if (!near && all[q].near === true) { continue; }
       rows.push(all[q]);
     }
+    /* 지금 쓰는 지도(카카오맵/네이버지도) 카드를 맨 위로 올리고 '선택됨'을 붙인다 */
+    var curMap = mapProviderNow();
+    var selRow = [], otherRow = [];
+    for (var s2 = 0; s2 < rows.length; s2++) {
+      var rk = rows[s2].key;
+      if ((rk === 'kakao' || rk === 'naver') && rk === curMap) { selRow.push(rows[s2]); }
+      else { otherRow.push(rows[s2]); }
+    }
+    rows = selRow.concat(otherRow);
     var empty = $('bookEmpty');
     if (empty) { empty.hidden = rows.length > 0; }
     if (box) { box.hidden = rows.length === 0; box.innerHTML = ''; }
     var html = '';
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
+      var isCurMap = (r.key === 'kakao' || r.key === 'naver') && r.key === curMap;
       /* 앱이 있는 항목만 앱 버튼 — 스킴이 확인되면 앱을 바로, 아니면 스토어 앱 페이지로 */
       var store = storeUrl(r.key) || (STORE[r.key] ? STORE[r.key].ios : '');
       var deep = (isMobileApp() && r.deep) ? r.deep : '';
@@ -5376,7 +5428,8 @@ function calcTrip(input) {
       html += '<div class="bookcard">' +
         '<a class="bookmain" href="' + escHtml(primary) + '"' + linkAttr + '>' +
           '<span class="tile book-ic" style="--tile-bg:' + r.bg + ';--tile-fg:' + r.fg + '" aria-hidden="true">' + ico(r.sym) + '</span>' +
-          '<span class="book-tx"><span class="book-t">' + escHtml(r.t) + '</span>' +
+          '<span class="book-tx"><span class="book-t">' + escHtml(r.t) +
+            (isCurMap ? '<span class="book-badge">선택됨</span>' : '') + '</span>' +
           '<span class="book-d">' + escHtml(r.d) + '</span>' + appNote + '</span>' +
           (appHref ? '' : '<span class="book-chev" aria-hidden="true">' + ico('web') + '</span>') +
         '</a>' +
@@ -6795,6 +6848,13 @@ function calcTrip(input) {
     return provider() === 'naver' ? (NK.ready && !!NK.map) : (K.ready && !!K.map);
   }
 
+  /* 화면 밖으로 나가는 길찾기·지도 보기 링크가 따라갈 지도.
+     사용자가 네이버지도를 골랐으면 SDK를 여는 동안에도 링크는 네이버로 맞춘다
+     (열지 못해 카카오맵으로 돌아가면 MP.provider도 함께 되돌아온다). */
+  function mapProviderNow() {
+    return (MP.provider === 'naver' && hasNaverKey()) ? 'naver' : 'kakao';
+  }
+
   function naverSdkPresent() {
     return typeof naver !== 'undefined' && !!naver && !!naver.maps &&
       typeof naver.maps.Map === 'function' && !!naver.maps.LatLng;
@@ -6896,6 +6956,7 @@ function calcTrip(input) {
         MP.provider = 'naver';
         MP.busy = true;
         syncMapSelUi();
+        syncMapLinks();   /* 지도를 여는 동안에도 길찾기·지도 보기 버튼은 네이버로 */
         loadNaverSdk(function (ok) {
           MP.busy = false;
           if (!ok || !initNaverMap()) {
@@ -6924,6 +6985,7 @@ function calcTrip(input) {
     if (nmap) { nmap.hidden = (cur !== 'naver'); }
     syncMapSelUi();
     syncMenuMap();
+    syncMapLinks();
     if (cur === 'naver' && NK.ready) {
       try { naver.maps.Event.trigger(NK.map, 'resize'); } catch (e) {}
       paintGeo(false);
@@ -7245,19 +7307,25 @@ function calcTrip(input) {
 
   function updateRouteLink() {
     var a = $('kakaoRoute'), b = $('kakaoRoute2'), c = $('kakaoRouteEv');
+    var list = [a, b, c];
     if (!GEO.from || !GEO.to) {
-      if (a) { a.hidden = true; }
-      if (b) { b.hidden = true; }
-      if (c) { c.hidden = true; }
+      for (var i = 0; i < list.length; i++) { if (list[i]) { list[i].hidden = true; } }
       return;
     }
     var f = GEO.from, t = GEO.to;
-    var url = 'https://map.kakao.com/link/from/' + encodeURIComponent(f.name || '출발지') + ',' +
-      f.lat.toFixed(6) + ',' + f.lng.toFixed(6) +
-      '/to/' + encodeURIComponent(t.name || '도착지') + ',' + t.lat.toFixed(6) + ',' + t.lng.toFixed(6);
-    if (a) { a.href = url; a.hidden = false; }
-    if (b) { b.href = url; b.hidden = false; }
-    if (c) { c.href = url; c.hidden = false; }
+    var naver = mapProviderNow() === 'naver';
+    var url = naver ? naverRouteWebUrl(f, t) : kakaoRouteUrl(f, t);
+    if (!url) { return; }
+    var tx = naver ? '네이버지도 길찾기' : '카카오맵 길찾기';
+    for (var j = 0; j < list.length; j++) {
+      var el = list[j];
+      if (!el) { continue; }
+      el.href = url;
+      el.hidden = false;
+      var sp = null;
+      try { sp = el.querySelector('.maplink-tx'); } catch (e) { sp = null; }
+      if (sp) { sp.textContent = (el === a) ? tx : tx + ' 열기'; }
+    }
   }
 
   /* ---------- 지도 초기화 · 실패 시 대비 ---------- */
@@ -8647,6 +8715,11 @@ function calcTrip(input) {
     var book = calMinusMonth(ev.date);
     var url = (typeof location !== 'undefined') ? location.href.split('#')[0] : '';
     var desc = [route, meta].filter(Boolean).join(' · ');
+    /* 그 날짜에 담아 둔 준비물도 일정 설명에 함께 */
+    var packItems = packFor(ev.date);
+    if (packItems.length) {
+      desc += (desc ? '\n' : '') + '준비물: ' + packItems.map(function (it) { return it.text; }).join(', ');
+    }
     if (url) { desc += (desc ? '\n' : '') + '뭐타 비교: ' + url; }
     var L = [];
     L.push('BEGIN:VCALENDAR');
@@ -8719,26 +8792,57 @@ function calcTrip(input) {
     }
   }
 
-  /* ---------- 여행 준비물 체크리스트 ---------- */
-  var PACK_KEY = 'trip.checklist.v1';
-  var PACK_BASE = ['신분증·면허증', '충전기·보조배터리', '우산', '상비약', '세면도구', '주차·예매 확인'];
-  function packLoad() {
-    if (!storageOk()) { return []; }
-    try {
-      var arr = JSON.parse(localStorage.getItem(PACK_KEY) || '[]');
-      if (!arr || typeof arr.length !== 'number') { return []; }
-      var out = [], i;
-      for (i = 0; i < arr.length; i++) {
-        var it = arr[i];
-        if (!it || typeof it.text !== 'string' || !it.text) { continue; }
-        out.push({ id: String(it.id || ('p' + i)), text: String(it.text).slice(0, 40), done: !!it.done });
-      }
-      return out;
-    } catch (e) { return []; }
+  /* ---------- 여행 준비물 체크리스트 (달력에서 고른 날짜별) ---------- */
+  var PACK_KEY = 'trip.checklist.v2';      /* { 'YYYY-MM-DD': [{id, text, done}, ...] } */
+  var PACK_OLD_KEY = 'trip.checklist.v1';  /* 예전엔 한 목록이었다 — 처음 한 번 오늘 날짜로 옮긴다 */
+  function packClean(arr) {
+    var out = [], i;
+    if (!arr || typeof arr.length !== 'number') { return out; }
+    for (i = 0; i < arr.length; i++) {
+      var it = arr[i];
+      if (!it || typeof it.text !== 'string' || !it.text) { continue; }
+      out.push({ id: String(it.id || ('p' + i)), text: String(it.text).slice(0, 40), done: !!it.done });
+    }
+    return out;
   }
-  function packSave(arr) {
+  function packWrite(obj) {
     if (!storageOk()) { return false; }
-    try { localStorage.setItem(PACK_KEY, JSON.stringify(arr)); return true; } catch (e) { return false; }
+    try { localStorage.setItem(PACK_KEY, JSON.stringify(obj)); return true; } catch (e) { return false; }
+  }
+  function packAll() {
+    if (!storageOk()) { return {}; }
+    var raw = null;
+    try { raw = localStorage.getItem(PACK_KEY); } catch (e) { return {}; }
+    if (raw === null) {
+      var old = null;
+      try { old = JSON.parse(localStorage.getItem(PACK_OLD_KEY) || 'null'); } catch (e) { old = null; }
+      var seed = packClean(old), first = {};
+      if (seed.length) { first[calTodayStr()] = seed; }
+      packWrite(first);
+      return first;
+    }
+    var obj = null;
+    try { obj = JSON.parse(raw); } catch (e) { obj = null; }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) { return {}; }
+    var out = {}, k;
+    for (k in obj) {
+      if (!Object.prototype.hasOwnProperty.call(obj, k) || !calParse(k)) { continue; }
+      var list = packClean(obj[k]);
+      if (list.length) { out[k] = list; }
+    }
+    return out;
+  }
+  /* 지금 달력에서 고른 날짜 (없으면 오늘) */
+  function packDay() { return CAL.sel || calTodayStr(); }
+  function packFor(ds) {
+    var all = packAll();
+    return all[ds] ? all[ds].slice() : [];
+  }
+  function packLoad() { return packFor(packDay()); }
+  function packSave(arr) {
+    var ds = packDay(), all = packAll();
+    if (arr && arr.length) { all[ds] = arr; } else { delete all[ds]; }
+    return packWrite(all);
   }
   function packAdd(text, quiet) {
     var t = String(text || '').replace(/^\s+|\s+$/g, '').slice(0, 40);
@@ -8777,6 +8881,12 @@ function calcTrip(input) {
   function packRender() {
     var list = $('packList');
     if (!list) { return; }
+    var ds = packDay();
+    var when = $('packWhen');
+    if (when) {
+      var wp = calParse(ds);
+      when.textContent = wp ? (calDateText(ds, true) + ' 준비물') : '이 날 준비물';
+    }
     var arr = packLoad(), html = [], i, done = 0;
     for (i = 0; i < arr.length; i++) {
       if (arr[i].done) { done++; }
@@ -8808,8 +8918,6 @@ function calcTrip(input) {
       if (del) { calRemove(del); return; }
       var ics = t.getAttribute('data-calics');
       if (ics) { calIcsDownload(ics); return; }
-      var padd = t.getAttribute('data-pack-add');
-      if (padd) { packAdd(padd); return; }
       var pdel = t.getAttribute('data-packdel');
       if (pdel) { packRemove(pdel); return; }
       t = t.parentNode;
@@ -8934,7 +9042,18 @@ function calcTrip(input) {
       tab: function (id) { showTab(id); return TAB_NOW; },
       routeOpen: function (v) { if (v === undefined) { return ROUTE_OPEN; } setRouteOpen(v); },
       mapPan: function (v) { if (v === undefined) { return MAP_PAN; } setMapPan(v); return MAP_PAN; },
-      mapProvider: function (p) { if (p === undefined) { return provider(); } setProvider(p); return provider(); },
+      mapProvider: function (p) { if (p === undefined) { return mapProviderNow(); } setProvider(p); return mapProviderNow(); },
+      /* 검증용 — 지도 선택만 바꾸고 SDK는 새로 열지 않는다 (링크가 따라오는지 보는 창구) */
+      mapPref: function (p) {
+        if (p === undefined) { return mapProviderNow(); }
+        MP.provider = (p === 'naver') ? 'naver' : 'kakao';
+        MP.naverFail = '';
+        saveMapSel(MP.provider);
+        syncMapSelUi();
+        syncMenuMap();
+        syncMapLinks();
+        return mapProviderNow();
+      },
       mapSelectVisible: function () { var w = $('mapSel'); return !!(w && !w.hidden); },
       naverKey: function (k) {
         if (k !== undefined) { NAVER_MAP_KEY = String(k); NAVER_LOAD.state = 'idle'; syncMapSelUi(); }
