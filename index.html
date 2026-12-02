@@ -2112,6 +2112,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
             <button class="chip" id="chipPeople" type="button" aria-pressed="false">인원 2명</button>
             <button class="chip" id="chipVia" type="button" aria-pressed="false">+ 경유지</button>
             <button class="chip" id="chipTollFree" type="button" aria-pressed="false">고속도로 · 톨비</button>
+            <button class="chip" id="chipDayType" type="button" aria-pressed="false">평일 요금</button>
             <button class="chip" id="btnFavQuick" type="button">+ 자주 가는 길</button>
             <span class="chip-stage" id="geoStep" hidden></span>
           </div>
@@ -3346,13 +3347,15 @@ var PAX_ROWS = {
 };
 
 /* 승객 구성 합계·가중 인원 (설정이 없으면 기존처럼 인원 수 그대로) */
-function paxSum(mode, pax, people) {
+function paxSum(mode, pax, people, weekend) {
   var rows = PAX_ROWS[mode] || PAX_ROWS.ktx, n = 0, w = 0, used = false;
   var src = pax && pax[mode];
   if (src) {
     for (var i = 0; i < rows.length; i++) {
       var c = Math.max(0, Math.round(toNum(src[rows[i].k], 0)));
-      if (c > 0) { used = true; n += c; w += c * rows[i].mul; }
+      var mul = rows[i].mul;
+      if (weekend && (mode === 'ktx' || mode === 'srt') && rows[i].k === 'senior') { mul = 1; }
+      if (c > 0) { used = true; n += c; w += c * mul; }
     }
   }
   if (!used) { return { n: people, w: people, mix: false }; }
@@ -3606,14 +3609,19 @@ function calcTrip(input) {
   var toll = Math.max(0, toNum(i.toll, 0)) * trips;
   var carCost = fuel + toll;
 
+  var weekend = (i.dayType === 'weekend');
   var ktxFare = Math.max(0, toNum(i.ktx, 0));
   var srtFare = Math.max(0, toNum(i.srt, 0));
   var busFare = Math.max(0, toNum(i.bus, 0));
   var airFare = Math.max(0, toNum(i.air, 0));
-  var pK = paxSum('ktx', i.pax, people);
-  var pS = paxSum('srt', i.pax, people);
-  var pB = paxSum('bus', i.pax, people);
-  var pA = paxSum('air', i.pax, people);
+  if (weekend) {
+    if (busFare > 0) { busFare = Math.round(busFare * 1.1); }
+    if (airFare > 0) { airFare = Math.round(airFare * 1.25); }
+  }
+  var pK = paxSum('ktx', i.pax, people, weekend);
+  var pS = paxSum('srt', i.pax, people, weekend);
+  var pB = paxSum('bus', i.pax, people, weekend);
+  var pA = paxSum('air', i.pax, people, weekend);
 
   /* 전기차: 충전 요금 = 거리 ÷ 전비(km/kWh) × 충전 단가(원/kWh), 톨비는 내 차와 같은 규칙 */
   var evEff = Math.max(0.1, toNum(i.evEff, 5));
@@ -3972,6 +3980,7 @@ function calcTrip(input) {
       evEff: S.trip.evEff, evUnit: S.trip.evUnit, evToll: S.trip.evToll,
       driveMin: DIST.min > 0 ? DIST.min : 0,
       range: tripRange(S.trip.km, DIST.min),
+      dayType: S.trip.dayType === 'weekend' ? 'weekend' : 'weekday',
       taxi: {region: S.trip.taxiRegion === 'auto' ? autoRegion() : S.trip.taxiRegion,
              night: !!S.trip.taxiNight, fix: S.trip.taxiFix},
       cbus: {region: S.trip.cbusRegion === 'auto' ? autoRegion() : S.trip.cbusRegion, fix: S.trip.cbusFix},
@@ -6099,6 +6108,13 @@ function calcTrip(input) {
       ctf.className = 'chip' + (tf ? ' is-on' : '');
       ctf.setAttribute('aria-pressed', tf ? 'true' : 'false');
     }
+    var cdt = $('chipDayType');
+    if (cdt) {
+      var wk = (S.trip && S.trip.dayType === 'weekend');
+      cdt.textContent = wk ? '주말·공휴일 요금' : '평일 요금';
+      cdt.className = 'chip' + (wk ? ' is-on' : '');
+      cdt.setAttribute('aria-pressed', wk ? 'true' : 'false');
+    }
     var amt = $('goCheapAmt');
     if (amt && !amt.textContent) { amt.textContent = '-'; }
 
@@ -6175,6 +6191,15 @@ function calcTrip(input) {
         render();
         pushUrl();
         toast(S.trip.tollFree ? '무료도로(톨비 0원)로 바꿨어요' : '고속도로(톨비 포함)로 바꿨어요');
+      });
+    }
+    var cdtBtn = $('chipDayType');
+    if (cdtBtn) {
+      cdtBtn.addEventListener('click', function () {
+        S.trip.dayType = (S.trip.dayType === 'weekend') ? 'weekday' : 'weekend';
+        render();
+        pushUrl();
+        toast(S.trip.dayType === 'weekend' ? '주말·공휴일 요금(버스 +10%·항공 +25%·KTX 경로할인 제외)으로 계산해요' : '평일 기본 요금으로 계산해요');
       });
     }
     var bs = $('bigSearch');
@@ -9023,15 +9048,23 @@ function calcTrip(input) {
       box.innerHTML = '';
     }
   }
+  function calIsWeekendOrHol(ds) {
+    var p = calParse(ds);
+    if (!p) { return false; }
+    var d = new Date(p.y, p.m - 1, p.d).getDay();
+    return d === 0 || d === 6 || !!calHolOf(ds);
+  }
   function calAutoEstimateCost() {
-    var cEl = $('calCost'), pEl = $('calPeople');
+    var cEl = $('calCost'), pEl = $('calPeople'), dEl = $('calDate');
     if (!cEl || (cEl.dataset && cEl.dataset.manual === '1')) { return; }
     var f = CAL_AC_PICK.from, t = CAL_AC_PICK.to;
     if (!f || !t || !isFinite(f.lat) || !isFinite(t.lat)) { return; }
     var km = roadKmFromStraight(haversineKm(f.lat, f.lng, t.lat, t.lng));
     var ppl = pEl ? Math.max(1, Math.min(50, Math.round(Number(pEl.value) || 1))) : 1;
+    var ds = dEl ? dEl.value : (CAL.sel || calTodayStr());
     var est = calcTrip({
       km: km, people: ppl, round: !!(S && S.trip && S.trip.round),
+      dayType: calIsWeekendOrHol(ds) ? 'weekend' : 'weekday',
       eff: (S && S.trip ? S.trip.eff : 10.4), unit: (S && S.trip ? S.trip.unit : 1853),
       toll: tripFareEstimate(km).toll, ktx: tripFareEstimate(km).ktx, srt: tripFareEstimate(km).srt,
       bus: tripFareEstimate(km).bus, air: tripFareEstimate(km).air,
@@ -10186,7 +10219,18 @@ function calcTrip(input) {
     var t = ev.target;
     while (t && t !== document && t.getAttribute) {
       var day = t.getAttribute('data-cal-day');
-      if (day) { CAL.sel = day; calRender(); saveUiState(); return; }
+      if (day) {
+        CAL.sel = day;
+        var wk = calIsWeekendOrHol(day);
+        if (S && S.trip) {
+          S.trip.dayType = wk ? 'weekend' : 'weekday';
+          render();
+        }
+        calRender();
+        saveUiState();
+        toast(wk ? '주말·공휴일 요금 기준이에요' : '평일 요금 기준이에요');
+        return;
+      }
       var load = t.getAttribute('data-calload');
       if (load) { calOpenTrip(load); return; }
       var wx = t.getAttribute('data-calwx');
