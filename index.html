@@ -8803,6 +8803,12 @@ function calcTrip(input) {
 
   function showMap() {
     var cur = provider();
+    /* 지금 보이던 지도의 실제 중심·축척을 먼저 기록해 두 지도가 같은 자리를 보게 한다 */
+    try {
+      var kv = $('kmap'), nv = $('nmap');
+      if (K.ready && K.map && kv && !kv.hidden) { readViewKakao(); }
+      else if (NK.ready && NK.map && nv && !nv.hidden) { readViewNaver(); }
+    } catch (e) {}
     var kmap = $('kmap'), nmap = $('nmap');
     if (kmap) { kmap.hidden = (cur === 'naver'); }
     if (nmap) { nmap.hidden = (cur !== 'naver'); }
@@ -8883,7 +8889,8 @@ function calcTrip(input) {
 
   /* 도착지 주변 1km 표시 — 온은한 골드 원 + '도착지 주변' 라벨 (보조 표시) */
   var AREA_KM = 1;
-  function areaTop(g) { return { lat: g.lat + 0.0090 * AREA_KM, lng: g.lng }; }
+  /* 라벨은 원의 동쪽 가장자리에 — 도착지 핀(위)과 경로선(아래)을 가리지 않게 */
+  function areaTop(g) { return { lat: g.lat, lng: g.lng + 0.0110 * AREA_KM }; }
 
   function drawDestArea() {
     var g = GEO.to;
@@ -8896,7 +8903,7 @@ function calcTrip(input) {
     if (!K.circle) {
       K.circle = new kakao.maps.Circle({
         center: c, radius: 1000 * AREA_KM,
-        strokeWeight: 1, strokeColor: '#D9A21B', strokeOpacity: 0.55, strokeStyle: 'dashed',
+        strokeWeight: 1.5, strokeColor: '#D9A21B', strokeOpacity: 0.65, strokeStyle: 'dashed',
         fillColor: '#FFB703', fillOpacity: 0.10, zIndex: 1
       });
     } else {
@@ -8924,7 +8931,7 @@ function calcTrip(input) {
     var c = new naver.maps.LatLng(g.lat, g.lng);
     var opt = {
       center: c, radius: 1000 * AREA_KM,
-      strokeWeight: 1, strokeColor: '#D9A21B', strokeOpacity: 0.55, strokeStyle: 'dashed',
+      strokeWeight: 1.5, strokeColor: '#D9A21B', strokeOpacity: 0.65, strokeStyle: 'dashed',
       fillColor: '#FFB703', fillOpacity: 0.10, zIndex: 1
     };
     if (!NK.circle) {
@@ -12149,6 +12156,22 @@ function calcTrip(input) {
         try {
           var d = document.querySelector('.darea');
           out.areaHtml = d ? d.textContent : '';
+        } catch (e) {}
+        try {
+          var sc = document.getElementById('mapScreen');
+          var bx = sc ? sc.getBoundingClientRect() : null;
+          if (bx) {
+            var pre = (p === 'naver') ? '#nmap' : '#kmap';
+            var pick = function (sel) {
+              var el = document.querySelector(pre + ' ' + sel);
+              if (!el) { return null; }
+              var q = el.getBoundingClientRect();
+              return { top: Math.round(q.top - bx.top), left: Math.round(q.left - bx.left), w: Math.round(q.width), h: Math.round(q.height) };
+            };
+            out.boxH = Math.round(bx.height);
+            out.rectTo = pick('.kpin.to');
+            out.rectArea = pick('.darea');
+          }
         } catch (e) {}
         return out;
       },
