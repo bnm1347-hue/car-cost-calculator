@@ -3104,6 +3104,8 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
     <div class="calsheet-sum" id="calSheetSum" hidden></div>
     <div class="calsheet-f">
       <label for="calDate">날짜<input type="date" id="calDate"></label>
+      <label for="calFrom">출발지 (비워도 돼요)<input type="text" id="calFrom" maxlength="40" placeholder="예: 부산 사하구"></label>
+      <label for="calTo">도착지 (비워도 돼요)<input type="text" id="calTo" maxlength="40" placeholder="예: 서울 강남구"></label>
       <label for="calName">이름 (비워도 돼요)<input type="text" id="calName" maxlength="40" placeholder="예: 부산 → 서울"></label>
     </div>
     <div class="calsheet-acts">
@@ -8446,8 +8448,10 @@ function calcTrip(input) {
     CAL.editId = ev ? ev.id : '';
     CAL.snap = ev ? null : (withSnap ? calSnap() : null);
     setTxt('calSheetTitle', ev ? '일정 고치기' : '캘린더에 담기');
-    var dEl = $('calDate'), nEl = $('calName'), sum = $('calSheetSum');
+    var dEl = $('calDate'), fEl = $('calFrom'), tEl = $('calTo'), nEl = $('calName'), sum = $('calSheetSum');
     if (dEl) { dEl.value = ev ? ev.date : (ds || CAL.sel || calTodayStr()); }
+    if (fEl) { fEl.value = ev ? ((ev.from && ev.from.name) || '') : (CAL.snap && CAL.snap.from ? CAL.snap.from.name : ''); }
+    if (tEl) { tEl.value = ev ? ((ev.to && ev.to.name) || '') : (CAL.snap && CAL.snap.to ? CAL.snap.to.name : ''); }
     if (nEl) { nEl.value = ev ? (ev.title || '') : (CAL.snap ? CAL.snap.label : ''); }
     if (sum) {
       var s = CAL.snap;
@@ -8480,25 +8484,36 @@ function calcTrip(input) {
     return parts.join(' · ');
   }
   function calSaveNow() {
-    var dEl = $('calDate'), nEl = $('calName');
+    var dEl = $('calDate'), fEl = $('calFrom'), tEl = $('calTo'), nEl = $('calName');
     var ds = dEl ? String(dEl.value || '') : '';
     if (!calParse(ds)) { toast('날짜를 골라 주세요'); return; }
+    var fromTxt = fEl ? String(fEl.value || '').replace(/^\s+|\s+$/g, '') : '';
+    var toTxt = tEl ? String(tEl.value || '').replace(/^\s+|\s+$/g, '') : '';
+    var routeTitle = (fromTxt && toTxt) ? (fromTxt + ' → ' + toTxt) : (fromTxt || toTxt);
     var title = nEl ? String(nEl.value || '').replace(/^\s+|\s+$/g, '') : '';
     var arr = calLoad(), ev = CAL.editId ? calFind(CAL.editId) : null, wasEdit = !!ev;
     if (ev) {
       ev.date = ds;
-      ev.title = title || ev.title || '일정';
+      if (fromTxt) {
+        if (!ev.from || ev.from.name !== fromTxt) { ev.from = { name: fromTxt }; }
+      } else { ev.from = null; }
+      if (toTxt) {
+        if (!ev.to || ev.to.name !== toTxt) { ev.to = { name: toTxt }; }
+      } else { ev.to = null; }
+      ev.title = title || routeTitle || ev.title || '일정';
       ev.updated = Date.now();
       for (var i = 0; i < arr.length; i++) {
         if (String(arr[i].id) === String(ev.id)) { arr[i] = ev; }
       }
     } else {
       var snap = CAL.snap || {};
+      var fObj = fromTxt ? ((snap.from && snap.from.name === fromTxt) ? snap.from : { name: fromTxt }) : (snap.from || null);
+      var tObj = toTxt ? ((snap.to && snap.to.name === toTxt) ? snap.to : { name: toTxt }) : (snap.to || null);
       ev = {
         id: calNewId(),
         date: ds,
-        title: title || snap.label || '일정',
-        from: snap.from || null, via: snap.via || null, to: snap.to || null,
+        title: title || routeTitle || snap.label || '일정',
+        from: fObj, via: snap.via || null, to: tObj,
         km: isFinite(snap.km) ? snap.km : null,
         people: isFinite(snap.people) ? snap.people : null,
         round: !!snap.round,
