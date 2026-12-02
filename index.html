@@ -1365,6 +1365,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .calac-wrap{position:relative;margin-top:4px}
 .calac-wrap input{margin-top:0}
 .calac{top:calc(100% + 4px);z-index:20}
+.calac.is-open{display:block;position:static;margin-top:6px;max-height:210px;overflow-y:auto}
 .calpack-pick{margin-top:4px;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .calpack-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:calc(12px * var(--fs,1));font-weight:800;color:var(--ink2);margin-bottom:7px}
 .calpack-h span{font-weight:600;color:var(--muted);font-size:calc(11px * var(--fs,1))}
@@ -8681,7 +8682,7 @@ function calcTrip(input) {
   }
   function calAcClose(side) {
     var box = $(side === 'from' ? 'calFromAc' : 'calToAc');
-    if (box) { box.hidden = true; box.innerHTML = ''; }
+    if (box) { box.hidden = true; box.className = 'ac calac'; box.innerHTML = ''; }
     CAL_AC_ITEMS[side] = [];
   }
   function calAcRender(side, items) {
@@ -8698,6 +8699,7 @@ function calcTrip(input) {
     }
     box.innerHTML = html.join('');
     box.hidden = false;
+    box.className = 'ac calac is-open';
   }
   function calAcFallback(q) {
     var base = [
