@@ -6997,7 +6997,7 @@ function calcTrip(input) {
   }
 
   /* ---------- 실제 도로 거리 (브라우저에서 바로 부를 수 있는 경로 조회, 실패하면 근사치) ---------- */
-  var DIST = { src: 'public', min: 0, key: '' };
+  var DIST = { src: 'public', min: 0, key: '', coords: null };
 
   function distKey(f, v, t) {
     var pts = [f];
@@ -7028,19 +7028,20 @@ function calcTrip(input) {
     pushUrl();
   }
 
-  /* 도로 경로 조회 — 성공하면 실측 거리, 실패하면 직선×1.28 근사치 유지 */
-  function fetchRoadKm(f, v, t) {
+  /* 도로 경로 조회 — 성공하면 실측 거리+경로 좌표, 실패하면 직선×1.28 근사치 유지 */
+  function fetchRoadKm(f, v, t, drawOnly) {
     if (!f || !t) { return; }
-    if (typeof fetch !== 'function') { DIST.src = 'approx'; updateMapStat(); return; }
+    if (typeof fetch !== 'function') { if (!drawOnly) { DIST.src = 'approx'; updateMapStat(); } return; }
     var key = distKey(f, v, t);
-    if (DIST.key === key && DIST.src === 'real') { return; }
-    DIST.src = 'approx';
+    if (DIST.key === key && DIST.src === 'real' && DIST.coords && DIST.coords.length >= 2) { return; }
+    if (!drawOnly) { DIST.src = 'approx'; }
+    if (DIST.key !== key) { DIST.coords = null; }
     DIST.key = key;
-    var url = 'https://router.project-osrm.org/route/v1/driving/' + key + '?overview=false&alternatives=false';
+    var url = 'https://router.project-osrm.org/route/v1/driving/' + key + '?overview=simplified&geometries=geojson&alternatives=false';
     var ctrl = null, timer = null;
     try { if (typeof AbortController === 'function') { ctrl = new AbortController(); } } catch (e) { ctrl = null; }
     if (ctrl && typeof setTimeout === 'function') {
-      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 6000);
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 7000);
     }
     var opt = ctrl ? { signal: ctrl.signal } : undefined;
     try {
@@ -7048,15 +7049,26 @@ function calcTrip(input) {
         if (timer && typeof clearTimeout === 'function') { clearTimeout(timer); }
         if (DIST.key !== key) { return; }
         var rt = j && j.routes && j.routes[0];
-        if (!rt || !isFinite(rt.distance) || rt.distance <= 0) { updateMapStat(); return; }
-        var rkm = rt.distance / 1000, rmin = rt.duration / 60;
-        var adjMin = rmin * ((rkm <= 80 || rmin <= 70) ? 1.22 : 1.10);
-        applyRoadKm(rkm, adjMin);
+        if (!rt || !isFinite(rt.distance) || rt.distance <= 0) { if (!drawOnly) { updateMapStat(); } return; }
+        if (rt.geometry && rt.geometry.coordinates && rt.geometry.coordinates.length >= 2) {
+          var pts = [];
+          for (var i = 0; i < rt.geometry.coordinates.length; i++) {
+            var c = rt.geometry.coordinates[i];
+            pts.push([c[1], c[0]]);
+          }
+          DIST.coords = pts;
+          drawGeo();
+        }
+        if (!drawOnly) {
+          var rkm = rt.distance / 1000, rmin = rt.duration / 60;
+          var adjMin = rmin * ((rkm <= 80 || rmin <= 70) ? 1.22 : 1.10);
+          applyRoadKm(rkm, adjMin);
+        }
       })['catch'](function () {
         if (timer && typeof clearTimeout === 'function') { clearTimeout(timer); }
-        updateMapStat();
+        if (!drawOnly) { updateMapStat(); }
       });
-    } catch (e) { DIST.src = 'approx'; updateMapStat(); }
+    } catch (e) { if (!drawOnly) { DIST.src = 'approx'; updateMapStat(); } }
   }
 
   /* 출발지 ↔ 도착지 바꾸기 */
@@ -7405,10 +7417,17 @@ function calcTrip(input) {
   }
 
   function ndrawLine() {
-    var path = [], keys = ['from', 'via', 'to'];
-    for (var i = 0; i < keys.length; i++) {
-      var g = GEO[keys[i]];
-      if (g) { path.push(nLatLng(g)); }
+    var path = [];
+    if (GEO.from && GEO.to && DIST.coords && DIST.coords.length >= 2 && DIST.key === distKey(GEO.from, GEO.via, GEO.to)) {
+      for (var c = 0; c < DIST.coords.length; c++) {
+        path.push(new naver.maps.LatLng(DIST.coords[c][0], DIST.coords[c][1]));
+      }
+    } else {
+      var keys = ['from', 'via', 'to'];
+      for (var i = 0; i < keys.length; i++) {
+        var g = GEO[keys[i]];
+        if (g) { path.push(nLatLng(g)); }
+      }
     }
     if (!NK.line) {
       NK.line = new naver.maps.Polyline({
@@ -7421,9 +7440,16 @@ function calcTrip(input) {
     }
   }
 
-  /* 출발 → (경유) → 도착 순서의 좌표 목록 */
+  /* 출발 → (경유) → 도착 순서의 좌표 목록 (실제 도로 경로 우선, 없으면 직선 폴백) */
   function routePath() {
-    var path = [], keys = ['from', 'via', 'to'];
+    var path = [];
+    if (GEO.from && GEO.to && DIST.coords && DIST.coords.length >= 2 && DIST.key === distKey(GEO.from, GEO.via, GEO.to)) {
+      for (var c = 0; c < DIST.coords.length; c++) {
+        path.push(new kakao.maps.LatLng(DIST.coords[c][0], DIST.coords[c][1]));
+      }
+      return path;
+    }
+    var keys = ['from', 'via', 'to'];
     for (var i = 0; i < keys.length; i++) {
       var g = GEO[keys[i]];
       if (g) { path.push(new kakao.maps.LatLng(g.lat, g.lng)); }
@@ -7631,6 +7657,7 @@ function calcTrip(input) {
         applyPanMode();
         bindKakaoView();
         drawGeo();
+        if (GEO.from && GEO.to) { fetchRoadKm(GEO.from, GEO.via, GEO.to, S.trip.preset !== 'custom'); }
         refreshDest(false);
         /* 지난번에 네이버 지도를 골라두었으면 그 지도로 이어서 */
         if (MP.provider === 'naver' && hasNaverKey() && !MP.naverFail) { setProvider('naver', true); }
