@@ -10918,10 +10918,15 @@ function calcTrip(input) {
   var GEO_LBL = { from: '', via: '', to: '' };
   var VIA_OPEN = false;
   var GEO_ROWS = [
-    { k: 'from', inp: 'geoFrom', clr: 'clrFrom', hint: 'hFrom' },
-    { k: 'via',  inp: 'geoVia',  clr: 'clrVia',  hint: 'hVia' },
-    { k: 'to',   inp: 'geoTo',   clr: 'clrTo',   hint: 'hTo' }
+    { k: 'from', inp: 'geoFrom', clr: 'clrFrom', hint: 'hFrom', ph: '예: 부산 사하구' },
+    { k: 'via',  inp: 'geoVia',  clr: 'clrVia',  hint: 'hVia', ph: '예: 대전 유성구' },
+    { k: 'to',   inp: 'geoTo',   clr: 'clrTo',   hint: 'hTo', ph: '예: 서울 강남구' }
   ];
+  /* 칸을 누르면 지금 정해진 이름은 placeholder로만 남기고 입력값을 비운다 (2026-12-03 · 새로 검색) */
+  var GEO_EDIT = { from: false, via: false, to: false };
+  var GEO_ROW_PH = { from: '예: 부산 사하구', via: '예: 대전 유성구', to: '예: 서울 강남구' };
+  var GEO_RECENT_KEY = 'trip.recentPlaces.v1';
+  var GEO_TAP = null;   /* 칸을 누른 손가락/마우스 위치 — pointerup이 탭인지 스크롤인지 가른다 */
   var K = {
     ready: false, fail: false, bound: false,
     map: null, geocoder: null, places: null, line: null, circle: null, area: null,
@@ -10976,6 +10981,88 @@ function calcTrip(input) {
   function acBox(w) { return $(w === 'from' ? 'acFrom' : (w === 'via' ? 'acVia' : 'acTo')); }
   function postLabel(w) { return w === 'from' ? '출발지' : (w === 'via' ? '경유지' : '도착지'); }
 
+  /* ---------- 칸을 누르면 새로 검색 (2026-12-03) ----------
+     이미 정해진 이름·이전에 친 글자가 칸에 남아 있으면 그 위에 이어 쓰게 되어 불편하다.
+     누른 순간 입력값을 비우고, 정해진 이름은 회색 placeholder로만 남긴다. */
+  function geoReadRecentPlaces() {
+    try {
+      var raw = localStorage.getItem(GEO_RECENT_KEY);
+      var obj = raw ? JSON.parse(raw) : null;
+      return (obj && typeof obj === 'object') ? obj : {};
+    } catch (e) { return {}; }
+  }
+  /* 칸별 최근 장소 — 따로 저장한 목록이 없으면 최근 검색 구간(trip.recent.v1)에서 이름만 가져온다 */
+  function geoRecentList(w) {
+    var out = [], seen = {}, i;
+    var push = function (it) {
+      if (!it || !it.name || !isFinite(it.lat) || !isFinite(it.lng)) { return; }
+      var key = String(it.name);
+      if (seen[key]) { return; }
+      seen[key] = 1; out.push(it);
+    };
+    var saved = geoReadRecentPlaces()[w];
+    if (saved && typeof saved.length === 'number') { for (i = 0; i < saved.length; i++) { push(saved[i]); } }
+    try {
+      var raw = localStorage.getItem('trip.recent.v1');
+      var routes = raw ? JSON.parse(raw) : [];
+      if (raw && !(routes && typeof routes.length === 'number')) { routes = []; }
+      for (i = 0; i < routes.length; i++) {
+        var r = routes[i] || {};
+        if (w === 'from') { push({ name: r.fn, addr: '', lat: r.fla, lng: r.fln }); }
+        else { push({ name: r.tn, addr: '', lat: r.tla, lng: r.tln }); }
+      }
+    } catch (e) {}
+    return out.slice(0, 5);
+  }
+  function geoRecentRemember(w, g) {
+    try {
+      if (!g || !g.name || !isFinite(g.lat) || !isFinite(g.lng) || g.kind === '내 위치') { return; }
+      var all = geoReadRecentPlaces();
+      var arr = (all[w] && typeof all[w].length === 'number') ? all[w] : [];
+      var out = [], i;
+      for (i = 0; i < arr.length; i++) {
+        var it = arr[i];
+        if (!it || !it.name) { continue; }
+        if (String(it.name) === String(g.name)) { continue; }
+        out.push(it);
+      }
+      out.unshift({ name: String(g.name), addr: String(g.addr || ''), lat: Number(g.lat), lng: Number(g.lng) });
+      all[w] = out.slice(0, 5);
+      localStorage.setItem(GEO_RECENT_KEY, JSON.stringify(all));
+    } catch (e) {}
+  }
+  /* 누른 직후: 입력값을 비우고, 정해진 이름을 placeholder로 두고, 최근 장소를 바로 띄운다 */
+  function geoBeginEdit(w) {
+    if (GEO_EDIT[w]) { return; }
+    var inp = geoInput(w);
+    if (!inp) { return; }
+    var g = GEO[w];
+    var label = String(inp.value || '').replace(/^\s+|\s+$/g, '') || (g ? String(g.name || '') : (GEO_LBL[w] || ''));
+    GEO_EDIT[w] = true;
+    inp.value = '';
+    inp.placeholder = label || GEO_ROW_PH[w] || '';
+    try { if (typeof inp.setSelectionRange === 'function') { inp.setSelectionRange(0, 0); } } catch (e) {}
+    var arr = geoRecentList(w);
+    if (!arr.length) { showAcMsg(w, '지역 이름이나 장소를 입력하세요'); }
+    else {
+      var items = [], i;
+      for (i = 0; i < arr.length; i++) {
+        items.push({ name: arr[i].name, addr: arr[i].addr || '', lat: arr[i].lat, lng: arr[i].lng, kind: '최근' });
+      }
+      renderAc(w, items);
+    }
+    syncGoCheap();
+  }
+  /* 칸에서 빠져나올 때: 아무것도 안 쳤으면 정해진 이름을 그대로 되돌려 보여준다 */
+  function geoEndEdit(w) {
+    if (!GEO_EDIT[w]) { return; }
+    GEO_EDIT[w] = false;
+    var inp = geoInput(w);
+    if (!inp) { return; }
+    inp.placeholder = GEO_ROW_PH[w] || '';
+    if (!String(inp.value || '').replace(/^\s+|\s+$/g, '')) { syncGeoInputs(); }
+  }
+
   /* 검색 결과·주소에서 보여줄 짧은 이름 (시/도 + 구/군 + 도로명 정도) */
   function shortAddr(a) {
     var s = String(a || '').replace(/^대한민국\s*/, '').replace(/\s+/g, ' ').trim();
@@ -11000,7 +11087,12 @@ function calcTrip(input) {
     for (var i = 0; i < GEO_ROWS.length; i++) {
       var r = GEO_ROWS[i], g = GEO[r.k];
       var inp = $(r.inp), clr = $(r.clr), h = $(r.hint);
-      if (inp) { inp.value = g ? g.name : (GEO_LBL[r.k] || ''); }
+      var label = g ? g.name : (GEO_LBL[r.k] || '');
+      if (inp) {
+        /* 고쳐 쓰는 중인 칸은 입력값을 건드리지 않는다 — 정해진 이름은 placeholder로만 보인다 */
+        if (GEO_EDIT[r.k]) { inp.placeholder = label || r.ph || ''; }
+        else { inp.value = label; inp.placeholder = r.ph || ''; }
+      }
       if (clr) { clr.className = 'gclear' + ((g ? g.name : GEO_LBL[r.k]) ? ' is-on' : ''); }
       if (h) {
         /* 내 위치는 이름이 도로명+번지라 부제에 동 이름을, 정확도가 나쁘면 한 줄 더 보여 준다 */
@@ -11158,6 +11250,8 @@ function calcTrip(input) {
   function setGeo(w, g) {
     GEO[w] = g;
     GEO_LBL[w] = '';
+    GEO_EDIT[w] = false;
+    if (g) { geoRecentRemember(w, g); }
     /* 출발을 직접 골랐으면 내 위치 자동 갱신을 멈춘다 */
     if (w === 'from' && (!g || g.kind !== '내 위치')) { HOME.following = false; homeWatchStop(); }
     /* 주소를 골랐으니 검색 상태를 끝낸다 (지도 위 알약 다시 보이게) */
@@ -12704,13 +12798,30 @@ function calcTrip(input) {
         if (!inp) { return; }
         inp.addEventListener('focus', function () {
           GEO_FOCUS = w; syncGoCheap();
-          /* 이미 값이 들어 있어도 탭하면 그 자리에서 후보를 바로 보여준다 */
-          geoPrimeAc(w);
+          /* 이미 값이 들어 있어도 탭하면 그 자리에서 후보를 바로 보여준다.
+             다만 손가락·마우스로 누른 칸은 아래 pointerup이 비우고 최근 목록을 띄운다. */
+          if (GEO_TAP && GEO_TAP.w === w) { return; }
+          if (!GEO_EDIT[w]) { geoPrimeAc(w); }
         });
         inp.addEventListener('blur', function () {
           if (GEO_FOCUS === w) { GEO_FOCUS = ''; }
+          GEO_TAP = null;
+          geoEndEdit(w);
           if (typeof setTimeout === 'function') { setTimeout(syncGoCheap, 200); } else { syncGoCheap(); }
         });
+        /* 칸을 누르면 이전 글자를 지우고 바로 새로 칠 수 있게 — 마우스·아이폰 손가락 공통 */
+        inp.addEventListener('pointerdown', function (ev) {
+          GEO_TAP = { w: w, x: Number(ev.clientX) || 0, y: Number(ev.clientY) || 0 };
+        });
+        inp.addEventListener('pointerup', function (ev) {
+          if (!GEO_TAP || GEO_TAP.w !== w) { return; }
+          var dx = (Number(ev.clientX) || 0) - GEO_TAP.x, dy = (Number(ev.clientY) || 0) - GEO_TAP.y;
+          GEO_TAP = null;
+          if (dx * dx + dy * dy > 144) { return; }   /* 12px 넘게 움직였으면 스크롤로 본다 */
+          geoBeginEdit(w);
+        });
+        inp.addEventListener('pointercancel', function () { if (GEO_TAP && GEO_TAP.w === w) { GEO_TAP = null; } });
+        inp.addEventListener('click', function () { geoBeginEdit(w); });
       })(ws[i]);
     }
   }
@@ -12850,6 +12961,8 @@ function calcTrip(input) {
             GEO[w] = null;
             GEO_LBL[w] = '';
             if (w === 'via') { VIA_OPEN = false; }
+            var ci = geoInput(w);
+            if (ci) { ci.value = ''; ci.placeholder = GEO_ROW_PH[w] || ''; }
             syncGeoInputs();
             if (GEO.from && GEO.to) { recalcFromGeo(); }
             drawGeo();
