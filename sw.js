@@ -3,13 +3,15 @@
  * HTML은 네트워크 우선(3.5초) → 실패하면 캐시로 폴백. 배포하면 아래 VERSION을 올리면
  * 이전 캐시가 지워지고 새 셸이 설치됩니다.
  */
-const VERSION = '2026-12-02-55';
+const VERSION = '2026-12-02-56';
 const CACHE = 'yeoga-shell-' + VERSION;
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './pwa.js',
+  './auth.js',
+  './cloud.js',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
