@@ -2063,7 +2063,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
         <div class="mapbox mapbox-full">
           <div id="kmap" role="application" aria-label="지도 — 고른 구간이 표시됩니다"></div>
           <div id="nmap" role="application" aria-label="지도 — 고른 구간이 표시됩니다" hidden></div>
-          <div class="mapfail" id="mapFail">지도를 불러오지 못했어요. 아래 <b>편도 거리</b>를 직접 넣어도 똑같이 계산됩니다.</div>
+          <div class="mapfail" id="mapFail">지도를 불러오지 못했어요. 지도 검색 대신 아래에서 <b>편도 거리와 출발·도착명</b>을 바로 입력해 보세요. <button type="button" class="btn-chip" style="margin-top:6px;display:inline-block" onclick="var el=document.getElementById('km');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){el.focus();},250);}">거리 직접 입력하기 ↓</button></div>
         </div>
 
         <div class="mapctl" role="group" aria-label="지도 조작">
@@ -2087,6 +2087,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
         <div class="mapfoot">
           <p class="mapstat" id="mapStat">지도에서 출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
           <span class="dbadge" id="distBadge" hidden></span>
+          <span class="dbadge" style="background:var(--bg2);color:var(--ink2)">요금 2026-12-02 기준</span>
         </div>
         <button class="wx-mini" id="wxBadge" type="button" hidden>
           <span class="wx-mini-ic" id="wxBadgeIc" aria-hidden="true"></span>
@@ -2620,7 +2621,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           <button type="button" data-val="special" aria-pressed="false">특실</button>
         </div>
         <div class="pax" id="paxKtx">
-          <span class="pax-k">누구랑 가나요 <em class="pax-cap">최대 5명</em></span>
+          <span class="pax-k">누구랑 가나요 <em class="pax-cap">최대 9명 · 위 인원과 자동 연동</em></span>
           <div class="pax-row">
             <div class="pax-i"><span>어른</span>
               <div class="pickwrap pax-pick">
@@ -2677,7 +2678,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           <button type="button" data-val="special" aria-pressed="false">특실</button>
         </div>
         <div class="pax" id="paxSrt">
-          <span class="pax-k">누구랑 가나요 <em class="pax-cap">최대 5명</em></span>
+          <span class="pax-k">누구랑 가나요 <em class="pax-cap">최대 9명 · 위 인원과 자동 연동</em></span>
           <div class="pax-row">
             <div class="pax-i"><span>어른</span>
               <div class="pickwrap pax-pick">
@@ -2728,7 +2729,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           <button type="button" data-val="special" aria-pressed="false">프리미엄</button>
         </div>
         <div class="pax" id="paxBus">
-          <span class="pax-k">누구랑 가나요 <em class="pax-cap">최대 5명</em></span>
+          <span class="pax-k">누구랑 가나요 <em class="pax-cap">최대 9명 · 위 인원과 자동 연동</em></span>
           <div class="pax-row">
             <div class="pax-i"><span>어른</span>
               <div class="pickwrap pax-pick">
@@ -2779,7 +2780,7 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           <button type="button" data-val="special" aria-pressed="false">퍼스트</button>
         </div>
         <div class="pax" id="paxAir">
-          <span class="pax-k">누구랑 가나요 <em class="pax-cap">최대 5명</em></span>
+          <span class="pax-k">누구랑 가나요 <em class="pax-cap">최대 9명 · 위 인원과 자동 연동</em></span>
           <div class="pax-row" style="grid-template-columns:1fr 1fr">
             <div class="pax-i"><span>어른</span>
               <div class="pickwrap pax-pick">
@@ -3155,6 +3156,15 @@ html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
           <span class="menu-tx"><b>요금 기준 · 유의사항</b><em>계산 공식 · 출처 · 초기화</em></span>
           <span class="menu-chev" aria-hidden="true">›</span>
         </button>
+      </li>
+      <li>
+        <div class="menu-item" style="cursor:default;gap:8px">
+          <span class="menu-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v10m0 0-3.5-3.5M12 14l3.5-3.5M5 17v2a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="menu-tx" style="flex:1"><b>내 데이터 백업 · 복원</b><em>일정 · 가계부 · 자주 가는 길 저장</em></span>
+          <button class="btn-chip" id="btnBackupExport" type="button" style="padding:5px 9px;font-size:12px">내보내기</button>
+          <button class="btn-chip" id="btnBackupImport" type="button" style="padding:5px 9px;font-size:12px">불러오기</button>
+          <input id="backupFileIn" type="file" accept=".json,application/json" hidden>
+        </div>
       </li>
     </ul>
     <div class="menu-sec">
@@ -4127,7 +4137,7 @@ function calcTrip(input) {
   }
 
   /* ---------- 승객 구성 ---------- */
-  var PAX_MAX = 5;
+  var PAX_MAX = 9;
   function paxRows(mode) { return PAX_ROWS[mode] || PAX_ROWS.ktx; }
 
   function paxText(mode) {
@@ -6387,6 +6397,7 @@ function calcTrip(input) {
     if (o.key === 'taxi') { return (o.regionName || '부산') + (o.night ? ' · 심야' : ' · 주간'); }
     if (o.key === 'cbus') { return (o.regionName || '부산') + ' 버스'; }
     if (o.key === 'sub') { return (o.zoneName || '') + ' 도시철도'; }
+    if (o.key === 'srt') { return gradeName('srt') + ' · 수서 출발'; }
     return gradeName(o.key);
   }
 
@@ -6415,6 +6426,7 @@ function calcTrip(input) {
         badges += '<span class="tbadge money">최저가</span>';
       }
       if (o.isFastest) { badges += '<span class="tbadge time">최단 시간</span>'; }
+      if (o.key === 'taxi' && trip.range === 'far') { badges += '<span class="tbadge" style="background:#fef3c7;color:#92400e">참고용·시외할증 별도</span>'; }
       var state = cardGrade(o.key, o);
       var tile = MODE_TILE[o.key] || MODE_TILE.car;
       var extra = '';
@@ -6553,7 +6565,7 @@ function calcTrip(input) {
     var basis = $('chooseBasis');
     if (basis) {
       basis.textContent = trip.people + '명 ' + (trip.round ? '왕복' : '편도') + ' · ' +
-        comma(trip.dist) + 'km 기준 · 평균 요금';
+        comma(trip.dist) + 'km 기준 · 2026-12-02 평균 요금';
     }
     var sum = $('chooseSum');
     if (!sum) { return; }
@@ -6622,6 +6634,7 @@ function calcTrip(input) {
           var tags = '';
           if (o.isCheapest) { tags = '<span class="tbadge money">최저가</span>'; }
           else if (o.isFastest) { tags = '<span class="tbadge time">최단 시간</span>'; }
+          if (k === 'taxi' && !near) { tags += '<span class="tbadge" style="background:#fef3c7;color:#92400e">참고용·시외할증 별도</span>'; }
           if ($('mbadge_' + k)) { $('mbadge_' + k).innerHTML = tags; }
         } else if (off) {
           setTxt('mcost_' + k, '');
@@ -6785,6 +6798,18 @@ function calcTrip(input) {
 
   var urlTimer = null;
 
+  var QDEF = {
+    tp: 'busan_seoul', tkm: 400, pp: 1, rd: 0,
+    te: 10.4, tu: 1853, tt: 18600,
+    fk: 54400, fs: 52900, fb: 43300, fa: 70000,
+    ee: 4.3, eu: 326, et: 18600,
+    gk: 'normal', gs: 'normal', gb: 'normal', ga: 'normal',
+    fl: 'gasoline', es: 'fast',
+    txr: 'auto', txn: 0, txf: 0,
+    cbr: 'auto', cbf: 0,
+    sbr: 'auto', sbf: 0
+  };
+
   function pushUrl() {
     saveState();
     if (typeof history === 'undefined' || !history.replaceState || typeof location === 'undefined') { return; }
@@ -6798,9 +6823,10 @@ function calcTrip(input) {
           var v = path.split('.').reduce(function (acc, k) { return acc ? acc[k] : undefined; }, S);
           if (v === undefined) { continue; }
           if (type === 'b') { v = v ? 1 : 0; }
+          if (QDEF.hasOwnProperty(key) && String(v) === String(QDEF[key])) { continue; }
           parts.push(key + '=' + encodeURIComponent(v));
         }
-        history.replaceState(null, '', location.pathname + '?' + parts.join('&'));
+        history.replaceState(null, '', location.pathname + (parts.length ? '?' + parts.join('&') : ''));
       } catch (e) { /* file:// 등에서 실패해도 계산은 계속 */ }
     };
     if (typeof setTimeout === 'function') { urlTimer = setTimeout(run, 350); } else { run(); }
@@ -10771,6 +10797,60 @@ function calcTrip(input) {
       }
     };
   }
+
+  /* 내 데이터 백업 내보내기 / 불러오기 */
+  (function () {
+    var exp = $('btnBackupExport'), imp = $('btnBackupImport'), fin = $('backupFileIn');
+    if (exp) {
+      exp.addEventListener('click', function () {
+        try {
+          var data = {};
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (k && k.indexOf('trip.') === 0) { data[k] = localStorage.getItem(k); }
+          }
+          var blob = new Blob([JSON.stringify({ app: 'mwota', exportedAt: new Date().toISOString(), data: data }, null, 2)], { type: 'application/json' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'mwota-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+          toast('백업 파일을 저장했어요');
+        } catch (e) {
+          toast('백업을 만들지 못했어요');
+        }
+      });
+    }
+    if (imp && fin) {
+      imp.addEventListener('click', function () { fin.value = ''; fin.click(); });
+      fin.addEventListener('change', function () {
+        var file = fin.files && fin.files[0];
+        if (!file) { return; }
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var parsed = JSON.parse(String(reader.result || '{}'));
+            var map = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+            var cnt = 0;
+            for (var k in map) {
+              if (map.hasOwnProperty(k) && k.indexOf('trip.') === 0 && typeof map[k] === 'string') {
+                localStorage.setItem(k, map[k]);
+                cnt++;
+              }
+            }
+            if (!cnt) { toast('불러올 백업 데이터가 없어요'); return; }
+            toast('백업 ' + cnt + '개 항목을 복원했어요. 새로고침할게요');
+            setTimeout(function () { location.reload(); }, 900);
+          } catch (e) {
+            toast('올바른 백업 파일(.json)이 아니에요');
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+  })();
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
