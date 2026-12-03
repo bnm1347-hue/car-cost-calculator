@@ -110,6 +110,23 @@ const STOP = new Set(('맛집 카페 식당 부산 서울 대구 인천 광주 �
 const AD_WORDS = ['체험단', '협찬', '제공받', '제공을', '원고료', '소정의', '업체로부터', '무상으로', '서포터즈', '리뷰어', '캠페인', '광고', '이벤트 참여', '모집'];
 const LOCAL_WORDS = ['내돈내산', '재방문', '단골', '현지인', '줄서', '웨이팅', '오래된', '노포', '숨은', '아는 맛'];
 
+/* 대표 키워드는 '음식 이름'과 몇 가지 특징 낱말로만 고른다 —
+ * 블로그 제목에는 '영업시간'·'주소'·'하단' 같은 말이 같이 나와서, 그걸 그대로 쓰면 카드가 지저분해진다. */
+const DISH = ['국밥', '순대', '곰탕', '설렁탕', '해장국', '감자탕', '찌개', '순두부', '칼국수', '국수', '냉면', '막국수',
+  '비빔밥', '덮밥', '볶음밥', '초밥', '사시미', '돈가스', '라멘', '우동', '소바', '파스타', '스테이크', '피자', '치킨',
+  '떡볶이', '김밥', '분식', '만두', '족발', '보쌈', '삼겹살', '곱창', '막창', '닭갈비', '쭈꾸미', '낙지', '해물', '조개',
+  '마라탕', '양꼬치', '쌀국수', '팟타이', '카레', '브런치', '샌드위치', '베이글', '토스트', '샐러드', '케이크', '마카롱',
+  '도넛', '와플', '빵', '베이커리', '빵집', '스콘', '크로플', '아이스크림', '빙수', '젤라또', '라떼', '아메리카노', '커피',
+  '에스프레소', '핸드드립', '로스터리', '디저트', '소금빵', '약과', '떡', '밀면', '콩나물', '갈비', '불고기', '백반', '정식'];
+const DESC_OK = ['가성비', '웨이팅', '노포', '단골', '재방문', '내돈내산', '오션뷰', '루프탑', '데이트', '혼밥', '포장', '주차', '조용', '뷰맛집', '한적'];
+
+DISH.sort((a, b) => b.length - a.length);   /* 긴 이름 먼저 — '베이커리'가 '빵'보다 먼저 잡히게 */
+
+function dishOf(tok) {
+  for (let i = 0; i < DISH.length; i++) { if (tok.indexOf(DISH[i]) >= 0) return DISH[i]; }
+  return '';
+}
+
 function tokenize(text) {
   return String(text || '')
     .replace(/[\[\]{}()<>"',.!?·…~\/\\|:;+*=#@^&%$`_-]/g, ' ')
@@ -122,6 +139,10 @@ function tokenize(text) {
 function snippetFallback(name, snips, area) {
   const freq = new Map();          /* 낱말 → 점수 */
   const docs = new Map();          /* 낱말 → 몇 개의 글에서 나왔나 */
+  const put = (tok, w, seenSet) => {
+    freq.set(tok, (freq.get(tok) || 0) + w);
+    seenSet.add(tok);
+  };
   const nm = String(name || '').replace(/\s+/g, '');
   const ar = String(area || '').replace(/\s+/g, '');
   const skip = (tok) => {
@@ -135,23 +156,31 @@ function snippetFallback(name, snips, area) {
     const seen = new Set();
     for (const t of tokenize(s.title)) {
       if (skip(t)) continue;
-      freq.set(t, (freq.get(t) || 0) + 2); seen.add(t);
+      const d = dishOf(t);
+      if (d) { put(d, 2, seen); } else if (DESC_OK.indexOf(t) >= 0) { put(t, 2, seen); }
     }
     for (const t of tokenize(s.desc)) {
       if (skip(t)) continue;
-      freq.set(t, (freq.get(t) || 0) + 1); seen.add(t);
+      const d = dishOf(t);
+      if (d) { put(d, 1, seen); } else if (DESC_OK.indexOf(t) >= 0) { put(t, 1, seen); }
     }
     seen.forEach(t => docs.set(t, (docs.get(t) || 0) + 1));
     const all = (s.title + ' ' + s.desc);
     if (AD_WORDS.some(w => all.indexOf(w) >= 0)) adHits++;
     if (LOCAL_WORDS.some(w => all.indexOf(w) >= 0)) localHits++;
   }
-  /* 두 글 이상에서 나온 낱말만 대표 키워드로 — 한 글에만 있던 말은 우연일 수 있다 */
-  const tags = Array.from(freq.entries())
+  /* 두 글 이상에서 나온 낱말만 대표 키워드로 — 한 글에만 있던 말은 우연일 수 있다.
+     '빵집'과 '빵'처럼 겹치는 말은 하나만 남긴다. */
+  const pool = Array.from(freq.entries())
     .filter(e => (docs.get(e[0]) || 0) >= 2)
-    .sort((a, b) => (b[1] - a[1]) || (b[0].length - a[0].length))
-    .slice(0, 3)
-    .map(e => e[0]);
+    .sort((a, b) => (b[1] - a[1]) || (b[0].length - a[0].length));
+  const tags = [];
+  for (const e of pool) {
+    const t = e[0];
+    if (tags.some(x => x.indexOf(t) >= 0 || t.indexOf(x) >= 0)) continue;
+    tags.push(t);
+    if (tags.length >= 3) break;
+  }
   const n = Math.max(1, snips.length);
   const ad = Math.min(1, adHits / n);
   const local = Math.max(0, Math.min(1, 0.5 - ad * 0.6 + (localHits > 0 ? 0.3 : 0)));
