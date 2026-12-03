@@ -18539,6 +18539,7 @@ function calcTrip(input) {
     calAcClose(side);
     calAutoEstimateCost();
     calSyncModeSelect(undefined, 'route');
+    if (side === 'to') { calNameFollowTo(); }
   }
   /* 추천을 누르지 않고 이름만 쓰고 빠져나갈 때 — 카카오 검색으로 좌표를 찾아 거리·요금을 다시 계산한다 */
   function calResolveTyped(side, q) {
@@ -18579,6 +18580,78 @@ function calcTrip(input) {
       if (!tryLocal()) { CAL_AC_PICK[side] = null; }
     });
   }
+  /* ---------- 일정 이름 기본값: 도착지 큰 도시 ----------
+     '경남 창원시 진해구 신항10로 19' → '창원', '서울특별시 중구 세종대로 110' → '서울'.
+     자세한 주소(시·군 아래 구·동·로·번지)는 버리고 큰 도시 이름만 남긴다. */
+  var CAL_METRO_CITY = [
+    ['서울특별시', '서울'], ['서울시', '서울'], ['서울', '서울'],
+    ['부산광역시', '부산'], ['부산시', '부산'], ['부산', '부산'],
+    ['대구광역시', '대구'], ['대구시', '대구'], ['대구', '대구'],
+    ['인천광역시', '인천'], ['인천시', '인천'], ['인천', '인천'],
+    ['광주광역시', '광주'], ['광주시', '광주'], ['광주', '광주'],
+    ['대전광역시', '대전'], ['대전시', '대전'], ['대전', '대전'],
+    ['울산광역시', '울산'], ['울산시', '울산'], ['울산', '울산'],
+    ['세종특별자치시', '세종'], ['세종시', '세종'], ['세종', '세종']
+  ];
+  var CAL_PROVINCE_NAME = ['경기도', '경기', '강원특별자치도', '강원도', '강원', '충청북도', '충북', '충청남도', '충남',
+    '전라북도', '전북특별자치도', '전북', '전라남도', '전남', '경상북도', '경북', '경상남도', '경남',
+    '제주특별자치도', '제주도', '제주'];
+  function calCityFromText(raw) {
+    var s = String(raw || '').replace(/[(),·•\/]/g, ' ').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    if (!s) { return { city: '', strong: false }; }
+    var toks = s.split(' '), i, j, t, m;
+    /* 1) 광역시·특별시 — 도로명(…로·…길)은 건너뛴다 */
+    for (i = 0; i < toks.length; i++) {
+      t = toks[i];
+      if (!t || /[0-9]/.test(t) || /(로|길)$/.test(t)) { continue; }
+      for (j = 0; j < CAL_METRO_CITY.length; j++) {
+        if (t.indexOf(CAL_METRO_CITY[j][0]) >= 0) { return { city: CAL_METRO_CITY[j][1], strong: true }; }
+      }
+    }
+    /* 2) 도 + 시·군 → 시·군 이름 ('경남 창원시 진해구' → 창원, '경기 가평군' → 가평) */
+    var rest = toks;
+    if (CAL_PROVINCE_NAME.indexOf(toks[0]) >= 0) { rest = toks.slice(1); }
+    for (i = 0; i < rest.length; i++) {
+      m = /^(.{1,6}?)(시|군)$/.exec(rest[i]);
+      if (m && m[1].indexOf('시') < 0 && m[1].indexOf('도') < 0) { return { city: m[1], strong: true }; }
+    }
+    /* 3) '강릉역'·'수원역'처럼 역 이름이면 역 이름만 */
+    for (i = 0; i < toks.length; i++) {
+      var st = /^(.{2,8})역$/.exec(toks[i]);
+      if (st) { return { city: st[1], strong: true }; }
+    }
+    /* 4) 동·읍·면만 있으면 행정 접미사만 뗀다 */
+    var t0 = toks[0] || '';
+    if (/^[가-힣]{3,8}(구|동|읍|면)$/.test(t0)) { return { city: t0.replace(/(구|동|읍|면)$/, ''), strong: false }; }
+    /* 5) 일반 장소명(에버랜드·석남사)은 그대로 */
+    if (/^[가-힣]{2,8}$/.test(t0) && !/(로|길)$/.test(t0)) { return { city: t0, strong: false }; }
+    return { city: '', strong: false };
+  }
+  /* 이름(name)에 도시가 없으면 주소(addr)에서 찾는다 — '에버랜드' + '경기도 용인시 …' → 용인 */
+  function calBigCityOf(p) {
+    var name = (p && p.name !== undefined) ? String(p.name || '') : (typeof p === 'string' ? p : '');
+    var addr = (p && p.addr) ? String(p.addr) : '';
+    var byName = calCityFromText(name), byAddr = calCityFromText(addr);
+    if (byName.city && byName.strong) { return byName.city; }
+    if (byAddr.city) { return byAddr.city; }
+    return byName.city || '';
+  }
+  function calTripNameDefault(p) {
+    var c = calBigCityOf(p);
+    return c ? (c + ' 여행') : '';
+  }
+  var CAL_NAME_AUTO = false;
+  /* 시트에서 도착지를 바꾸면, 이름을 직접 고치지 않은 경우에만 '{큰도시} 여행'으로 따라간다 */
+  function calNameFollowTo() {
+    if (!CAL_NAME_AUTO) { return; }
+    var nEl = $('calName'), tEl = $('calTo');
+    if (!nEl) { return; }
+    var txt = tEl ? String(tEl.value || '').replace(/^\s+|\s+$/g, '') : '';
+    var pick = CAL_AC_PICK.to || null;
+    if (!txt) { pick = null; }
+    else if (!pick || String(pick.name || '').replace(/^\s+|\s+$/g, '') !== txt) { pick = { name: txt }; }
+    nEl.value = pick ? calTripNameDefault(pick) : '';
+  }
   function calSheetOpen(id, ds, withSnap) {
     var sheet = $('calSheet');
     if (!sheet) { return; }
@@ -18596,7 +18669,9 @@ function calcTrip(input) {
     if (dEl) { dEl.value = targetDs; }
     if (fEl) { fEl.value = ev ? ((ev.from && ev.from.name) || '') : (CAL.snap && CAL.snap.from ? CAL.snap.from.name : ''); }
     if (tEl) { tEl.value = ev ? ((ev.to && ev.to.name) || '') : (CAL.snap && CAL.snap.to ? CAL.snap.to.name : ''); }
-    if (nEl) { nEl.value = ev ? (ev.title || '') : (CAL.snap ? CAL.snap.label : ''); }
+    /* 새 일정 이름은 도착지 큰 도시로 '서울 여행'처럼 채운다 — 고치던 일정의 이름은 그대로 둔다 */
+    CAL_NAME_AUTO = !ev;
+    if (nEl) { nEl.value = ev ? (ev.title || '') : calTripNameDefault(CAL.snap && CAL.snap.to); }
     if (cEl) {
       /* 금액 상태 초기화 — 저장된 일정은 그 금액을 그대로 쓰는 '직접 입력' 상태로 연다 */
       CAL_COST.manual = false;
@@ -21541,6 +21616,11 @@ function calcTrip(input) {
         }
       });
     }
+    /* 이름 칸을 직접 고치면 도착지를 바꿔도 이름을 덮어쓰지 않는다 */
+    var calNameEl = $('calName');
+    if (calNameEl) {
+      calNameEl.addEventListener('input', function () { CAL_NAME_AUTO = false; });
+    }
     var calAcTimers = { from: 0, to: 0 };
     ['from', 'to'].forEach(function (side) {
       var inp = $(side === 'from' ? 'calFrom' : 'calTo');
@@ -21565,10 +21645,11 @@ function calcTrip(input) {
         inp.addEventListener('blur', function () {
           var want = String(inp.value || '').replace(/^\s+|\s+$/g, '');
           if (typeof setTimeout === 'function') {
-            setTimeout(function () { calAcClose(side); calResolveTyped(side, want); }, 220);
+            setTimeout(function () { calAcClose(side); calResolveTyped(side, want); if (side === 'to') { calNameFollowTo(); } }, 220);
           } else {
             calAcClose(side);
             calResolveTyped(side, want);
+            if (side === 'to') { calNameFollowTo(); }
           }
         });
       }
