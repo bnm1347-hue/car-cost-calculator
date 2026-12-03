@@ -7,14 +7,21 @@
 /* 진입 스플래시 — 문서 앞부분에서 바로 그려지도록 앱 CSS보다 먼저 둡니다 */
 /* --- 6) 진입 스플래시 — 앱을 열면 로고와 한 줄 소개를 잠깐 보여 주고 사라진다 ---------- */
 .msp{
-  position:fixed;inset:0;z-index:9000;
+  position:fixed;inset:0;z-index:99999;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:clamp(50px,14vh,118px);
   padding:calc(env(safe-area-inset-top) + 26px) 22px calc(env(safe-area-inset-bottom) + 26px);
-  background:var(--bg,#F2F2F7);
+  background:#F2F2F7;              /* 첫 프레임에도 완전 불투명 — 뒤 화면이 비치지 않게 */
+  background:var(--bg,#F2F2F7);    /* 테마 배경(모두 불투명 단색) */
   touch-action:none;-webkit-tap-highlight-color:transparent;
-  opacity:1;transition:opacity .4s ease;will-change:opacity}
-.msp.is-out{opacity:0;pointer-events:none}
+  opacity:1;pointer-events:auto}
+/* 스플래시 자체는 절대 투명해지지 않는다 — 반투명해지면 뒤의 앱 화면이 비쳐 두 화면이 겹쳐 보인다.
+   내용(로고·문구)만 짧게 사라지고, 불투명 배경은 앱 화면이 다 그려진 뒤 한 번에 걷어낸다. */
+.msp.is-out{pointer-events:none}
+.msp-brand,.msp-copy{transition:opacity .16s ease,transform .16s ease}
+.msp.is-out .msp-brand,.msp.is-out .msp-copy{opacity:0;transform:translateY(-6px)}
+/* 서비스 워커 업데이트·계정 동기화로 자동 새로고침된 직후에는 스플래시를 띄우지 않는다(두 번 뜨는 원인) */
+html.msp-skip .msp{display:none!important}
 /* 첫 프레임에 그대로 그려지도록 등장 애니메이션은 두지 않는다 — 사진이 늦게 떠 보이던 원인 */
 .msp-brand{display:flex;flex-direction:column;align-items:center;gap:15px}
 .msp-icon{
@@ -31,8 +38,8 @@ html[data-theme="dark"] .msp-icon,html[data-theme="black"] .msp-icon{
   color:var(--ink,#111827);word-break:keep-all}
 .msp-title span{display:inline-block}
 @media (prefers-reduced-motion:reduce){
-  .msp{transition:none}
-}html[data-theme="dark"] .msp{background:#000000}
+  .msp-brand,.msp-copy{transition:none}
+}html[data-theme="dark"] .msp,html[data-theme="black"] .msp{background:#000000}
 </style>
 <meta name="color-scheme" content="light">
 <title>뭐타 — 내 차·택시·버스·지하철 vs KTX·SRT·고속버스·항공 비용·시간 비교</title>
@@ -78,13 +85,21 @@ html[data-theme="dark"] .msp-icon,html[data-theme="black"] .msp-icon{
     if(u.theme&&/^(yellow|blue|green|pink|orange|purple|red|white|black|dark)$/.test(u.theme)){h.setAttribute('data-theme',u.theme);}
     /* 진입 스플래시: body가 그려지기 전에 배경색을 먼저 잡아 흰 화면 깜빡임을 막는다 */
     h.style.backgroundColor=(u.theme==='dark')?'#000000':'#F2F2F7';
+    /* 자동 새로고침(SW 업데이트·계정 동기화) 직후에는 스플래시를 그리지도 않는다 */
+    try{
+      if(sessionStorage.getItem('yeoga.splash.skip')==='1'){
+        sessionStorage.removeItem('yeoga.splash.skip');
+        h.classList.add('msp-skip');
+        window.__mspSkip=true;
+      }
+    }catch(e){}
   }catch(e){}
 })();
 </script>
 </head>
 <body>
 
-<!-- 진입 스플래시 — 앱을 열면 잠깐 보였다가 사라진다 (boot에서 0.78초 뒤 페이드아웃 · 탭하면 바로) -->
+<!-- 진입 스플래시 — 앱을 열면 잠깐 보였다가 사라진다 (boot에서 0.78초 뒤 사라짐 · 탭하면 바로) -->
 <div class="msp" id="msp" aria-hidden="true">
   <div class="msp-brand">
     <span class="msp-icon">
@@ -15027,23 +15042,36 @@ function calcTrip(input) {
   }
 
   /* ---------- 진입 스플래시 ----------
-     앱을 열면 로고·이름·한 줄 소개를 보여 주고, 화면이 준비되면 약 0.78초 뒤 부드럽게 사라진다.
+     앱을 열면 로고·이름·한 줄 소개를 보여 주고, 화면이 준비되면 약 0.78초 뒤 사라진다.
+     스플래시는 끝까지 완전 불투명하게 두고(뒤 화면이 비치면 두 화면이 겹쳐 보인다) 내용만 짧게 걷은 뒤 한 번에 없앤다.
      뒤로가기 히스토리에는 쌓지 않고, 떠 있는 동안에도 아래에서 초기화는 그대로 진행된다. */
   var MSP_HIDE_MS = 780;
+  var MSP_SKIP_KEY = 'yeoga.splash.skip';
   function splashStart() {
     var el = $('msp');
     if (!el) { return; }
+    /* 자동 새로고침 직후에는 스플래시를 건너뛴다 — 업데이트 때 스플래시가 두 번 뜨지 않게 */
+    var skip = false;
+    try {
+      skip = window.__mspSkip === true || sessionStorage.getItem(MSP_SKIP_KEY) === '1';
+      if (skip) { sessionStorage.removeItem(MSP_SKIP_KEY); }
+    } catch (e) {}
+    if (skip) {
+      if (el.parentNode) { el.parentNode.removeChild(el); }
+      return;
+    }
     var done = false;
     function hide() {
       if (done) { return; }
       done = true;
+      /* 배경은 불투명한 채로 두고 내용만 사라진 뒤, 스플래시를 한 프레임에 걷어낸다 */
       el.className = 'msp is-out';
       el.style.pointerEvents = 'none';
       el.setAttribute('aria-hidden', 'true');
       var kill = function () {
         if (el && el.parentNode) { el.parentNode.removeChild(el); }
       };
-      if (typeof setTimeout === 'function') { setTimeout(kill, 480); } else { kill(); }
+      if (typeof setTimeout === 'function') { setTimeout(kill, 170); } else { kill(); }
     }
     /* 탭하면 기다리지 않고 바로 넘어간다 */
     if (el.addEventListener) {
@@ -15136,17 +15164,14 @@ function calcTrip(input) {
         mapRz = setTimeout(function () { if (mapPaneVisible()) { wakeMap(false); } }, 200);
       });
     }
-    /* 직전에 보던 탭·캘린더 선택 날짜·스크롤 위치 복원 */
+    /* 앱을 새로 열면 늘 '어디로' 탭에서 시작한다 — 직전에 보던 탭은 되살리지 않는다.
+       캘린더에서 고른 달·날짜와, 어디로 탭에서 보던 스크롤 위치만 이어 쓴다. */
     var savedUi = loadUiState();
     if (savedUi) {
       UI_RESTORING = true;
       if (savedUi.calY && savedUi.calM) { CAL.y = savedUi.calY; CAL.m = savedUi.calM; }
       if (savedUi.calSel) { CAL.sel = savedUi.calSel; }
-      if (savedUi.tab && savedUi.tab !== 'paneRoute') {
-        /* 예약(하위 화면)은 시작 화면으로 복원하지 않고 계정 화면으로 연다 */
-        showTab((savedUi.tab === 'paneBook' || savedUi.tab === 'paneWish' || savedUi.tab === 'paneWishDetail' || savedUi.tab === 'panePlan' || savedUi.tab === 'panePlanDetail' || savedUi.tab === 'paneBudget') ? 'paneAccount' : savedUi.tab, true);
-      }
-      if (savedUi.scrollY > 0 && typeof setTimeout === 'function' && window.scrollTo) {
+      if (savedUi.tab === 'paneRoute' && savedUi.scrollY > 0 && typeof setTimeout === 'function' && window.scrollTo) {
         setTimeout(function () {
           try { window.scrollTo(0, savedUi.scrollY); } catch (e) {}
         }, 60);

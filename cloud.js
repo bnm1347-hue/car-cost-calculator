@@ -286,6 +286,8 @@ function reloadOnce() {
   try {
     if (sessionStorage.getItem(RELOAD_FLAG) === '1') { return false; }
     sessionStorage.setItem(RELOAD_FLAG, '1');
+    /* 계정 동기화로 저절로 새로고침될 때 스플래시가 다시 뜨지 않게 */
+    sessionStorage.setItem('yeoga.splash.skip', '1');
   } catch (e) { return false; }
   location.reload();
   return true;

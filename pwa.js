@@ -119,6 +119,8 @@
       if (!hadController) { hadController = true; return; } // 첫 설치에는 새로고침 불필요
       if (reloading) return;
       reloading = true;
+      /* 새 셸로 바뀌며 저절로 새로고침될 때는 스플래시를 다시 띄우지 않는다(스플래시가 두 번 뜨던 원인) */
+      try { window.sessionStorage.setItem('yeoga.splash.skip', '1'); } catch (e) {}
       window.location.reload();
     });
 
