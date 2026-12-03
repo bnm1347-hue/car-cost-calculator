@@ -2663,6 +2663,38 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
 /* --- 5) 스크롤 감각 — 안쪽에서 스크롤이 끝나 페이지가 튀지 않게 ---------- */
 .calsheet-panel,.picksheet-panel,.lgsheet-panel,.ressheet-body,.ac,.sortlist{
   overscroll-behavior:contain}
+
+/* --- 6) 진입 스플래시 — 앱을 열면 로고와 한 줄 소개를 잠깐 보여 주고 사라진다 ---------- */
+.msp{
+  position:fixed;inset:0;z-index:9000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(50px,14vh,118px);
+  padding:calc(env(safe-area-inset-top) + 26px) 22px calc(env(safe-area-inset-bottom) + 26px);
+  background:var(--bg);
+  touch-action:none;-webkit-tap-highlight-color:transparent;
+  opacity:1;transition:opacity .4s ease;will-change:opacity}
+.msp.is-out{opacity:0;pointer-events:none}
+.msp-brand{display:flex;flex-direction:column;align-items:center;gap:15px}
+.msp-icon{
+  width:104px;height:104px;border-radius:28px;flex:0 0 auto;
+  background:#FEFCFA;border:.5px solid rgba(17,24,39,.08);
+  box-shadow:0 20px 44px -26px rgba(17,24,39,.5),0 2px 6px rgba(17,24,39,.05);
+  display:flex;align-items:center;justify-content:center;
+  animation:mspIcon .5s cubic-bezier(.2,.7,.3,1) both}
+html[data-theme="dark"] .msp-icon,html[data-theme="black"] .msp-icon{
+  border-color:rgba(255,255,255,.16);box-shadow:0 20px 44px -22px rgba(0,0,0,.9)}
+.msp-name{font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1;color:var(--ink)}
+.msp-copy{display:flex;flex-direction:column;align-items:center;gap:7px;max-width:320px;text-align:center;
+  animation:mspCopy .5s ease .06s both}
+.msp-sub{margin:0;font-size:calc(13.5px * var(--fs,1));font-weight:700;color:var(--ink3);letter-spacing:.1px}
+.msp-title{margin:0;font-size:calc(21px * var(--fs,1));font-weight:800;line-height:1.42;letter-spacing:-.6px;
+  color:var(--ink);word-break:keep-all}
+.msp-title span{display:inline-block}
+@keyframes mspIcon{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes mspCopy{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .msp,.msp-icon,.msp-copy{animation:none;transition:none}
+}
 </style>
 <!-- 뭐타 PWA: 홈 화면에 추가 -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -2693,11 +2725,41 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
       document.head.appendChild(l);
     }
     if(u.theme&&/^(yellow|blue|green|pink|orange|purple|red|white|black|dark)$/.test(u.theme)){h.setAttribute('data-theme',u.theme);}
+    /* 진입 스플래시: body가 그려지기 전에 배경색을 먼저 잡아 흰 화면 깜빡임을 막는다 */
+    h.style.backgroundColor=(u.theme==='dark')?'#000000':'#F2F2F7';
   }catch(e){}
 })();
 </script>
 </head>
 <body>
+
+<!-- 진입 스플래시 — 앱을 열면 잠깐 보였다가 사라진다 (boot에서 0.78초 뒤 페이드아웃 · 탭하면 바로) -->
+<div class="msp" id="msp" aria-hidden="true">
+  <div class="msp-brand">
+    <span class="msp-icon">
+      <svg width="62" height="62" viewBox="12 11.5 40.5 40.5" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="mspA" x1="16.46" y1="18.94" x2="44" y2="31.14" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#0684FD"/><stop offset="1" stop-color="#05AFBC"/>
+          </linearGradient>
+          <linearGradient id="mspB" x1="16.46" y1="44.6" x2="44" y2="31.14" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#04BD78"/><stop offset="1" stop-color="#05B0B4"/>
+          </linearGradient>
+        </defs>
+        <path fill="none" d="M16.46 18.94h10.04c8 0 9 12.2 16.5 12.2" stroke="url(#mspA)" stroke-width="3.68" stroke-linecap="round"/>
+        <path fill="none" d="M16.46 44.6h10.04c8 0 9-12.2 16.5-12.2" stroke="url(#mspB)" stroke-width="3.68" stroke-linecap="round"/>
+        <circle cx="16.46" cy="18.94" r="3.85" fill="#0684FD"/>
+        <circle cx="16.46" cy="44.6" r="3.85" fill="#04BD78"/>
+        <circle cx="47.37" cy="31.14" r="4.85" fill="#04BD78"/>
+      </svg>
+    </span>
+    <span class="msp-name">뭐타</span>
+  </div>
+  <div class="msp-copy">
+    <p class="msp-sub">내 손안의 이동 비서</p>
+    <p class="msp-title"><span>뭐 탈지 · 가계부 · 캘린더</span> <span>여행을 한꺼번에</span></p>
+  </div>
+</div>
 
 <header class="site-head">
   <div class="wrap head-row">
@@ -14351,8 +14413,36 @@ function calcTrip(input) {
     });
   }
 
+  /* ---------- 진입 스플래시 ----------
+     앱을 열면 로고·이름·한 줄 소개를 보여 주고, 화면이 준비되면 약 0.78초 뒤 부드럽게 사라진다.
+     뒤로가기 히스토리에는 쌓지 않고, 떠 있는 동안에도 아래에서 초기화는 그대로 진행된다. */
+  var MSP_HIDE_MS = 780;
+  function splashStart() {
+    var el = $('msp');
+    if (!el) { return; }
+    var done = false;
+    function hide() {
+      if (done) { return; }
+      done = true;
+      el.className = 'msp is-out';
+      el.style.pointerEvents = 'none';
+      el.setAttribute('aria-hidden', 'true');
+      var kill = function () {
+        if (el && el.parentNode) { el.parentNode.removeChild(el); }
+      };
+      if (typeof setTimeout === 'function') { setTimeout(kill, 480); } else { kill(); }
+    }
+    /* 탭하면 기다리지 않고 바로 넘어간다 */
+    if (el.addEventListener) {
+      el.addEventListener('click', hide, { passive: true });
+      el.addEventListener('touchstart', hide, { passive: true });
+    }
+    if (typeof setTimeout === 'function') { setTimeout(hide, MSP_HIDE_MS); } else { hide(); }
+  }
+
   /* ---------- boot ---------- */
   function boot() {
+    splashStart();
     loadTune();
     loadSort();
     loadBookTab();
