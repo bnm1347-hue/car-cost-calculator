@@ -1286,6 +1286,7 @@ details .dbody{padding-top:10px}
 .pd{display:grid;grid-template-columns:minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:13px;background:var(--surface3);padding:8px 11px;margin-bottom:10px;min-width:0;box-sizing:border-box}
 .pd-line{display:flex;min-width:0;align-items:baseline;gap:8px;font-size:calc(12px * var(--fs,1));padding:5px 0;border-bottom:1px dashed rgba(240,220,191,.9)}
 .pd-line:last-child{border-bottom:0}
+.pd-line[hidden]{display:none}
 .pd-line > span{font-weight:800;color:var(--ink2);white-space:nowrap;flex:0 0 auto}
 .pd-line > em{font-style:normal;font-size:calc(10.5px * var(--fs,1));color:var(--ink3);font-weight:600;flex:1 1 auto;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pd-line > b{font-size:calc(13px * var(--fs,1));font-weight:800;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;flex:0 0 auto}
@@ -3798,6 +3799,8 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
           <div class="pd-line"><span>기본요금</span><em id="pdTaxiBaseSub">2km까지</em><b id="pdTaxiBase">-</b></div>
           <div class="pd-line"><span>거리요금</span><em id="pdTaxiUnitSub">132m마다 100원</em><b id="pdTaxiUnit">-</b></div>
           <div class="pd-line"><span>심야 할증</span><em id="pdTaxiNightSub">주간</em><b id="pdTaxiNight">-</b></div>
+          <div class="pd-line"><span>시외 할증</span><em id="pdTaxiOutSub">자동 · 같은 시</em><b id="pdTaxiOut">0원</b></div>
+          <div class="pd-line" id="pdTaxiTollLine" hidden><span>통행료</span><em id="pdTaxiTollSub">고속도로 1대</em><b id="pdTaxiToll">-</b></div>
           <div class="pd-line"><span>대수</span><em id="pdTaxiCarsSub">4인 1대</em><b id="pdTaxiCars">-</b></div>
           <div class="pd-line"><span>예상 시간</span><em id="pdTaxiTimeSub">시내 평균 28km/h</em><b id="pdTaxiTime">-</b></div>
           <div class="pd-line total"><span>택시 합계</span><em id="pdTaxiPer">-</em><b id="pdTaxiTotal">-</b></div>
@@ -3806,6 +3809,12 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
           <button type="button" data-val="0" class="is-on" aria-pressed="true">주간</button>
           <button type="button" data-val="1" aria-pressed="false">심야 할증</button>
         </div>
+        <div class="seg small grade" style="margin-top:6px" id="segTaxiOut" data-k="trip.taxiOut" role="group" aria-label="시외 할증">
+          <button type="button" data-val="auto" class="is-on" aria-pressed="true">시외 자동</button>
+          <button type="button" data-val="on" aria-pressed="false">켜짐</button>
+          <button type="button" data-val="off" aria-pressed="false">꺼짐</button>
+        </div>
+        <p class="hint" id="hTaxiOut">출발·도착이 같은 시·군이면 시외 할증이 붙지 않아요.</p>
         <div class="seg small grade" style="margin-top:6px" id="segTaxiRegion" data-k="trip.taxiRegion" role="group" aria-label="택시 요금 지역">
           <button type="button" data-val="auto" class="is-on" aria-pressed="true">자동</button>
           <button type="button" data-val="busan" aria-pressed="false">부산</button>
@@ -3818,8 +3827,8 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
             <p class="hint" id="hTaxi">거리로 계산한 값이에요. 고치면 그 값으로 계산합니다.</p>
           </div>
         </div>
-        <p class="tip" id="tipTaxi"><b>중형택시 · 4명이 1대</b> 부산 4,800원(2km)·132m마다 100원·33초당 100원, 서울 4,800원(1.6km)·131m마다 100원·30초당 100원(2023년 인상 요금)이에요. 심야는 부산 23~04시 20%(00~02시 30%), 서울 22~04시 20%(23~02시 40%)로 시간대마다 다른데, 계산은 낮은 쪽인 <b>+20%</b>로 잡았습니다. 5명부터는 택시 2대로 계산하고, 호출료·통행료·시계외 할증은 빼고 순수 미터 요금만 넣었어요.</p>
-        <p class="cau"><b>평균값 기준</b>이에요. 지역·시간대·심야 할증·정체에 따라 달라지고, 시외 구간은 시외할증(부산 30%·서울 20%)·통행료가 따로 붙어요.</p>
+        <p class="tip" id="tipTaxi"><b>중형택시 · 4명이 1대</b> 부산 4,800원(2km)·132m마다 100원·33초당 100원, 서울 4,800원(1.6km)·131m마다 100원·30초당 100원(2023년 인상 요금)이에요. 심야는 부산 23~04시 20%(00~02시 30%), 서울 22~04시 20%(23~02시 40%)로 시간대마다 다른데, 계산은 낮은 쪽인 <b>+20%</b>로 잡았습니다. 출발·도착이 다른 시·군이면 <b>시외(시계외) 할증</b>을 자동으로 얹고(서울·경기 20%, 인천·부산·대전·울산·세종 30%, 대구·광주 35%), 시외로 나갈 때는 고속도로 <b>통행료</b>도 1대 몫으로 더합니다. 5명부터는 택시 2대로 계산하고, 호출료는 빼고 미터 요금만 넣었어요.</p>
+        <p class="cau"><b>평균값 기준</b>이에요. 시외 할증은 원래 시 경계를 넘은 구간에만 붙는데, 여기서는 미터 요금 전체에 얹은 근사값이에요. 심야와 겹치면 지역에 따라 복합할증으로 조금 낮아질 수 있어요.</p>
       </div>
 
       <div class="mode-panel" id="panel_cbus" role="tabpanel" hidden>
@@ -4506,7 +4515,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
         <li><b>결과는 참고용 추정치</b>입니다. 실제 결제 금액과 다를 수 있으니 최종 금액은 코레일·버스 예매처·항공사에서 확인하세요.</li>
         <li><b>손익분기 문장</b> — 차(내 차·전기차 중 싼 쪽) 총액을 가장 저렴한 대중교통 1인당 요금과 비교해 몇 명부터 유리한지 계산한 값입니다.</li>
         <li><b>근거리·장거리</b> — 편도 <b>40km 이내</b>이거나 차로 <b>1시간 안</b>에 닿는 구간은 <b>근거리</b>로 보고 내 차·전기차·택시·시내버스·지하철을 비교합니다(지도에서 실측 주행시간을 받으면 그 시간을 씁니다). 그보다 멀면 장거리로 보아 내 차·전기차·<b>택시</b>·KTX·SRT·고속버스·국내선 항공을 비교합니다. 근거리·장거리 모두 <b>전 구간 고속도로를 이용한다고 보고 통행료</b>를 넣습니다(공시 구간 요금이 있으면 그 값, 없으면 km당 46.5원). 실제로 무료 도로로 가면 뭐타 탭의 내 차 상세에서 톨비를 직접 고칠 수 있어요.</li>
-        <li><b>택시</b> — 중형택시 기준 부산 4,800원(2km)·132m당 100원·33초당 100원, 서울 4,800원(1.6km)·131m당 100원·30초당 100원이에요(2023년 조정 요금이 2026-12-01 현재 그대로). 심야 할증은 부산 23~04시 20%(00~02시 30%), 서울 22~04시 20%(23~02시 40%)인데 계산은 낮은 쪽인 +20%로 잡았습니다. 정원 4명이라 5명부터는 택시 2대로 계산하고, 호출료·통행료·시계외 할증은 넣지 않았어요. 장거리도 같은 미터 요금으로 계산하며, 시외할증(부산 30%·서울 20%)과 고속도로 통행료는 따로 붙을 수 있습니다.</li>
+        <li><b>택시</b> — 중형택시 기준 부산 4,800원(2km)·132m당 100원·33초당 100원, 서울 4,800원(1.6km)·131m당 100원·30초당 100원이에요(2023년 조정 요금이 2026-12-01 현재 그대로). 심야 할증은 부산 23~04시 20%(00~02시 30%), 서울 22~04시 20%(23~02시 40%)인데 계산은 낮은 쪽인 +20%로 잡았습니다. 출발·도착이 다른 시·군이면 시계외 할증을 자동으로 얹고(서울·경기 20%, 인천·부산·대전·울산·세종 30%, 대구·광주 35%), 시외로 나갈 때는 고속도로 통행료도 1대 몫으로 더합니다(무료도로를 고르면 0원). 정원 4명이라 5명부터는 택시 2대로 계산하고, 호출료는 넣지 않았어요. 장거리도 같은 미터 요금으로 계산합니다.</li>
         <li><b>시내버스</b> — 교통카드 성인 기준 부산 1,550원·서울 1,500원·대구 1,500원·대전 1,500원·광주 1,250원(2026-12-01 확인)을 기본값으로 씁니다. 시간은 평균 19km/h로만 계산해 <b>정류장 정차·환승 대기</b>가 빠졌고, 8km 이상이면 환승 1회를 예상값으로 표시합니다(요금은 1회 승차 기준 단순화).</li>
         <li><b>지하철</b> — 수도권 전철 1,550원(10km까지, 10~50km는 5km마다·50km 넘으면 8km마다 100원), 부산 도시철도 1,600원(1구간 10km까지)·1,800원(2구간), 대구 1,500원(전 구간), 대전 1,550·1,650원, 광주 1,250원(전 구간)을 교통카드 성인 기준으로 넣었습니다. 시간은 표정속도 34km/h에 대기 4분을 더했고 <b>역 접근·환승 도보</b>는 빠졌습니다. 출발·도착이 모두 도시철도 권역이 아니면 해당 카드를 「이 구간엔 지하철 노선이 없어요」로 비활성 표시합니다.</li>
         <li><b>날씨</b> — 도착지 좌표로 무료 예보 서비스(Open-Meteo)의 7일 예보(날씨·최저/최고 기온·강수확률)를 불러옵니다. 예보는 시간이 지나면 달라지고 실제 날씨와 다를 수 있어요. 인터넷이 끊기면 「날씨 정보를 불러오지 못했어요」로만 표시됩니다.</li>
@@ -5076,8 +5085,8 @@ var TAXI_REGIONS = {
           nightLow:0.2, nightHigh:0.4, nightFrom:'22~04시', nightPeak:'23~02시 40%'}
 };
 
-/* 거리로 미터 요금 근사 — 기본요금 + 기본거리 초과분을 거리 단위로
-   올림하고, 심야면 낮은 쪽 할증률(+20%)을 곱한다 */
+/* 거리로 미터 요금 근사 — 기본요금 + 기본거리 초과분을 거리 단위로 올림한 뒤
+   심야 할증(낮은 쪽 +20%)과 시외(시계외) 할증을 각각 얹는다. */
 function taxiFare(km, regionKey, opts) {
   var r = TAXI_REGIONS[regionKey] || TAXI_REGIONS.busan;
   var k = Math.max(0, toNum(km, 0));
@@ -5085,12 +5094,157 @@ function taxiFare(km, regionKey, opts) {
   var units = Math.ceil(extra * 1000 / r.unitM - 1e-9);
   var night = !!(opts && opts.night);
   var rate = night ? r.nightLow : 0;
-  var raw = (r.base + units * r.unitWon) * (1 + rate);
+  var outRate = Math.max(0, toNum(opts && opts.outRate, 0)) / 100;
+  var meter = r.base + units * r.unitWon;
+  var nightAdd = Math.round(meter * rate / 100) * 100;
+  var outAdd = Math.round(meter * outRate / 100) * 100;
   return {
-    fare: Math.round(raw / 100) * 100,
+    fare: meter + nightAdd + outAdd,
+    meter: meter, nightAdd: nightAdd, outAdd: outAdd,
     base: r.base, baseKm: r.baseKm, units: units, unitWon: r.unitWon,
-    distCost: units * r.unitWon, rate: rate, night: night, name: r.name
+    distCost: units * r.unitWon, rate: rate, night: night,
+    outRate: outRate, name: r.name
   };
+}
+
+/* ==================== 택시 시계외(시외) 할증 ====================
+   택시 사업구역은 시·군 단위다(여객자동차 운수사업법 시행규칙 제10조). 그래서 출발지와
+   도착지의 시·군이 다르면 '시외 구간'으로 보고 미터기 요금에 시계외 할증을 얹는다.
+   비율은 각 시·도 공고 기준 — 서울·경기 20%, 인천·부산·대전·울산·세종 30%, 대구·광주 35%.
+   (서울시 안내: 서울 밖 모든 구간 +20% / 부산시 안내: 사업구역 밖 +30%) */
+var TAXI_OUT_RATES = {서울:20, 경기:20, 인천:30, 부산:30, 대전:30, 울산:30, 세종:30, 대구:35, 광주:35};
+var TAXI_OUT_RATE_DEFAULT = 30;
+/* 시·도 이름 (긴 이름부터 맞춰 본다) */
+var TAXI_SIDO_LIST = [
+  ['서울', ['서울특별시', '서울시', '서울']],
+  ['부산', ['부산광역시', '부산시', '부산']],
+  ['대구', ['대구광역시', '대구시', '대구']],
+  ['인천', ['인천광역시', '인천시', '인천']],
+  ['광주', ['광주광역시', '광주시', '광주']],
+  ['대전', ['대전광역시', '대전시', '대전']],
+  ['울산', ['울산광역시', '울산시', '울산']],
+  ['세종', ['세종특별자치시', '세종시', '세종']],
+  ['경기', ['경기도', '경기']],
+  ['강원', ['강원특별자치도', '강원도', '강원']],
+  ['충북', ['충청북도', '충북']],
+  ['충남', ['충청남도', '충남']],
+  ['전북', ['전북특별자치도', '전라북도', '전북']],
+  ['전남', ['전라남도', '전남']],
+  ['경북', ['경상북도', '경북']],
+  ['경남', ['경상남도', '경남']],
+  ['제주', ['제주특별자치도', '제주도', '제주']]
+];
+/* 시·도 이름이 글자에 없어도 시·군만으로 알 수 있는 곳 — 수도권이라 할증률이 다르다 */
+var TAXI_SIGUN_SIDO = {수원:'경기', 성남:'경기', 고양:'경기', 용인:'경기', 부천:'경기', 안산:'경기',
+  안양:'경기', 남양주:'경기', 화성:'경기', 평택:'경기', 의정부:'경기', 시흥:'경기', 파주:'경기',
+  광명:'경기', 김포:'경기', 군포:'경기', 이천:'경기', 양주:'경기', 오산:'경기', 구리:'경기',
+  안성:'경기', 포천:'경기', 하남:'경기', 의왕:'경기', 여주:'경기', 동두천:'경기', 과천:'경기'};
+/* 시·도 이름 뒤에 붙어도 그 시·도로 보는 말 — '부산광역시'·'경기도'·'부산역'·'김해공항' */
+var TAXI_SIDO_TAIL = {'':1, '광역시':1, '특별시':1, '특별자치시':1, '특별자치도':1, '도':1,
+                      '역':1, '공항':1, '국제공항':1, '터미널':1, '항':1};
+/* 광역시·특별시는 구가 아니라 시 하나가 사업구역이다 (부산 사하구 ↔ 부산 해운대구 = 시내) */
+var TAXI_SIDO_TAIL_END = ['역', '공항', '국제공항', '터미널', '항'];
+var TAXI_METRO = {서울:1, 부산:1, 대구:1, 인천:1, 광주:1, 대전:1, 울산:1, 세종:1};
+
+/* 장소 이름·주소에서 시·도와 시·군을 뽑는다 — {sido:'경남', sigun:'창원', label:'창원'} */
+function taxiAreaOf(text) {
+  var words = String(text || '').replace(/[,()\[\]{}·・\/\\|<>→~:;'"“”‘’]/g, ' ').split(/\s+/);
+  var sido = '', sigun = '', i, j, n, w, nm, rest, hit;
+  for (i = 0; i < words.length && !sido; i++) {
+    w = words[i];
+    if (!w) { continue; }
+    for (j = 0; j < TAXI_SIDO_LIST.length && !sido; j++) {
+      var names = TAXI_SIDO_LIST[j][1];
+      for (n = 0; n < names.length; n++) {
+        nm = names[n];
+        if (w.indexOf(nm) !== 0) { continue; }
+        rest = w.slice(nm.length);
+        if (TAXI_SIDO_TAIL.hasOwnProperty(rest)) { sido = TAXI_SIDO_LIST[j][0]; }
+        break;
+      }
+    }
+    /* '동대구역'처럼 앞에 말이 붙은 역·공항 이름 — '해운대구'의 '대구'는 여기서 걸러진다 */
+    if (!sido) {
+      for (j = 0; j < TAXI_SIDO_LIST.length && !sido; j++) {
+        var ns2 = TAXI_SIDO_LIST[j][1];
+        for (n = 0; n < ns2.length; n++) {
+          for (var z = 0; z < TAXI_SIDO_TAIL_END.length; z++) {
+            if (w.length > (ns2[n].length + TAXI_SIDO_TAIL_END[z].length) &&
+                w.slice(-(ns2[n].length + TAXI_SIDO_TAIL_END[z].length)) === (ns2[n] + TAXI_SIDO_TAIL_END[z])) {
+              sido = TAXI_SIDO_LIST[j][0];
+              break;
+            }
+          }
+          if (sido) { break; }
+        }
+      }
+    }
+  }
+  /* 도 지역은 시·군 이름까지 봐야 사업구역이 갈린다 (창원시 ↔ 김해시 = 시외) */
+  if (!TAXI_METRO[sido]) {
+    for (i = 0; i < words.length && !sigun; i++) {
+      w = words[i];
+      if (!w) { continue; }
+      /* 이미 시·도로 읽은 낱말('부산광역시'·'경기도')은 시·군으로 다시 읽지 않는다 */
+      hit = 0;
+      for (j = 0; j < TAXI_SIDO_LIST.length && !hit; j++) {
+        var ns = TAXI_SIDO_LIST[j][1];
+        for (n = 0; n < ns.length; n++) {
+          if (w.indexOf(ns[n]) === 0 && TAXI_SIDO_TAIL.hasOwnProperty(w.slice(ns[n].length))) { hit = 1; break; }
+        }
+      }
+      if (hit) { continue; }
+      var mm = w.match(/^([가-힣]{1,8})(시|군)$/);
+      if (mm) { sigun = mm[1]; }
+    }
+  } else if (sido) {
+    sigun = sido;
+  }
+  if (!sido && sigun && TAXI_SIGUN_SIDO[sigun]) { sido = TAXI_SIGUN_SIDO[sigun]; }
+  if (!sido && !sigun) { return null; }
+  return {sido: sido, sigun: sigun, label: sigun || sido};
+}
+
+/* 두 곳이 같은 사업구역(시·군)인가 */
+function taxiSameCity(a, b) {
+  if (!a || !b) { return false; }
+  var ka = a.sigun || a.sido, kb = b.sigun || b.sido;
+  if (!ka || !kb || ka !== kb) { return false; }
+  if (a.sido && b.sido && a.sido !== b.sido) { return false; }
+  return true;
+}
+
+/* 시계외 할증을 받지 않는 곳 — 서울↔광명(통합사업구역), 공항(공동사업구역) */
+var TAXI_AIRPORT_WORDS = ['인천국제공항', '김포국제공항', '김포공항'];
+var TAXI_AIRPORT_FREE = {서울:1, 인천:1, 광명:1, 부천:1, 김포:1, 고양:1};
+function taxiOutExempt(ta, tb, a, b) {
+  var nm = function (o) { return o ? (o.sigun || o.sido || '') : ''; };
+  if ((a && a.sido === '서울' && nm(b) === '광명') || (b && b.sido === '서울' && nm(a) === '광명')) { return true; }
+  for (var i = 0; i < TAXI_AIRPORT_WORDS.length; i++) {
+    if (String(ta || '').indexOf(TAXI_AIRPORT_WORDS[i]) >= 0 && TAXI_AIRPORT_FREE[nm(b)]) { return true; }
+    if (String(tb || '').indexOf(TAXI_AIRPORT_WORDS[i]) >= 0 && TAXI_AIRPORT_FREE[nm(a)]) { return true; }
+  }
+  return false;
+}
+
+/* 출발·도착 글자로 시외 구간인지 — {known, out, rate, basis, fromLabel, toLabel} */
+function taxiOutOf(fromText, toText) {
+  var a = taxiAreaOf(fromText), b = taxiAreaOf(toText);
+  var res = {known: !!(a && b), out: false, rate: 0, basis: '',
+             fromLabel: a ? a.label : '', toLabel: b ? b.label : ''};
+  if (!a || !b) { return res; }
+  if (taxiSameCity(a, b) || taxiOutExempt(fromText, toText, a, b)) { return res; }
+  var basis = a.sido || b.sido || '';
+  res.out = true;
+  res.basis = basis;
+  res.rate = TAXI_OUT_RATES[basis] || TAXI_OUT_RATE_DEFAULT;
+  return res;
+}
+
+/* 장소 객체 → 이름·주소·도로명을 한 줄로 */
+function taxiPlaceText(p) {
+  if (!p) { return ''; }
+  return [p.name, p.addr, p.road].filter(function (v) { return !!v; }).join(' ');
 }
 
 /* ==================== 시내버스 ==================== */
@@ -5258,9 +5412,15 @@ function calcTrip(input) {
   var txIn = i.taxi || {};
   var tKey = TAXI_REGIONS[txIn.region] ? txIn.region : 'busan';
   var taxis = Math.ceil(people / TAXI_SEATS);
-  var tq = taxiFare(km, tKey, {night: !!(txIn.night || i.depTime === 'night')});
+  /* 시외(시계외) 할증 — 출발·도착이 다른 시·군이면 자동으로 붙고, 사용자가 켜고 끌 수 있다 */
+  var tOut = txIn.out || null;
+  var tOutOn = !!(tOut && tOut.on);
+  var tOutRate = tOutOn ? Math.max(0, toNum(tOut.rate, 0)) : 0;
+  var tq = taxiFare(km, tKey, {night: !!(txIn.night || i.depTime === 'night'), outRate: tOutRate});
   var tFix = toNum(txIn.fix, 0);
-  var tOne = tFix > 0 ? tFix : tq.fare;
+  /* 시외로 나가면 고속도로를 타는 셈이라 통행료도 1대 몫에 넣는다 (무료도로를 고르면 0원) */
+  var tTollOne = (tOutOn && !i.tollFree) ? Math.max(0, toNum(i.toll, 0)) : 0;
+  var tOne = tFix > 0 ? tFix : (tq.fare + tTollOne);
   var tCost = tOne * taxis * trips;
   var tSpeed = (range === 'near') ? LOCAL_SPEED.taxi : LOCAL_SPEED.taxiFar;
   options.push({
@@ -5270,6 +5430,10 @@ function calcTrip(input) {
     parts: {fare: tCost}, taxiOne: tOne, taxis: taxis, taxisAuto: tFix <= 0,
     region: tKey, regionName: tq.name, night: !!txIn.night, nightRate: tq.rate,
     units: tq.units, base: tq.base, baseKm: tq.baseKm, distCost: tq.distCost, unitWon: tq.unitWon,
+    meter: tq.meter, nightAdd: tq.nightAdd, outAdd: tq.outAdd, outToll: tTollOne,
+    outOn: tOutOn, outRate: tOutRate, outMode: (tOut && tOut.mode) || 'auto',
+    outAuto: !!(tOut && tOut.auto), outKnown: !!(tOut && tOut.known),
+    outFrom: (tOut && tOut.fromLabel) || '', outTo: (tOut && tOut.toLabel) || '',
     unitM: (TAXI_REGIONS[tKey] || TAXI_REGIONS.busan).unitM, speed: tSpeed
   });
 
@@ -5508,7 +5672,7 @@ function calcTrip(input) {
       door: false,
       evEff: 4.3, evUnit: 326, evSpeed: 'fast', evToll: 18600, evTollAuto: true,
       /* 근거리 수단 — 지역 'auto'는 지도에서 고른 출발지 권역을 따른다 */
-      taxiRegion: 'auto', taxiNight: false, taxiFix: 0,
+      taxiRegion: 'auto', taxiNight: false, taxiOut: 'auto', taxiFix: 0,
       cbusRegion: 'auto', cbusFix: 0,
       subRegion: 'auto', subFix: 0,
       gKtx: 'normal', gSrt: 'normal', gBus: 'normal', gAir: 'normal',
@@ -5609,10 +5773,25 @@ function calcTrip(input) {
     return tripRange(k, DIST.min) === 'near';
   }
 
+  /* 택시 시외(시계외) 할증 — 자동 감지 + 사용자가 직접 켜고 끄기.
+     두 장소 글자를 그대로 받아 판단하므로 지도·캘린더 일정 어디서든 같은 규칙을 쓴다 */
+  function taxiOutPick(fromText, toText) {
+    var mode = (S.trip.taxiOut === 'on' || S.trip.taxiOut === 'off') ? S.trip.taxiOut : 'auto';
+    var info = taxiOutOf(fromText, toText);
+    var on = (mode === 'on') ? true : ((mode === 'off') ? false : !!info.out);
+    return {mode: mode, on: on, auto: !!info.out, known: !!info.known,
+            rate: on ? (info.rate || TAXI_OUT_RATE_DEFAULT) : 0,
+            fromLabel: info.fromLabel, toLabel: info.toLabel};
+  }
+  function taxiOutNow() {
+    return taxiOutPick(taxiPlaceText(placeOf('from')), taxiPlaceText(placeOf('to')));
+  }
+
   function buildTripInput() {
     return {
       km: S.trip.km, people: S.trip.people, round: S.trip.round,
       eff: S.trip.eff, unit: S.trip.unit, toll: S.trip.toll,
+      tollFree: !!S.trip.tollFree,
       ktx: fareOf('ktx'), srt: fareOf('srt'), bus: fareOf('bus'), air: fareOf('air'),
       evEff: S.trip.evEff, evUnit: S.trip.evUnit, evToll: S.trip.evToll,
       door: !!S.trip.door,
@@ -5622,7 +5801,7 @@ function calcTrip(input) {
       depTime: S.trip.depTime || 'normal',
       airAccess: !!S.trip.airAccess, airBag: !!S.trip.airBag,
       taxi: {region: S.trip.taxiRegion === 'auto' ? autoRegion() : S.trip.taxiRegion,
-             night: !!S.trip.taxiNight, fix: S.trip.taxiFix},
+             night: !!S.trip.taxiNight, fix: S.trip.taxiFix, out: taxiOutNow()},
       cbus: {region: S.trip.cbusRegion === 'auto' ? autoRegion() : S.trip.cbusRegion, fix: S.trip.cbusFix},
       sub: {region: S.trip.subRegion, zone: subKeyNow(), fix: S.trip.subFix},
       pax: S.trip.pax
@@ -5971,7 +6150,7 @@ function calcTrip(input) {
         round: !!t.round,
         people: t.people, pax: t.pax, paxAuto: t.paxAuto,
         gKtx: t.gKtx, gSrt: t.gSrt, gBus: t.gBus, gAir: t.gAir,
-        taxiRegion: t.taxiRegion, taxiNight: !!t.taxiNight, taxiFix: t.taxiFix,
+        taxiRegion: t.taxiRegion, taxiNight: !!t.taxiNight, taxiOut: t.taxiOut || 'auto', taxiFix: t.taxiFix,
         cbusRegion: t.cbusRegion, cbusFix: t.cbusFix, subRegion: t.subRegion, subFix: t.subFix,
         dayType: t.dayType, depTime: t.depTime || 'normal',
         airAccess: !!t.airAccess, airBag: !!t.airBag,
@@ -6035,6 +6214,7 @@ function calcTrip(input) {
     if (BUS_REGIONS[o.cbusRegion] || o.cbusRegion === 'auto') { t.cbusRegion = o.cbusRegion; }
     if (SUBWAY_REGIONS[o.subRegion] || o.subRegion === 'auto') { t.subRegion = o.subRegion; }
     t.taxiNight = !!o.taxiNight;
+    if (o.taxiOut === 'on' || o.taxiOut === 'off' || o.taxiOut === 'auto') { t.taxiOut = o.taxiOut; }
     t.taxiFix = numOr(o.taxiFix, 0, 300000, 0);
     t.cbusFix = numOr(o.cbusFix, 0, 20000, 0);
     t.subFix = numOr(o.subFix, 0, 20000, 0);
@@ -11856,7 +12036,7 @@ function calcTrip(input) {
   function modeState(o) {
     if (o.key === 'car') { return fuelName(); }
     if (o.key === 'ev') { return evSpeedName(); }
-    if (o.key === 'taxi') { return (o.regionName || '부산') + (o.night ? ' · 심야' : ' · 주간'); }
+    if (o.key === 'taxi') { return (o.regionName || '부산') + (o.night ? ' · 심야' : ' · 주간') + (o.outOn ? ' · 시외' : ''); }
     if (o.key === 'cbus') { return (o.regionName || '부산') + ' 버스'; }
     if (o.key === 'sub') { return (o.zoneName || '') + ' 도시철도'; }
     if (o.key === 'srt') { return gradeName('srt') + ' · 수서 출발'; }
@@ -11888,7 +12068,8 @@ function calcTrip(input) {
         badges += '<span class="tbadge money">최저가</span>';
       }
       if (o.isFastest) { badges += '<span class="tbadge time">최단 시간</span>'; }
-      if (o.key === 'taxi' && trip.range === 'far') { badges += '<span class="tbadge" style="background:#fef3c7;color:#92400e">참고용·시외할증 별도</span>'; }
+      if (o.key === 'taxi' && o.outOn) { badges += '<span class="tbadge" style="background:#dcfce7;color:#166534">시외할증 ' + Math.round(o.outRate) + '% 포함</span>'; }
+      else if (o.key === 'taxi' && trip.range === 'far') { badges += '<span class="tbadge" style="background:#fef3c7;color:#92400e">참고용·시외할증 별도</span>'; }
       var state = cardGrade(o.key, o);
       var tile = MODE_TILE[o.key] || MODE_TILE.car;
       var extra = '';
@@ -12093,7 +12274,7 @@ function calcTrip(input) {
 
   /* 카드 둘째 줄에 붙는 한 단어 등급 (일반실·급속·부산 …) */
   function cardGrade(k, o) {
-    if (k === 'taxi') { return (o.regionName || '부산') + (o.night ? ' · 심야' : ' · 주간'); }
+    if (k === 'taxi') { return (o.regionName || '부산') + (o.night ? ' · 심야' : ' · 주간') + (o.outOn ? ' · 시외' : ''); }
     if (k === 'cbus') { return o.regionName || '부산'; }
     if (k === 'sub') { return o.zoneName || '도시철도'; }
     return modeState(o);
@@ -12177,7 +12358,8 @@ function calcTrip(input) {
           var tags = '';
           if (o.isCheapest) { tags = '<span class="tbadge money">최저가</span>'; }
           else if (o.isFastest) { tags = '<span class="tbadge time">최단 시간</span>'; }
-          if (k === 'taxi' && !near) { tags += '<span class="tbadge" style="background:#fef3c7;color:#92400e">참고용·시외할증 별도</span>'; }
+          if (k === 'taxi' && o.outOn) { tags += '<span class="tbadge" style="background:#dcfce7;color:#166534">시외할증 ' + Math.round(o.outRate) + '% 포함</span>'; }
+          else if (k === 'taxi' && !near) { tags += '<span class="tbadge" style="background:#fef3c7;color:#92400e">참고용·시외할증 별도</span>'; }
           if ($('mbadge_' + k)) { $('mbadge_' + k).innerHTML = tags; }
         } else if (off) {
           setTxt('mcost_' + k, '');
@@ -12274,6 +12456,41 @@ function calcTrip(input) {
       setTxt('pdTaxiUnit', comma(tx.distCost) + '원');
       setTxt('pdTaxiNightSub', tx.night ? ('심야 ' + tReg.nightFrom + ' +' + Math.round(tx.nightRate * 100) + '%') : ('주간 · 심야 ' + tReg.nightFrom + ' +' + Math.round(tReg.nightLow * 100) + '%'));
       setTxt('pdTaxiNight', tx.night ? '+' + Math.round(tx.nightRate * 100) + '%' : '0원');
+      /* 시외(시계외) 할증 — 자동 감지 결과와 금액을 함께 보여 준다 */
+      var txFix = toNum(S.trip.taxiFix, 0) > 0;
+      var txPair = (tx.outFrom && tx.outTo) ? (tx.outFrom + '→' + tx.outTo) : '';
+      var outSub;
+      if (txFix) {
+        outSub = '직접 넣은 요금';
+      } else if (tx.outOn) {
+        outSub = '시외 +' + Math.round(tx.outRate) + '%' + ((txPair && tx.outAuto) ? ' · ' + txPair : '');
+      } else if (tx.outMode === 'off') {
+        outSub = '꺼짐 · 붙지 않음';
+      } else if (tx.outKnown) {
+        outSub = '자동 · 같은 시' + (txPair ? ' (' + txPair + ')' : '');
+      } else {
+        outSub = '자동 · 시·군 판단 불가';
+      }
+      setTxt('pdTaxiOutSub', outSub);
+      setTxt('pdTaxiOut', (txFix || !tx.outOn) ? '0원' : '+' + comma(tx.outAdd) + '원');
+      var tollEl = $('pdTaxiTollLine');
+      if (tollEl) { tollEl.hidden = !(tx.outToll > 0); }
+      if (tx.outToll > 0) {
+        setTxt('pdTaxiTollSub', (tx.outFrom && tx.outTo) ? (tx.outFrom + '→' + tx.outTo + ' 고속도로 · 1대') : '고속도로 · 1대');
+        setTxt('pdTaxiToll', '+' + comma(tx.outToll) + '원');
+      }
+      var hOut = $('hTaxiOut');
+      if (hOut) {
+        hOut.textContent = tx.outOn
+          ? (tx.outMode === 'on'
+            ? '시외 할증을 직접 켰어요 — 미터기 요금에 +' + Math.round(tx.outRate) + '%를 더해요.' + (tx.outToll > 0 ? ' 고속도로 통행료도 1대 몫으로 넣었어요.' : '')
+            : '자동 감지: 다른 시·군(' + (txPair || '출발 → 도착') + ')이라 시계외 할증 +' + Math.round(tx.outRate) + '%를 넣었어요.' + (tx.outToll > 0 ? ' 통행료도 함께 넣었어요.' : ''))
+          : (tx.outMode === 'off'
+            ? '시외 할증을 껐어요 — 미터기 요금과 심야 할증만 넣습니다.'
+            : (tx.outKnown
+              ? '자동 감지: 같은 시·군(' + (txPair || '출발 → 도착') + ')이라 시외 할증이 없어요.'
+              : '주소에서 시·군을 알아내지 못했어요. 다른 시·군으로 가면 「켜짐」을 눌러 주세요.'));
+      }
       setTxt('pdTaxiCarsSub', '정원 ' + TAXI_SEATS + '명');
       setTxt('pdTaxiCars', tx.taxis + '대');
       setTxt('pdTaxiTimeSub', tx.speed >= 60 ? '시외 평균 ' + tx.speed + 'km/h' : '시내 평균 ' + tx.speed + 'km/h');
@@ -12341,7 +12558,7 @@ function calcTrip(input) {
     ee: ['trip.evEff', 'n'], eu: ['trip.evUnit', 'n'], et: ['trip.evToll', 'n'],
     gk: ['trip.gKtx', 's'], gs: ['trip.gSrt', 's'], gb: ['trip.gBus', 's'], ga: ['trip.gAir', 's'],
     fl: ['trip.fuel', 's'], es: ['trip.evSpeed', 's'],
-    txr: ['trip.taxiRegion', 's'], txn: ['trip.taxiNight', 'b'], txf: ['trip.taxiFix', 'n'],
+    txr: ['trip.taxiRegion', 's'], txn: ['trip.taxiNight', 'b'], txf: ['trip.taxiFix', 'n'], txo: ['trip.taxiOut', 's'],
     cbr: ['trip.cbusRegion', 's'], cbf: ['trip.cbusFix', 'n'],
     sbr: ['trip.subRegion', 's'], sbf: ['trip.subFix', 'n']
   };
@@ -12356,7 +12573,7 @@ function calcTrip(input) {
     ee: 4.3, eu: 326, et: 18600,
     gk: 'normal', gs: 'normal', gb: 'normal', ga: 'normal',
     fl: 'gasoline', es: 'fast',
-    txr: 'auto', txn: 0, txf: 0,
+    txr: 'auto', txn: 0, txf: 0, txo: 'auto',
     cbr: 'auto', cbf: 0,
     sbr: 'auto', sbf: 0
   };
@@ -12412,6 +12629,7 @@ function calcTrip(input) {
       else if (type === 'b') { val = raw === '1' || raw === 'true'; }
       else { val = raw; }
       if (path === 'trip.preset' && !TRIP_PRESETS[val] && String(val).indexOf('saved:') !== 0) { continue; }
+      if (path === 'trip.taxiOut' && ['auto', 'on', 'off'].indexOf(val) < 0) { continue; }
       setPath(path, val);
     }
     /* 프리셋 이름만 있고 거리가 다른 링크는 '직접 입력'으로 본다 */
@@ -12503,8 +12721,17 @@ function calcTrip(input) {
       }
       bits.push(comma(trip.dist) + 'km 주행');
     } else if (o.key === 'taxi') {
-      bits.push((o.regionName || '부산') + (o.night ? ' 심야' : ' 주간') + ' 중형택시');
-      bits.push('편도 1대 ' + shareWon(o.taxiOne) + (trips > 1 ? ' × 왕복' : ''));
+      bits.push((o.regionName || '부산') + (o.night ? ' 심야' : ' 주간') + ' 중형택시' +
+        (o.outOn ? (' · 시외 +' + Math.round(o.outRate) + '%') : ''));
+      /* 미터 요금(기본+거리+심야+시외)과 통행료를 나눠 적는다 — 직접 넣은 요금이면 그 값 하나만 */
+      var oneMeter = toNum(o.meter, 0) + toNum(o.nightAdd, 0) + toNum(o.outAdd, 0);
+      if (toNum(S.trip.taxiFix, 0) > 0 || oneMeter <= 0) {
+        bits.push('편도 1대 ' + shareWon(o.taxiOne) + (trips > 1 ? ' × 왕복' : ''));
+      } else {
+        bits.push('편도 1대 ' + shareWon(oneMeter) +
+          (toNum(o.outToll, 0) > 0 ? ' + 통행료 ' + shareWon(o.outToll) : '') +
+          (trips > 1 ? ' × 왕복' : ''));
+      }
       if (o.taxis > 1) { bits.push('4인승이라 ' + o.taxis + '대'); }
     } else if (o.key === 'cbus' || o.key === 'sub') {
       bits.push((o.key === 'cbus' ? ((o.regionName || '부산') + ' 시내버스') : ((o.zoneName || '') + ' 도시철도').trim()) +
@@ -16389,7 +16616,8 @@ function calcTrip(input) {
       toll: tripFareEstimate(km).toll, ktx: tripFareEstimate(km).ktx, srt: tripFareEstimate(km).srt,
       bus: tripFareEstimate(km).bus, air: tripFareEstimate(km).air,
       evEff: (S && S.trip ? S.trip.evEff : 4.3), evUnit: (S && S.trip ? S.trip.evUnit : 326),
-      evToll: tripFareEstimate(km).toll
+      evToll: tripFareEstimate(km).toll,
+      taxi: {region: autoRegion(), out: taxiOutPick(calPlaceText(f), calPlaceText(t))}
     });
     var best = est && est.cheapest ? Math.round(est.cheapest.total) : 0;
     if (best > 0) {
@@ -16475,6 +16703,9 @@ function calcTrip(input) {
     var ppl = pIn ? calTripPplVal() : pplBase;
     var round = pIn ? !!CAL_TRIP_ROUND : roundBase;
     var baseIn = buildTripInput();
+    if (baseIn.taxi && f && t && !(f === placeOf('from') && t === placeOf('to'))) {
+      baseIn.taxi.out = taxiOutPick(calPlaceText(f), calPlaceText(t));
+    }
     baseIn.km = km;
     baseIn.people = ppl;
     baseIn.round = round;
@@ -19660,8 +19891,19 @@ function calcTrip(input) {
   /* 같은 페이지를 직접 검증할 때 쓰는 최소 창구 — 화면과 같은 경로를 탄다 */
   if (typeof window !== 'undefined') {
     window.__tripGeo = {
+      /* 시외(시계외) 할증 판정 — 검증용 */
+      taxiArea: function (f, t) { return {from: taxiAreaOf(f), to: taxiAreaOf(t), out: taxiOutOf(f, t)}; },
+      taxiFareAt: function (km, region, night, outRate) {
+        return taxiFare(km, region, {night: !!night, outRate: toNum(outRate, 0)});
+      },
       search: function (w, q, cb) { searchWhich(w, q, cb); },
       choose: function (w, i) { chooseAc(w, i); },
+      /* 검색 없이 두 지점을 바로 꽂아 화면·요금을 확인할 때 (검증용) */
+      setRoute: function (f, t) {
+        if (f) { setGeo('from', {name: f.name, addr: f.addr || '', lat: Number(f.lat), lng: Number(f.lng), kind: f.kind || '검증'}); }
+        if (t) { setGeo('to', {name: t.name, addr: t.addr || '', lat: Number(t.lat), lng: Number(t.lng), kind: t.kind || '검증'}); }
+        return {from: GEO.from, to: GEO.to, km: S.trip.km, out: taxiOutNow()};
+      },
       state: function () {
         return {
           from: GEO.from, via: GEO.via, vias: GEO_VIAS, to: GEO.to, preset: S.trip.preset,
@@ -19838,6 +20080,7 @@ function calcTrip(input) {
       local: function () {
         return {
           taxiRegion: S.trip.taxiRegion, taxiNight: !!S.trip.taxiNight, taxiFix: S.trip.taxiFix,
+          taxiOut: S.trip.taxiOut || 'auto', taxiOutNow: taxiOutNow(),
           cbusRegion: S.trip.cbusRegion, cbusFix: S.trip.cbusFix,
           subRegion: S.trip.subRegion, subFix: S.trip.subFix,
           zone: subZoneNow(), auto: autoRegion()
@@ -19854,6 +20097,7 @@ function calcTrip(input) {
           mode: MODE.sel, preset: S.trip.preset,
           range: tripRange(S.trip.km, DIST.min),
           taxiRegion: S.trip.taxiRegion, taxiNight: !!S.trip.taxiNight, taxiFix: S.trip.taxiFix,
+          taxiOut: S.trip.taxiOut || 'auto', taxiOutNow: taxiOutNow(),
           cbusRegion: S.trip.cbusRegion, cbusFix: S.trip.cbusFix,
           subRegion: S.trip.subRegion, subFix: S.trip.subFix, subZone: subKeyNow()
         };
