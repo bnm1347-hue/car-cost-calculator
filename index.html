@@ -5035,6 +5035,41 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<style>
+/* ---------- 이미지 공유 카드 미리보기 ---------- */
+.sharecard-panel{max-width:404px}
+.sharecard-stage{display:flex;justify-content:center;align-items:center;margin-top:12px;padding:10px;border-radius:18px;background:var(--surface3);border:1px solid var(--line);min-height:120px}
+.sharecard-stage canvas{height:min(40svh,430px);width:auto;max-width:100%;border-radius:12px;display:block;box-shadow:0 12px 28px -18px rgba(17,24,39,.5)}
+.sharecard-ratio{margin-top:12px}
+.sharecard-ratio button{min-height:42px}
+.sharecard-note{margin:10px 2px 0;font-size:calc(12px * var(--fs,1));font-weight:700;color:var(--ink2);text-align:center;line-height:1.5}
+.sharecard-acts{display:grid;grid-template-columns:1fr .78fr;gap:8px;margin-top:12px}
+.sharecard-btn{min-height:50px;border-radius:15px;border:1px solid var(--line2);background:var(--surface3);color:var(--ink);font-family:inherit;font-size:calc(15px * var(--fs,1));font-weight:800;letter-spacing:-.02em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sharecard-btn.is-primary{background:var(--accent);color:var(--on-accent);border-color:transparent;box-shadow:0 10px 22px -14px rgba(var(--accent-rgb),.9)}
+html[data-theme="white"] .sharecard-btn.is-primary{background:var(--accent-deep);color:#111827}
+.sharecard-btn:active{transform:scale(.99)}
+.sharecard-btn[disabled]{opacity:.55}
+</style>
+
+<div class="calsheet" id="shareCardSheet" hidden>
+  <div class="calsheet-panel sharecard-panel" role="dialog" aria-modal="true" aria-labelledby="shareCardTitle">
+    <div class="calsheet-h">
+      <h2 id="shareCardTitle">이미지로 공유</h2>
+      <button class="calsheet-x" id="shareCardX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="sharecard-stage"><canvas id="shareCardCanvas" width="1080" height="1350" aria-label="비교 결과 요약 카드 미리보기"></canvas></div>
+    <div class="seg small sharecard-ratio" id="shareCardRatio" role="group" aria-label="이미지 비율">
+      <button type="button" data-ratio="4:5" class="is-on" aria-pressed="true">4:5 스토리</button>
+      <button type="button" data-ratio="1:1" aria-pressed="false">1:1 정사각</button>
+    </div>
+    <p class="sharecard-note" id="shareCardHint">인스타그램 스토리·카카오톡에 꾉 차게 올라가요.</p>
+    <div class="sharecard-acts">
+      <button class="sharecard-btn is-primary" id="shareCardShare" type="button">공유하기</button>
+      <button class="sharecard-btn" id="shareCardSave" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
 <noscript>
   <div class="wrap" style="padding:20px 16px"><p>이 계산기는 자바스크립트로 즉시 계산됩니다. 브라우저에서 자바스크립트를 켜 주세요.</p></div>
 </noscript>
@@ -21068,77 +21103,609 @@ function calcTrip(input) {
         pushUrl();
       });
     }
+    /* ---------- 비교 결과 이미지 카드 — 4:5(1080×1350) · 1:1(1080×1080) ---------- */
     var btnImg = $('shareResultImg');
-    if (btnImg) {
-      btnImg.addEventListener('click', function () {
-        try {
-          var trip = calcTrip(buildTripInput());
-          /* 이미지도 지금 고른 상황 그대로 — 경유지까지 넣고, 긴 이름은 폭 안에서 줄여 그린다 */
-          var rp = (typeof shareRouteParts === 'function') ? shareRouteParts() : { from: '', via: '', to: '' };
-          var route = (rp.from && rp.to)
-            ? (rp.from + ' → ' + (rp.via ? rp.via + ' → ' : '') + rp.to)
-            : ((typeof routeSummary === 'function' && routeSummary()) || '부산 → 서울');
-          var w = 760, rowH = 64, topH = 190, botH = 74;
-          var h = topH + trip.options.length * rowH + botH;
-          var c = document.createElement('canvas');
-          c.width = w; c.height = h;
-          var ctx = c.getContext('2d');
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, w, h);
-          ctx.fillStyle = '#111827';
-          ctx.font = '700 32px -apple-system, BlinkMacSystemFont, sans-serif';
-          ctx.fillText('뭐타 비교 결과', 40, 62);
-          ctx.fillStyle = '#4B5563';
-          ctx.font = '600 22px -apple-system, BlinkMacSystemFont, sans-serif';
-          ctx.fillText(route + ' · ' + trip.people + '명 ' + (trip.round ? '왕복' : '편도') + ' · ' + comma(trip.dist) + 'km', 40, 104, w - 80);
-          ctx.fillStyle = '#FEF3C7';
-          ctx.fillRect(40, 124, w - 80, 44);
-          ctx.fillStyle = '#92400E';
-          ctx.font = '700 20px -apple-system, BlinkMacSystemFont, sans-serif';
-          ctx.fillText('최저가: ' + trip.cheapestName + ' ' + manText1(trip.cheapestCost) + '  |  최단: ' + trip.fastestName + ' ' + timeText(trip.fastestTime), 56, 153);
-          var sorted = trip.options.slice().sort(function (a, b) { return a.cost - b.cost; });
-          for (var i = 0; i < sorted.length; i++) {
-            var o = sorted[i], y = topH + i * rowH;
-            ctx.fillStyle = i % 2 === 0 ? '#F9FAFB' : '#FFFFFF';
-            ctx.fillRect(40, y, w - 80, rowH - 8);
-            ctx.fillStyle = '#111827';
-            ctx.font = '700 22px -apple-system, BlinkMacSystemFont, sans-serif';
-            ctx.fillText(o.name, 56, y + 36);
-            ctx.fillStyle = '#6B7280';
-            ctx.font = '500 18px -apple-system, BlinkMacSystemFont, sans-serif';
-            ctx.fillText(timeText(o.time), 240, y + 36);
-            ctx.fillStyle = '#111827';
-            ctx.font = '700 22px -apple-system, BlinkMacSystemFont, sans-serif';
-            var priceStr = manText1(o.cost) + (trip.people > 1 ? ' (1인 ' + manText1(o.perPerson) + ')' : '');
-            var tw = ctx.measureText(priceStr).width;
-            ctx.fillText(priceStr, w - 56 - tw, y + 36);
-          }
-          ctx.fillStyle = '#9CA3AF';
-          ctx.font = '500 16px -apple-system, BlinkMacSystemFont, sans-serif';
-          var noteBits = [];
-          if (trip.door) { noteBits.push('문 앞까지 포함'); }
-          ctx.fillText('※ 2026-12-02 평균 추정치' + (noteBits.length ? ' · ' + noteBits.join(' · ') : '') +
-            ' · 실제 예매 시 오차가 있을 수 있어요', 40, h - 28, w - 80);
-          c.toBlob(function (blob) {
-            if (!blob) { toast('이미지를 만들지 못했어요'); return; }
-            var file = new File([blob], 'mwota-result.png', { type: 'image/png' });
-            if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-              navigator.share({ files: [file], title: '뭐타 비교 결과' }).catch(function () {});
-            } else {
-              var a = document.createElement('a');
-              a.href = URL.createObjectURL(blob);
-              a.download = 'mwota-result-' + new Date().toISOString().slice(0, 10) + '.png';
-              document.body.appendChild(a);
-              a.click();
-              document.body.removeChild(a);
-              setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-              toast('비교 결과 이미지를 저장했어요');
-            }
-          }, 'image/png');
-        } catch (e) {
-          toast('이미지를 만들지 못했어요');
-        }
+    var SCARD = {
+      sheet: $('shareCardSheet'), cv: $('shareCardCanvas'), hint: $('shareCardHint'),
+      btnShare: $('shareCardShare'), btnSave: $('shareCardSave'),
+      ratio: '4:5', blob: null, file: null, open: false, seq: 0
+    };
+    var SC_ICON = {
+      car: 'img/modes/car.png', ev: 'img/modes/ev.png', taxi: 'img/modes/taxi.png',
+      cbus: 'img/modes/cbus.png', bus: 'img/modes/bus.png', sub: 'img/modes/sub.png',
+      ktx: 'img/modes/ktx.png', srt: 'img/modes/srt.png', air: 'img/modes/air.png'
+    };
+    var SC_SRC = { live: '실시간 조회', official: '공시 요금', avg: '예상 요금', custom: '내 차 설정' };
+    var SC_IMG = {};
+
+    function scLoadImg(src) {
+      if (!src) { return Promise.resolve(null); }
+      if (SC_IMG.hasOwnProperty(src)) { return Promise.resolve(SC_IMG[src]); }
+      return new Promise(function (res) {
+        var im = new Image();
+        im.onload = function () { SC_IMG[src] = im; res(im); };
+        im.onerror = function () { SC_IMG[src] = null; res(null); };
+        im.src = src;
       });
+    }
+
+    function scFam() {
+      var f = '';
+      try { f = getComputedStyle(document.body).fontFamily || ''; } catch (e) {}
+      return f || "-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+    }
+
+    function scFont(ctx, weight, size, fam) { ctx.font = weight + ' ' + size + 'px ' + fam; }
+
+    /* 글자가 넘치면 폭에 맞춰 줄이고, 그래도 넘치면 끝을 …로 자른다 */
+    function scFit(ctx, text, maxW, size, minSize, weight, fam) {
+      text = String(text == null ? '' : text);
+      var s = size;
+      for (; s > minSize; s -= 2) {
+        scFont(ctx, weight, s, fam);
+        if (ctx.measureText(text).width <= maxW) { return { t: text, s: s }; }
+      }
+      scFont(ctx, weight, minSize, fam);
+      if (ctx.measureText(text).width <= maxW) { return { t: text, s: minSize }; }
+      return { t: scClip(ctx, text, maxW), s: minSize };
+    }
+
+    function scClip(ctx, text, maxW) {
+      text = String(text || '');
+      var cut = text;
+      while (cut.length > 1 && ctx.measureText(cut + '…').width > maxW) { cut = cut.slice(0, -1); }
+      return cut + '…';
+    }
+
+    function scRR(ctx, x, y, w, h, r) {
+      var rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    /* 브랜드 마크 — brand/mwota-mark.svg와 같은 두 갈래 길 */
+    function scMark(ctx, x, y, s) {
+      var k = s / 64;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(k, k);
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 3.68;
+      var g1 = ctx.createLinearGradient(16.46, 18.94, 44, 31.14);
+      g1.addColorStop(0, '#0684FD'); g1.addColorStop(1, '#05AFBC');
+      var g2 = ctx.createLinearGradient(16.46, 44.6, 44, 31.14);
+      g2.addColorStop(0, '#04BD78'); g2.addColorStop(1, '#05B0B4');
+      ctx.beginPath();
+      ctx.moveTo(16.46, 18.94); ctx.lineTo(26.5, 18.94);
+      ctx.bezierCurveTo(34.5, 18.94, 35.5, 31.14, 43, 31.14);
+      ctx.strokeStyle = g1; ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(16.46, 44.6); ctx.lineTo(26.5, 44.6);
+      ctx.bezierCurveTo(34.5, 44.6, 35.5, 31.14, 43, 31.14);
+      ctx.strokeStyle = g2; ctx.stroke();
+      ctx.fillStyle = '#0684FD';
+      ctx.beginPath(); ctx.arc(16.46, 18.94, 3.85, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#04BD78';
+      ctx.beginPath(); ctx.arc(16.46, 44.6, 3.85, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(47.37, 31.14, 4.85, 0, 6.2832); ctx.fill();
+      ctx.restore();
+    }
+
+    function scIcon(ctx, key, x, y, s, tileBg) {
+      if (tileBg) {
+        scRR(ctx, x, y, s, s, s * 0.28);
+        ctx.fillStyle = tileBg;
+        ctx.fill();
+      }
+      var im = SC_ICON[key] ? SC_IMG[SC_ICON[key]] : null;
+      if (im) {
+        var pad = s * 0.13;
+        ctx.drawImage(im, x + pad, y + pad, s - pad * 2, s - pad * 2);
+      }
+    }
+
+    /* 카드에 올릴 세 가지 — 가장 저렴 · 가장 빠름 · 내 차 (겹치면 다음 후보로) */
+    function scPicks(trip) {
+      var opts = (trip.options || []).slice();
+      var byKey = {}, i;
+      for (i = 0; i < opts.length; i++) { byKey[opts[i].key] = opts[i]; }
+      var cheapest = opts[0], fastest = opts[0];
+      for (i = 0; i < opts.length; i++) {
+        if (opts[i].cost < cheapest.cost) { cheapest = opts[i]; }
+        if (opts[i].time < fastest.time) { fastest = opts[i]; }
+      }
+      var byCost = opts.slice().sort(function (a, b) { return a.cost - b.cost; });
+      var out = [], used = {};
+      function add(o, label, hero) {
+        if (!o || used[o.key]) { return false; }
+        used[o.key] = 1;
+        out.push({ o: o, label: label, hero: !!hero });
+        return true;
+      }
+      if (cheapest.key === fastest.key) { add(cheapest, '가장 저렴 · 가장 빠름', true); }
+      else { add(cheapest, '가장 저렴', true); add(fastest, '가장 빠름', false); }
+      if (!add(byKey.car, '내 차', false) && out.length < 3) {
+        var minPer = null;
+        if (trip.people > 1) {
+          for (i = 0; i < opts.length; i++) {
+            if (!used[opts[i].key] && (!minPer || opts[i].perPerson < minPer.perPerson)) { minPer = opts[i]; }
+          }
+        }
+        if (!add(minPer, '1인 최저', false)) {
+          for (i = 0; i < byCost.length; i++) {
+            if (!used[byCost[i].key]) { add(byCost[i], '2번째 저렴', false); break; }
+          }
+        }
+      }
+      for (i = 0; i < byCost.length && out.length < 3; i++) {
+        if (!used[byCost[i].key]) { add(byCost[i], '다음 순위', false); }
+      }
+      return out;
+    }
+
+    /* 금액이 무엇을 기준으로 나온 값인지 — 화면의 요금 출처 배지와 같은 기준(priceSrcOf)을 쓴다.
+       카드 안에서는 폭이 좁아 조금 짧게 적는다. */
+    var SC_SRC_SHORT = { live: '실시간 조회', official: '공식 요금', avg: '예상 요금', custom: '직접 입력' };
+    function scBasis(o) {
+      if (!o) { return ''; }
+      if (typeof priceSrcOf === 'function') {
+        try {
+          var st = priceSrcOf(o.key, o);
+          if (st && SC_SRC_SHORT[st]) { return SC_SRC_SHORT[st]; }
+        } catch (e) {}
+      }
+      if (o.src && SC_SRC_SHORT[o.src]) { return SC_SRC_SHORT[o.src]; }
+      if (o.key === 'taxi') { return o.liveOn ? SC_SRC_SHORT.live : SC_SRC_SHORT.avg; }
+      if (o.key === 'car' || o.key === 'ev' || o.key === 'air') { return SC_SRC_SHORT.avg; }
+      if (o.key === 'cbus' || o.key === 'sub' || o.key === 'ktx' || o.key === 'srt' || o.key === 'bus') { return SC_SRC_SHORT.official; }
+      return SC_SRC_SHORT.avg;
+    }
+
+    function scToday() {
+      var d = new Date();
+      return d.getFullYear() + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + ('0' + d.getDate()).slice(-2);
+    }
+
+    function scFileName(ratio) {
+      var d = new Date();
+      var ds = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      return 'mwota-' + (ratio === '1:1' ? '1x1' : '4x5') + '-' + ds + '.png';
+    }
+
+    function scDraw(cv, ratio) {
+      var W = 1080, H = ratio === '1:1' ? 1080 : 1350, M = 72, big = H > W;
+      var L = big
+        ? { ly: 64, ls: 76, word: 46, lineY: 180, routeY: 284, routeS: 58, routeMin: 34,
+            chipY: 322, chipH: 48, chipS: 25, sec1Y: 414, cardY: 448, cardH: 240, nameSize: 36,
+            priceSize: 54, priceY: 172, divY: 192, badgeH: 30, badgeS: 18, rowTimeSize: 24,
+            secGap: 58, listGap: 24, rowH: 60, rowHMax: 76, rowGap: 10, footLine: 1204, footSize: 24, dateSize: 21, noteSize: 20 }
+        : { ly: 52, ls: 68, word: 42, lineY: 152, routeY: 236, routeS: 52, routeMin: 32,
+            chipY: 270, chipH: 44, chipS: 23, sec1Y: 360, cardY: 384, cardH: 224, nameSize: 32,
+            priceSize: 46, priceY: 160, divY: 172, badgeH: 28, badgeS: 17, rowTimeSize: 22,
+            secGap: 48, listGap: 18, rowH: 50, rowHMax: 62, rowGap: 8, footLine: 936, footSize: 22, dateSize: 20, noteSize: 19 };
+
+      cv.width = W; cv.height = H;
+      var ctx = cv.getContext('2d');
+      var fam = scFam();
+      var cs = getComputedStyle(document.documentElement);
+      function v(n, f) { var x = (cs.getPropertyValue(n) || '').trim(); return x || f; }
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      var ACC = v('--accent', '#FFC93C'), ACCD = v('--accent-deep', '#FF8500');
+      var ACCB = v('--accent-bg', '#FFF8E1'), ACCB2 = v('--accent-bg2', '#FFEFC2');
+      var ACCL = v('--accent-line', '#FFD36B');
+      var ACCI = v('--accent-ink', '#7A4A00'), ACCI2 = v('--accent-ink-2', '#B45309');
+      var INK = dark ? '#F3F5F9' : '#111827', INK2 = dark ? '#C3CBD9' : '#4B5563';
+      var INK3 = dark ? '#94A3B8' : '#8A93A0';
+      var LINEC = dark ? 'rgba(255,255,255,.10)' : '#E8EBF0';
+      var CARD = dark ? '#151D2C' : '#FFFFFF', BG = dark ? '#0B1220' : '#FFFFFF';
+      var SOFT = dark ? 'rgba(255,255,255,.07)' : '#F2F4F8';
+      var TILE = dark ? 'rgba(255,255,255,.08)' : '#FFFFFF';
+
+      var trip = calcTrip(buildTripInput());
+      var rp = (typeof shareRouteParts === 'function') ? shareRouteParts() : { from: '', via: '', to: '' };
+      var from = rp.from || '', to = rp.to || '';
+      var sum = (typeof routeSummary === 'function' && routeSummary()) || '';
+      if ((!from || !to) && sum) {
+        var bits = sum.split('→').map(function (s) { return s.replace(/^\s+|\s+$/g, ''); }).filter(Boolean);
+        if (!from) { from = bits[0] || ''; }
+        if (!to) { to = bits[bits.length - 1] || ''; }
+      }
+      from = from || '출발지';
+      to = to || '도착지';
+      var viaNames = [];
+      if (typeof GEO_VIAS !== 'undefined' && GEO_VIAS && GEO_VIAS.length) {
+        for (var vi = 0; vi < GEO_VIAS.length; vi++) { if (GEO_VIAS[vi] && GEO_VIAS[vi].name) { viaNames.push(GEO_VIAS[vi].name); } }
+      } else if (rp.via) {
+        viaNames.push(rp.via);
+      }
+
+      /* 배경 — 바탕에 테마색 빛을 아주 옅게 */
+      ctx.fillStyle = BG;
+      ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.globalAlpha = dark ? 0.20 : 0.16;
+      var rg = ctx.createRadialGradient(W * 0.9, -40, 20, W * 0.9, -40, W * 0.95);
+      rg.addColorStop(0, ACC);
+      rg.addColorStop(0.55, ACCB);
+      rg.addColorStop(1, BG);
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, W, H * 0.62);
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = dark ? 0.12 : 0.10;
+      var rg2 = ctx.createRadialGradient(40, H + 60, 10, 40, H + 60, W * 0.7);
+      rg2.addColorStop(0, ACCD);
+      rg2.addColorStop(1, BG);
+      ctx.fillStyle = rg2;
+      ctx.fillRect(0, H * 0.55, W, H * 0.45);
+      ctx.restore();
+
+      /* 상단 — 로고·이름, 오른쪽에 한 줄 소개 */
+      scMark(ctx, M, L.ly, L.ls);
+      scFont(ctx, '900', L.word, fam);
+      ctx.fillStyle = INK;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText('뭐타', M + L.ls + 22, L.ly + L.ls * 0.70);
+      ctx.beginPath();
+      ctx.arc(M + L.ls + 24 + (big ? 96 : 88), L.ly + L.ls * 0.66, big ? 7 : 6, 0, 6.2832);
+      ctx.fillStyle = ACCD;
+      ctx.fill();
+      scFont(ctx, '700', big ? 24 : 22, fam);
+      ctx.fillStyle = INK3;
+      ctx.textAlign = 'right';
+      ctx.fillText('이동 비용 비교', W - M, L.ly + L.ls * 0.66);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = LINEC;
+      ctx.fillRect(M, L.lineY, W - M * 2, 1.5);
+      ctx.fillStyle = ACCD;
+      ctx.fillRect(M, L.lineY - 1.5, 96, 4.5);
+
+      /* 구간 */
+      var routeY = L.routeY, size = L.routeS, wF = 0, wA = 0, wT = 0, arrow = ' → ';
+      for (; size >= L.routeMin; size -= 2) {
+        scFont(ctx, '800', size, fam);
+        wF = ctx.measureText(from).width;
+        wA = ctx.measureText(arrow).width;
+        wT = ctx.measureText(to).width;
+        if (wF + wA + wT <= W - M * 2) { break; }
+      }
+      if (wF + wA + wT > W - M * 2) {
+        /* 긴 주소는 반씩이 아니라 글자 길이에 비례해 나눠 자른다 */
+        var availW = W - M * 2 - wA;
+        var share = wF / (wF + wT);
+        var allocF = Math.max(availW * 0.34, Math.min(availW * 0.66, availW * share));
+        from = scClip(ctx, from, allocF);
+        to = scClip(ctx, to, availW - allocF);
+        wF = ctx.measureText(from).width;
+        wT = ctx.measureText(to).width;
+      }
+      ctx.fillStyle = INK;
+      ctx.fillText(from, M, routeY);
+      ctx.fillStyle = ACCD;
+      ctx.fillText(arrow, M + wF, routeY);
+      ctx.fillStyle = INK;
+      ctx.fillText(to, M + wF + wA, routeY);
+
+      /* 조건 칩 — 편도/왕복 · 인원 · 거리 · 경유 */
+      var chips = [trip.round ? '왕복' : '편도', trip.people + '명', comma(trip.dist) + 'km'];
+      if (viaNames.length === 1) { chips.push('경유 ' + viaNames[0]); }
+      else if (viaNames.length > 1) { chips.push('경유 ' + viaNames.length + '곳'); }
+      var cy = L.chipY, ch = L.chipH, chipS = L.chipS, cx = M;
+      scFont(ctx, '800', chipS, fam);
+      for (var ci = 0; ci < chips.length; ci++) {
+        var cw = ctx.measureText(chips[ci]).width + 38;
+        if (cx + cw > W - M) { break; }
+        scRR(ctx, cx, cy, cw, ch, ch / 2);
+        ctx.fillStyle = ACCB;
+        ctx.fill();
+        ctx.strokeStyle = ACCL;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = ACCI2;
+        ctx.fillText(chips[ci], cx + 19, cy + ch / 2 + chipS * 0.36);
+        cx += cw + 10;
+      }
+
+      /* 섹션 제목 */
+      function section(text, right, y, size) {
+        ctx.fillStyle = ACCD;
+        ctx.fillRect(M, y - size * 0.72, 5, size * 0.86);
+        scFont(ctx, '800', size, fam);
+        ctx.fillStyle = INK3;
+        ctx.textAlign = 'left';
+        ctx.fillText(text, M + 16, y);
+        if (right) {
+          ctx.textAlign = 'right';
+          ctx.fillText(right, W - M, y);
+          ctx.textAlign = 'left';
+        }
+      }
+
+      /* 핵심 세 장 */
+      var picks = scPicks(trip);
+      var n = Math.max(1, picks.length);
+      var gap = 20;
+      var cardW = (W - M * 2 - gap * (n - 1)) / n;
+      var cardY = L.cardY, cardH = L.cardH;
+      section('핵심 비교', '', L.sec1Y, big ? 23 : 21);
+
+      for (var pi = 0; pi < picks.length; pi++) {
+        var pk = picks[pi], o = pk.o;
+        var x = M + pi * (cardW + gap);
+        scRR(ctx, x, cardY, cardW, cardH, 26);
+        ctx.fillStyle = pk.hero ? ACCB : CARD;
+        ctx.fill();
+        ctx.lineWidth = pk.hero ? 2 : 1.2;
+        ctx.strokeStyle = pk.hero ? ACCL : LINEC;
+        ctx.stroke();
+
+        var lbl = scFit(ctx, pk.label, cardW - 92, big ? 21 : 19, 15, '800', fam);
+        ctx.fillStyle = pk.hero ? ACCI2 : INK3;
+        ctx.fillText(lbl.t, x + 24, cardY + (big ? 42 : 38));
+
+        var icoS = big ? 42 : 40;
+        scIcon(ctx, o.key, x + cardW - 24 - icoS, cardY + (big ? 20 : 18), icoS, TILE);
+
+        scFont(ctx, '900', L.nameSize, fam);
+        var nm = scFit(ctx, o.name, cardW - 48, L.nameSize, big ? 22 : 20, '900', fam);
+        ctx.fillStyle = INK;
+        ctx.fillText(nm.t, x + 24, cardY + (big ? 106 : 100));
+
+        var pr = scFit(ctx, manText1(o.cost), cardW - 48, L.priceSize, 26, '900', fam);
+        ctx.fillStyle = INK;
+        ctx.fillText(pr.t, x + 24, cardY + L.priceY);
+
+        ctx.fillStyle = LINEC;
+        ctx.fillRect(x + 24, cardY + L.divY, cardW - 48, 1);
+
+        /* 시간 + 요금 기준 배지 */
+        var rowBase = cardY + cardH - (big ? 18 : 18);
+        var basis = scBasis(o);
+        scFont(ctx, '800', L.badgeS - 1, fam);
+        var bw = basis ? ctx.measureText(basis).width + 20 : 0;
+        if (bw > cardW - 48 - 92) { basis = ''; bw = 0; }
+        var tm = scFit(ctx, timeText(o.time), cardW - 48 - (basis ? bw + 10 : 0), L.rowTimeSize, 16, '700', fam);
+        ctx.fillStyle = INK2;
+        ctx.fillText(tm.t, x + 24, rowBase);
+        if (basis) {
+          var bx = x + cardW - 24 - bw, by = rowBase - L.badgeH + (big ? 8 : 8);
+          scRR(ctx, bx, by, bw, L.badgeH, L.badgeH / 2);
+          ctx.fillStyle = pk.hero ? ACCB2 : SOFT;
+          ctx.fill();
+          scFont(ctx, '800', L.badgeS - 1, fam);
+          ctx.fillStyle = pk.hero ? ACCI : INK2;
+          ctx.textAlign = 'center';
+          ctx.fillText(basis, bx + bw / 2, by + L.badgeH * 0.71);
+          ctx.textAlign = 'left';
+        }
+      }
+
+      /* 수단별 전체 비교 — 요금 낮은 순, 카드에 다 못 넣은 수단은 개수로 표시 */
+      var all = (trip.options || []).slice().sort(function (a, b) { return a.cost - b.cost; });
+      var secY = cardY + cardH + L.secGap;
+      var listY = secY + L.listGap;
+      var avail = L.footLine - 18 - listY;
+      var rowsFit = Math.max(1, Math.floor((avail + L.rowGap) / (L.rowH + L.rowGap)));
+      rowsFit = Math.min(rowsFit, all.length);
+      var rowH = L.rowH;
+      /* 수단이 적으면 줄을 조금 키워 카드 아래가 비지 않게 */
+      if (all.length && all.length <= rowsFit) {
+        rowH = Math.max(L.rowH, Math.min(L.rowHMax, (avail - 10 - (all.length - 1) * L.rowGap) / all.length));
+      }
+      section('수단별 비교', all.length + '개 수단' + (all.length > rowsFit ? ' · ' + rowsFit + '개 표시' : ''), secY, big ? 23 : 21);
+      for (var ri = 0; ri < rowsFit; ri++) {
+        var ro = all[ri];
+        var ry = listY + ri * (rowH + L.rowGap);
+        scRR(ctx, M, ry, W - M * 2, rowH, 16);
+        ctx.fillStyle = ro.isCheapest ? ACCB : CARD;
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = ro.isCheapest ? ACCL : LINEC;
+        ctx.stroke();
+
+        var icoR = big ? 38 : 34;
+        scIcon(ctx, ro.key, M + 16, ry + (rowH - icoR) / 2, icoR, TILE);
+
+        var nameX = M + (big ? 68 : 62);
+        var priceTxt = manText1(ro.cost);
+        scFont(ctx, '900', big ? 31 : 28, fam);
+        var pw = ctx.measureText(priceTxt).width;
+        var timeTxt = timeText(ro.time);
+        scFont(ctx, '700', big ? 23 : 21, fam);
+        var tw = ctx.measureText(timeTxt).width;
+        var nameMax = W - M - 24 - pw - 18 - tw - 16 - nameX;
+
+        scFont(ctx, '800', big ? 29 : 26, fam);
+        var rn = scFit(ctx, ro.name, nameMax, big ? 29 : 26, 17, '800', fam);
+        ctx.textAlign = 'left';
+        if (trip.people > 1) {
+          ctx.fillStyle = INK;
+          ctx.fillText(rn.t, nameX, ry + rowH / 2 - 1);
+          scFont(ctx, '700', big ? 19 : 18, fam);
+          ctx.fillStyle = INK3;
+          var sub = scFit(ctx, '1인 ' + manText1(ro.perPerson), nameMax, big ? 19 : 18, 14, '700', fam);
+          ctx.fillText(sub.t, nameX, ry + rowH / 2 + 20);
+        } else {
+          ctx.fillStyle = INK;
+          ctx.fillText(rn.t, nameX, ry + rowH / 2 + (big ? 10 : 9));
+        }
+
+        var midY = ry + rowH / 2 + (trip.people > 1 ? 0 : (big ? 10 : 9));
+        scFont(ctx, '700', big ? 23 : 21, fam);
+        ctx.fillStyle = INK2;
+        ctx.textAlign = 'right';
+        ctx.fillText(timeTxt, W - M - 24 - pw - 18, midY);
+        scFont(ctx, '900', big ? 32 : 29, fam);
+        ctx.fillStyle = INK;
+        ctx.fillText(priceTxt, W - M - 24, midY + (trip.people > 1 ? 1 : 1));
+        ctx.textAlign = 'left';
+      }
+
+      /* 하단 — 출처 워터마크 */
+      ctx.fillStyle = LINEC;
+      ctx.fillRect(M, L.footLine, W - M * 2, 1.5);
+      var fy = L.footLine + (big ? 52 : 46);
+      scMark(ctx, M, fy - 24, 32);
+      scFont(ctx, '800', L.footSize, fam);
+      ctx.fillStyle = INK2;
+      ctx.textAlign = 'left';
+      ctx.fillText('뭐타 · 내 차·대중교통·KTX 비용 비교', M + 44, fy);
+      scFont(ctx, '700', L.dateSize, fam);
+      ctx.fillStyle = INK3;
+      ctx.textAlign = 'right';
+      ctx.fillText(scToday() + ' 기준', W - M, fy);
+      ctx.textAlign = 'left';
+      scFont(ctx, '600', L.noteSize, fam);
+      ctx.fillStyle = INK3;
+      ctx.fillText('실제 예매·주행 환경에 따라 금액이 달라질 수 있어요', M, fy + (big ? 38 : 34));
+    }
+
+    function scReady() {
+      var fonts = (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(function () {}) : Promise.resolve();
+      var icons = Object.keys(SC_ICON).map(function (k) { return scLoadImg(SC_ICON[k]); });
+      return Promise.all([fonts, Promise.all(icons)]);
+    }
+
+    function scRender(ratio) {
+      var my = ++SCARD.seq;
+      return scReady().then(function () {
+        if (my !== SCARD.seq) { return null; }
+        scDraw(SCARD.cv, ratio);
+        return new Promise(function (res) {
+          SCARD.cv.toBlob(function (b) {
+            if (my !== SCARD.seq) { res(null); return; }
+            SCARD.blob = b;
+            SCARD.file = b ? new File([b], scFileName(ratio), { type: 'image/png' }) : null;
+            res(b);
+          }, 'image/png');
+        });
+      });
+    }
+
+    function scBusy(on) {
+      if (SCARD.btnShare) { SCARD.btnShare.disabled = !!on; }
+      if (SCARD.btnSave) { SCARD.btnSave.disabled = !!on; }
+    }
+
+    function scSyncRatio() {
+      if (!SCARD.sheet) { return; }
+      var btns = SCARD.sheet.querySelectorAll('[data-ratio]');
+      for (var i = 0; i < btns.length; i++) {
+        var on = btns[i].getAttribute('data-ratio') === SCARD.ratio;
+        btns[i].classList.toggle('is-on', on);
+        btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      if (SCARD.hint) {
+        SCARD.hint.textContent = SCARD.ratio === '1:1'
+          ? '피드·카톡 프로필에 올리기 좋은 정사각형이에요.'
+          : '인스타그램 스토리·카카오톡에 꽉 차게 올라가요.';
+      }
+    }
+
+    function scOpen() {
+      if (!SCARD.sheet) { return; }
+      SCARD.open = true;
+      SCARD.sheet.hidden = false;
+      scSyncRatio();
+      scBusy(true);
+      scRender(SCARD.ratio).then(function (b) { if (b) { scBusy(false); } });
+    }
+
+    function scClose() {
+      if (SCARD.sheet) { SCARD.sheet.hidden = true; }
+      SCARD.open = false;
+    }
+
+    function scDownload() {
+      if (!SCARD.blob) { return; }
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(SCARD.blob);
+      a.download = scFileName(SCARD.ratio);
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      toast('이미지를 저장했어요');
+    }
+
+    function scShare() {
+      if (!SCARD.file) { return; }
+      var can = false;
+      try {
+        can = !!(navigator.share && (!navigator.canShare || navigator.canShare({ files: [SCARD.file] })));
+      } catch (e) { can = false; }
+      if (can) {
+        navigator.share({
+          files: [SCARD.file],
+          title: '뭐타 비교 결과',
+          text: '뭐타에서 비교한 이동 비용이에요.'
+        }).then(function () { scClose(); }).catch(function (err) {
+          /* 사용자가 공유창을 닫은 게 아니라면, 저장으로라도 남긴다 */
+          if (err && err.name === 'AbortError') { return; }
+          scDownload();
+        });
+      } else {
+        scDownload();
+      }
+    }
+
+    if (btnImg) { btnImg.addEventListener('click', scOpen); }
+
+    if (SCARD.sheet) {
+      SCARD.sheet.addEventListener('click', function (e) { if (e.target === SCARD.sheet) { scClose(); } });
+      var scx = $('shareCardX');
+      if (scx) { scx.addEventListener('click', scClose); }
+      var rb = SCARD.sheet.querySelectorAll('[data-ratio]');
+      for (var rbi = 0; rbi < rb.length; rbi++) {
+        rb[rbi].addEventListener('click', function () {
+          var r = this.getAttribute('data-ratio');
+          if (!r || r === SCARD.ratio) { return; }
+          SCARD.ratio = r;
+          scSyncRatio();
+          scBusy(true);
+          scRender(r).then(function (b) { if (b) { scBusy(false); } });
+        });
+      }
+      if (SCARD.btnSave) { SCARD.btnSave.addEventListener('click', scDownload); }
+      if (SCARD.btnShare) { SCARD.btnShare.addEventListener('click', scShare); }
+    }
+
+    /* 같은 페이지에서 검증할 때 쓰는 최소 창구 */
+    if (typeof window !== 'undefined') {
+      window.__shareCard = {
+        open: function () { scOpen(); return SCARD.ratio; },
+        close: scClose,
+        ratio: function (r) {
+          if (!r) { return SCARD.ratio; }
+          SCARD.ratio = r;
+          scSyncRatio();
+          scBusy(true);
+          return scRender(r).then(function (b) { if (b) { scBusy(false); } return b ? b.size : 0; });
+        },
+        size: function () {
+          return {
+            w: SCARD.cv.width, h: SCARD.cv.height, ratio: SCARD.ratio,
+            blob: SCARD.blob ? SCARD.blob.size : 0,
+            file: SCARD.file ? SCARD.file.name : ''
+          };
+        },
+        png: function () { return SCARD.cv.toDataURL('image/png'); },
+        state: function () {
+          return {
+            open: SCARD.open, ratio: SCARD.ratio,
+            hidden: SCARD.sheet ? SCARD.sheet.hidden : null,
+            share: !!(SCARD.btnShare && !SCARD.btnShare.disabled),
+            save: !!(SCARD.btnSave && !SCARD.btnSave.disabled)
+          };
+        }
+      };
     }
   })();
 
