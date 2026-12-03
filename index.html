@@ -3,6 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+/* 진입 스플래시 — 문서 앞부분에서 바로 그려지도록 앱 CSS보다 먼저 둡니다 */
+/* --- 6) 진입 스플래시 — 앱을 열면 로고와 한 줄 소개를 잠깐 보여 주고 사라진다 ---------- */
+.msp{
+  position:fixed;inset:0;z-index:9000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(50px,14vh,118px);
+  padding:calc(env(safe-area-inset-top) + 26px) 22px calc(env(safe-area-inset-bottom) + 26px);
+  background:var(--bg,#F2F2F7);
+  touch-action:none;-webkit-tap-highlight-color:transparent;
+  opacity:1;transition:opacity .4s ease;will-change:opacity}
+.msp.is-out{opacity:0;pointer-events:none}
+/* 첫 프레임에 그대로 그려지도록 등장 애니메이션은 두지 않는다 — 사진이 늦게 떠 보이던 원인 */
+.msp-brand{display:flex;flex-direction:column;align-items:center;gap:15px}
+.msp-icon{
+  width:104px;height:104px;border-radius:28px;flex:0 0 auto;
+  background:#FEFCFA;border:.5px solid rgba(17,24,39,.08);
+  box-shadow:0 20px 44px -26px rgba(17,24,39,.5),0 2px 6px rgba(17,24,39,.05);
+  display:flex;align-items:center;justify-content:center;opacity:1}
+html[data-theme="dark"] .msp-icon,html[data-theme="black"] .msp-icon{
+  border-color:rgba(255,255,255,.16);box-shadow:0 20px 44px -22px rgba(0,0,0,.9)}
+.msp-name{font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1;color:var(--ink,#111827)}
+.msp-copy{display:flex;flex-direction:column;align-items:center;gap:7px;max-width:320px;text-align:center;opacity:1}
+.msp-sub{margin:0;font-size:calc(13.5px * var(--fs,1));font-weight:700;color:var(--ink3,#9CA3AF);letter-spacing:.1px}
+.msp-title{margin:0;font-size:calc(21px * var(--fs,1));font-weight:800;line-height:1.42;letter-spacing:-.6px;
+  color:var(--ink,#111827);word-break:keep-all}
+.msp-title span{display:inline-block}
+@media (prefers-reduced-motion:reduce){
+  .msp{transition:none}
+}html[data-theme="dark"] .msp{background:#000000}
+</style>
 <meta name="color-scheme" content="light">
 <title>뭐타 — 내 차·택시·버스·지하철 vs KTX·SRT·고속버스·항공 비용·시간 비교</title>
 <meta name="description" content="뭐타 — 이번 여행, 내 차로 갈까 대중교통으로 갈까? 지도에서 출발지·도착지를 검색하면 거리에 따라 가까운 곳은 택시·시내버스·지하철, 먼 곳은 KTX·고속버스·비행기까지 총비용과 소요시간을 인원·왕복 조건에 맞춰 한 번에 비교합니다.">
@@ -15,6 +46,72 @@
 <link rel="canonical" href="https://bnm1347-hue.github.io/car-cost-calculator/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23FEFCFA'/%3E%3Cdefs%3E%3ClinearGradient%20id='a'%20x1='16.46'%20y1='18.94'%20x2='44'%20y2='31.14'%20gradientUnits='userSpaceOnUse'%3E%3Cstop%20offset='0'%20stop-color='%230684FD'/%3E%3Cstop%20offset='1'%20stop-color='%2305AFBC'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='b'%20x1='16.46'%20y1='44.6'%20x2='44'%20y2='31.14'%20gradientUnits='userSpaceOnUse'%3E%3Cstop%20offset='0'%20stop-color='%2304BD78'/%3E%3Cstop%20offset='1'%20stop-color='%2305B0B4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill='none'%20d='M16.46%2018.94h10.04c8%200%209%2012.2%2016.5%2012.2'%20stroke='url(%23a)'%20stroke-width='3.68'%20stroke-linecap='round'/%3E%3Cpath%20fill='none'%20d='M16.46%2044.6h10.04c8%200%209-12.2%2016.5-12.2'%20stroke='url(%23b)'%20stroke-width='3.68'%20stroke-linecap='round'/%3E%3Ccircle%20cx='16.46'%20cy='18.94'%20r='3.85'%20fill='%230684FD'/%3E%3Ccircle%20cx='16.46'%20cy='44.6'%20r='3.85'%20fill='%2304BD78'/%3E%3Ccircle%20cx='47.37'%20cy='31.14'%20r='4.85'%20fill='%2304BD78'/%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+
+<!-- 뭐타 PWA: 홈 화면에 추가 -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="뭐타">
+<meta name="application-name" content="뭐타">
+<script defer src="pwa.js"></script>
+<!-- 계정 로그인(Firebase Authentication) — index.html 뒤에서 모듈로 불러옵니다 -->
+<script type="module" src="./auth.js"></script>
+<!-- 계정에 저장(Firebase Firestore) — 로그인한 사람의 uid 아래에 기기 저장값을 보관합니다 -->
+<script type="module" src="./cloud.js"></script>
+<!-- /뭐타 PWA -->
+<!-- 화면 설정(글자 크기·글꼴·색)을 첫 화면 전에 적용해 깜빡임을 막는다 -->
+<script type="text/javascript">
+(function(){
+  try{
+    var u=JSON.parse(localStorage.getItem('yeoga.ui.v1')||'{}')||{};
+    var h=document.documentElement;
+    if(u.fs==='lg'||u.fs==='xl'){h.setAttribute('data-fs',u.fs);}
+    if(u.font==='round'||u.font==='serif'||u.font==='gowun'||u.font==='modern'){
+      h.setAttribute('data-font',u.font);
+      var l=document.createElement('link');
+      l.rel='stylesheet';l.setAttribute('data-yg-font',u.font);
+      l.href=(u.font==='round'?'https://fonts.googleapis.com/css2?family=Jua&display=swap':(u.font==='gowun'?'https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap':(u.font==='modern'?'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap':'https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&display=swap')));
+      document.head.appendChild(l);
+    }
+    if(u.theme&&/^(yellow|blue|green|pink|orange|purple|red|white|black|dark)$/.test(u.theme)){h.setAttribute('data-theme',u.theme);}
+    /* 진입 스플래시: body가 그려지기 전에 배경색을 먼저 잡아 흰 화면 깜빡임을 막는다 */
+    h.style.backgroundColor=(u.theme==='dark')?'#000000':'#F2F2F7';
+  }catch(e){}
+})();
+</script>
+</head>
+<body>
+
+<!-- 진입 스플래시 — 앱을 열면 잠깐 보였다가 사라진다 (boot에서 0.78초 뒤 페이드아웃 · 탭하면 바로) -->
+<div class="msp" id="msp" aria-hidden="true">
+  <div class="msp-brand">
+    <span class="msp-icon">
+      <svg width="62" height="62" viewBox="12 11.5 40.5 40.5" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="mspA" x1="16.46" y1="18.94" x2="44" y2="31.14" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#0684FD"/><stop offset="1" stop-color="#05AFBC"/>
+          </linearGradient>
+          <linearGradient id="mspB" x1="16.46" y1="44.6" x2="44" y2="31.14" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#04BD78"/><stop offset="1" stop-color="#05B0B4"/>
+          </linearGradient>
+        </defs>
+        <path fill="none" d="M16.46 18.94h10.04c8 0 9 12.2 16.5 12.2" stroke="url(#mspA)" stroke-width="3.68" stroke-linecap="round"/>
+        <path fill="none" d="M16.46 44.6h10.04c8 0 9-12.2 16.5-12.2" stroke="url(#mspB)" stroke-width="3.68" stroke-linecap="round"/>
+        <circle cx="16.46" cy="18.94" r="3.85" fill="#0684FD"/>
+        <circle cx="16.46" cy="44.6" r="3.85" fill="#04BD78"/>
+        <circle cx="47.37" cy="31.14" r="4.85" fill="#04BD78"/>
+      </svg>
+    </span>
+    <span class="msp-name">뭐타</span>
+  </div>
+  <div class="msp-copy">
+    <p class="msp-sub">내 손안의 이동 비서</p>
+    <p class="msp-title"><span>뭐 탈지 · 가계부 · 캘린더</span> <span>여행을 한꺼번에</span></p>
+  </div>
+</div>
+
 <style>
 :root{
   --bg:#FFFFFF;            /* 웜 아이보리 */
@@ -2700,99 +2797,9 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
 .calsheet-panel,.picksheet-panel,.lgsheet-panel,.ressheet-body,.ac,.sortlist{
   overscroll-behavior:contain}
 
-/* --- 6) 진입 스플래시 — 앱을 열면 로고와 한 줄 소개를 잠깐 보여 주고 사라진다 ---------- */
-.msp{
-  position:fixed;inset:0;z-index:9000;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:clamp(50px,14vh,118px);
-  padding:calc(env(safe-area-inset-top) + 26px) 22px calc(env(safe-area-inset-bottom) + 26px);
-  background:var(--bg);
-  touch-action:none;-webkit-tap-highlight-color:transparent;
-  opacity:1;transition:opacity .4s ease;will-change:opacity}
-.msp.is-out{opacity:0;pointer-events:none}
-/* 첫 프레임에 그대로 그려지도록 등장 애니메이션은 두지 않는다 — 사진이 늦게 떠 보이던 원인 */
-.msp-brand{display:flex;flex-direction:column;align-items:center;gap:15px}
-.msp-icon{
-  width:104px;height:104px;border-radius:28px;flex:0 0 auto;
-  background:#FEFCFA;border:.5px solid rgba(17,24,39,.08);
-  box-shadow:0 20px 44px -26px rgba(17,24,39,.5),0 2px 6px rgba(17,24,39,.05);
-  display:flex;align-items:center;justify-content:center;opacity:1}
-html[data-theme="dark"] .msp-icon,html[data-theme="black"] .msp-icon{
-  border-color:rgba(255,255,255,.16);box-shadow:0 20px 44px -22px rgba(0,0,0,.9)}
-.msp-name{font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1;color:var(--ink,#111827)}
-.msp-copy{display:flex;flex-direction:column;align-items:center;gap:7px;max-width:320px;text-align:center;opacity:1}
-.msp-sub{margin:0;font-size:calc(13.5px * var(--fs,1));font-weight:700;color:var(--ink3,#9CA3AF);letter-spacing:.1px}
-.msp-title{margin:0;font-size:calc(21px * var(--fs,1));font-weight:800;line-height:1.42;letter-spacing:-.6px;
-  color:var(--ink,#111827);word-break:keep-all}
-.msp-title span{display:inline-block}
-@media (prefers-reduced-motion:reduce){
-  .msp{transition:none}
-}
-</style>
-<!-- 뭐타 PWA: 홈 화면에 추가 -->
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="뭐타">
-<meta name="application-name" content="뭐타">
-<script defer src="pwa.js"></script>
-<!-- 계정 로그인(Firebase Authentication) — index.html 뒤에서 모듈로 불러옵니다 -->
-<script type="module" src="./auth.js"></script>
-<!-- 계정에 저장(Firebase Firestore) — 로그인한 사람의 uid 아래에 기기 저장값을 보관합니다 -->
-<script type="module" src="./cloud.js"></script>
-<!-- /뭐타 PWA -->
-<!-- 화면 설정(글자 크기·글꼴·색)을 첫 화면 전에 적용해 깜빡임을 막는다 -->
-<script type="text/javascript">
-(function(){
-  try{
-    var u=JSON.parse(localStorage.getItem('yeoga.ui.v1')||'{}')||{};
-    var h=document.documentElement;
-    if(u.fs==='lg'||u.fs==='xl'){h.setAttribute('data-fs',u.fs);}
-    if(u.font==='round'||u.font==='serif'||u.font==='gowun'||u.font==='modern'){
-      h.setAttribute('data-font',u.font);
-      var l=document.createElement('link');
-      l.rel='stylesheet';l.setAttribute('data-yg-font',u.font);
-      l.href=(u.font==='round'?'https://fonts.googleapis.com/css2?family=Jua&display=swap':(u.font==='gowun'?'https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap':(u.font==='modern'?'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap':'https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&display=swap')));
-      document.head.appendChild(l);
-    }
-    if(u.theme&&/^(yellow|blue|green|pink|orange|purple|red|white|black|dark)$/.test(u.theme)){h.setAttribute('data-theme',u.theme);}
-    /* 진입 스플래시: body가 그려지기 전에 배경색을 먼저 잡아 흰 화면 깜빡임을 막는다 */
-    h.style.backgroundColor=(u.theme==='dark')?'#000000':'#F2F2F7';
-  }catch(e){}
-})();
-</script>
-</head>
-<body>
+/* (진입 스플래시 CSS는 문서 맨 앞 <head>의 작은 스타일로 옮겼습니다 — 서버에서 받는 즉시 그리기 위해) */
 
-<!-- 진입 스플래시 — 앱을 열면 잠깐 보였다가 사라진다 (boot에서 0.78초 뒤 페이드아웃 · 탭하면 바로) -->
-<div class="msp" id="msp" aria-hidden="true">
-  <div class="msp-brand">
-    <span class="msp-icon">
-      <svg width="62" height="62" viewBox="12 11.5 40.5 40.5" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="mspA" x1="16.46" y1="18.94" x2="44" y2="31.14" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="#0684FD"/><stop offset="1" stop-color="#05AFBC"/>
-          </linearGradient>
-          <linearGradient id="mspB" x1="16.46" y1="44.6" x2="44" y2="31.14" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="#04BD78"/><stop offset="1" stop-color="#05B0B4"/>
-          </linearGradient>
-        </defs>
-        <path fill="none" d="M16.46 18.94h10.04c8 0 9 12.2 16.5 12.2" stroke="url(#mspA)" stroke-width="3.68" stroke-linecap="round"/>
-        <path fill="none" d="M16.46 44.6h10.04c8 0 9-12.2 16.5-12.2" stroke="url(#mspB)" stroke-width="3.68" stroke-linecap="round"/>
-        <circle cx="16.46" cy="18.94" r="3.85" fill="#0684FD"/>
-        <circle cx="16.46" cy="44.6" r="3.85" fill="#04BD78"/>
-        <circle cx="47.37" cy="31.14" r="4.85" fill="#04BD78"/>
-      </svg>
-    </span>
-    <span class="msp-name">뭐타</span>
-  </div>
-  <div class="msp-copy">
-    <p class="msp-sub">내 손안의 이동 비서</p>
-    <p class="msp-title"><span>뭐 탈지 · 가계부 · 캘린더</span> <span>여행을 한꺼번에</span></p>
-  </div>
-</div>
+</style>
 
 <header class="site-head">
   <div class="wrap head-row">
