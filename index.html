@@ -1780,6 +1780,10 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 .rangebar[hidden]{display:none}
 .trip-bars:not(.is-open) .trow.is-fold{display:none}
+/* 뭐타 탭 수단 목록 — 단거리의 장거리 수단·장거리의 시내 수단은 맨 아래 접이식 바 안에 */
+.mode-grid:not(.is-open) .mcard.is-fold{display:none}
+.mode-more{order:998;width:100%;margin:2px 0 0}
+.mode-more[hidden]{display:none}
 .barmore{
   display:flex;align-items:center;justify-content:center;gap:6px;width:100%;
   border:1px dashed var(--line2);background:var(--surface3);border-radius:12px;padding:10px 12px;
@@ -3622,6 +3626,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
             <span class="mc-per" id="mper_air" hidden></span>
           </span>
         </button>
+        <button class="barmore mode-more" id="btnModeMore" type="button" data-more="1" aria-expanded="false" hidden>장거리 수단 접힘 · 눌러서 보기</button>
       </div>
       <p class="md-hint">카드를 누르면 수단별 상세 계산이 열려요</p>
 
@@ -4674,7 +4679,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
         <li><b>수단별 편차</b> — 모든 금액은 국내 <b>평균값</b> 기준이라 확정 견적이 아니에요. 내 차(유가·연비·정체), 전기차(계절·충전 방식), 택시(지역·심야·시외할증), 시내버스·지하철(교통카드 성인 기준·대기 시간 제외), KTX·SRT(출발역·시각·등급), 고속버스(등급·터미널·시간대), 항공(항공사·운임 등급·예약 시점)에 따라 달라집니다.</li>
         <li><b>결과는 참고용 추정치</b>입니다. 실제 결제 금액과 다를 수 있으니 최종 금액은 코레일·버스 예매처·항공사에서 확인하세요.</li>
         <li><b>손익분기 문장</b> — 차(내 차·전기차 중 싼 쪽) 총액을 가장 저렴한 대중교통 1인당 요금과 비교해 몇 명부터 유리한지 계산한 값입니다.</li>
-        <li><b>근거리·장거리</b> — 편도 <b>40km 이내</b>이거나 차로 <b>1시간 안</b>에 닿는 구간은 <b>근거리</b>로 보고 내 차·전기차·택시·시내버스·지하철을 비교합니다(카카오내비 실시간 주행시간을 받으면 그 시간을 씁니다). 그보다 멀면 장거리로 보아 내 차·전기차·<b>택시</b>·KTX·SRT·고속버스·국내선 항공을 비교합니다. 근거리·장거리 모두 <b>전 구간 고속도로를 이용한다고 보고 통행료</b>를 넣습니다(공시 구간 요금이 있으면 그 값, 없으면 km당 46.5원). 실제로 무료 도로로 가면 뭐타 탭의 내 차 상세에서 톨비를 직접 고칠 수 있어요.</li>
+        <li><b>거리별 목록</b> — 편도 <b>15km 이하</b>는 시내 구간으로 보고 내 차·전기차·택시·시내버스·지하철을 먼저 비교하며, KTX·SRT·고속버스·국내선 항공 카드는 목록 맨 아래 <b>접이식 바</b>에 접어 둡니다. 편도 <b>100km 이상</b>은 장거리로 보아 내 차·전기차·<b>택시</b>·KTX·SRT·고속버스·국내선 항공을 먼저 비교하고 시내버스·지하철 카드는 접어 둡니다. 그 사이(15km 초과~100km 미만)는 탈 수 있는 수단을 모두 펼쳐 보여 줍니다. 접힌 카드도 바를 누르면 펼쳐서 상세 계산까지 볼 수 있고, <b>최저가·최단 시간 추천은 접히지 않은 수단에서만</b> 고릅니다. 요금은 카카오내비 실시간 주행시간을 받으면 그 시간을 씁니다. 모든 구간에서 <b>전 구간 고속도로를 이용한다고 보고 통행료</b>를 넣습니다(공시 구간 요금이 있으면 그 값, 없으면 km당 46.5원). 실제로 무료 도로로 가면 뭐타 탭의 내 차 상세에서 톨비를 직접 고칠 수 있어요.</li>
         <li><b>택시</b> — 지도에서 고른 구간은 <b>카카오내비 예상 택시요금</b>(시외 할증·교통 반영, 통행료 별도)을 먼저 쓰고, 받지 못하면 아래 미터 근사로 계산합니다. 중형택시 기준 부산 4,800원(2km)·132m당 100원·33초당 100원, 서울 4,800원(1.6km)·131m당 100원·30초당 100원이에요(2023년 조정 요금이 2026-12-01 현재 그대로). 심야 할증은 부산 23~04시 20%(00~02시 30%), 서울 22~04시 20%(23~02시 40%)인데 계산은 낮은 쪽인 +20%로 잡았습니다. 출발·도착이 다른 시·군이면 시계외 할증을 자동으로 얹고(서울·경기 20%, 인천·부산·대전·울산·세종 30%, 대구·광주 35%), 시외로 나갈 때는 고속도로 통행료도 1대 몫으로 더합니다(무료도로를 고르면 0원). 정원 4명이라 5명부터는 택시 2대로 계산하고, 호출료는 넣지 않았어요. 장거리도 같은 미터 요금으로 계산합니다.</li>
         <li><b>시내버스</b> — 교통카드 성인 기준 부산 1,550원·서울 1,500원·대구 1,500원·대전 1,500원·광주 1,250원(2026-12-01 확인)을 기본값으로 씁니다. 시간은 평균 19km/h로만 계산해 <b>정류장 정차·환승 대기</b>가 빠졌고, 8km 이상이면 환승 1회를 예상값으로 표시합니다(요금은 1회 승차 기준 단순화).</li>
         <li><b>지하철</b> — 수도권 전철 1,550원(10km까지, 10~50km는 5km마다·50km 넘으면 8km마다 100원), 부산 도시철도 1,600원(1구간 10km까지)·1,800원(2구간), 대구 1,500원(전 구간), 대전 1,550·1,650원, 광주 1,250원(전 구간)을 교통카드 성인 기준으로 넣었습니다. 시간은 표정속도 34km/h에 대기 4분을 더했고 <b>역 접근·환승 도보</b>는 빠졌습니다. 출발·도착이 모두 도시철도 권역이 아니면 해당 카드를 「이 구간엔 지하철 노선이 없어요」로 비활성 표시합니다.</li>
@@ -5325,6 +5330,25 @@ function tripRange(km, driveMin) {
   return (k <= NEAR_KM || m <= NEAR_MIN) ? 'near' : 'far';
 }
 
+/* ==================== 목록 묶음 (단거리 / 중거리 / 장거리) ==================== */
+/* 편도 거리로 나눈다 — 15km 이하는 시내 단거리, 100km 이상은 장거리, 그 사이는 중거리.
+   단거리에서는 KTX·SRT·고속버스·항공을, 장거리에서는 시내버스·지하철을
+   비교 목록 맨 아래에 접어 두고, 추천(최저가·최단)은 펼쳐 보이는 수단으로만 고른다. */
+var BAND_SHORT_KM = 15;
+var BAND_LONG_KM = 100;
+var BAND_FOLD = {
+  short: { ktx: 1, srt: 1, bus: 1, air: 1 },
+  mid: {},
+  long: { cbus: 1, sub: 1 }
+};
+var BAND_NAME = { short: '시내', mid: '중거리', long: '장거리' };
+function tripBand(km) {
+  var k = Math.max(0, toNum(km, 0));
+  if (k <= BAND_SHORT_KM) { return 'short'; }
+  if (k >= BAND_LONG_KM) { return 'long'; }
+  return 'mid';
+}
+
 /* ==================== 택시 (중형) ==================== */
 /* 2023년 조정 요금이 2026-12-01 현재 그대로 유지되고 있다.
    부산: 4,800원/2km · 132m당 100원 · 33초당 100원 · 심야 23~04시 20%(00~02시 30%)
@@ -5612,6 +5636,8 @@ function calcTrip(input) {
   var trips = round ? 2 : 1;
   /* 근거리 / 장거리 — 화면에서 계산한 값이 있으면 그대로, 없으면 거리·주행시간으로 판단 */
   var range = (i.range === 'near' || i.range === 'far') ? i.range : tripRange(km, i.driveMin);
+  /* 화면 목록 묶음 — 15km 이하 / 그 사이 / 100km 이상 */
+  var band = tripBand(km);
   var eff = Math.max(1, toNum(i.eff, 13.5));
   var unit = Math.max(0, toNum(i.unit, 1700));
   var dist = km * trips;
@@ -5702,27 +5728,28 @@ function calcTrip(input) {
     unitM: (TAXI_REGIONS[tKey] || TAXI_REGIONS.busan).unitM, speed: tSpeed
   });
 
-  /* 장거리 수단은 40km/1시간을 넘을 때만 — 근거리에선 작은 요금이 최저가를 흔들지 않게 뺀다 */
-  if (range === 'far' && ktxFare > 0) {
+  /* 장거리 수단은 거리와 상관없이 다 계산해 둔다 — 단거리에서는 목록 아래에 접어 두고,
+     추천(최저가·최단)은 그 구간에서 실제로 타는 수단으로만 고른다 (아래 folded 표시) */
+  if (ktxFare > 0) {
     options.push({key:'ktx', name:'KTX', good:'일반실',
       cost: ktxFare * pK.w * trips, perPerson: ktxFare * pK.w * trips / pK.n, fare: ktxFare,
       paxN: pK.n, paxMix: pK.mix,
       time: (km / 175 * 60 + 50) * trips, parts: {fare: ktxFare * pK.w * trips}});
   }
-  if (range === 'far' && srtFare > 0) {
+  if (srtFare > 0) {
     options.push({key:'srt', name:'SRT', good:'일반실',
       cost: srtFare * pS.w * trips, perPerson: srtFare * pS.w * trips / pS.n, fare: srtFare,
       paxN: pS.n, paxMix: pS.mix,
       time: (km / 175 * 60 + 50) * trips, parts: {fare: srtFare * pS.w * trips}});
   }
-  if (range === 'far' && busFare > 0) {
+  if (busFare > 0) {
     var busOneMin = Math.max(km / 95 * 60 + 10, carOneMin + 12);
     options.push({key:'bus', name:'고속버스', good:'우등',
       cost: busFare * pB.w * trips, perPerson: busFare * pB.w * trips / pB.n, fare: busFare,
       paxN: pB.n, paxMix: pB.mix,
       time: busOneMin * trips, parts: {fare: busFare * pB.w * trips}});
   }
-  if (range === 'far' && airFare > 0) {
+  if (airFare > 0) {
     var airExtra = (i.airAccess ? 15000 : 0) + (i.airBag ? 10000 : 0);
     var airUnit = airFare + airExtra;
     var airTotal = airFare * pA.w * trips + airExtra * pA.n * trips;
@@ -5732,8 +5759,11 @@ function calcTrip(input) {
       time: (200 + km / 800 * 60) * trips, parts: {fare: airTotal}});
   }
 
-  /* ---------- 근거리 수단: 시내버스 · 지하철 ---------- */
-  if (range === 'near') {
+  /* ---------- 시내 수단: 시내버스 · 지하철 ----------
+     가까운 구간(40km 이하·1시간 이내)에서는 그대로 비교하고,
+     100km 이상 장거리에서는 맨 아래에 접어 둘 수 있도록 계산해 둔다.
+     그 사이 40~100km는 예전처럼 뺀다 — 시내버스 1회 요금으로 80km를 가는 건 비교로 무의미하다. */
+  if (range === 'near' || band === 'long') {
     /* 시내버스 — 1회 승차 요금 × 인원 */
     var cbIn = i.cbus || {};
     var bKey = BUS_REGIONS[cbIn.region] ? cbIn.region : 'busan';
@@ -5765,7 +5795,15 @@ function calcTrip(input) {
     }
   }
 
-  var cheapest = options[0], fastest = options[0], maxCost = 0;
+  /* ---------- 접힘 표시 + 추천 후보 ---------- */
+  var foldMap = BAND_FOLD[band] || {};
+  var core = [];
+  for (var f = 0; f < options.length; f++) {
+    options[f].band = band;
+    options[f].folded = !!foldMap[options[f].key];
+    if (!options[f].folded) { core.push(options[f]); }
+  }
+  var cheapest = core[0] || options[0], fastest = core[0] || options[0], maxCost = 0;
   /* 문 앞까지(대기·접근) — 켜면 수단별 접근·대기 시간을 소요 시간에 더한다 */
   var doorOn = !!i.door;
   for (var d = 0; d < options.length; d++) {
@@ -5774,12 +5812,17 @@ function calcTrip(input) {
     options[d].doorMin = doorOn ? dm * trips : 0;
     if (doorOn && dm > 0) { options[d].time += dm * trips; }
   }
-  for (var k = 0; k < options.length; k++) {
-    var o = options[k];
+  /* 최저가·최단은 접히지 않은(그 구간에서 실제로 타는) 수단에서만 고른다 */
+  for (var k = 0; k < core.length; k++) {
+    var o = core[k];
     o.time = Math.round(o.time);
     if (o.cost < cheapest.cost) { cheapest = o; }
     if (o.time < fastest.time) { fastest = o; }
     if (o.cost > maxCost) { maxCost = o.cost; }
+  }
+  for (var q2 = 0; q2 < options.length; q2++) {
+    options[q2].time = Math.round(options[q2].time);
+    if (options[q2].cost > maxCost) { maxCost = options[q2].cost; }
   }
   for (var m = 0; m < options.length; m++) {
     options[m].isCheapest = options[m].key === cheapest.key;
@@ -5795,7 +5838,10 @@ function calcTrip(input) {
     trips: trips,
     dist: dist,
     range: range,
+    band: band,
+    folded: foldMap,
     options: options,
+    core: core,
     cheapestKey: cheapest.key,
     cheapestName: cheapest.name,
     cheapestCost: cheapest.cost,
@@ -11795,7 +11841,7 @@ function calcTrip(input) {
         if (ev && ev.key === 'Escape') { sortOpen(false); }
       });
     }
-    /* 「나머지 N개 더 보기」 — 목록은 매번 다시 그리므로 위임으로 걷는다 */
+    /* 접힌 묶음 바 — 목록은 매번 다시 그리므로 위임으로 걷는다 */
     var bars = $('tripBars');
     if (bars) {
       bars.addEventListener('click', function (ev) {
@@ -12359,14 +12405,14 @@ function calcTrip(input) {
   function syncRangeChip() {
     var el = $('rangeChip');
     if (!el) { return; }
-    var near = nearNow(S.trip.km);
+    var band = tripBand(S.trip.km);
     var round = !!S.trip.round;
     var one = Math.max(0, Math.round(toNum(S.trip.km, 0)));
     var mins = DIST.min > 0 ? Math.round(DIST.min) : driveMinOf(S.trip.km);
     if (round) { mins = mins * 2; }
-    el.innerHTML = (near ? '근거리' : '장거리') + ' · ' + (round ? '왕복' : '편도') +
+    el.innerHTML = BAND_NAME[band] + ' · ' + (round ? '왕복' : '편도') +
       ' 약 <b>' + comma(round ? one * 2 : one) + 'km</b> · ' + timeText(mins);
-    el.className = 'rangebar' + (near ? '' : ' is-far');
+    el.className = 'rangebar' + (band === 'long' ? ' is-far' : '');
     el.hidden = false;
     /* 이동 조건의 거리 입력칸은 편도 기준이므로, 왕복일 때 왕복 총거리를 라벨에 같이 적는다 */
     var lb = $('tKmLabel');
@@ -12570,8 +12616,11 @@ function calcTrip(input) {
   }
 
   function renderHero(trip) {
-    var cheap = trip.options[0], fast = trip.options[0], car = trip.options[0];    for (var i = 1; i < trip.options.length; i++) {
-      var o = trip.options[i];
+    /* 추천은 그 구간에서 실제로 타는 수단(core)에서만 고른다 — 접힌 장거리/시내 수단은 뺀다 */
+    var pool = trip.core || trip.options;
+    var cheap = pool[0], fast = pool[0], car = pool[0];
+    for (var i = 1; i < pool.length; i++) {
+      var o = pool[i];
       if (o.cost < cheap.cost) { cheap = o; }
       if (o.time < fast.time) { fast = o; }
     }
@@ -12596,8 +12645,8 @@ function calcTrip(input) {
     if (cheap.key === 'car') {
       var order = ['ev', 'taxi', 'cbus', 'sub', 'ktx', 'srt', 'bus', 'air'];
       for (var k = 0; k < order.length; k++) {
-        for (var m = 0; m < trip.options.length; m++) {
-          if (trip.options[m].key === order[k]) { alt = trip.options[m]; break; }
+        for (var m = 0; m < pool.length; m++) {
+          if (pool[m].key === order[k]) { alt = pool[m]; break; }
         }
         if (alt !== car) { break; }
       }
@@ -12700,9 +12749,10 @@ function calcTrip(input) {
   function recoMoney(n) { return comma(Math.max(0, Math.round(toNum(n, 0)))) + '원'; }
   function renderReco(trip) {
     if (!trip || !trip.options || !trip.options.length) { return; }
+    var pool = trip.core || trip.options;
     var cheap = null, fast = null, car = null, i, o;
-    for (i = 0; i < trip.options.length; i++) {
-      o = trip.options[i];
+    for (i = 0; i < pool.length; i++) {
+      o = pool[i];
       if (!cheap || o.cost < cheap.cost) { cheap = o; }
       if (!fast || o.time < fast.time) { fast = o; }
       if (o.key === 'car') { car = o; }
@@ -12740,9 +12790,10 @@ function calcTrip(input) {
 
   /* 몇 명부터 차(전기차)가 대중교통보다 싼지 — 1인당 요금과 차 총액 비교 */
   function breakEvenText(trip) {
+    var pool = trip.core || trip.options;
     var veh = null, transit = null, i, o;
-    for (i = 0; i < trip.options.length; i++) {
-      o = trip.options[i];
+    for (i = 0; i < pool.length; i++) {
+      o = pool[i];
       if ((o.key === 'car' || o.key === 'ev') && (!veh || o.cost < veh.cost)) { veh = o; }
       if (o.key !== 'car' && o.key !== 'ev' && o.key !== 'taxi' && o.perPerson > 0 && (!transit || o.perPerson < transit.perPerson)) { transit = o; }
     }
@@ -12770,9 +12821,14 @@ function calcTrip(input) {
     return (o && o.doorOne) ? ('문 앞 +' + o.doorOne + '분 · ') : '';
   }
 
-  /* 비교 목록은 최저가 순서대로 3개만 먼저 보이고, 나머지는 접어 둔다 */
-  var FOLD_KEEP = 3;
+  /* 비교 목록 — 그 구간에서 실제로 타는 수단을 먼저 보이고,
+     단거리의 장거리 수단·장거리의 시내 수단은 맨 아래 접이식 바 안으로 접어 둔다 */
   var BAR_OPEN = false;
+  var BAR_BAND = '';
+  function barTextOf(band, n) {
+    var what = (band === 'long') ? '단거리·시내 수단' : '장거리 수단';
+    return BAR_OPEN ? (what + ' 접어 두기') : (what + ' ' + n + '개 접힘 · 눌러서 보기');
+  }
 
   /* 수단 카드·막대에 붙는 짧은 상태 문구 */
   function modeState(o) {
@@ -12797,13 +12853,34 @@ function calcTrip(input) {
       arr.sort(function (a, b) { return (a.cost - b.cost) || (a.time - b.time); });
     }
     var minPer = null;
-    for (var q = 0; q < arr.length; q++) {
+    var coreArr = [], foldArr = [], q;
+    for (q = 0; q < arr.length; q++) {
+      if (arr[q].folded) { foldArr.push(arr[q]); continue; }
+      coreArr.push(arr[q]);
       if (minPer === null || arr[q].perPerson < minPer.perPerson) { minPer = arr[q]; }
     }
-    var html = '';
-    for (var i = 0; i < arr.length; i++) {
-      var o = arr[i];
-      /* 맨 앞에 요금 출처 — 줄마다 같은 자리에 붙어 서로 비교되게 */
+    /* 거리 묶음(시내/중거리/장거리)이 바뀌면 접힘은 다시 닫아 둔다 */
+    if (BAR_BAND !== trip.band) { BAR_BAND = trip.band; BAR_OPEN = false; }
+    var html = '', i;
+    for (i = 0; i < coreArr.length; i++) {
+      html += tripRowHtml(coreArr[i], trip, '', minPer);
+    }
+    if (foldArr.length) {
+      html += '<button class="barmore" type="button" id="btnBarMore" data-more="1" aria-expanded="' +
+        (BAR_OPEN ? 'true' : 'false') + '">' + barTextOf(trip.band, foldArr.length) + '</button>';
+      for (i = 0; i < foldArr.length; i++) {
+        html += tripRowHtml(foldArr[i], trip, ' is-fold', minPer);
+      }
+    }
+    var bars = $('tripBars');
+    if (bars) {
+      bars.className = 'trip-bars' + (BAR_OPEN ? ' is-open' : '');
+      bars.innerHTML = html;
+    }
+
+    /* 비교 목록 한 줄 — 접힌 묶음은 is-fold를 붙여 두고 바를 누를 때 보인다 */
+    function tripRowHtml(o, trip, foldCls, minPer) {
+      /* 맨 앞에 요금 출처 배지 — 줄마다 같은 자리에 붙어 서로 비교되게 */
       var badges = srcBadgeOf(o.key, o);
       if (SORT.by === 'per') {
         if (minPer && o.key === minPer.key) { badges += '<span class="tbadge money">최저 1인</span>'; }
@@ -12818,9 +12895,8 @@ function calcTrip(input) {
       var extra = '';
       if (o.key === 'taxi' && o.taxis > 1) { extra = ' · 택시 ' + o.taxis + '대'; }
       if (o.key === 'cbus' && o.transfer) { extra = ' · 환승 1회'; }
-      var fold = (i >= FOLD_KEEP) ? ' is-fold' : '';
       var act = modeActionOf(o.key);
-      html += '<div class="trow' + fold + ' mode-' + o.key + (o.isCheapest ? ' is-best' : '') + (o.isFastest && !o.isCheapest ? ' is-fast' : '') + '"' +
+      return '<div class="trow' + (foldCls || '') + ' mode-' + o.key + (o.isCheapest ? ' is-best' : '') + (o.isFastest && !o.isCheapest ? ' is-fast' : '') + '"' +
         ' data-pick="' + o.key + '" role="button" tabindex="0" aria-label="' + escHtml(o.name) + ' 상세 보기">' +
         '<div class="tr-main">' +
         '<span class="tr-ic" style="--tile-bg:' + tile.bg + ';--tile-fg:' + tile.fg + '" aria-hidden="true">' + kIco(o.key) + '</span>' +
@@ -12838,17 +12914,6 @@ function calcTrip(input) {
         '<div class="tr-bar"><i class="bar-fill" style="width:' + Math.max(4, Math.round(o.barPct)) + '%"></i></div>' +
         '</div>';
     }
-    if (arr.length > FOLD_KEEP) {
-      var rest = arr.length - FOLD_KEEP;
-      html += '<button class="barmore" type="button" id="btnBarMore" data-more="1" aria-expanded="' +
-        (BAR_OPEN ? 'true' : 'false') + '">' +
-        (BAR_OPEN ? '접어 두기' : '나머지 ' + rest + '개 더 보기') + '</button>';
-    }
-    var bars = $('tripBars');
-    if (bars) {
-      bars.className = 'trip-bars' + (BAR_OPEN ? ' is-open' : '');
-      bars.innerHTML = html;
-    }
 
     sum.innerHTML = '<b>' + trip.people + '명 ' + (trip.round ? '왕복' : '편도') + ' · ' + comma(trip.dist) + 'km</b> 기준 — ' +
       '가장 저렴한 건 <b>' + trip.cheapestName + '</b>(' + manText1(trip.cheapestCost) + '), ' +
@@ -12858,11 +12923,15 @@ function calcTrip(input) {
     $('hToll').innerHTML = (trip.round ? '왕복' : '편도') + ' 톨비 <b>' + manText1(toll) + '</b>' +
       ' (1종 승용, 편도 ' + comma(S.trip.toll) + '원)';
 
-    $('tripNote').textContent = (trip.range === 'near'
-      ? '근거리 구간이라 내 차·전기차·택시·시내버스·지하철로 비교했어요. 고속도로를 타는 것으로 보고 거리만큼 톨비를 넣었어요(무료 도로로 가면 톨비를 직접 고칠 수 있어요).'
-      : (trip.airAvailable
-        ? '내 차는 기름값 + 톨비, 전기차는 충전 요금 + 톨비로 계산했어요.'
-        : '이 구간은 항공편이 거의 없어 항공을 뺐어요. 내 차는 기름값 + 톨비, 전기차는 충전 요금 + 톨비로 비교합니다.')) +
+    var bandNote = (trip.band === 'short')
+      ? '15km 이내 시내 구간이라 내 차·전기차·택시·시내버스·지하철로 비교했어요. KTX·SRT·고속버스·항공은 목록 맨 아래에 접어 뒀어요.'
+      : ((trip.band === 'long')
+        ? ('100km 이상 장거리라 내 차·전기차·택시·KTX·SRT·고속버스' + (trip.airAvailable ? '·항공' : '') +
+          '으로 비교했어요. 시내버스·지하철은 목록 맨 아래에 접어 뒀어요.' +
+          (trip.airAvailable ? '' : ' 300km 미만이라 항공편은 뺐어요.'))
+        : '중거리(15~100km) 구간이라 접힘 없이 탈 수 있는 수단을 보여 줘요.');
+    $('tripNote').textContent = bandNote +
+      ' 고속도로를 타는 것으로 보고 거리만큼 톨비를 넣었어요(무료 도로로 가면 톨비를 직접 고칠 수 있어요).' +
       (trip.door ? ' 문 앞까지 이동·대기 시간도 소요 시간에 넣었어요.' : '') +
       ' 감가상각·보험·정비는 빼고 순수 이동비만 비교합니다.';
     $('hAir').textContent = trip.km >= 300
@@ -12889,9 +12958,10 @@ function calcTrip(input) {
   var SMART_VEHICLE = {car: 1, ev: 1};
   function smartText() {
     var trip = calcTrip(buildTripInput());
+    var pool = trip.core || trip.options;
     var arr = [], i, o;
-    for (i = 0; i < trip.options.length; i++) {
-      o = trip.options[i];
+    for (i = 0; i < pool.length; i++) {
+      o = pool[i];
       if (o && isFinite(o.cost) && o.cost > 0) { arr.push(o); }
     }
     if (arr.length < 2) { return null; }
@@ -13029,6 +13099,30 @@ function calcTrip(input) {
     return modeState(o);
   }
 
+  /* 뭐타 탭 목록의 접힘 — 단거리의 장거리 수단 / 장거리의 시내 수단을 맨 아래 바 안에 둔다.
+     null이면 '고른 수단이 접힌 묶음에 있으면 펼침' 자동, true/false면 사용자가 누른 값을 따른다. */
+  var MODE_MORE = null, MODE_MORE_BAND = '';
+  function modeFoldNames(band) { return (band === 'long') ? '단거리·시내 수단' : '장거리 수단'; }
+  function syncModeFold(trip, map, keys) {
+    var grid = $('modeGrid'), more = $('btnModeMore');
+    var foldMap = trip.folded || {}, n = 0, i, card;
+    for (i = 0; i < keys.length; i++) {
+      card = $('mc_' + keys[i]);
+      if (foldMap[keys[i]] && card && !card.hidden) { n++; }
+    }
+    var auto = (!!MODE.sel && !!foldMap[MODE.sel]);
+    var open = !!n && ((MODE_MORE === null) ? auto : !!MODE_MORE);
+    if (grid) { grid.className = 'mode-grid' + (open ? ' is-open' : ''); }
+    if (more) {
+      more.hidden = !n;
+      more.setAttribute('aria-expanded', open ? 'true' : 'false');
+      more.textContent = !n ? '' : (open
+        ? (modeFoldNames(trip.band) + ' 접어 두기')
+        : (modeFoldNames(trip.band) + ' ' + n + '개 접힘 · 눌러서 보기'));
+    }
+    return open;
+  }
+
   /* 목록을 내려 보지 않아도 결론이 보이게 — 가장 싼 것 / 가장 빠른 것 2단 요약 */
   function renderChooseSummary(trip, map) {
     var basis = $('chooseBasis');
@@ -13039,8 +13133,9 @@ function calcTrip(input) {
     var sum = $('chooseSum');
     if (!sum) { return; }
     var cheap = null, fast = null, i, o;
-    for (i = 0; i < trip.options.length; i++) {
-      o = trip.options[i];
+    var pool = trip.core || trip.options;
+    for (i = 0; i < pool.length; i++) {
+      o = pool[i];
       if (!map[o.key]) { continue; }
       if (!cheap || o.cost < cheap.cost) { cheap = o; }
       if (!fast || o.time < fast.time) { fast = o; }
@@ -13068,27 +13163,33 @@ function calcTrip(input) {
     for (i = 0; i < trip.options.length; i++) { map[trip.options[i].key] = trip.options[i]; }
     var keys = ['car', 'ev', 'ktx', 'srt', 'bus', 'air', 'taxi', 'cbus', 'sub'];
     var near = trip.range === 'near';
+    var foldMap = trip.folded || {};
+    /* 거리 묶음이 바뀌면 접힘은 다시 닫고, 접힌 묶음에 있던 선택은 가장 싼 수단으로 옮긴다 */
+    var bandChanged = (MODE_MORE_BAND !== trip.band);
+    if (bandChanged) { MODE_MORE_BAND = trip.band; MODE_MORE = null; }
 
-    /* 고른 수단이 이번 구간에 없으면 최저 비용으로 되돌린다 */
-    if (!MODE.sel || !map[MODE.sel]) { MODE.sel = trip.cheapestKey; }
+    /* 고른 수단이 이번 구간에 없거나 방금 접힌 묶음으로 옮겨졌으면 최저 비용으로 되돌린다 */
+    if (!MODE.sel || !map[MODE.sel] || (bandChanged && !!foldMap[MODE.sel])) { MODE.sel = trip.cheapestKey; }
 
     /* 카드 순서도 「한눈에 비교」와 같은 정렬을 따른다 */
     var ordered = sortModeKeys(map);
     for (i = 0; i < ordered.length; i++) {
       var oc = $('mc_' + ordered[i].key);
-      if (oc) { oc.style.order = String(i); }
+      /* 접힌 묶음은 정렬과 상관없이 맨 아래(접이식 바 뒤)에 둔다 */
+      if (oc) { oc.style.order = String(i + (foldMap[ordered[i].key] ? 1000 : 0)); }
     }
 
     for (i = 0; i < keys.length; i++) {
       k = keys[i];
       var o = map[k];
       var card = $('mc_' + k), panel = $('panel_' + k);
-      /* 근거리인데 두 지점이 도시철도 권역이 아니면 지하철만 '노선 없음'으로 보여준다 */
-      var off = (!o && near && k === 'sub');
+      var folded = !!foldMap[k];
+      /* 지하철은 두 지점이 같은 권역이 아니면 '노선 없음'으로 보여준다 (장거리에선 접힌 묶음이라 숨긴다) */
+      var off = (!o && k === 'sub' && !folded && near);
       if (card) {
         card.hidden = (!o && !off);
         var on = (k === MODE.sel) && !!o;
-        card.className = 'mcard mode-' + k + (on ? ' is-on' : '') + (off ? ' is-off' : '');
+        card.className = 'mcard mode-' + k + (on ? ' is-on' : '') + (off ? ' is-off' : '') + (folded ? ' is-fold' : '');
         card.setAttribute('aria-selected', on ? 'true' : 'false');
         if (o) {
           setTxt('mcost_' + k, manText1(o.cost));
@@ -13144,6 +13245,7 @@ function calcTrip(input) {
     }
     renderChooseSummary(trip, map);
     updateModeDetailHead(trip, map);
+    syncModeFold(trip, map, keys);
 
     var t = S.trip, trips = trip.round ? 2 : 1;
     var naviLive = liveFor(S.trip.km) ? DIST.live : null;
@@ -13542,20 +13644,26 @@ function calcTrip(input) {
 
   /* 이 구간에서 비교하지 않은 수단 — 왜 빠졌는지 한 줄로 */
   function shareSkippedText(trip) {
-    var have = {}, i, bits = [];
-    for (i = 0; i < trip.options.length; i++) { have[trip.options[i].key] = true; }
-    if (trip.range === 'near') {
-      bits.push('40km 이내 근거리라 KTX·SRT·고속버스·국내선 항공은 뺐어요');
+    var have = {}, all = {}, names = { ktx: 'KTX', srt: 'SRT', bus: '고속버스' }, miss = [], i, bits = [];
+    for (i = 0; i < trip.options.length; i++) { all[trip.options[i].key] = true; }
+    var pool = trip.core || trip.options;
+    for (i = 0; i < pool.length; i++) { have[pool[i].key] = true; }
+    for (i = 0; i < 3; i++) {
+      var k = ['ktx', 'srt', 'bus'][i];
+      if (!all[k]) { miss.push(names[k]); }
+    }
+    if (trip.band === 'short') {
+      bits.push('15km 이내 시내 구간이라 KTX·SRT·고속버스·국내선 항공은 목록 아래에 접어 뒀어요(앱에서 펼쳐 볼 수 있어요)');
       if (!have.sub) { bits.push('지하철은 두 지점이 같은 도시철도 권역이 아니라 뺐어요'); }
-    } else {
-      bits.push('장거리 구간이라 시내버스·지하철은 뺐어요');
+    } else if (trip.band === 'long') {
+      bits.push('100km 이상 장거리라 시내버스·지하철은 목록 아래에 접어 뒀어요(앱에서 펼쳐 볼 수 있어요)');
       if (!have.air) { bits.push('국내선 항공은 요금이 없어(300km 미만) 뺐어요'); }
-      var miss = [], names = { ktx: 'KTX', srt: 'SRT', bus: '고속버스' };
-      for (i = 0; i < 3; i++) {
-        var k = ['ktx', 'srt', 'bus'][i];
-        if (!have[k]) { miss.push(names[k]); }
-      }
       if (miss.length) { bits.push(miss.join('·') + '는 요금이 비어 있어 뺐어요'); }
+    } else {
+      if (!have.air) { bits.push('국내선 항공은 요금이 없어(300km 미만) 뺐어요'); }
+      if (miss.length) { bits.push(miss.join('·') + '는 요금이 비어 있어 뺐어요'); }
+      if (!all.sub && !all.cbus) { bits.push('40km를 넘는 이 거리대에서는 시내버스·지하철을 뺐어요'); }
+      else if (!all.sub) { bits.push('지하철은 두 지점이 같은 도시철도 권역이 아니라 뺐어요'); }
     }
     return bits.length ? ('ℹ️ ' + bits.join('\nℹ️ ')) : '';
   }
@@ -13590,8 +13698,8 @@ function calcTrip(input) {
     else if (S.trip.depTime === 'night') { extra.push('심야'); }
     if (extra.length) { lines.push('⚙️ ' + extra.join(' · ')); }
 
-    /* ④ 수단별 — 싼 순서로 (빠짐없이) */
-    var sorted = trip.options.slice().sort(function (a, b) { return (a.cost - b.cost) || (a.time - b.time); });
+    /* ④ 수단별 — 싼 순서로 (접힌 묶음은 앱에서만 펼쳐 보이므로 여기선 뺐다) */
+    var sorted = (trip.core || trip.options).slice().sort(function (a, b) { return (a.cost - b.cost) || (a.time - b.time); });
     var cheap = sorted[0], fast = sorted[0];
     for (i = 1; i < sorted.length; i++) { if (sorted[i].time < fast.time) { fast = sorted[i]; } }
 
@@ -16968,6 +17076,16 @@ function calcTrip(input) {
           }
           t = t.parentNode;
         }
+      });
+    }
+    /* 접힌 묶음 펼치기/접기 — 목록은 매번 다시 그리므로 상태만 바꾸고 render */
+    var more = $('btnModeMore');
+    if (more) {
+      more.addEventListener('click', function () {
+        var g = $('modeGrid');
+        var open = !!(g && (' ' + g.className + ' ').indexOf(' is-open ') >= 0);
+        MODE_MORE = !open;
+        render();
       });
     }
     var box = $('tripPresets');
@@ -21038,6 +21156,20 @@ function calcTrip(input) {
       shareText: function () { return shareSummary(); },
       tabNow: function () { return TAB_NOW; },
       range: function (km) { return tripRange(km === undefined ? S.trip.km : km, DIST.min); },
+      band: function (km) { return tripBand(km === undefined ? S.trip.km : km); },
+      sel: function () { return MODE.sel; },
+      /* 검증용 — 지금 구간의 접힘 묶음과 추천 후보 */
+      fold: function (km) {
+        var i = buildTripInput();
+        if (km !== undefined) { i.km = km; }
+        var t = calcTrip(i);
+        return {
+          band: t.band, folded: t.folded,
+          all: t.options.map(function (o) { return o.key; }),
+          core: t.core.map(function (o) { return o.key; }),
+          cheapest: t.cheapestKey, fastest: t.fastestKey
+        };
+      },
       setGeo: function (w, g) { setGeo(w, g); },
       dist: function () { return { src: DIST.src, min: DIST.min }; },
       setDist: function (km, min) {
@@ -21742,7 +21874,7 @@ function calcTrip(input) {
 
     /* 카드에 올릴 세 가지 — 가장 저렴 · 가장 빠름 · 내 차 (겹치면 다음 후보로) */
     function scPicks(trip) {
-      var opts = (trip.options || []).slice();
+      var opts = (trip.core || trip.options || []).slice();
       var byKey = {}, i;
       for (i = 0; i < opts.length; i++) { byKey[opts[i].key] = opts[i]; }
       var cheapest = opts[0], fastest = opts[0];
@@ -22019,7 +22151,7 @@ function calcTrip(input) {
       }
 
       /* 수단별 전체 비교 — 요금 낮은 순, 카드에 다 못 넣은 수단은 개수로 표시 */
-      var all = (trip.options || []).slice().sort(function (a, b) { return a.cost - b.cost; });
+      var all = (trip.core || trip.options || []).slice().sort(function (a, b) { return a.cost - b.cost; });
       var secY = cardY + cardH + L.secGap;
       var listY = secY + L.listGap;
       var avail = L.footLine - 18 - listY;
