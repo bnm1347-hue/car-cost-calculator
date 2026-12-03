@@ -1745,6 +1745,8 @@ html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 .foodfb-chev{flex:0 0 auto;width:6px;height:6px;margin:-3px 2px 0 0;border-right:1.7px solid var(--ink3);border-bottom:1.7px solid var(--ink3);
   transform:rotate(45deg);transition:transform .2s var(--mo-ease),margin .2s var(--mo-ease)}
 .foodfb[aria-expanded="true"] .foodfb-chev{transform:rotate(-135deg);margin-top:3px;border-color:var(--accent-deep-ink)}
+/* 좁은 화면(320px)에서는 '필터 · 정렬' 글자를 빼고 상태 문구에 자리를 내준다 */
+@media (max-width:360px){.foodfb-k{display:none}}
 /* 펼침·접힘 — 0fr↔1fr 높이 애니메이션, 닫힌 동안은 hidden으로 완전히 뺀다 */
 .foodfb-body{display:grid;grid-template-rows:0fr;opacity:0;
   transition:grid-template-rows .26s var(--mo-ease),opacity .2s ease,display .26s allow-discrete}
@@ -10031,6 +10033,8 @@ function calcTrip(input) {
   function foodFilterSummary() {
     var list = FOOD_TYPES[FOOD.kind] || FOOD_TYPES.food, tl = '전체', i;
     for (i = 0; i < list.length; i++) { if (list[i][0] === FOOD.type) { tl = list[i][1]; break; } }
+    /* 한 줄에 다 들어가게 카페는 칩 이름의 앞말만 적는다(디저트/베이커리 → 디저트) */
+    tl = String(tl).split('/')[0];
     var sl = '블로그 순';
     if (FOOD.sort === 'dist') { sl = '가까운 순'; }
     else if (FOOD.sort === 'name') { sl = '이름순'; }
