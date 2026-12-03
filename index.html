@@ -16576,6 +16576,12 @@ function calcTrip(input) {
     if (!storageOk()) { toast('이 브라우저에서는 저장할 수 없어요'); return; }
     km = clampNum(Math.round(toNum(km, 200)), 5, 1200);
     var est = tripFareEstimate(km);
+    var cor = knownRouteFares(km, f ? (String(f.name || '') + ' ' + String(f.addr || '')) : '',
+                              t ? (String(t.name || '') + ' ' + String(t.addr || '')) : '');
+    if (cor) {
+      if (cor.ktx) { est.ktx = cor.ktx; }
+      if (cor.bus) { est.bus = cor.bus; }
+    }
     var okF = f && isNum(f.lat) && isNum(f.lng);
     var okT = t && isNum(t.lat) && isNum(t.lng);
     var item = {
@@ -17598,14 +17604,14 @@ function calcTrip(input) {
     var km = roadKmFromStraight(haversineKm({ lat: f.lat, lng: f.lng }, { lat: t.lat, lng: t.lng }));
     var ppl = pEl ? Math.max(1, Math.min(50, Math.round(Number(pEl.value) || 1))) : 1;
     var ds = dEl ? dEl.value : (CAL.sel || calTodayStr());
+    var cfC = calFaresFor(km, calPlaceText(f), calPlaceText(t)) || tripFareEstimate(km);
     var est = calcTrip({
       km: km, people: ppl, round: !!(S && S.trip && S.trip.round),
       dayType: calIsWeekendOrHol(ds) ? 'weekend' : 'weekday',
       eff: (S && S.trip ? S.trip.eff : 10.4), unit: (S && S.trip ? S.trip.unit : 1853),
-      toll: tripFareEstimate(km).toll, ktx: tripFareEstimate(km).ktx, srt: tripFareEstimate(km).srt,
-      bus: tripFareEstimate(km).bus, air: tripFareEstimate(km).air,
+      toll: cfC.toll, ktx: cfC.ktx, srt: cfC.srt, bus: cfC.bus, air: cfC.air,
       evEff: (S && S.trip ? S.trip.evEff : 4.3), evUnit: (S && S.trip ? S.trip.evUnit : 326),
-      evToll: tripFareEstimate(km).toll,
+      evToll: cfC.toll,
       taxi: {region: autoRegion(), out: taxiOutPick(calPlaceText(f), calPlaceText(t))}
     });
     var best = est && est.cheapest ? Math.round(est.cheapest.total) : 0;
@@ -17708,13 +17714,10 @@ function calcTrip(input) {
       /* 캘린더에서 다른 구간을 고르면 지금 화면의 카카오내비 실시간 값은 쓰지 않는다 */
       baseIn.live = null;
       baseIn.range = tripRange(km, 0);
-      var tf = tripFareEstimate(km);
-      /* 어디로 탭과 같은 공시 구간 톨비를 쓴다 — 같은 구간인데 화면마다 금액이 달라지지 않게 */
+      /* 어디로 탭과 같은 공시 구간 톨비·요금을 쓴다 — 같은 구간인데 화면마다 금액이 달라지지 않게 */
+      var tf = calFaresFor(km, calPlaceText(f), calPlaceText(t)) || tripFareEstimate(km);
       var calToll = tf.toll;
-      if (!(S && S.trip && S.trip.tollFree)) {
-        var ktCal = knownRouteToll(km, calPlaceText(f), calPlaceText(t));
-        if (ktCal !== null) { calToll = ktCal; }
-      }
+      if (S && S.trip && S.trip.tollFree) { calToll = 0; }
       baseIn.toll = calToll;
       baseIn.evToll = baseIn.toll;
       baseIn.ktx = tf.ktx;
@@ -18161,7 +18164,14 @@ function calcTrip(input) {
     var toll = tf.toll;
     var kt = (typeof knownRouteToll === 'function') ? knownRouteToll(km, fromText, toText) : null;
     if (kt !== null) { toll = kt; }
-    return { ktx: tf.ktx, srt: tf.srt, bus: tf.bus, air: tf.air, toll: toll };
+    /* 어디로·뭐타와 같은 공시 구간 요금 — 같은 구간인데 화면마다 금액이 달라지지 않게 */
+    var cf = knownRouteFares(km, fromText, toText);
+    return {
+      ktx: (cf && cf.ktx) ? cf.ktx : tf.ktx,
+      srt: (cf && cf.srt) ? cf.srt : ((cf && cf.ktx) ? cf.ktx : tf.srt),
+      bus: (cf && cf.bus) ? cf.bus : tf.bus,
+      air: tf.air, toll: toll
+    };
   }
   /* 캘린더 장소 이름·주소로 톨비 지역을 판단할 때 쓰는 글자 */
   function calPlaceText(p) {
