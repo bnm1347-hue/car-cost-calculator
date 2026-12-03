@@ -611,6 +611,43 @@ a.acrow{text-decoration:none;color:inherit}
 .plan-save:active{background:var(--accent-deep)}
 .plan-save.is-ghost{flex:0 0 auto;background:var(--surface2);color:var(--ink2b)}
 
+/* ---------- 내 계정 > 여행 기록 ---------- */
+.tl-seg{width:154px;max-width:100%;margin:0 0 12px 2px;flex:0 0 auto}
+.tl-seg button{min-height:34px}
+.tl-sum{text-align:center}
+.tl-k{font-size:calc(12.5px * var(--fs,1));font-weight:800;color:var(--ink2)}
+.tl-big{margin:1px 0 0;font-size:calc(31px * var(--fs,1));font-weight:900;letter-spacing:-.035em;color:var(--ink);line-height:1.2;font-variant-numeric:tabular-nums}
+.tl-big small{margin-left:2px;font-size:calc(16px * var(--fs,1));font-weight:800;color:var(--ink2)}
+.tl-duo{display:flex;gap:8px;margin-top:10px;text-align:left}
+.tl-duo>div{flex:1 1 0;min-width:0;background:var(--surface3);border-radius:12px;padding:9px 11px}
+.tl-duo span{display:block;font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink3)}
+.tl-duo b{display:block;margin-top:1px;font-size:calc(14.5px * var(--fs,1));font-weight:900;color:var(--ink);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.tl-top{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);text-align:left}
+.tl-top .tl-k{display:block;margin-bottom:6px}
+.tl-chips{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.tl-chip{display:inline-flex;align-items:baseline;gap:4px;max-width:100%;min-width:0;padding:5px 9px;border-radius:999px;background:var(--accent-bg);color:var(--accent-ink);font-size:calc(12px * var(--fs,1));font-weight:800;line-height:1.3}
+.tl-chip i{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-chip em{flex:0 0 auto;font-style:normal;font-weight:800;color:var(--accent-ink-2)}
+.tl-chip.is-plain{background:var(--surface2);color:var(--ink2);font-weight:700}
+.tl-modes{margin:8px 0 0;text-align:left;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink3);line-height:1.5;word-break:keep-all}
+.tl-modes[hidden]{display:none}
+.tl-list{display:grid;gap:8px;align-content:start;min-width:0;margin-top:12px}
+.tl-list:empty{display:none}
+.tl-card{min-width:0;border:1px solid var(--line2);border-radius:14px;background:var(--card);padding:11px 12px}
+.tl-card-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.tl-card-h b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(12.5px * var(--fs,1));font-weight:800;color:var(--ink2b)}
+.tl-card-h span{flex:0 0 auto;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--accent-ink-2)}
+.tl-title{margin:3px 0 0;font-size:calc(12px * var(--fs,1));font-weight:800;color:var(--accent-ink-2);word-break:keep-all;line-height:1.35}
+.tl-route{margin:2px 0 0;font-size:calc(14.5px * var(--fs,1));font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.35;word-break:keep-all}
+.tl-meta{display:flex;flex-wrap:wrap;gap:3px 9px;margin-top:4px;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+.tl-meta b{font-weight:800;color:var(--ink2b)}
+.tl-memo{display:flex;align-items:center;gap:7px;margin-top:9px;min-width:0}
+.tl-memo-in{flex:1 1 auto;min-width:0;width:100%;box-sizing:border-box;border:1px solid var(--line2);background:var(--surface3);border-radius:10px;padding:9px 10px;font-family:inherit;font-size:calc(12.5px * var(--fs,1));font-weight:700;letter-spacing:inherit;color:var(--ink)}
+.tl-memo-in::placeholder{color:var(--ink3);font-weight:600}
+.tl-memo-in:focus{outline:0;border-color:var(--accent-3);background:var(--card);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.tl-memo-ok{flex:0 0 auto;min-width:34px;text-align:right;font-size:calc(10.5px * var(--fs,1));font-weight:800;color:var(--accent-ink-2);opacity:0;transition:opacity .2s ease}
+.tl-memo-ok.is-on{opacity:1}
+
 /* ---------- 내 계정 > 예산 ---------- */
 .bud-wrap{display:flex;flex-direction:column;gap:12px;min-width:0}
 .bud-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px}
@@ -4123,6 +4160,11 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
           <span class="acrow-tx"><b>내 일정</b><em id="acRowPlanSub">저장한 일정이 없어요</em></span>
           <span class="acrow-chev" aria-hidden="true">›</span>
         </button>
+        <button class="acrow" id="acRowTravelLog" type="button">
+          <span class="acrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.4" y="7.6" width="17.2" height="11.8" rx="2.8" stroke="currentColor" stroke-width="1.8"/><path d="M8.8 7.6V6.1a1.9 1.9 0 0 1 1.9-1.9h2.6a1.9 1.9 0 0 1 1.9 1.9v1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.4 12.4h7.2M8.4 15.6h4.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <span class="acrow-tx"><b>여행 기록</b><em id="acRowTravelSub">다녀온 여행을 모아 봐요</em></span>
+          <span class="acrow-chev" aria-hidden="true">›</span>
+        </button>
         <button class="acrow" id="acRowBudget" type="button">
           <span class="acrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.8"/><path d="M12 12V3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12l7.3 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
           <span class="acrow-tx"><b>예산</b><em id="acRowBudgetSub">예산 미설정 · 눌러서 관리</em></span>
@@ -4368,6 +4410,44 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
         </div>
       </section>
       <p class="acct-note">가계부와 여행 준비 리스트는 캘린더 탭과 같은 저장소를 써서, 한쪽에서 담기·이름 고치기·체크·지우기를 해도 다른 쪽에 그대로 보여요. 가계부 항목을 누르면 금액·카테고리·결제수단을 바로 고칠 수 있어요.</p>
+    </div>
+
+    <div class="tabpane acct-pane" id="paneTravelLog" role="tabpanel" aria-labelledby="tabAccount" hidden>
+      <div class="subhead">
+        <button class="subback" id="travelBack" type="button" aria-label="내 계정으로 돌아가기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>내 계정</button>
+      </div>
+      <div class="book-h">
+        <h2>여행 기록</h2>
+        <p id="travelSub">다녀온 여행을 모아 봐요</p>
+      </div>
+
+      <div class="seg small tl-seg" id="travelSeg" role="group" aria-label="기간">
+        <button type="button" id="travelViewAll" data-tlview="all" aria-pressed="true">전체</button>
+        <button type="button" id="travelViewYear" data-tlview="year" aria-pressed="false">올해</button>
+      </div>
+
+      <section class="appcard tl-sum" id="travelSum" aria-labelledby="tlSumT" hidden>
+        <p class="tl-k" id="tlSumT">다녀온 여행</p>
+        <p class="tl-big"><b id="tlCount">0</b><small>회</small></p>
+        <div class="tl-duo">
+          <div><span>총 이동거리</span><b id="tlKm">0km</b></div>
+          <div><span>총 교통비</span><b id="tlCost">0원</b></div>
+        </div>
+        <div class="tl-top" id="tlTop">
+          <span class="tl-k">가장 많이 간 곳</span>
+          <div class="tl-chips" id="tlTopChips"></div>
+        </div>
+        <p class="tl-modes" id="tlModes" hidden></p>
+      </section>
+
+      <div class="tl-list" id="travelList"></div>
+
+      <section class="appcard plan-empty" id="travelEmpty" hidden>
+        <p><b id="travelEmptyT">아직 다녀온 여행이 없어요</b></p>
+        <p id="travelEmptyB">캘린더에 일정을 담으면 날짜가 지난 뒤 자동으로 기록돼요.</p>
+        <button class="cal-addbtn" id="travelGoCal" type="button">캘린더 탭에서 일정 담기</button>
+      </section>
+      <p class="acct-note">오늘 일정은 날짜가 지나야 기록에 들어와요. 사진은 저장하지 않고, 숫자와 한 줄 메모만 계정에 함께 저장돼요.</p>
     </div>
 
     <div class="tabpane acct-pane" id="paneBudget" role="tabpanel" aria-labelledby="tabAccount" hidden>
@@ -6272,7 +6352,7 @@ function calcTrip(input) {
   }
 
   /* ---------- 상단 탭 ---------- */
-  var PANES = ['paneRoute', 'paneChoose', 'paneModeDetail', 'paneCalendar', 'paneWeather', 'paneAccount', 'paneWish', 'paneBook', 'paneWishDetail', 'panePlan', 'panePlanDetail', 'paneBudget'];
+  var PANES = ['paneRoute', 'paneChoose', 'paneModeDetail', 'paneCalendar', 'paneWeather', 'paneAccount', 'paneWish', 'paneBook', 'paneWishDetail', 'panePlan', 'panePlanDetail', 'paneTravelLog', 'paneBudget'];
   var TAB_NOW = 'paneRoute';
 
   /* ---------- 하위 화면 히스토리 (앱 전체 공통) ----------
@@ -6291,6 +6371,7 @@ function calcTrip(input) {
     paneWishDetail: 'paneWish',
     panePlan: 'paneAccount',
     panePlanDetail: 'panePlan',
+    paneTravelLog: 'paneAccount',
     paneBudget: 'paneAccount',
     paneBook: 'paneAccount'
   };
@@ -6495,7 +6576,7 @@ function calcTrip(input) {
     if (UI_RESTORING || !storageOk()) { return; }
     try {
       localStorage.setItem(UI_STATE_KEY, JSON.stringify({
-        tab: (TAB_NOW === 'paneModeDetail') ? 'paneChoose' : (TAB_NOW === 'paneBook' || TAB_NOW === 'paneWish' || TAB_NOW === 'paneWishDetail' || TAB_NOW === 'panePlan' || TAB_NOW === 'panePlanDetail' || TAB_NOW === 'paneBudget') ? 'paneAccount' : (TAB_NOW || 'paneRoute'),
+        tab: (TAB_NOW === 'paneModeDetail') ? 'paneChoose' : (TAB_NOW === 'paneBook' || TAB_NOW === 'paneWish' || TAB_NOW === 'paneWishDetail' || TAB_NOW === 'panePlan' || TAB_NOW === 'panePlanDetail' || TAB_NOW === 'paneTravelLog' || TAB_NOW === 'paneBudget') ? 'paneAccount' : (TAB_NOW || 'paneRoute'),
         calY: (typeof CAL !== 'undefined' && CAL.y) ? CAL.y : 0,
         calM: (typeof CAL !== 'undefined' && CAL.m) ? CAL.m : 0,
         calSel: (typeof CAL !== 'undefined' && CAL.sel) ? CAL.sel : '',
@@ -6527,7 +6608,7 @@ function calcTrip(input) {
         if (PANES[i] !== t && p.classList) { p.classList.remove('is-in'); p.classList.remove('is-back'); }
       }
     }
-    var tabKey = (t === 'paneBook' || t === 'paneWish' || t === 'paneWishDetail' || t === 'panePlan' || t === 'panePlanDetail' || t === 'paneBudget') ? 'paneAccount' : (t === 'paneModeDetail' ? 'paneChoose' : t);
+    var tabKey = (t === 'paneBook' || t === 'paneWish' || t === 'paneWishDetail' || t === 'panePlan' || t === 'panePlanDetail' || t === 'paneTravelLog' || t === 'paneBudget') ? 'paneAccount' : (t === 'paneModeDetail' ? 'paneChoose' : t);
     var tabs = document.querySelectorAll('.tabbar [data-tab]');
     for (i = 0; i < tabs.length; i++) {
       var on = tabs[i].getAttribute('data-tab') === tabKey;
@@ -6538,10 +6619,10 @@ function calcTrip(input) {
     if (t === 'paneWeather') { wakeMap(false); }
     var pane = $(t);
     if (pane) {
-      pane.className = 'tabpane' + (t === 'paneRoute' ? ' tabpane-map' : ((t === 'paneAccount' || t === 'paneWish' || t === 'paneWishDetail' || t === 'panePlan' || t === 'panePlanDetail' || t === 'paneBudget') ? ' acct-pane' : ''));
+      pane.className = 'tabpane' + (t === 'paneRoute' ? ' tabpane-map' : ((t === 'paneAccount' || t === 'paneWish' || t === 'paneWishDetail' || t === 'panePlan' || t === 'panePlanDetail' || t === 'paneTravelLog' || t === 'paneBudget') ? ' acct-pane' : ''));
       /* 하위 화면(예약·찜·내 일정)에서 돌아올 때는 반대로 살짝 내려오게 */
       if (pane.classList) {
-        if ((t === 'paneAccount' || t === 'paneWish' || t === 'panePlan') && (prev === 'paneBook' || prev === 'paneWish' || prev === 'paneWishDetail' || prev === 'panePlan' || prev === 'panePlanDetail' || prev === 'paneBudget')) { pane.classList.add('is-back'); }
+        if ((t === 'paneAccount' || t === 'paneWish' || t === 'panePlan' || t === 'paneTravelLog' || t === 'paneBudget') && (prev === 'paneBook' || prev === 'paneWish' || prev === 'paneWishDetail' || prev === 'panePlan' || prev === 'panePlanDetail' || prev === 'paneTravelLog' || prev === 'paneBudget')) { pane.classList.add('is-back'); }
         pane.classList.add('is-in');
       } else {
         pane.className += ' is-in';
@@ -6557,6 +6638,7 @@ function calcTrip(input) {
     if (t === 'paneAccount') { acPaneRender(); }
     if (t === 'paneWish') { acWishSync(); }
     if (t === 'panePlan' || t === 'panePlanDetail') { acPlanSync(); }
+    if (t === 'paneTravelLog') { travelSync(); }
     if (t === 'paneBudget') { budgetSync(); }
     saveUiState();
   }
@@ -7152,6 +7234,264 @@ function calcTrip(input) {
     PLAN_SEL = '';
     acPlanPopQuiet();
     showTab('panePlan');
+  }
+
+  /* ---------- 내 계정 > 여행 기록 ----------
+     캘린더 일정(trip.calendar.v1) 가운데 **날짜가 지난 일정만**(오늘보다 이전) 모아 자동으로 기록한다.
+     오늘 일정은 '다녀온 여행'이 아니므로 넣지 않고, 날짜가 지나면 다음에 열 때 저절로 넘어온다.
+     거리는 일정에 저장된 편도 km를 왕복이면 2배로, 편도는 그대로 더하고,
+     교통비는 일정에 저장된 예상 이동비(ev.cost)를 그대로 더한다. 사진은 저장하지 않는다.
+     한 줄 메모만 새 키 trip.travelMemo.v1(일정 id별)에 남긴다 — 계정 동기화(trip.*)에도 함께 올라간다. */
+  var TRAVEL_MEMO_KEY = 'trip.travelMemo.v1';
+  var TRAVEL_VIEW = 'all';      /* all | year */
+  var TRAVEL_MEMO_TMR = 0;
+
+  function travelMemoLoad() {
+    var o = {}, out = {}, k, t;
+    try {
+      var raw = storeGet(TRAVEL_MEMO_KEY);
+      var p = raw ? JSON.parse(raw) : null;
+      if (p && typeof p === 'object' && !Array.isArray(p)) { o = p; }
+    } catch (e) { o = {}; }
+    for (k in o) {
+      if (!Object.prototype.hasOwnProperty.call(o, k)) { continue; }
+      t = String(o[k] == null ? '' : o[k]).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 60);
+      if (t) { out[String(k)] = t; }
+    }
+    return out;
+  }
+  function travelMemoSave(o) {
+    try { storeSet(TRAVEL_MEMO_KEY, JSON.stringify(o)); } catch (e) {}
+  }
+  function travelMemoPut(id, text) {
+    if (!id) { return; }
+    var o = travelMemoLoad();
+    var t = String(text == null ? '' : text).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 60);
+    if (t) { o[String(id)] = t; } else { delete o[String(id)]; }
+    travelMemoSave(o);
+  }
+  /* 메모 입력: 타자를 칠 때는 잠깐 멈추면(0.5초) 저장하고, 칸을 떠날 때(change)는 바로 저장한다 */
+  function travelMemoInput(el) {
+    if (!el || !el.getAttribute) { return; }
+    var id = el.getAttribute('data-tl-memo');
+    if (!id) { return; }
+    if (TRAVEL_MEMO_TMR) { clearTimeout(TRAVEL_MEMO_TMR); }
+    TRAVEL_MEMO_TMR = setTimeout(function () {
+      TRAVEL_MEMO_TMR = 0;
+      travelMemoPut(id, el.value);
+      travelMemoFlash(id);
+    }, 500);
+  }
+  function travelMemoCommit(el) {
+    if (!el || !el.getAttribute) { return; }
+    var id = el.getAttribute('data-tl-memo');
+    if (!id) { return; }
+    if (TRAVEL_MEMO_TMR) { clearTimeout(TRAVEL_MEMO_TMR); TRAVEL_MEMO_TMR = 0; }
+    travelMemoPut(id, el.value);
+    travelMemoFlash(id);
+  }
+  function travelMemoFlash(id) {
+    var box = $('travelList');
+    if (!box || !box.querySelectorAll) { return; }
+    var els = box.querySelectorAll('.tl-memo-ok'), i, el = null;
+    for (i = 0; i < els.length; i++) { if (els[i].getAttribute('data-tl-ok') === String(id)) { el = els[i]; } }
+    if (!el) { return; }
+    el.classList.add('is-on');
+    if (el.__okTmr) { clearTimeout(el.__okTmr); }
+    el.__okTmr = setTimeout(function () { el.classList.remove('is-on'); el.__okTmr = 0; }, 1400);
+  }
+
+  /* 날짜가 지난 일정만 — view가 'year'면 올해 것만. 최신 날짜가 위로 온다 */
+  function travelPast(view) {
+    var arr = calLoad(), today = calTodayStr(), y = String(calTodayParts().y), out = [], i, ev;
+    for (i = 0; i < arr.length; i++) {
+      ev = arr[i];
+      if (!ev || !(String(ev.date) < today)) { continue; }
+      if (view === 'year' && String(ev.date).slice(0, 4) !== y) { continue; }
+      out.push(ev);
+    }
+    out.sort(function (a, b) {
+      if (a.date !== b.date) { return a.date < b.date ? 1 : -1; }
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+    return out;
+  }
+  function travelRank(map) {
+    var out = [], k;
+    for (k in map) {
+      if (Object.prototype.hasOwnProperty.call(map, k)) { out.push({ name: k, n: map[k] }); }
+    }
+    out.sort(function (a, b) { return (b.n - a.n) || (a.name < b.name ? -1 : (a.name > b.name ? 1 : 0)); });
+    return out;
+  }
+  /* 횟수 · 왕복 포함 총거리 · 총 교통비 · 가장 많이 간 곳 · 많이 이용한 수단 */
+  function travelStats(list) {
+    var s = { n: list.length, km: 0, kmN: 0, cost: 0, costN: 0, dest: [], modes: [] };
+    var dN = {}, mN = {}, i, ev, km, t;
+    for (i = 0; i < list.length; i++) {
+      ev = list[i];
+      km = (calNum(ev.km) && ev.km > 0) ? (Math.round(ev.km) * (ev.round ? 2 : 1)) : 0;
+      if (km > 0) { s.km += km; s.kmN++; }
+      if (calNum(ev.cost) && ev.cost > 0) { s.cost += Math.round(ev.cost); s.costN++; }
+      t = planToName(ev);
+      if (t) { dN[t] = (dN[t] || 0) + 1; }
+      t = (ev.mode && CAL_MODE_NAME[ev.mode]) ? CAL_MODE_NAME[ev.mode] : '';
+      if (t) { mN[t] = (mN[t] || 0) + 1; }
+    }
+    s.dest = travelRank(dN);
+    s.modes = travelRank(mN);
+    return s;
+  }
+  function travelCardHtml(ev) {
+    var p = calParse(ev.date), ty = calTodayParts().y;
+    var when = (p && p.y !== ty ? p.y + '년 ' : '') + calMonthDayText(ev.date);
+    var mode = (ev.mode && CAL_MODE_NAME[ev.mode]) ? CAL_MODE_NAME[ev.mode] : '';
+    var kmOne = (calNum(ev.km) && ev.km > 0) ? Math.round(ev.km) : 0;
+    var dist = kmOne ? ((ev.round ? '왕복 ' : '편도 ') + comma(kmOne * (ev.round ? 2 : 1)) + 'km') : '거리 미입력';
+    var cost = (calNum(ev.cost) && ev.cost > 0) ? (comma(Math.round(ev.cost)) + '원') : '이동비 미입력';
+    var ppl = (calNum(ev.people) && ev.people >= 2) ? (ev.people + '명') : '';
+    var route = planRouteText(ev);
+    var title = String(ev.title || '');
+    var showTitle = !!title && title !== route && title !== '일정';
+    return '<div class="tl-card">' +
+      '<div class="tl-card-h"><b>' + escHtml(when) + '</b><span>' + escHtml(mode || '수단 미입력') + '</span></div>' +
+      (showTitle ? ('<p class="tl-title">' + escHtml(title) + '</p>') : '') +
+      '<p class="tl-route">' + escHtml(route) + '</p>' +
+      '<div class="tl-meta"><span>' + escHtml(dist) + '</span><span>' + escHtml(cost) + '</span>' +
+        (ppl ? ('<span>' + escHtml(ppl) + '</span>') : '') + '</div>' +
+      '<div class="tl-memo">' +
+        '<input class="tl-memo-in" type="text" inputmode="text" maxlength="60" autocomplete="off" data-tl-memo="' + escHtml(String(ev.id)) + '" placeholder="한 줄 메모" aria-label="' + escHtml(when) + ' 여행 메모">' +
+        '<span class="tl-memo-ok" data-tl-ok="' + escHtml(String(ev.id)) + '" aria-hidden="true">저장됨</span>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function travelRowSync() {
+    var st = travelStats(travelPast('all'));
+    setTxt('acRowTravelSub', st.n ? ('총 ' + st.n + '회' + (st.kmN ? (' · ' + comma(st.km) + 'km') : '')) : '다녀온 여행을 모아 봐요');
+  }
+
+  function travelSetView(v) {
+    TRAVEL_VIEW = (v === 'year') ? 'year' : 'all';
+    travelRender();
+  }
+
+  function travelRender() {
+    var all = travelPast('all');
+    var list = (TRAVEL_VIEW === 'year') ? travelPast('year') : all;
+    var st = travelStats(list), i;
+    var bA = $('travelViewAll'), bY = $('travelViewYear');
+    if (bA) { bA.className = (TRAVEL_VIEW === 'all') ? 'is-on' : ''; bA.setAttribute('aria-pressed', TRAVEL_VIEW === 'all' ? 'true' : 'false'); }
+    if (bY) { bY.className = (TRAVEL_VIEW === 'year') ? 'is-on' : ''; bY.setAttribute('aria-pressed', TRAVEL_VIEW === 'year' ? 'true' : 'false'); }
+    /* 부제 */
+    var sub = '다녀온 여행을 모아 봐요';
+    if (st.n) {
+      sub = (TRAVEL_VIEW === 'year' ? '올해 다녀온 여행 ' : '다녀온 여행 ') + st.n + '회' +
+        (st.kmN ? (' · 총 ' + comma(st.km) + 'km') : '');
+    } else if (TRAVEL_VIEW === 'year' && all.length) {
+      sub = '올해 다녀온 여행이 없어요 · 전체 ' + all.length + '회';
+    }
+    setTxt('travelSub', sub);
+
+    /* 요약 카드 */
+    var sum = $('travelSum');
+    if (sum) { sum.hidden = !st.n; }
+    setTxt('tlCount', String(st.n));
+    setTxt('tlKm', st.kmN ? (comma(st.km) + 'km') : '—');
+    setTxt('tlCost', st.costN ? (comma(st.cost) + '원') : '—');
+    var top = [], mline = [];
+    for (i = 0; i < st.dest.length && i < 3; i++) {
+      top.push('<span class="tl-chip"><i>' + escHtml(st.dest[i].name) + '</i><em>' + st.dest[i].n + '회</em></span>');
+    }
+    if (!top.length) { top.push('<span class="tl-chip is-plain"><i>도착지를 적은 기록이 없어요</i></span>'); }
+    var chipsBox = $('tlTopChips');
+    if (chipsBox) { chipsBox.innerHTML = top.join(''); }
+    for (i = 0; i < st.modes.length && i < 3; i++) {
+      mline.push(st.modes[i].name + ' ' + st.modes[i].n + '회');
+    }
+    var mEl = $('tlModes');
+    if (mEl) {
+      mEl.hidden = !mline.length;
+      mEl.textContent = mline.length ? ('주로 이용한 수단 · ' + mline.join(' · ')) : '';
+    }
+
+    /* 다녀온 여행 목록 (최신 날짜순) */
+    var box = $('travelList'), html = [];
+    for (i = 0; i < list.length; i++) { html.push(travelCardHtml(list[i])); }
+    if (box) {
+      box.innerHTML = html.join('');
+      /* input value는 속성으로 넣지 않고 값으로 채운다 (따옴표·꺾쇠가 있어도 안전하게) */
+      var memos = travelMemoLoad(), ins = box.querySelectorAll('.tl-memo-in'), j, id;
+      for (j = 0; j < ins.length; j++) {
+        id = ins[j].getAttribute('data-tl-memo');
+        if (id && memos[id]) { ins[j].value = memos[id]; }
+      }
+    }
+
+    /* 빈 화면 안내 */
+    var em = $('travelEmpty'), btn = $('travelGoCal');
+    if (em) {
+      em.hidden = !!st.n;
+      if (!st.n) {
+        if (TRAVEL_VIEW === 'year' && all.length) {
+          setTxt('travelEmptyT', '올해 다녀온 여행이 없어요');
+          setTxt('travelEmptyB', '전체로 보면 ' + all.length + '회가 있어요. 위의 「전체」를 눌러 보세요.');
+          if (btn) { btn.hidden = true; }
+        } else {
+          setTxt('travelEmptyT', '아직 다녀온 여행이 없어요');
+          setTxt('travelEmptyB', '캘린더에 일정을 담으면 날짜가 지난 뒤 자동으로 기록돼요.');
+          if (btn) { btn.hidden = false; }
+        }
+      }
+    }
+  }
+
+  function travelSync() {
+    travelRowSync();
+    if (TAB_NOW === 'paneTravelLog') { travelRender(); }
+  }
+
+  /* 화면 이동 — 찜·내 일정과 같은 앱 공통 히스토리 */
+  function travelOpen() {
+    navPush();
+    showTab('paneTravelLog');
+  }
+  function travelBack() {
+    navPopQuiet();
+    showTab('paneAccount');
+  }
+
+  function bindTravel() {
+    var row = $('acRowTravelLog');
+    if (row) { row.addEventListener('click', travelOpen); }
+    var back = $('travelBack');
+    if (back) { back.addEventListener('click', travelBack); }
+    var gc = $('travelGoCal');
+    if (gc) {
+      gc.addEventListener('click', function () {
+        navPopQuiet();
+        showTab('paneCalendar');
+      });
+    }
+    var pane = $('paneTravelLog');
+    if (pane) {
+      pane.addEventListener('click', function (ev) {
+        var t = ev.target;
+        while (t && t !== pane && t.getAttribute) {
+          var v = t.getAttribute('data-tlview');
+          if (v) { travelSetView(v); return; }
+          t = t.parentNode;
+        }
+      });
+      pane.addEventListener('input', function (ev) {
+        var t = ev.target;
+        if (t && t.getAttribute && t.getAttribute('data-tl-memo')) { travelMemoInput(t); }
+      });
+      pane.addEventListener('change', function (ev) {
+        var t = ev.target;
+        if (t && t.getAttribute && t.getAttribute('data-tl-memo')) { travelMemoCommit(t); }
+      });
+    }
   }
 
   /* ---------- 내 계정 > 예산 ----------
@@ -8212,6 +8552,7 @@ function calcTrip(input) {
     }
     acWishSync();
     acPlanSync();
+    travelRowSync();
     budgetRowSync();
     acmeSyncRender(window.__mwotaCloud);
     syncToolCarSub();
@@ -8691,6 +9032,7 @@ function calcTrip(input) {
     var wi = $('acRowWish');
     if (wi) { wi.addEventListener('click', function () { acWishOpenList(); }); }
     bindPlan();
+    bindTravel();
     bindBudget();
     var wlb = $('wishListBack');
     if (wlb) { wlb.addEventListener('click', function () { acWishListBack(); }); }
