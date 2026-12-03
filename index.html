@@ -1922,6 +1922,22 @@ html[data-theme="dark"] .nb-switch i{background:#f2f5fa}
 .calsheet-acts .is-save{background:linear-gradient(150deg,var(--accent-2),var(--accent-3));color:var(--ink);border:0}
 .calsheet-acts .is-cancel{background:var(--surface3);color:var(--ink2b);border:0}
 .calsheet-note{margin-top:9px;font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink2);line-height:1.5}
+/* 편도·왕복 · 인원 — 시트 안에서 바로 바꾼다 */
+.caltrip{margin-top:2px;min-width:0}
+.caltrip-k{display:block;font-size:calc(12px * var(--fs,1));font-weight:800;color:var(--ink2);margin-bottom:5px}
+.caltrip-row{display:flex;align-items:center;gap:7px;min-width:0}
+.caltrip-seg{flex:1 1 auto;min-width:0;display:flex;background:var(--surface2);border:.5px solid var(--ios-sep);border-radius:12px;padding:3px}
+.caltrip-seg button{flex:1 1 0;min-width:0;border:0;background:transparent;border-radius:9px;padding:8px 4px;font-size:calc(12.5px * var(--fs,1));font-weight:800;color:var(--ink2);cursor:pointer;font-family:inherit;white-space:nowrap;line-height:1.25}
+.caltrip-seg button.is-on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(17,24,39,.12)}
+html[data-theme="dark"] .caltrip-seg button.is-on{background:#3A3A3C;color:#fff}
+.caltrip-ppl{flex:0 0 auto;display:flex;align-items:center;gap:2px;background:var(--surface2);border:.5px solid var(--ios-sep);border-radius:12px;padding:3px}
+.calsheet-f .caltrip-ppl input{display:block;width:24px;min-width:0;max-width:none;margin:0;border:0;background:transparent;border-radius:0;padding:0;height:29px;text-align:center;font-size:calc(15px * var(--fs,1));font-weight:900;color:var(--ink);font-family:inherit;-webkit-appearance:none;appearance:none;box-shadow:none;line-height:29px}
+.calsheet-f .caltrip-ppl input:focus{outline:0;border:0;background:transparent;box-shadow:none}
+.caltrip-unit{font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--ink2b);margin-right:3px}
+.caltrip-step{flex:0 0 auto;width:29px;height:29px;border:0;background:var(--card);border-radius:8px;font-size:calc(15px * var(--fs,1));font-weight:800;color:var(--ink);cursor:pointer;font-family:inherit;line-height:1;box-shadow:0 1px 2px rgba(17,24,39,.1)}
+.caltrip-step:active{transform:scale(.94)}
+.caltrip-step:disabled{opacity:.3}
+html[data-theme="dark"] .caltrip-step{background:#3A3A3C;color:#fff}
 /* 이동비 직접 수정 */
 .calcost{margin-top:2px;border:1px solid var(--line2);background:var(--surface3);border-radius:14px;padding:10px 12px 11px;box-sizing:border-box;min-width:0;max-width:100%}
 .calcost-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
@@ -4416,6 +4432,21 @@ html[data-theme="dark"] .msp-icon,html[data-theme="black"] .msp-icon{
     <div class="calsheet-sum" id="calSheetSum" hidden></div>
     <div class="calsheet-f">
       <label for="calDate">날짜<input type="date" id="calDate"></label>
+      <div class="caltrip" id="calTripBox">
+        <span class="caltrip-k">편도·왕복 · 인원</span>
+        <div class="caltrip-row">
+          <div class="caltrip-seg" id="calRoundSeg" role="group" aria-label="편도·왕복 선택">
+            <button type="button" data-calround="0" class="is-on" aria-pressed="true">→ 편도</button>
+            <button type="button" data-calround="1" aria-pressed="false">↔ 왕복</button>
+          </div>
+          <div class="caltrip-ppl">
+            <button type="button" class="caltrip-step" id="calPplMinus" aria-label="인원 줄이기">−</button>
+            <input type="text" id="calPeople" inputmode="numeric" enterkeyhint="done" maxlength="2" autocomplete="off" value="1" aria-label="인원">
+            <span class="caltrip-unit">명</span>
+            <button type="button" class="caltrip-step" id="calPplPlus" aria-label="인원 늘리기">＋</button>
+          </div>
+        </div>
+      </div>
       <label for="calModeSel">이용 수단 (고르면 평균 금액이 바로 잡혀요)
         <select id="calModeSel" style="width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--surface3);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700"></select>
       </label>
@@ -4461,7 +4492,7 @@ html[data-theme="dark"] .msp-icon,html[data-theme="black"] .msp-icon{
       <button class="is-cancel" id="calCancel" type="button">취소</button>
       <button class="is-save" id="calSave" type="button">저장</button>
     </div>
-    <p class="calsheet-note">지금 고른 구간·인원·수단이 같이 저장돼요.</p>
+    <p class="calsheet-note">지금 고른 구간·편도/왕복·인원·수단이 같이 저장돼요.</p>
   </div>
 </div>
 <div class="picksheet" id="pickSheet" hidden>
@@ -15090,6 +15121,55 @@ function calcTrip(input) {
     }
   }
   var CAL_SHEET_OPTS = {};
+  /* 시트 안에서 고른 편도(0)·왕복(1) — 시트를 열 때 저장된 일정·현재 화면 값으로 채운다 */
+  var CAL_TRIP_ROUND = 0;
+  function calTripPplVal() {
+    var el = $('calPeople');
+    if (!el) { return 1; }
+    var n = Math.round(Number(String(el.value || '').replace(/[^0-9]/g, '')) || 1);
+    return Math.max(1, Math.min(PEOPLE_MAX, n || 1));
+  }
+  function calTripPplSet(n) {
+    var v = Math.max(1, Math.min(PEOPLE_MAX, Math.round(Number(n) || 1)));
+    var el = $('calPeople');
+    if (el) { el.value = String(v); }
+    return v;
+  }
+  function calTripChrome() {
+    var seg = $('calRoundSeg');
+    if (seg && seg.querySelectorAll) {
+      var bs = seg.querySelectorAll('[data-calround]'), i;
+      for (i = 0; i < bs.length; i++) {
+        var on = (String(bs[i].getAttribute('data-calround')) === (CAL_TRIP_ROUND ? '1' : '0'));
+        bs[i].classList.toggle('is-on', on);
+        bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+    var ppl = calTripPplVal(), mi = $('calPplMinus'), pl = $('calPplPlus');
+    if (mi) { mi.disabled = ppl <= 1; }
+    if (pl) { pl.disabled = ppl >= PEOPLE_MAX; }
+  }
+  /* 승객 구성(어른·청소년·경로·어린이)은 인원과 합이 맞을 때만 그대로 쓰고, 아니면 어른 N명으로 맞춘다 */
+  function calPaxFit(pax, ppl) {
+    var modes = ['ktx', 'srt', 'bus', 'air'], out = {}, i, k;
+    for (i = 0; i < modes.length; i++) {
+      var m = modes[i], src = pax && pax[m], o = {}, n = 0;
+      if (src && typeof src === 'object') {
+        for (k in src) {
+          if (!Object.prototype.hasOwnProperty.call(src, k)) { continue; }
+          var c = Math.max(0, Math.round(toNum(src[k], 0)));
+          if (c > 0) { o[k] = c; n += c; }
+        }
+      }
+      out[m] = (n === ppl) ? o : { adult: ppl };
+    }
+    return out;
+  }
+  /* 편도↔왕복·인원이 바뀌면 수단 요금·이동비·상세 금액·요약을 바로 다시 계산한다 */
+  function calTripChanged() {
+    calTripChrome();
+    calSyncModeSelect(undefined, 'trip');
+  }
   /* 두 장소가 같은 곳인가 — 이름이 같거나 좌표가 거의 같으면 같은 곳 */
   function calPlaceSame(a, b) {
     if (!a || !b) { return false; }
@@ -15111,12 +15191,17 @@ function calcTrip(input) {
     var km = (baseKm > 0 && sameRoute) ? baseKm
       : (coordKm > 0 ? coordKm
       : (baseKm > 0 ? baseKm : ((S && S.trip && S.trip.km) || 400)));
-    var ppl = (ev && calNum(ev.people)) ? ev.people : ((CAL.snap && calNum(CAL.snap.people)) ? CAL.snap.people : ((S && S.trip && S.trip.people) || 1));
-    var round = ev ? !!ev.round : (CAL.snap ? !!CAL.snap.round : !!(S && S.trip && S.trip.round));
+    var pplBase = (ev && calNum(ev.people)) ? ev.people : ((CAL.snap && calNum(CAL.snap.people)) ? CAL.snap.people : ((S && S.trip && S.trip.people) || 1));
+    var roundBase = ev ? !!ev.round : (CAL.snap ? !!CAL.snap.round : !!(S && S.trip && S.trip.round));
+    /* 시트의 편도·왕복·인원 칸이 떠 있으면 그 값을 쓴다 — 바꾸는 즉시 요금이 따라온다 */
+    var pIn = $('calPeople');
+    var ppl = pIn ? calTripPplVal() : pplBase;
+    var round = pIn ? !!CAL_TRIP_ROUND : roundBase;
     var baseIn = buildTripInput();
     baseIn.km = km;
     baseIn.people = ppl;
     baseIn.round = round;
+    baseIn.pax = calPaxFit(baseIn.pax, ppl);
     baseIn.dayType = calIsWeekendOrHol(ds) ? 'weekend' : 'weekday';
     if (f === placeOf('from') && t === placeOf('to') && DIST.min > 0) {
       baseIn.driveMin = DIST.min;
@@ -15144,6 +15229,7 @@ function calcTrip(input) {
   function calSyncModeSelect(keepMode, reason) {
     var sel = $('calModeSel'), dEl = $('calDate'), sum = $('calSheetSum');
     if (!sel) { return; }
+    var pIn = $('calPeople');
     var ds = dEl ? dEl.value : (CAL.sel || calTodayStr());
     var ev = CAL.editId ? calFind(CAL.editId) : null;
     var fIn = $('calFrom') ? $('calFrom').value.trim() : '';
@@ -15159,9 +15245,11 @@ function calcTrip(input) {
         return '<option value="' + it[0] + '">' + escHtml(it[1]) + '</option>';
       }).join('');
       sel.value = cur0;
-      CAL_SHEET_OPTS = { km: 0, people: 1, round: false, map: {}, pending: true };
+      CAL_SHEET_OPTS = { km: 0, people: pIn ? calTripPplVal() : 1, round: pIn ? !!CAL_TRIP_ROUND : false, map: {}, pending: true };
       if (sum) {
-        sum.innerHTML = '<b>예상 이동비</b><span>출발지·도착지를 입력하면 평균 금액이 계산돼요</span>';
+        sum.hidden = false;
+        sum.innerHTML = '<b>예상 이동비</b><span>' +
+          escHtml(CAL_SHEET_OPTS.people + '명 ' + (CAL_SHEET_OPTS.round ? '왕복' : '편도') + ' · 출발지·도착지를 입력하면 평균 금액이 계산돼요') + '</span>';
       }
       /* 경로가 없으면 자동 계산값도 없다 — 직접 입력한 금액은 그대로 둔다 */
       CAL_COST.auto = { total: null, fuel: null, toll: null, park: null };
@@ -15268,11 +15356,13 @@ function calcTrip(input) {
       if (CAL_COST.total === null && CAL_COST.auto.total !== null) { CAL_COST.total = CAL_COST.auto.total; }
       calCostNote('');
     }
+    CAL_COST.saved = false;
     calCostRender();
     calApplyModePick('cost');
   }
   function calCostManualOff(msg) {
     CAL_COST.manual = false;
+    CAL_COST.saved = false;
     CAL_COST.total = CAL_COST.auto.total;
     CAL_COST.fuel = CAL_COST.auto.fuel;
     CAL_COST.toll = CAL_COST.auto.toll;
@@ -15295,6 +15385,7 @@ function calcTrip(input) {
     var v = calMoneyFmt(el);
     CAL_COST.total = v;
     CAL_COST.manual = true;
+    CAL_COST.saved = false;
     calCostNote('');
     calCostChrome();
   }
@@ -15320,6 +15411,7 @@ function calcTrip(input) {
     var v = calMoneyFmt(el);
     CAL_COST[which] = v;
     CAL_COST.manual = true;
+    CAL_COST.saved = false;
     calCostNote('');
     if (CAL_COST.fuel === null && CAL_COST.toll === null && CAL_COST.park === null) {
       CAL_COST.total = null;
@@ -15395,6 +15487,15 @@ function calcTrip(input) {
     if (CAL_COST.manual && (reason === 'mode' || reason === 'route')) {
       /* 수단·경로를 바꾸면 평균값 기준으로 다시 계산한다는 것을 화면에서 알린다 */
       calCostManualOff(reason === 'mode' ? '수단을 바꿔 자동 계산했어요' : '출발·도착을 바꿔 자동 계산했어요');
+    } else if (reason === 'trip') {
+      if (CAL_COST.manual && !CAL_COST.saved) {
+        /* 사용자가 직접 적어 둔 금액은 건드리지 않는다 — 바뀐 기준만 알린다 */
+        calCostNote('편도·왕복·인원을 바꿨어요 · 직접 입력한 이동비는 그대로 뒀어요');
+        calCostRender();
+      } else {
+        /* 저장된 일정 금액은 편도·인원을 바꾸면 새 기준으로 다시 계산한다 */
+        calCostManualOff('편도·왕복·인원을 바꿔 자동 계산했어요');
+      }
     } else if (!CAL_COST.manual) {
       CAL_COST.total = CAL_COST.auto.total;
       CAL_COST.fuel = CAL_COST.auto.fuel;
@@ -15486,6 +15587,7 @@ function calcTrip(input) {
     if (cEl) {
       /* 금액 상태 초기화 — 저장된 일정은 그 금액을 그대로 쓰는 '직접 입력' 상태로 연다 */
       CAL_COST.manual = false;
+      CAL_COST.saved = false;
       CAL_COST.total = null; CAL_COST.fuel = null; CAL_COST.toll = null; CAL_COST.park = null;
       CAL_COST.auto = { total: null, fuel: null, toll: null, park: null };
       calCostNote('');
@@ -15499,6 +15601,8 @@ function calcTrip(input) {
           CAL_COST.toll = calNum(ev.tollCost) ? Math.round(ev.tollCost) : null;
           CAL_COST.park = calNum(ev.parkCost) ? Math.round(ev.parkCost) : null;
           CAL_COST.manual = true;
+          /* 저장된 금액은 사용자가 직접 적은 값이 아니라 그때 계산된 값 — 편도·인원을 바꾸면 다시 계산한다 */
+          CAL_COST.saved = true;
         }
       } else if (CAL.snap && calNum(CAL.snap.cost)) {
         CAL_COST.total = Math.round(CAL.snap.cost);
@@ -15512,6 +15616,10 @@ function calcTrip(input) {
       var initPpl = ev ? (calNum(ev.people) && ev.people > 0 ? Math.round(ev.people) : 1) : ((CAL.snap && calNum(CAL.snap.people) && CAL.snap.people > 0) ? Math.round(CAL.snap.people) : ((S && S.trip && S.trip.people) || 1));
       pEl.value = String(initPpl);
     }
+    /* 저장된 일정은 그 일정의 편도·왕복으로, 새로 담을 땐 지금 화면(어디로) 값으로 채운다 */
+    var initRound = ev ? !!ev.round : (CAL.snap ? !!CAL.snap.round : !!(S && S.trip && S.trip.round));
+    CAL_TRIP_ROUND = initRound ? 1 : 0;
+    calTripChrome();
     calUpdateNbreadPreview();
     CAL_SHEET_PACK = ev ? prepListOf(ev).map(function (x) { return x.text; }) : [];
     calSheetRenderPack(targetDs);
@@ -15601,6 +15709,7 @@ function calcTrip(input) {
       ev.tollCost = cs.isCar ? cs.toll : null;
       ev.parkCost = cs.isCar ? cs.park : null;
       ev.people = pplNum;
+      ev.round = $('calPeople') ? !!CAL_TRIP_ROUND : !!ev.round;
       var newKmE = (isFinite(CAL_SHEET_OPTS.km) && CAL_SHEET_OPTS.km > 0) ? Math.round(CAL_SHEET_OPTS.km) : ev.km;
       if (!calNum(prevKm) || Math.abs(Number(prevKm) - Number(newKmE)) > 0.5) {
         var faresE = calFaresFor(newKmE, calPlaceText(ev.from), calPlaceText(ev.to));
@@ -15634,7 +15743,7 @@ function calcTrip(input) {
         from: fObj, via: snap.via || null, to: tObj,
         km: sheetKm,
         people: pplNum,
-        round: (CAL_SHEET_OPTS.map ? !!CAL_SHEET_OPTS.round : !!snap.round),
+        round: $('calPeople') ? !!CAL_TRIP_ROUND : (CAL_SHEET_OPTS.map ? !!CAL_SHEET_OPTS.round : !!snap.round),
         mode: modeV,
         fuelName: fuelNameV,
         cost: finalCost,
@@ -18112,8 +18221,34 @@ function calcTrip(input) {
       f.addEventListener('blur', calCostBlurPart);
     });
     if (pEl) {
-      pEl.addEventListener('input', calUpdateNbreadPreview);
+      pEl.addEventListener('input', function () {
+        var d = String(pEl.value || '').replace(/[^0-9]/g, '');
+        if (d.length > 2) { d = d.slice(0, 2); }
+        if (pEl.value !== d) { pEl.value = d; }
+        if (d && Number(d) > PEOPLE_MAX) { pEl.value = String(PEOPLE_MAX); }
+        calTripChanged();
+      });
+      pEl.addEventListener('blur', function () { calTripPplSet(calTripPplVal()); calTripChanged(); });
     }
+    var roundSeg = $('calRoundSeg');
+    if (roundSeg) {
+      roundSeg.addEventListener('click', function (evt) {
+        var t = evt.target;
+        while (t && t !== roundSeg && t.getAttribute) {
+          var v = t.getAttribute('data-calround');
+          if (v !== null) {
+            var want = (v === '1') ? 1 : 0;
+            if (want !== CAL_TRIP_ROUND) { CAL_TRIP_ROUND = want; calTripChanged(); }
+            else { calTripChrome(); }
+            return;
+          }
+          t = t.parentNode;
+        }
+      });
+    }
+    var pplMinus = $('calPplMinus'), pplPlus = $('calPplPlus');
+    if (pplMinus) { pplMinus.addEventListener('click', function () { calTripPplSet(calTripPplVal() - 1); calTripChanged(); }); }
+    if (pplPlus) { pplPlus.addEventListener('click', function () { calTripPplSet(calTripPplVal() + 1); calTripChanged(); }); }
     var spw = $('calSheetPackChips');
     if (spw) {
       spw.addEventListener('click', function (ev) {
