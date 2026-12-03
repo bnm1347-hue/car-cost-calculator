@@ -1673,7 +1673,7 @@ html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 #paneWeather{display:grid;gap:12px}
 #paneWeather[hidden]{display:none}
 /* 여행 탭 안 4개 묶음(날씨·맛집·주차장·역·터미널) */
-#paneWeather .wxgrp{display:grid;gap:12px}
+#paneWeather .wxgrp{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 #paneWeather .wxgrp[hidden]{display:none}
 #paneWeather .wxtabs button{font-size:calc(13px * var(--fs,1));padding:0 2px;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
 .wxcard{padding:16px;border:1px solid var(--line2);border-radius:20px;background:var(--card);box-shadow:0 10px 26px -30px rgba(17,24,39,.55)}
@@ -1769,7 +1769,7 @@ html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 .food-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;min-width:0}
 .food-tag{font-style:normal;max-width:100%;font-size:calc(10.5px * var(--fs,1));font-weight:800;color:var(--accent-ink-2);background:var(--accent-bg);border-radius:6px;padding:2px 7px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .food-tag.is-kw{color:var(--ink2b);background:var(--surface2)}
-.food-list{display:grid;gap:8px}
+.food-list{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
 .food-list:empty{display:none}
 .foodrow{display:grid;gap:8px;padding:11px 11px 10px;border:1px solid var(--line2);border-radius:14px;background:var(--card);min-width:0;box-sizing:border-box}
 .food-top{display:flex;align-items:flex-start;gap:8px;min-width:0}
