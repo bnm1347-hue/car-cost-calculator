@@ -19,6 +19,8 @@
  * 키는 코드에 없다: NAVER_HUB_CLIENT_ID / NAVER_HUB_CLIENT_SECRET / GEMINI_API_KEY (wrangler secret)
  *
  * - 허용 출처: ALLOW_ORIGIN (기본 https://bnm1347-hue.github.io) + http://localhost
+ *   + 앱 웹뷰 출처 https://localhost (안드로이드 Capacitor androidScheme: "https")
+ *   + 앱 웹뷰 출처 capacitor://localhost (iOS Capacitor)
  * - 캐시: 같은 검색어·같은 가게 묶음은 Cache API에 24시간 (쿼터 25,000회/일 아끼기)
  * - 초당 호출 제한: isolate 안에서 최소 간격 120ms(=약 8 RPS)로 늦춘다
  */
@@ -38,7 +40,13 @@ const SNIPPETS = 5;                  // 가게마다 받는 블로그 결과 수
 let lastCall = 0;
 
 function corsHeaders(origin, allow) {
-  const ok = origin && (origin === allow || /^http:\/\/localhost(:\d+)?$/.test(origin) || /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(origin));
+  const ok = origin && (
+    origin === allow ||
+    /^http:\/\/localhost(:\d+)?$/.test(origin) ||
+    /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(origin) ||
+    /^https:\/\/localhost(:\d+)?$/.test(origin) ||   /* 안드로이드 앱 웹뷰 (Capacitor androidScheme: "https") */
+    /^capacitor:\/\/localhost$/.test(origin)         /* iOS 앱 웹뷰 (Capacitor) */
+  );
   const h = {
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Accept, Content-Type',

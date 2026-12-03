@@ -10,6 +10,8 @@
  *  - ODsay URI 플랫폼 키는 Referer 를 검사한다 — 서버에서 등록한 주소를 Referer 로 붙여 보낸다.
  *
  * - 허용 출처: ALLOW_ORIGIN (기본 https://bnm1347-hue.github.io) + http://localhost
+ *   + 앱 웹뷰 출처 https://localhost (안드로이드 Capacitor androidScheme: "https")
+ *   + 앱 웹뷰 출처 capacitor://localhost (iOS Capacitor)
  * - 키는 코드에 없다: ODSAY_API_KEY (wrangler secret)
  */
 
@@ -19,7 +21,13 @@ const CACHE_TTL = 24 * 60 * 60;      /* 초 — 같은 좌표쌍은 하루 한 �
 const MAX_PATHS = 6;
 
 function corsHeaders(origin, allow) {
-  const ok = origin && (origin === allow || /^http:\/\/localhost(:\d+)?$/.test(origin) || /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(origin));
+  const ok = origin && (
+    origin === allow ||
+    /^http:\/\/localhost(:\d+)?$/.test(origin) ||
+    /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(origin) ||
+    /^https:\/\/localhost(:\d+)?$/.test(origin) ||   /* 안드로이드 앱 웹뷰 (Capacitor androidScheme: "https") */
+    /^capacitor:\/\/localhost$/.test(origin)         /* iOS 앱 웹뷰 (Capacitor) */
+  );
   const h = {
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
     'Access-Control-Allow-Headers': 'Accept, Content-Type',

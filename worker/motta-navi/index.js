@@ -8,6 +8,8 @@
  * 시크릿(KAKAO_REST_API_KEY)에만 두고, 앱은 좌표만 보내 결과를 받는다.
  *
  * - 허용 출처: https://bnm1347-hue.github.io + http://localhost (개발용)
+ *   + 앱 웹뷰 출처 https://localhost (안드로이드 Capacitor androidScheme: "https")
+ *   + 앱 웹뷰 출처 capacitor://localhost (iOS Capacitor)
  * - 캐시: 같은 출발·경유·도착·우선순위 요청은 5분간 Cache API 에 보관한다
  *   (카카오 무료 쿼터 10,000건/일을 아끼고, 화면을 오갈 때 같은 값을 다시 받게)
  * - 실패는 { ok:false, error } + 4xx/5xx 로 돌려주고, 앱은 OSRM 으로 넘어간다.
@@ -24,7 +26,9 @@ function corsHeaders(origin, allow) {
   const ok = origin && (
     origin === allow ||
     /^http:\/\/localhost(:\d+)?$/.test(origin) ||
-    /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(origin)
+    /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(origin) ||
+    /^https:\/\/localhost(:\d+)?$/.test(origin) ||   /* 안드로이드 앱 웹뷰 (Capacitor androidScheme: "https") */
+    /^capacitor:\/\/localhost$/.test(origin)         /* iOS 앱 웹뷰 (Capacitor) */
   );
   const h = {
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
