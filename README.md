@@ -146,6 +146,18 @@
   키를 바꿀 때는 `PUT /accounts/<계정ID>/workers/scripts/motta-blog/secrets` 에 `{name,text,type:"secret_text"}`.
 - **한계**: 카카오가 그냥 `카페`로 분류하는 보드게임카페(예: 레드버튼)는 상호로 거르고 있어, 상호에 표시가 없는 업종은 걸러지지 않을 수 있습니다. 블로그 결과 수는 그 가게를 다룬 글이 아니라 **가게 이름과 동네가 함께 나온 글**의 수라 참고용 통계입니다.
 
+## 대중교통 실제 노선·환승 — ODsay
+
+- **무엇을 하나**: 뭐타 > 시내버스·지하철 상세 맨 위의 **`실제 노선·환승 보기`** 를 누르면 새 화면(`#paneTransitDetail`)에서 ODsay 대중교통 길찾기 결과를 네이버 지도 스타일로 보여 줍니다 — 경로 카드(총 소요 시간·요금·환승 횟수·도보 시간), 그리고 카드를 펼치면 승차 정류장/역 → 노선 배지(버스 종류별·지하철 호선별 색) → `N정거장 · M분` → 하차 정류장/역 → 도보·환승 타임라인.
+- **한도 보호(중요)**: ODsay Basic 은 **하루 30건**입니다. 그래서 `어디로` 입력·탭 이동·결과 계산에서는 절대 부르지 않고, **그 버튼을 눌렀을 때만** 부릅니다. 같은 출발·도착(소수 4자리 반올림 키)은 앱 `localStorage['motta.transit.v1']` 에 24시간, Worker Cache API 에도 24시간 저장해 다시 부르지 않습니다(최근 12쌍).
+- **중계(프록시)**: ODsay LAB URI 플랫폼 키는 **Referer 검사**를 합니다(Referer 없이 부르면 `ApiKeyAuthFailed`). 저장소가 공개라 키를 사이트 코드에 두지 않으려고 Cloudflare Worker 가 키를 들고 `Referer: https://bnm1347-hue.github.io/` 를 붙여 대신 부릅니다.
+  - 주소: `https://motta-transit.bnm1347-hue.workers.dev/transit?SX=<경도>&SY=<위도>&EX=<경도>&EY=<위도>` → `{ ok:true, paths:[{ type, totalTime, payment, bus, subway, walk, walkMin, steps[] }] }` / `{ ok:false, error, message }`
+  - 소스: `worker/motta-transit/`(index.js, wrangler.toml). 키는 Worker secret `ODSAY_API_KEY` 에만 있고 저장소·사이트 코드에는 없습니다.
+  - 배포(wrangler 없이): `PUT /accounts/<계정ID>/workers/scripts/motta-transit` + `POST …/subdomain {"enabled":true}` + `PUT …/secrets {name:"ODSAY_API_KEY",…}`
+  - CORS: `https://bnm1347-hue.github.io`(과 `http://localhost`)에서 온 요청에만 `Access-Control-Allow-Origin`.
+- **실패할 때**: 한도 초과·키 오류·경로 없음·좌표 없음이면 에러 대신 안내 문구와 함께 **네이버 지도 대중교통 / 카카오맵** 폴백 버튼이 나옵니다.
+- **한계**: ODsay 는 정류장 이름·노선만 주고 실시간 도착·혼잡도는 주지 않습니다. 요금은 교통카드 성인 기준이고, 시외·도시간 경로는 터미널 앞뒤 도시내 경로를 따로 불러야 완전한 결과가 됩니다(지금은 도시내 구간만).
+
 ### 종류 칩 · 프랜차이즈 제외 · 카드 한 줄 평
 
 - **필터·정렬 한 줄 접이식**: `맛집 | 카페` 토글 아래 `필터 · 정렬` 줄 하나만 두고, 누르면 `종류` · `옵션` · `정렬` 세 묶음이 0fr→1fr 높이 애니메이션으로 펼쳐집니다(다시 누르면 접힘). 접힌 상태에서도 오른쪽에 `전체 · 프랜차이즈 제외 · 블로그 순`처럼 지금 고른 상태가 그대로 보이고, 칩을 누르면 그 문구·목록·지도 마커가 바로 바뀝니다. `맛집 ↔ 카페`를 바꿔도 펼침 상태는 유지됩니다.

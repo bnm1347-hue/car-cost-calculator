@@ -1292,7 +1292,73 @@ details .dbody{padding-top:10px}
 .md-foot{margin:0 2px;font-size:calc(11px * var(--fs,1));font-weight:600;color:var(--ink3);text-align:center;line-height:1.5}
 @keyframes mdSlideIn{from{opacity:.35;transform:translateX(26px)}to{opacity:1;transform:none}}
 #paneModeDetail.is-in{animation:mdSlideIn .26s cubic-bezier(.22,.61,.36,1) both}
-@media (prefers-reduced-motion:reduce){#paneModeDetail.is-in{animation:none}}
+#paneTransitDetail.is-in{animation:mdSlideIn .26s cubic-bezier(.22,.61,.36,1) both}
+@media (prefers-reduced-motion:reduce){#paneModeDetail.is-in{animation:none}#paneTransitDetail.is-in{animation:none}}
+
+/* ================= 대중교통 실제 노선·환승 (ODsay) — 누를 때만 조회 ================= */
+.td-open{display:flex;align-items:center;gap:11px;width:100%;margin:2px 0 11px;padding:12px 13px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:left;cursor:pointer;min-width:0;box-sizing:border-box}
+.td-open:active{background:var(--press)}
+.td-open .td-open-ic{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(var(--accent-rgb),.16);color:var(--accent-deep-ink)}
+.td-open .td-open-ic svg{width:21px;height:21px}
+.td-open .td-open-tx{flex:1 1 auto;min-width:0;display:block}
+.td-open .td-open-tx b{display:block;font-size:calc(13.5px * var(--fs,1));font-weight:800;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td-open .td-open-tx i{display:block;font-style:normal;margin-top:2px;font-size:calc(11px * var(--fs,1));font-weight:600;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td-open .td-open-go{flex:0 0 auto;color:var(--ink3);display:flex}
+.td-open .td-open-go svg{width:18px;height:18px}
+
+.td-hero{padding:13px 14px;border:1px solid var(--line);border-radius:18px;background:var(--card);min-width:0;box-sizing:border-box}
+.td-od{display:flex;align-items:flex-start;gap:7px;flex-wrap:wrap;font-size:calc(14px * var(--fs,1));font-weight:800;letter-spacing:-.02em;color:var(--ink);line-height:1.45;min-width:0}
+.td-od .td-dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;margin-top:6px;border:2px solid #12B76A;box-sizing:border-box;background:#fff}
+.td-od .td-dot.is-to{border-color:#F04438}
+.td-od .td-arrow{flex:0 0 auto;color:var(--ink3);font-weight:700}
+.td-hero .td-sub{margin-top:6px;font-size:calc(11.5px * var(--fs,1));font-weight:600;color:var(--ink3);line-height:1.5}
+
+.td-card{margin-top:10px;border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;min-width:0}
+.td-card.is-open{border-color:rgba(var(--accent-deep-rgb),.42);box-shadow:0 10px 26px -22px rgba(17,24,39,.6)}
+.td-cardbtn{display:block;width:100%;padding:13px 14px 12px;border:0;background:transparent;text-align:left;cursor:pointer;min-width:0}
+.td-top{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;min-width:0}
+.td-time{font-size:calc(22px * var(--fs,1));font-weight:900;letter-spacing:-.9px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15}
+.td-fare{font-size:calc(13px * var(--fs,1));font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums}
+.td-chip{margin-left:auto;padding:3px 9px;border-radius:999px;background:rgba(var(--accent-rgb),.18);color:var(--accent-deep-ink);font-size:calc(10.5px * var(--fs,1));font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.td-meta{margin-top:3px;font-size:calc(12px * var(--fs,1));font-weight:600;color:var(--ink2);line-height:1.45}
+.td-meta i{font-style:normal;color:var(--ink3)}
+.td-mini{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:8px;min-width:0}
+.td-mini .td-mb{display:inline-flex;align-items:center;justify-content:center;height:19px;min-width:19px;padding:0 6px;border-radius:6px;color:#fff;font-size:calc(10.5px * var(--fs,1));font-weight:800;letter-spacing:-.02em;box-shadow:0 1px 1px rgba(17,24,39,.1)}
+.td-mini .td-mb.is-sub{border-radius:50%;min-width:19px;height:19px;padding:0;font-size:calc(10px * var(--fs,1))}
+.td-mini .td-gt{color:var(--ink3);font-size:calc(10.5px * var(--fs,1));font-weight:700;line-height:1}
+.td-bar{display:flex;gap:2px;height:7px;margin-top:10px;border-radius:999px;overflow:hidden;background:var(--line2)}
+.td-bar span{display:block;height:100%;border-radius:2px;min-width:3px}
+.td-bar span.is-walk{background:rgba(148,163,184,.45)}
+
+.td-tl{margin:0;padding:0 14px 14px;list-style:none}
+.td-step{position:relative;display:flex;gap:10px;padding:7px 0;min-width:0}
+.td-step::after{content:'';position:absolute;left:4.5px;top:19px;bottom:-6px;width:2px;border-radius:2px;background:var(--line)}
+.td-step:last-child::after{display:none}
+.td-step .td-mark{position:relative;z-index:1;flex:0 0 auto;width:11px;height:11px;border-radius:50%;margin-top:5px;background:var(--ink3)}
+.td-step.is-walk .td-mark{background:var(--card);border:2px solid var(--line);width:11px;height:11px}
+.td-step.is-ride .td-mark{border-radius:3px;width:12px;height:12px;margin-top:4px;margin-left:-0.5px}
+.td-in{flex:1 1 auto;min-width:0}
+.td-bd{display:flex;align-items:baseline;gap:6px;min-width:0;font-size:calc(13.5px * var(--fs,1));font-weight:800;letter-spacing:-.02em;color:var(--ink);line-height:1.4}
+.td-bd b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.td-bd span{flex:0 0 auto;font-size:calc(10.5px * var(--fs,1));font-weight:700;color:var(--ink3)}
+.td-ln{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:5px 0 6px;min-width:0}
+.td-badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:7px;color:#fff;font-size:calc(11.5px * var(--fs,1));font-weight:800;letter-spacing:-.02em;box-shadow:0 1px 1px rgba(17,24,39,.12)}
+.td-badge.is-sub{border-radius:50%;width:22px;height:22px;padding:0;font-size:calc(11px * var(--fs,1))}
+.td-lnname{font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.td-lnmeta{margin-left:auto;flex:0 0 auto;font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink3);font-variant-numeric:tabular-nums}
+.td-walktx{font-size:calc(13px * var(--fs,1));font-weight:800;color:var(--ink2)}
+.td-walktx em{font-style:normal;font-size:calc(11px * var(--fs,1));font-weight:600;color:var(--ink3);margin-left:5px}
+.td-flag{display:inline-flex;align-items:center;gap:4px;margin-top:2px;padding:2px 7px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font-size:calc(10.5px * var(--fs,1));font-weight:800;color:var(--ink2)}
+
+.td-state{padding:26px 14px;text-align:center;border:1px solid var(--line);border-radius:18px;background:var(--card);margin-top:10px}
+.td-state b{display:block;font-size:calc(14px * var(--fs,1));font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.td-state p{margin-top:6px;font-size:calc(12px * var(--fs,1));font-weight:600;color:var(--ink2);line-height:1.6;word-break:keep-all}
+.td-state .td-spin{width:26px;height:26px;margin:0 auto 10px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--accent-deep-ink);animation:acspin .8s linear infinite}
+.td-state .td-links{display:flex;gap:8px;margin-top:13px;justify-content:center;flex-wrap:wrap}
+.td-state .td-links a{display:inline-flex;align-items:center;padding:9px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--surface2);font-size:calc(12px * var(--fs,1));font-weight:800;color:var(--ink);text-decoration:none}
+.td-foot{margin:12px 2px 0;display:flex;gap:8px;flex-wrap:wrap}
+.td-foot a{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;padding:11px 8px;border-radius:13px;border:1px solid var(--line);background:var(--card);font-size:calc(12px * var(--fs,1));font-weight:800;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td-note{margin:9px 4px 0;font-size:calc(10.5px * var(--fs,1));font-weight:600;color:var(--ink3);line-height:1.55;text-align:center;word-break:keep-all}
 .pd{display:grid;grid-template-columns:minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:13px;background:var(--surface3);padding:8px 11px;margin-bottom:10px;min-width:0;box-sizing:border-box}
 .pd-line{display:flex;min-width:0;align-items:baseline;gap:8px;font-size:calc(12px * var(--fs,1));padding:5px 0;border-bottom:1px dashed rgba(240,220,191,.9)}
 .pd-line:last-child{border-bottom:0}
@@ -3846,6 +3912,11 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
       </div>
 
       <div class="mode-panel" id="panel_cbus" role="tabpanel" hidden>
+        <button class="td-open" id="btnTransitCbus" type="button">
+          <span class="td-open-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="3.5" width="15" height="14" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 9.5h15M8 21v-2.2M16 21v-2.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8.4" cy="13.6" r="1.1" fill="currentColor"/><circle cx="15.6" cy="13.6" r="1.1" fill="currentColor"/></svg></span>
+          <span class="td-open-tx"><b>실제 노선·환승 보기</b><i>몇 번 버스를 어디서 갈아타는지 · ODsay</i></span>
+          <span class="td-open-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M9.5 6 15.5 12l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
         <div class="pd">
           <div class="pd-line"><span>1인 요금</span><em id="pdCbusFareSub">부산 일반버스 · 교통카드</em><b id="pdCbusFare">-</b></div>
           <div class="pd-line"><span>× 인원 × 오는 길</span><em id="pdCbusMul">-</em><b id="pdCbusTotal">-</b></div>
@@ -3873,6 +3944,11 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
       </div>
 
       <div class="mode-panel" id="panel_sub" role="tabpanel" hidden>
+        <button class="td-open" id="btnTransitSub" type="button">
+          <span class="td-open-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3.5" width="14" height="13" rx="4" stroke="currentColor" stroke-width="1.8"/><path d="M5 9.6h14M8.6 3.5v6.1M15.4 3.5v6.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.2 20.5 10 16.6M15.8 20.5 14 16.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <span class="td-open-tx"><b>실제 노선·환승 보기</b><i>몇 호선을 어디서 갈아타는지 · ODsay</i></span>
+          <span class="td-open-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M9.5 6 15.5 12l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
         <div class="pd">
           <div class="pd-line"><span>기본운임</span><em id="pdSubBaseSub">10km까지</em><b id="pdSubBase">-</b></div>
           <div class="pd-line"><span>거리 추가운임</span><em id="pdSubExtraSub">10km 초과분</em><b id="pdSubExtra">-</b></div>
@@ -3900,6 +3976,22 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
       </div>
       </div>
       <p class="md-foot">금액을 고치면 뭐타 목록과 캘린더에 담기에도 바로 반영돼요.</p>
+    </div>
+
+    <div class="tabpane" id="paneTransitDetail" role="tabpanel" aria-labelledby="tabChoose" hidden>
+      <div class="subhead">
+        <button class="subback" id="tdBack" type="button" aria-label="뭐타 상세로 돌아가기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>뭐타</button>
+      </div>
+      <div class="td-hero">
+        <p class="td-od"><span class="td-dot" aria-hidden="true"></span><span id="tdFrom">출발지</span><span class="td-arrow" aria-hidden="true">→</span><span class="td-dot is-to" aria-hidden="true"></span><span id="tdTo">도착지</span></p>
+        <p class="td-sub" id="tdSub">ODsay 실시간 대중교통 노선</p>
+      </div>
+      <div id="tdBody" aria-live="polite"></div>
+      <div class="td-foot">
+        <a id="tdNaver" href="https://map.naver.com/" target="_blank" rel="noopener">네이버 지도 대중교통</a>
+        <a id="tdKakao" href="https://map.kakao.com/" target="_blank" rel="noopener">카카오맵</a>
+      </div>
+      <p class="td-note">ODsay 실시간 노선이에요. 같은 출발·도착은 24시간 저장해 다시 부르지 않아요.</p>
     </div>
 
     <div class="tabpane" id="paneCalendar" role="tabpanel" aria-labelledby="tabCalendar" hidden>
@@ -6558,7 +6650,7 @@ function calcTrip(input) {
   }
 
   /* ---------- 상단 탭 ---------- */
-  var PANES = ['paneRoute', 'paneChoose', 'paneModeDetail', 'paneCalendar', 'paneWeather', 'paneAccount', 'paneWish', 'paneBook', 'paneWishDetail', 'panePlan', 'panePlanDetail', 'paneTravelLog', 'paneBudget'];
+  var PANES = ['paneRoute', 'paneChoose', 'paneModeDetail', 'paneTransitDetail', 'paneCalendar', 'paneWeather', 'paneAccount', 'paneWish', 'paneBook', 'paneWishDetail', 'panePlan', 'panePlanDetail', 'paneTravelLog', 'paneBudget'];
   var TAB_NOW = 'paneRoute';
 
   /* ---------- 하위 화면 히스토리 (앱 전체 공통) ----------
@@ -6573,6 +6665,7 @@ function calcTrip(input) {
   /* 하위 화면 → 바로 위 화면 (스와이프·브라우저 뒤로가기가 돌아갈 곳) */
   var NAV_PARENT = {
     paneModeDetail: 'paneChoose',
+    paneTransitDetail: 'paneModeDetail',
     paneWish: 'paneAccount',
     paneWishDetail: 'paneWish',
     panePlan: 'paneAccount',
@@ -6790,7 +6883,7 @@ function calcTrip(input) {
     if (UI_RESTORING || !storageOk()) { return; }
     try {
       localStorage.setItem(UI_STATE_KEY, JSON.stringify({
-        tab: (TAB_NOW === 'paneModeDetail') ? 'paneChoose' : (TAB_NOW === 'paneBook' || TAB_NOW === 'paneWish' || TAB_NOW === 'paneWishDetail' || TAB_NOW === 'panePlan' || TAB_NOW === 'panePlanDetail' || TAB_NOW === 'paneTravelLog' || TAB_NOW === 'paneBudget') ? 'paneAccount' : (TAB_NOW || 'paneRoute'),
+        tab: (TAB_NOW === 'paneModeDetail' || TAB_NOW === 'paneTransitDetail') ? 'paneChoose' : (TAB_NOW === 'paneBook' || TAB_NOW === 'paneWish' || TAB_NOW === 'paneWishDetail' || TAB_NOW === 'panePlan' || TAB_NOW === 'panePlanDetail' || TAB_NOW === 'paneTravelLog' || TAB_NOW === 'paneBudget') ? 'paneAccount' : (TAB_NOW || 'paneRoute'),
         calY: (typeof CAL !== 'undefined' && CAL.y) ? CAL.y : 0,
         calM: (typeof CAL !== 'undefined' && CAL.m) ? CAL.m : 0,
         calSel: (typeof CAL !== 'undefined' && CAL.sel) ? CAL.sel : '',
@@ -6822,7 +6915,7 @@ function calcTrip(input) {
         if (PANES[i] !== t && p.classList) { p.classList.remove('is-in'); p.classList.remove('is-back'); }
       }
     }
-    var tabKey = (t === 'paneBook' || t === 'paneWish' || t === 'paneWishDetail' || t === 'panePlan' || t === 'panePlanDetail' || t === 'paneTravelLog' || t === 'paneBudget') ? 'paneAccount' : (t === 'paneModeDetail' ? 'paneChoose' : t);
+    var tabKey = (t === 'paneBook' || t === 'paneWish' || t === 'paneWishDetail' || t === 'panePlan' || t === 'panePlanDetail' || t === 'paneTravelLog' || t === 'paneBudget') ? 'paneAccount' : ((t === 'paneModeDetail' || t === 'paneTransitDetail') ? 'paneChoose' : t);
     var tabs = document.querySelectorAll('.tabbar [data-tab]');
     for (i = 0; i < tabs.length; i++) {
       var on = tabs[i].getAttribute('data-tab') === tabKey;
@@ -9254,6 +9347,7 @@ function calcTrip(input) {
     if (wb) { wb.addEventListener('click', function () { acWishBackToList(); }); }
     var mdb = $('modeDetailBack');
     if (mdb) { mdb.addEventListener('click', function () { modeDetailBack(); }); }
+    tdBind();
     var wr = $('wishDRemove');
     if (wr) { wr.addEventListener('click', function () { acWishRemoveHere(); }); }
     if (typeof window !== 'undefined' && window.addEventListener) {
@@ -11116,6 +11210,12 @@ function calcTrip(input) {
     return 'https://map.naver.com/p/directions/' + naverSpotWeb(f) + '/' + naverSpotWeb(t) + '/' + via + '/car';
   }
 
+  /* 네이버 지도 대중교통 길찾기 — 마지막 구간이 /transit */
+  function naverTransitWebUrl(f, t) {
+    if (!t || !isNum(t.lat) || !isNum(t.lng)) { return ''; }
+    return 'https://map.naver.com/p/directions/' + naverSpotWeb(f) + '/' + naverSpotWeb(t) + '/-/transit';
+  }
+
   /* 장소 하나를 여는 링크 — 고른 지도에 맞춰 네이버 검색 / 카카오 장소로 */
   function mapPlaceUrl(name, kakaoUrl) {
     var nm = String(name || '');
@@ -11609,6 +11709,307 @@ function calcTrip(input) {
   }
   function mdRestoreScroll() {
     try { if (typeof window !== 'undefined' && window.scrollTo) { window.scrollTo(0, MD_SCROLL || 0); } } catch (e) {}
+  }
+
+  /* ================= 대중교통 실제 노선·환승 (ODsay) =================
+     Basic 요금제가 하루 30건이라 자동으로 부르지 않는다 — 상세 화면의 버튼을 눌렀을 때만.
+     같은 출발·도착(소수 4자리)은 localStorage 에 24시간 저장해 다시 부르지 않는다. */
+  var TRANSIT_API = 'https://motta-transit.bnm1347-hue.workers.dev/transit';
+  var TD_STORE = 'motta.transit.v1';
+  var TD_TTL = 24 * 60 * 60 * 1000;
+  var TD_ST = { key: '', data: null, loading: false, err: '', msg: '', open: 0, f: null, t: null };
+
+  /* 지하철 노선 타입(ODsay subwayCode)별 색 */
+  var TD_SUB_COLOR = {
+    1: '#0052A4', 2: '#00A84D', 3: '#EF7C1C', 4: '#00A5DE', 5: '#996CAC', 6: '#CD7C2F', 7: '#747F00', 8: '#E6186C', 9: '#BDB092',
+    91: '#9A6FB0', 101: '#0090D2', 102: '#E3A600', 104: '#77C4A3', 107: '#56AD9E', 108: '#178C72', 109: '#D4003B',
+    110: '#FDA600', 112: '#0054A6', 113: '#B7C452', 114: '#8CAD50', 115: '#A17800', 116: '#F5A200', 117: '#6789CA',
+    21: '#7CA8D5', 22: '#ED8B00', 31: '#007448', 41: '#D93E23', 42: '#00A84D', 43: '#FFB100', 48: '#6E8B3D',
+    51: '#009088', 71: '#F06A00', 72: '#81BF48', 73: '#BB8C00', 74: '#217DCB', 78: '#0055A5', 79: '#A0A0A0'
+  };
+  /* 버스 노선 타입(ODsay type)별 색·이름 */
+  var TD_BUS_COLOR = {
+    1: '#3D5BAB', 2: '#3D5BAB', 3: '#5BAF4C', 4: '#D63A2E', 5: '#0065B3', 6: '#3D5BAB', 10: '#6E7A88',
+    11: '#3D5BAB', 12: '#5BAF4C', 13: '#E0A106', 14: '#D63A2E', 15: '#D63A2E', 16: '#7E57C2',
+    20: '#5BAF4C', 22: '#D63A2E', 26: '#3D5BAB', 30: '#2F6FB2'
+  };
+  var TD_BUS_NAME = {
+    1: '일반', 2: '좌석', 3: '마을', 4: '직행좌석', 5: '공항', 6: '간선급행', 10: '외곽',
+    11: '간선', 12: '지선', 13: '순환', 14: '광역', 15: '급행', 16: '관광', 20: '농어촌', 22: '시외형', 26: '급행간선', 30: '한강'
+  };
+
+  function tdSubColor(code) { return TD_SUB_COLOR[code] || '#5C6B7A'; }
+  function tdBusColor(type) { return TD_BUS_COLOR[type] || '#3D5BAB'; }
+  function tdLineName(name) { return String(name || '').replace(/^\s+/, ''); }
+  /* 배지에 짧게 넣을 이름 — '수도권 2호선' → '2', '공항철도' → '공항' */
+  function tdLineShort(name) {
+    var s = String(name || '');
+    var m = s.match(/(\d+)\s*호선/);
+    if (m) { return m[1]; }
+    var map = { '공항철도': '공항', '자기부상': '자기', '경의중앙': '경의', '에버라인': '에버', '경춘': '경춘', '신분당': '신분당',
+      '의정부': '의정', '경강': '경강', '우이신설': '우이', '서해': '서해', '김포골드': '김포', '수인분당': '수인',
+      '신림': '신림', '동해': '동해', '김해': '김해', 'GTX': 'GTX' };
+    for (var k in map) { if (map.hasOwnProperty(k) && s.indexOf(k) >= 0) { return map[k]; } }
+    var t = s.replace(/^(수도권|부산|인천|대구|대전|광주|경기|서울)\s*/, '').replace(/호선$/, '').trim();
+    return t ? t.slice(0, 4) : '지하철';
+  }
+  function tdPathLabel(p) {
+    if (p.bus && p.subway) { return '버스+지하철'; }
+    if (p.subway) { return '지하철'; }
+    return '버스';
+  }
+  function tdWaitMin(p) { return Math.max(0, (p.bus || 0) + (p.subway || 0) - 1); }
+
+  function tdCoordKey(f, t) {
+    function n(v) { return (Math.round(v * 10000) / 10000).toFixed(4); }
+    return n(f.lat) + ',' + n(f.lng) + '>' + n(t.lat) + ',' + n(t.lng);
+  }
+  function tdCacheRead(key) {
+    try {
+      var raw = localStorage.getItem(TD_STORE);
+      if (!raw) { return null; }
+      var o = JSON.parse(raw) || {};
+      var e = o[key];
+      if (!e || !e.t || !e.d) { return null; }
+      if (Date.now() - e.t > TD_TTL) { return null; }
+      return e.d;
+    } catch (e) { return null; }
+  }
+  function tdCacheWrite(key, d) {
+    try {
+      var o = {};
+      try { o = JSON.parse(localStorage.getItem(TD_STORE) || '{}') || {}; } catch (e0) { o = {}; }
+      var now = Date.now(), clean = {}, ks = Object.keys(o), i;
+      for (i = 0; i < ks.length; i++) {
+        if (o[ks[i]] && o[ks[i]].t && now - o[ks[i]].t < TD_TTL) { clean[ks[i]] = o[ks[i]]; }
+      }
+      clean[key] = { t: now, d: d };
+      var all = Object.keys(clean);
+      if (all.length > 12) {
+        all.sort(function (a, b) { return (clean[b].t || 0) - (clean[a].t || 0); });
+        for (i = 12; i < all.length; i++) { delete clean[all[i]]; }
+      }
+      localStorage.setItem(TD_STORE, JSON.stringify(clean));
+    } catch (e) {}
+  }
+
+  /* 뭐타 상세 → 실제 노선 화면 열기 */
+  function openTransitDetail() {
+    if (TAB_NOW === 'paneTransitDetail') { return; }
+    navPush();
+    showTab('paneTransitDetail');
+    tdStart();
+  }
+  function transitBack() {
+    if (TAB_NOW !== 'paneTransitDetail') { return; }
+    if (NAV_DEPTH > 0) { navPopQuiet(); showTab('paneModeDetail'); }
+    else { showTab('paneModeDetail'); }
+  }
+
+  function tdStart() {
+    var f = bookFrom(), t = bookTo();
+    var fromEl = $('tdFrom'), toEl = $('tdTo'), subEl = $('tdSub');
+    if (fromEl) { fromEl.textContent = (f && f.name) ? f.name : '출발지'; }
+    if (toEl) { toEl.textContent = (t && t.name) ? t.name : '도착지'; }
+    if (subEl) { subEl.textContent = 'ODsay 실시간 대중교통 노선'; }
+    var nv = $('tdNaver'), kk = $('tdKakao');
+    var nUrl = naverTransitWebUrl(f, t), kUrl = kakaoRouteUrl(f, t);
+    if (nv) { nv.href = nUrl || 'https://map.naver.com/'; }
+    if (kk) { kk.href = kUrl || 'https://map.kakao.com/'; }
+    TD_ST.open = 0;
+    TD_ST.data = null;
+    TD_ST.err = '';
+    TD_ST.msg = '';
+    if (!f || !t || !isNum(f.lat) || !isNum(f.lng) || !isNum(t.lat) || !isNum(t.lng)) {
+      TD_ST.f = f; TD_ST.t = t; TD_ST.loading = false; TD_ST.err = 'nocord';
+      tdPaint();
+      return;
+    }
+    TD_ST.f = f; TD_ST.t = t;
+    var key = tdCoordKey(f, t);
+    TD_ST.key = key;
+    var hit = tdCacheRead(key);
+    if (hit && hit.ok) {
+      TD_ST.data = hit; TD_ST.loading = false; TD_ST.err = '';
+      tdPaint();
+      return;
+    }
+    TD_ST.loading = true;
+    tdPaint();
+    tdFetch(f, t, key);
+  }
+
+  function tdFetch(f, t, key) {
+    var url = TRANSIT_API + '?SX=' + f.lng.toFixed(5) + '&SY=' + f.lat.toFixed(5)
+      + '&EX=' + t.lng.toFixed(5) + '&EY=' + t.lat.toFixed(5);
+    var ctrl = null;
+    try { if (typeof AbortController !== 'undefined') { ctrl = new AbortController(); } } catch (e) { ctrl = null; }
+    var timer = null;
+    if (ctrl && typeof setTimeout === 'function') {
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 15000);
+    }
+    function done(ok, j) {
+      if (timer) { clearTimeout(timer); }
+      if (TD_ST.key !== key) { return; }
+      TD_ST.loading = false;
+      if (ok) { TD_ST.data = j; TD_ST.err = ''; TD_ST.msg = ''; tdCacheWrite(key, j); }
+      else { TD_ST.err = (j && j.error) || 'network'; TD_ST.msg = (j && j.message) || ''; }
+      tdPaint();
+    }
+    try {
+      fetch(url, ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && j.ok) { done(true, j); } else { done(false, j || { error: 'bad_json' }); }
+        })
+        .catch(function () { done(false, { error: 'network' }); });
+    } catch (e) { done(false, { error: 'network' }); }
+  }
+
+  function tdMiniHtml(p) {
+    var out = '', i;
+    for (i = 0; i < p.steps.length; i++) {
+      var s = p.steps[i];
+      if (s.k === 'walk') { continue; }
+      var isSub = (s.k === 'sub');
+      var col = isSub ? tdSubColor(s.code) : tdBusColor(s.type);
+      var label = isSub ? tdLineShort(s.name) : (s.no || '버스');
+      if (out) { out += '<span class="td-gt" aria-hidden="true">›</span>'; }
+      out += '<span class="td-mb' + (isSub && label.length <= 2 ? ' is-sub' : '') + '" style="background:' + col + '">' + escHtml(label) + '</span>';
+    }
+    return out ? '<div class="td-mini">' + out + '</div>' : '';
+  }
+
+  function tdBarHtml(p) {
+    var out = '', i;
+    for (i = 0; i < p.steps.length; i++) {
+      var s = p.steps[i];
+      var w = Math.max(1, s.min || 1);
+      if (s.k === 'walk') {
+        out += '<span class="is-walk" style="flex:' + w + ' 1 0"></span>';
+        continue;
+      }
+      var c = (s.k === 'sub') ? tdSubColor(s.code) : tdBusColor(s.type);
+      out += '<span style="flex:' + w + ' 1 0;background:' + c + '"></span>';
+    }
+    return '<div class="td-bar" aria-hidden="true">' + out + '</div>';
+  }
+
+  function tdStepsHtml(p) {
+    var out = '', i, n = p.steps.length, rideSeen = 0;
+    for (i = 0; i < n; i++) {
+      var s = p.steps[i];
+      if (s.k === 'walk') {
+        if (!s.min && !s.dist) { continue; }
+        var isLast = (i === n - 1);
+        var isFirst = (i === 0);
+        var lead = isFirst ? '도보' : (isLast ? '도착까지 도보' : '환승 도보');
+        out += '<li class="td-step is-walk"><span class="td-mark"></span><div class="td-in">'
+          + '<span class="td-walktx">' + lead + ' ' + s.min + '분'
+          + (s.dist ? '<em>' + comma(s.dist) + 'm</em>' : '') + '</span>'
+          + '</div></li>';
+        continue;
+      }
+      rideSeen++;
+      var isSub = (s.k === 'sub');
+      var col = isSub ? tdSubColor(s.code) : tdBusColor(s.type);
+      var short = isSub ? tdLineShort(s.name) : '';
+      var badge = isSub
+        ? '<span class="td-badge' + (short.length <= 2 ? ' is-sub' : '') + '" style="background:' + col + '">' + escHtml(short) + '</span>'
+        : '<span class="td-badge" style="background:' + col + '">' + escHtml(s.no || '버스') + '</span>';
+      var lineName = isSub ? tdLineName(s.name) : (TD_BUS_NAME[s.type] || '');
+      out += '<li class="td-step is-ride"><span class="td-mark" style="background:' + col + '"></span><div class="td-in">'
+        + '<div class="td-bd"><b>' + escHtml(s.start) + '</b><span>승차</span></div>'
+        + '<div class="td-ln">' + badge
+        + (lineName ? '<span class="td-lnname">' + escHtml(lineName) + '</span>' : '')
+        + '<span class="td-lnmeta">' + (s.stops || 0) + '정거장 · ' + s.min + '분</span></div>'
+        + '<div class="td-bd"><b>' + escHtml(s.end) + '</b><span>하차</span></div>'
+        + '</div></li>';
+    }
+    return '<ol class="td-tl" aria-label="노선 타임라인">' + out + '</ol>';
+  }
+
+  function tdTags(paths) {
+    var tags = {}, i, fi = 0, ci = 0, mi = 0;
+    for (i = 0; i < paths.length; i++) {
+      if (paths[i].totalTime < paths[fi].totalTime) { fi = i; }
+      if (paths[i].payment < paths[mi].payment) { mi = i; }
+      if (tdWaitMin(paths[i]) < tdWaitMin(paths[ci])) { ci = i; }
+    }
+    tags[fi] = '최단';
+    if (ci !== fi && tdWaitMin(paths[ci]) < tdWaitMin(paths[fi])) { tags[ci] = '최소환승'; }
+    if (mi !== fi && mi !== ci) { tags[mi] = '최저요금'; }
+    return tags;
+  }
+
+  function tdPaint() {
+    var body = $('tdBody');
+    if (!body) { return; }
+    if (TD_ST.loading) {
+      body.innerHTML = '<div class="td-state"><div class="td-spin" aria-hidden="true"></div><b>노선을 찾고 있어요</b>'
+        + '<p>ODsay에서 이 구간의 버스·지하철 경로를 불러오는 중이에요.</p></div>';
+      return;
+    }
+    var data = TD_ST.data;
+    if (TD_ST.err || !data || !data.ok || !data.paths || !data.paths.length) {
+      var title = '실시간 노선을 불러오지 못했어요';
+      var why = '지도 앱에서 바로 확인해 보세요.';
+      var e = String(TD_ST.err || '');
+      if (e === 'nocord') { title = '출발·도착 좌표가 없어요'; why = '지도에서 출발지와 도착지를 검색해 고르면 실제 노선을 볼 수 있어요.'; }
+      else if (e === 'too_close') { title = '출발지와 도착지가 너무 가까워요'; why = '조금 멀리 찍고 다시 시도해 보세요.'; }
+      else if (e === 'no_path') { title = '이 구간은 대중교통 경로가 없어요'; why = '걸어가거나 다른 수단을 이용해야 해요.'; }
+      else if (/limit|exceed|quota|daily/i.test(e + ' ' + String(TD_ST.msg || ''))) {
+        title = '오늘 무료 조회를 다 썼어요'; why = 'ODsay 무료 조회는 하루 30건이에요. 내일 다시 되거나, 지도 앱에서 확인해 보세요.';
+      }
+      body.innerHTML = '<div class="td-state"><b>' + escHtml(title) + '</b><p>' + escHtml(why) + '</p></div>';
+      return;
+    }
+    var paths = data.paths, tags = tdTags(paths), out = '', i;
+    for (i = 0; i < paths.length; i++) {
+      (function (p, idx) {
+        var open = (TD_ST.open === idx);
+        var wait = tdWaitMin(p);
+        out += '<section class="td-card' + (open ? ' is-open' : '') + '">'
+          + '<button class="td-cardbtn" type="button" data-td="' + idx + '" aria-expanded="' + (open ? 'true' : 'false') + '">'
+          + '<div class="td-top"><b class="td-time">' + p.totalTime + '분</b>'
+          + '<span class="td-fare">' + comma(p.payment) + '원</span>'
+          + (tags[idx] ? '<span class="td-chip">' + tags[idx] + '</span>' : '')
+          + '</div>'
+          + '<div class="td-meta">' + tdPathLabel(p) + ' · ' + (wait ? '환승 ' + wait + '회' : '환승 없음') + ' · 도보 ' + p.walkMin + '분</div>'
+          + (open ? '' : tdMiniHtml(p))
+          + tdBarHtml(p)
+          + '</button>'
+          + (open ? tdStepsHtml(p) : '')
+          + '</section>';
+      })(paths[i], i);
+    }
+    body.innerHTML = out;
+  }
+
+  function tdBind() {
+    var b1 = $('btnTransitCbus'), b2 = $('btnTransitSub');
+    if (b1) { b1.addEventListener('click', openTransitDetail); }
+    if (b2) { b2.addEventListener('click', openTransitDetail); }
+    var back = $('tdBack');
+    if (back) { back.addEventListener('click', transitBack); }
+    var body = $('tdBody');
+    if (body) {
+      body.addEventListener('click', function (ev) {
+        var t = ev && ev.target;
+        while (t && t !== body) {
+          if (t.getAttribute) {
+            var v = t.getAttribute('data-td');
+            if (v !== null && v !== '' && v !== undefined) {
+              var i = parseInt(v, 10);
+              TD_ST.open = (TD_ST.open === i) ? -1 : i;
+              tdPaint();
+              return;
+            }
+          }
+          t = t.parentNode;
+        }
+      });
+    }
   }
 
   /* 비교 결과 목록의 줄을 누를 때 — 그 수단 상세를 새 화면으로 연다 */

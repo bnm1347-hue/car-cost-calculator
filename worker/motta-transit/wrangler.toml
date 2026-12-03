@@ -1,0 +1,12 @@
+name = "motta-transit"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# 공개 출처(앱이 도는 주소) — 여기서 온 요청에만 CORS 허용
+[vars]
+ALLOW_ORIGIN = "https://bnm1347-hue.github.io"
+
+# ODsay LAB Web API 키는 여기에 쓰지 않습니다. Worker Secret 으로만 넣습니다:
+#   ODSAY_API_KEY
+# 배포: README.md 의 "ODsay 대중교통 중계 Worker" 참고
