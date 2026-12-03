@@ -155,7 +155,7 @@
   - `POST /places-enrich` body `{area, kind:'food'|'cafe', places:[{id,name,cat}]}` → `{area, kind, ai:'gemini'|'snippet', model, results:[{id,total,summary,tags,local,ad,src}]}`. 가게마다 네이버 블로그 `display=5`를 돌려 건수·스니펫을 모으고, `GEMINI_API_KEY`가 있으면 **15곳을 JSON 배열 1회 호출**로 요약·광고/로컬 점수까지 받습니다(무료 티어 RPM/RPD 절약). 24시간 Cache API 캐시(`ENRICH_VER`를 올리면 무효).
   - `GET /health` → `{ok, ai:true|false, model}` — 키가 들어갔는지 확인용.
   - `GET /blogcount?q=` 는 그대로 남아 있습니다(하위 호환·폴백).
-- **AI 켜기(키만 넣으면 됨)**: `GEMINI_API_KEY` 시크릿을 넣으면 다음 요청부터 `/places-enrich`가 `ai:"gemini"`로 답합니다. 코드는 `gemini-2.5-flash-lite` → `gemini-2.0-flash` → `gemini-2.0-flash-lite` 순서로 시도하고, 한도·인증 오류면 조용히 스니펫 요약으로 남습니다. 모델을 고정하려면 `GEMINI_MODEL` 시크릿을 씁니다.
+- **AI 켜기(키만 넣으면 됨)**: `GEMINI_API_KEY` 시크릿을 넣으면 다음 요청부터 `/places-enrich`가 `ai:"gemini"`로 답합니다. 코드는 `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-2.5-flash-lite` → `gemini-2.0-flash` 순서로 시도하고, 한도·인증 오류면 조용히 스니펫 요약으로 남습니다. 모델을 고정하려면 `GEMINI_MODEL` 시크릿을 씁니다.
 
 ## 도로 거리
 

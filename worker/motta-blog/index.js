@@ -30,7 +30,9 @@ const MIN_GAP_MS = 120;              // 네이버 50 RPS·당일 25,000회 한�
 const MAX_Q_LEN = 60;
 const MAX_PLACES = 20;
 const ENRICH_VER = 2;                // 요약 규칙을 바꾸면 올린다(캐시 키에 들어감)
-const GEMINI_MODELS = ['gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.0-flash-lite'];
+/* 2026-12 기준 Gemini API 모델 — 새 모델부터, 모델 ID가 없으면(400/404) 다음으로 넘어간다 */
+const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+const GEMINI_MAX_TOK = 4096;
 const SNIPPETS = 5;                  // 가게마다 받는 블로그 결과 수
 
 let lastCall = 0;
@@ -253,7 +255,7 @@ async function geminiBatch(env, area, kind, rows) {
     contents: [{ role: 'user', parts: [{ text: geminiPrompt(area, kind, rows) }] }],
     generationConfig: {
       temperature: 0.2,
-      maxOutputTokens: 2048,
+      maxOutputTokens: GEMINI_MAX_TOK,
       responseMimeType: 'application/json'
     }
   };

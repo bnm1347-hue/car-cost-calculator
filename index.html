@@ -1724,6 +1724,8 @@ html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 /* 종류 칩 — 375px에서 한 줄에 6개가 안 들어가면 두 줄로 접힌다(넘침 없이) */
 .food-types{margin-bottom:6px}
 .food-types .chip{padding:6px 11px;font-size:calc(12px * var(--fs,1))}
+/* 카페는 이름이 길어(커피/로스터리·디저트/베이커리) 한 줄에 들어가게 조금 더 좁게 */
+.food-types.is-cafe .chip{padding:5px 10px;font-size:calc(11.5px * var(--fs,1))}
 .food-opts{margin-bottom:9px}
 .food-opts .chip{padding:6px 11px;font-size:calc(12px * var(--fs,1));color:var(--ink2b)}
 .food-opts .chip.is-on{color:var(--accent-ink-2)}
@@ -9921,6 +9923,7 @@ function calcTrip(input) {
     var box = $('foodTypes');
     if (box) {
       var list = FOOD_TYPES[FOOD.kind] || FOOD_TYPES.food, sig = FOOD.kind + '|' + list.length;
+      box.className = 'food-sorts food-types' + (FOOD.kind === 'cafe' ? ' is-cafe' : '');
       if (box.getAttribute('data-sig') !== sig) {
         var th = '';
         for (i = 0; i < list.length; i++) {
