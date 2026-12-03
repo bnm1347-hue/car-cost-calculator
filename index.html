@@ -1346,6 +1346,7 @@ details .dbody{padding-top:10px}
 .td-badge.is-sub{border-radius:50%;width:22px;height:22px;padding:0;font-size:calc(11px * var(--fs,1))}
 .td-lnname{font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .td-lnmeta{margin-left:auto;flex:0 0 auto;font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink3);font-variant-numeric:tabular-nums}
+.td-night{flex:0 0 auto;padding:1px 5px;border-radius:5px;background:rgba(124,92,255,.14);color:#6D4AE0;font-size:calc(9.5px * var(--fs,1));font-weight:800;letter-spacing:-.01em}
 .td-walktx{font-size:calc(13px * var(--fs,1));font-weight:800;color:var(--ink2)}
 .td-walktx em{font-style:normal;font-size:calc(11px * var(--fs,1));font-weight:600;color:var(--ink3);margin-left:5px}
 .td-flag{display:inline-flex;align-items:center;gap:4px;margin-top:2px;padding:2px 7px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font-size:calc(10.5px * var(--fs,1));font-weight:800;color:var(--ink2)}
@@ -11759,6 +11760,15 @@ function calcTrip(input) {
     return '버스';
   }
   function tdWaitMin(p) { return Math.max(0, (p.bus || 0) + (p.subway || 0) - 1); }
+  /* 심야 전용 노선(반딧불이·N버스) — 낮에 타는 경로로 권하지 않도록 표시한다 */
+  function tdIsNight(no) { return /심야/.test(String(no || '')) || /^N\d/i.test(String(no || '')); }
+  function tdPathNight(p) {
+    for (var i = 0; i < p.steps.length; i++) {
+      var s = p.steps[i];
+      if (s.k === 'bus' && tdIsNight(s.no)) { return true; }
+    }
+    return false;
+  }
 
   function tdCoordKey(f, t) {
     function n(v) { return (Math.round(v * 10000) / 10000).toFixed(4); }
@@ -11922,6 +11932,7 @@ function calcTrip(input) {
         + '<div class="td-bd"><b>' + escHtml(s.start) + '</b><span>승차</span></div>'
         + '<div class="td-ln">' + badge
         + (lineName ? '<span class="td-lnname">' + escHtml(lineName) + '</span>' : '')
+        + (tdIsNight(s.no) ? '<span class="td-night">심야</span>' : '')
         + '<span class="td-lnmeta">' + (s.stops || 0) + '정거장 · ' + s.min + '분</span></div>'
         + '<div class="td-bd"><b>' + escHtml(s.end) + '</b><span>하차</span></div>'
         + '</div></li>';
@@ -11930,11 +11941,16 @@ function calcTrip(input) {
   }
 
   function tdTags(paths) {
-    var tags = {}, i, fi = 0, ci = 0, mi = 0;
-    for (i = 0; i < paths.length; i++) {
-      if (paths[i].totalTime < paths[fi].totalTime) { fi = i; }
-      if (paths[i].payment < paths[mi].payment) { mi = i; }
-      if (tdWaitMin(paths[i]) < tdWaitMin(paths[ci])) { ci = i; }
+    var tags = {}, i, fi = -1, ci = -1, mi = -1, pick = [];
+    /* 심야 전용 노선만 있는 게 아니면 '최단'은 낮에 탈 수 있는 경로에 준다 */
+    for (i = 0; i < paths.length; i++) { if (!tdPathNight(paths[i])) { pick.push(i); } }
+    if (!pick.length) { for (i = 0; i < paths.length; i++) { pick.push(i); } }
+    fi = pick[0]; ci = pick[0]; mi = pick[0];
+    for (i = 0; i < pick.length; i++) {
+      var k = pick[i];
+      if (paths[k].totalTime < paths[fi].totalTime) { fi = k; }
+      if (paths[k].payment < paths[mi].payment) { mi = k; }
+      if (tdWaitMin(paths[k]) < tdWaitMin(paths[ci])) { ci = k; }
     }
     tags[fi] = '최단';
     if (ci !== fi && tdWaitMin(paths[ci]) < tdWaitMin(paths[fi])) { tags[ci] = '최소환승'; }
@@ -11975,7 +11991,8 @@ function calcTrip(input) {
           + '<span class="td-fare">' + comma(p.payment) + '원</span>'
           + (tags[idx] ? '<span class="td-chip">' + tags[idx] + '</span>' : '')
           + '</div>'
-          + '<div class="td-meta">' + tdPathLabel(p) + ' · ' + (wait ? '환승 ' + wait + '회' : '환승 없음') + ' · 도보 ' + p.walkMin + '분</div>'
+          + '<div class="td-meta">' + tdPathLabel(p) + ' · ' + (wait ? '환승 ' + wait + '회' : '환승 없음') + ' · 도보 ' + p.walkMin + '분'
+          + (tdPathNight(p) ? ' <i>· 심야 노선</i>' : '') + '</div>'
           + (open ? '' : tdMiniHtml(p))
           + tdBarHtml(p)
           + '</button>'
