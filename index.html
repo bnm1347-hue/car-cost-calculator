@@ -12775,6 +12775,7 @@ function calcTrip(input) {
   /* 이번 세션에서만 쓰는 검색 결과 캐시 (질문→결과). 새로 열면 사라진다. */
   var AC_CACHE = {};
   var AC_SEQ = { from: 0, via: 0, to: 0 };
+  function acSeqNext(k) { var n = (AC_SEQ[k] || 0) + 1; AC_SEQ[k] = n; return n; }
   function acCacheGet(q) {
     var v = AC_CACHE['k:' + String(q).toLowerCase()];
     return v || null;
@@ -13181,7 +13182,7 @@ function calcTrip(input) {
   function chooseAc(w, idx) {
     var it = AC[w] && AC[w][idx];
     if (!it) { return; }
-    AC_SEQ[w] = AC_SEQ[w] + 1;
+    acSeqNext(w);
     acSpin(w, false);
     closeAc(w);
     setGeo(w, { name: it.name, addr: it.addr || it.name, lat: it.lat, lng: it.lng, kind: it.kind });
@@ -14794,8 +14795,7 @@ function calcTrip(input) {
     var local = (typeof calAcFallback === 'function') ? calAcFallback(q) : [];
     if (local.length) { renderAc(w, local); }
     if (!K.ready || typeof searchWhich !== 'function') { return; }
-    var seq = AC_SEQ[w] + 1;
-    AC_SEQ[w] = seq;
+    var seq = acSeqNext(w);
     searchWhich(w, q, function (items) {
       if (seq !== AC_SEQ[w]) { return; }
       if (inp && String(inp.value || '').replace(/^\s+|\s+$/g, '') !== q) { return; }
@@ -14838,6 +14838,7 @@ function calcTrip(input) {
     var inp = geoInput(k), box = acBox(k);
     if (!inp || inp.getAttribute('data-bound') === '1') { return; }
     inp.setAttribute('data-bound', '1');
+    if (AC_CUR[k] === undefined) { AC_CUR[k] = -1; }
     inp.addEventListener('focus', function () {
       GEO_FOCUS = k; syncGoCheap();
       if (GEO_TAP && GEO_TAP.w === k) { return; }
@@ -14880,8 +14881,7 @@ function calcTrip(input) {
       }
       var hit = acCacheGet(q);
       if (hit) { renderAc(k, hit); acSpin(k, false); return; }
-      var seq = AC_SEQ[k] + 1;
-      AC_SEQ[k] = seq;
+      var seq = acSeqNext(k);
       AC_TIMER[k] = setTimeout(function () {
         if (seq !== AC_SEQ[k]) { return; }
         acSpin(k, true);
