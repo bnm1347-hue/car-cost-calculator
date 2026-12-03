@@ -16126,7 +16126,7 @@ function calcTrip(input) {
         '<button type="button" data-calitem-add="' + id + '">+ 추가</button>' +
       '</div>';
   }
-  function calCardHtml(ev, compact) {
+  function calCardHtml(ev, compact, hideLedgerLine) {
     var p = calParse(ev.date);
     if (!p) { return ''; }
     var id = escHtml(String(ev.id));
@@ -16229,7 +16229,7 @@ function calcTrip(input) {
       '</div>' +
       totalBig +
       (fuelTollTxt ? ('<div class="calev-parts">' + escHtml(fuelTollTxt) + '</div>') : '') +
-      (ledgerTxt ? ('<div class="calev-ledger">' + escHtml(ledgerTxt) + '</div>') : '') +
+      (ledgerTxt && !hideLedgerLine ? ('<div class="calev-ledger">' + escHtml(ledgerTxt) + '</div>') : '') +
       packsHtml +
       (isRail ? ('<div class="calev-book' + bcls + '"><span>' + escHtml(btx) + '</span><em>' + escHtml(calDateText(book) + ' 오전 7시') + '</em></div>') : '') +
       actsHtml +
@@ -16268,7 +16268,7 @@ function calcTrip(input) {
     var list = $('calDayList');
     var arr = calLoad(), html = [], i;
     for (i = 0; i < arr.length; i++) {
-      if (arr[i].date === ds) { html.push(calCardHtml(arr[i])); }
+      if (arr[i].date === ds) { html.push(calCardHtml(arr[i], false, true)); }
     }
     if (list) { list.innerHTML = html.join(''); }
     /* 그 날 가계부에 적은 항목도 이 카드에 그대로 — 줄을 누르면 아래 가계부 목록과 같은 키패드 수정 시트가 열린다 */
