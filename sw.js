@@ -4,7 +4,7 @@
  * 캐시를 갱신합니다(다음 실행부터 최신). 캐시가 없을 때만 네트워크를 기다립니다.
  * 배포하면 아래 VERSION을 올리면 이전 캐시가 지워지고 새 셸이 설치됩니다.
  */
-const VERSION = '2026-12-03-219';
+const VERSION = '2026-12-03-220';
 const CACHE = 'yeoga-shell-' + VERSION;
 const SHELL = [
   './',
@@ -25,7 +25,9 @@ const SHELL = [
   './img/modes/sub.png',
   './img/modes/ktx.png',
   './img/modes/srt.png',
-  './img/modes/air.png'
+  './img/modes/air.png',
+  './img/ui/piggy.png',
+  './img/ui/coin.png'
 ];
 const NAV_TIMEOUT = 3500;
 // pwa.js 가 실제 연결 여부를 확인할 때 부르는 가벼운 경로 (항상 200, 본문의 online 값으로 판단)

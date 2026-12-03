@@ -3276,6 +3276,22 @@ html[data-mode="dark"] .calpop-today{background:var(--accent-fill,var(--accent))
       <div class="under">
 
         <section class="rt-hero" aria-labelledby="rtTitle">
+          <!-- 하늘·구름·다리·열차 — 배경 장식 (글자 읽기를 방해하지 않게 아주 옅게) -->
+          <div class="rt-scene" aria-hidden="true">
+            <svg viewBox="0 0 375 84" preserveAspectRatio="xMidYMid slice" focusable="false">
+              <!-- 구름 -->
+              <path class="rt-path" stroke-width="2.1" d="M18 24c0-6 4.9-10.9 10.9-10.9 4.3 0 8.9 2.3 10.8 5.9 1.2-.6 2.6-1 4.2-1 4.3 0 7.7 3 7.9 7" opacity=".9"/>
+              <path class="rt-path" stroke-width="1.8" d="M296 20c0-4.3 3.5-7.8 7.8-7.8 3 0 5.6 1.7 6.9 4.2 1-.4 2-.7 3-.7 3 0 5.5 2.2 5.6 5" opacity=".75"/>
+              <!-- 다리 상판 · 교각 -->
+              <path class="rt-path" stroke-width="2.2" d="M-6 50h381"/>
+              <path class="rt-path" stroke-width="1.5" d="M-6 55h381" opacity=".4"/>
+              <path class="rt-path" stroke-width="1.9" d="M24 50v34M64 50v34M104 50v34M144 50v34M184 50v34" opacity=".8"/>
+              <!-- KTX — 오른쪽으로 뾰족한 앞머리 -->
+              <path class="rt-fill" d="M234 50V34h46c10 0 18 5.4 23 14z"/>
+              <path class="rt-fill" d="M234 50v-5h-8v5z" opacity=".8"/>
+              <path class="rt-path" stroke-width="1.7" d="M238 50h98" opacity=".5"/>
+            </svg>
+          </div>
           <h2 class="rt-title" id="rtTitle">어디까지 가세요?</h2>
           <p class="rt-sub">가장 저렴하고 빠른 이동 방법을 찾아드려요.</p>
 
@@ -3589,6 +3605,11 @@ html[data-mode="dark"] .calpop-today{background:var(--accent-fill,var(--accent))
       </div>
       <div class="choose-sum" id="chooseSum"></div>
       <div class="smarttip" id="smartTip2" role="status" aria-live="polite"></div>
+      <!-- 이번 이동에서 아낀 금액 — 실제 계산 결과가 있을 때만 보인다 -->
+      <div class="saveband" id="chooseSaveBand" hidden>
+        <img class="saveband-pig" src="img/ui/piggy.png" alt="" width="40" height="40" loading="lazy" decoding="async">
+        <div class="saveband-tx"><b id="chooseSaveAmt">—</b><em id="chooseSaveSub">가장 비싼 대안과 비교한 금액</em></div>
+      </div>
       <p class="cs-basis" id="chooseBasis">1명 편도 기준 · 평균 요금</p>
       <div class="calsaverow">
         <button class="calsave is-dark" id="calAddChoose" type="button">
@@ -4383,6 +4404,19 @@ html[data-mode="dark"] .calpop-today{background:var(--accent-fill,var(--accent))
             </button>
           </div>
           <p class="acme-note">로그인하지 않아도 계산 기능은 모두 그대로 쓸 수 있어요.</p>
+        </div>
+      </section>
+
+      <!-- 절약 기록 — 실제로 저장·공유한 이동만 집계한다 (없으면 빈 상태) -->
+      <section class="savehero" id="saveHero" aria-labelledby="saveHeroK">
+        <p class="savehero-k" id="saveHeroK">지금까지 절약한 금액</p>
+        <p class="savehero-num is-empty" id="saveTotal">아직 기록이 없어요</p>
+        <p class="savehero-sub" id="saveSub">이동수단을 비교하고 캘린더에 담거나 공유하면 여기에 쌓여요.</p>
+        <img class="savehero-pig" src="img/ui/piggy.png" alt="" width="66" height="66" loading="lazy" decoding="async">
+        <div class="savestats">
+          <div class="savestat"><span>여행 횟수</span><b class="is-empty" id="saveTrips">기록 없음</b></div>
+          <div class="savestat"><span>총 지출</span><b class="is-empty" id="saveSpend">기록 없음</b></div>
+          <div class="savestat"><span>절약률</span><b class="is-empty" id="saveRate">—</b></div>
         </div>
       </section>
 
@@ -5222,6 +5256,140 @@ html[data-mode="dark"] .calpop-today{background:var(--accent-fill,var(--accent))
 html[data-theme="white"] .sharecard-btn.is-primary{background:var(--accent-deep);color:#111827}
 .sharecard-btn:active{transform:scale(.99)}
 .sharecard-btn[disabled]{opacity:.55}
+</style>
+
+<style>
+/* ================= 2026-12-03 UI 시안 2 — 테마별 하늘 배경 · 유리 카드 · 절약 기록 =================
+   · 배경: 테마 10색 각자의 아주 옅은 세로 그라데이션 + 같은 계열의 은은한 빛 번짐(구름)
+   · 카드: 반투명 유리 흰색 + 부드러운 그림자 + 22px 라운드
+   · 글자색(--ink·--ink2)은 기존 테마 값을 그대로 써서 대비를 유지한다 */
+
+/* --- 기본(뭐타 시그니처) — 하늘 → 민트 --- */
+:root{
+  --scene-a:#F5FBFF;--scene-b:#EFF9FC;--scene-c:#F3FBF4;
+  --glow-a:rgba(147,197,253,.42);--glow-b:rgba(134,239,172,.36);
+  --scene-ink:#0F6B7A;
+  --glass-card:rgba(255,255,255,.74);--glass-edge:rgba(255,255,255,.55);
+  --glass-shadow:0 1px 2px rgba(17,24,39,.035),0 14px 32px -22px rgba(31,74,104,.34);
+  --chip-bg:rgba(255,255,255,.66);--chip-bg2:rgba(240,251,247,.86);
+  --save-fill:var(--accent-grad);--save-ink:var(--on-accent);
+  --save-tile:rgba(255,255,255,.5);
+}
+html[data-theme="yellow"]{--scene-a:#FFFDF4;--scene-b:#FFF9E8;--scene-c:#FFF6E0;--glow-a:rgba(253,224,137,.44);--glow-b:rgba(255,238,190,.5);--scene-ink:#8A6118;--chip-bg:rgba(255,252,240,.72);--chip-bg2:rgba(255,250,232,.9)}
+html[data-theme="blue"]{--scene-a:#F5F9FF;--scene-b:#EFF5FE;--scene-c:#F2F8FF;--glow-a:rgba(158,197,253,.42);--glow-b:rgba(195,218,254,.5);--scene-ink:#2A5C9E;--chip-bg:rgba(246,250,255,.72);--chip-bg2:rgba(236,244,254,.9)}
+html[data-theme="green"]{--scene-a:#F4FBF7;--scene-b:#EEF8F1;--scene-c:#EAF7F0;--glow-a:rgba(151,226,183,.40);--glow-b:rgba(200,240,215,.5);--scene-ink:#2A7A54;--chip-bg:rgba(245,252,248,.72);--chip-bg2:rgba(233,247,239,.9)}
+html[data-theme="pink"]{--scene-a:#FFF8FC;--scene-b:#FFF1F8;--scene-c:#FFF0EA;--glow-a:rgba(247,180,206,.42);--glow-b:rgba(255,214,180,.44);--scene-ink:#A23A6B;--chip-bg:rgba(255,248,251,.72);--chip-bg2:rgba(253,233,242,.9)}
+html[data-theme="orange"]{--scene-a:#FFFBF5;--scene-b:#FFF6EC;--scene-c:#FFF1E2;--glow-a:rgba(251,199,156,.45);--glow-b:rgba(255,224,190,.5);--scene-ink:#A0521D;--chip-bg:rgba(255,250,244,.72);--chip-bg2:rgba(252,237,222,.9)}
+html[data-theme="purple"]{--scene-a:#FBF9FF;--scene-b:#F6F2FF;--scene-c:#F2EEFE;--glow-a:rgba(199,184,251,.40);--glow-b:rgba(214,204,255,.5);--scene-ink:#5C3FA0;--chip-bg:rgba(250,247,255,.72);--chip-bg2:rgba(240,234,254,.9)}
+html[data-theme="red"]{--scene-a:#FFF8F8;--scene-b:#FFF3F4;--scene-c:#FDEEF0;--glow-a:rgba(247,173,173,.38);--glow-b:rgba(255,214,214,.5);--scene-ink:#9E3636;--chip-bg:rgba(255,249,249,.72);--chip-bg2:rgba(252,232,232,.9)}
+html[data-theme="white"]{--scene-a:#F8F9FB;--scene-b:#F4F5F8;--scene-c:#F0F2F5;--glow-a:rgba(255,255,255,.72);--glow-b:rgba(226,232,240,.55);--scene-ink:#4B5563;--chip-bg:rgba(255,255,255,.74);--chip-bg2:rgba(244,245,247,.92)}
+html[data-theme="black"]{--scene-a:#F7F7F8;--scene-b:#F2F2F4;--scene-c:#EEEEF0;--glow-a:rgba(255,255,255,.72);--glow-b:rgba(224,224,228,.5);--scene-ink:#374151;--chip-bg:rgba(255,255,255,.74);--chip-bg2:rgba(243,243,245,.92)}
+
+/* --- 어두운 화면: 테마별 어두운 톤 --- */
+html[data-mode="dark"]{
+  --scene-a:#05090C;--scene-b:#061014;--scene-c:#06120F;
+  --glow-a:rgba(74,141,246,.16);--glow-b:rgba(45,212,191,.14);
+  --scene-ink:#7FE9C0;
+  --glass-card:rgba(28,28,30,.74);--glass-edge:rgba(255,255,255,.10);
+  --glass-shadow:0 1px 2px rgba(0,0,0,.55),0 18px 40px -26px rgba(0,0,0,.9);
+  --chip-bg:rgba(44,44,46,.72);--chip-bg2:rgba(52,64,64,.8);
+  --save-tile:rgba(255,255,255,.08);
+}
+html[data-mode="dark"][data-theme="yellow"]{--scene-a:#0A0803;--scene-b:#100D07;--scene-c:#14100A;--glow-a:rgba(251,227,142,.11);--glow-b:rgba(227,191,92,.08);--scene-ink:#FBE38E}
+html[data-mode="dark"][data-theme="blue"]{--scene-a:#050810;--scene-b:#070C16;--scene-c:#060B14;--glow-a:rgba(116,166,238,.15);--glow-b:rgba(158,197,253,.09);--scene-ink:#9EC5FD}
+html[data-mode="dark"][data-theme="green"]{--scene-a:#050A07;--scene-b:#07100B;--scene-c:#07120D;--glow-a:rgba(102,196,144,.13);--glow-b:rgba(151,226,183,.08);--scene-ink:#97E2B7}
+html[data-mode="dark"][data-theme="pink"]{--scene-a:#0C0509;--scene-b:#12060D;--scene-c:#160912;--glow-a:rgba(235,137,177,.13);--glow-b:rgba(255,214,180,.08);--scene-ink:#F7B4CE}
+html[data-mode="dark"][data-theme="orange"]{--scene-a:#0B0704;--scene-b:#120D07;--scene-c:#16100A;--glow-a:rgba(243,160,106,.13);--glow-b:rgba(251,199,156,.08);--scene-ink:#FBC79C}
+html[data-mode="dark"][data-theme="purple"]{--scene-a:#08050E;--scene-b:#0C0817;--scene-c:#0E0A1A;--glow-a:rgba(164,139,234,.15);--glow-b:rgba(199,184,251,.09);--scene-ink:#C7B8FB}
+html[data-mode="dark"][data-theme="red"]{--scene-a:#0B0505;--scene-b:#120707;--scene-c:#150808;--glow-a:rgba(235,128,128,.13);--glow-b:rgba(247,173,173,.08);--scene-ink:#F7ADAD}
+html[data-mode="dark"][data-theme="white"]{--scene-a:#07070A;--scene-b:#0A0B0E;--scene-c:#0C0D11;--glow-a:rgba(255,255,255,.07);--glow-b:rgba(255,255,255,.04);--scene-ink:#D1D5DB}
+html[data-mode="dark"][data-theme="black"]{--scene-a:#000000;--scene-b:#050506;--scene-c:#070708;--glow-a:rgba(255,255,255,.05);--glow-b:rgba(255,255,255,.03);--scene-ink:#9CA3AF}
+
+/* --- 페이지 배경: 옅은 세로 그라데이션 + 은은한 구름(빛 번짐) --- */
+html{background:var(--scene-a)}
+body{
+  background:
+    radial-gradient(120% 62% at 8% -8%,var(--glow-a) 0%,rgba(255,255,255,0) 60%),
+    radial-gradient(115% 58% at 96% 2%,var(--glow-b) 0%,rgba(255,255,255,0) 64%),
+    radial-gradient(90% 46% at 50% 104%,var(--glow-b) 0%,rgba(255,255,255,0) 70%),
+    linear-gradient(180deg,var(--scene-a) 0%,var(--scene-b) 46%,var(--scene-c) 100%);
+  background-attachment:fixed;
+}
+html[data-mode="dark"] body{
+  background:
+    radial-gradient(120% 62% at 8% -8%,var(--glow-a) 0%,rgba(0,0,0,0) 60%),
+    radial-gradient(115% 58% at 96% 2%,var(--glow-b) 0%,rgba(0,0,0,0) 64%),
+    radial-gradient(90% 46% at 50% 104%,var(--glow-b) 0%,rgba(0,0,0,0) 70%),
+    linear-gradient(180deg,var(--scene-a) 0%,var(--scene-b) 46%,var(--scene-c) 100%);
+}
+
+/* --- 카드: 반투명 유리 흰색 · 22px 라운드 --- */
+.card,.appcard,.mapcard,.mapcard.rt-card,.reco-card,.hero,.trow,.cs-card,#chooseCard{
+  background:var(--glass-card);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+  border-color:var(--glass-edge);
+  box-shadow:var(--glass-shadow);
+}
+.card,.appcard,.mapcard,.mapcard.rt-card,.reco-card,#chooseCard{border-radius:22px}
+.reco-card{border-radius:20px}
+.mcard{background:var(--glass-card);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);border-color:var(--glass-edge)}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .card,.appcard,.mapcard,.mapcard.rt-card,.reco-card,.hero,.trow,.cs-card,#chooseCard,.mcard{background:var(--card)}
+}
+/* 카드 안의 입력칸·작은 블록은 글자가 또렷하도록 불투명하게 둔다 */
+.mapcard .rrow .iw input,.rt-in{background:transparent}
+/* 입력 카드는 뒤 그림이 비치지 않게 조금 더 불투명하게 */
+.mapcard.rt-card{background:rgba(255,255,255,.97)}
+html[data-mode="dark"] .mapcard.rt-card{background:rgba(28,28,30,.92)}
+
+/* --- 시트·팝업: 뒤 배경색이 비치지 않게 거의 불투명한 흰 유리 --- */
+.calsheet-panel,.sqpanel,.ressheet-panel{background:#FFFFFF}
+html[data-mode="dark"] .calsheet-panel,html[data-mode="dark"] .sqpanel,html[data-mode="dark"] .ressheet-panel{background:#1C1C1E}
+
+/* --- 칩·배지를 민트·하늘·크림 파스텔로 --- */
+.chip{background:var(--chip-bg);border-color:var(--glass-edge)}
+.chip.is-on{background:var(--chip-bg2);border-color:var(--accent-line)}
+.chip-stage{color:var(--ink3)}
+
+/* --- 어디로 헤더 뒤 — 아주 옅은 하늘·구름·다리·열차 --- */
+.rt-hero{position:relative}
+.rt-scene{position:relative;display:block;height:86px;margin:-6px -16px 2px;pointer-events:none;z-index:0;opacity:.16;color:var(--scene-ink);overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 74%,rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(180deg,#000 0%,#000 74%,rgba(0,0,0,0) 100%)}
+.rt-scene svg{display:block;width:100%;height:100%}
+.rt-path{stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rt-fill{fill:currentColor;opacity:.55}
+.rt-title,.rt-sub{position:relative;z-index:1}
+html[data-theme="white"] .rt-scene,html[data-theme="black"] .rt-scene{display:none}
+html[data-mode="dark"] .rt-scene{opacity:.13}
+
+/* ================= 절약 기록 — 내 계정 배너 + 통계 3칸 ================= */
+.savehero{
+  position:relative;overflow:hidden;border-radius:22px;padding:18px 16px 14px;
+  background:var(--save-fill,var(--accent-grad));color:var(--save-ink);
+  box-shadow:0 18px 34px -24px rgba(var(--accent-deep-rgb),.7);
+  border:.5px solid rgba(255,255,255,.4)
+}
+html[data-mode="dark"] .savehero{border-color:rgba(255,255,255,.14);box-shadow:0 18px 34px -24px rgba(0,0,0,.9)}
+.savehero-k{font-size:calc(12.5px * var(--fs,1));font-weight:800;letter-spacing:-.01em;opacity:.86}
+.savehero-num{margin-top:2px;font-size:calc(30px * var(--fs,1));font-weight:900;letter-spacing:-1.6px;line-height:1.15;font-variant-numeric:tabular-nums}
+.savehero-num.is-empty{font-size:calc(17px * var(--fs,1));font-weight:800;letter-spacing:-.4px;opacity:.8;padding:6px 0 2px}
+.savehero-sub{margin-top:4px;font-size:calc(11.5px * var(--fs,1));font-weight:700;line-height:1.5;opacity:.78;max-width:calc(100% - 78px)}
+.savehero-pig{position:absolute;right:8px;top:12px;width:66px;height:auto;pointer-events:none;filter:drop-shadow(0 8px 12px rgba(15,60,70,.18))}
+.savestats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:14px}
+.savestat{background:var(--save-tile);border:.5px solid rgba(255,255,255,.45);border-radius:14px;padding:8px 9px;min-width:0}
+html[data-mode="dark"] .savestat{border-color:rgba(255,255,255,.12)}
+.savestat span{display:block;font-size:calc(10.5px * var(--fs,1));font-weight:800;letter-spacing:-.01em;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.savestat b{display:block;margin-top:2px;font-size:calc(14px * var(--fs,1));font-weight:900;letter-spacing:-.4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.savestat b.is-empty{font-size:calc(11.5px * var(--fs,1));font-weight:800;opacity:.72;letter-spacing:-.01em}
+
+/* --- 뭐타 탭 절약 배너 (작게) --- */
+.saveband{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 12px 9px 10px;border-radius:16px;background:var(--accent-bg);border:.5px solid var(--accent-line)}
+.saveband[hidden]{display:none}
+.saveband-pig{width:40px;height:40px;flex:0 0 auto;object-fit:contain}
+.saveband-tx{min-width:0;flex:1 1 auto}
+.saveband-tx b{display:block;font-size:calc(13px * var(--fs,1));font-weight:800;color:var(--accent-ink-2);letter-spacing:-.02em;line-height:1.35}
+.saveband-tx em{display:block;font-style:normal;font-size:calc(11px * var(--fs,1));font-weight:600;color:var(--ink3);line-height:1.4;margin-top:1px}
 </style>
 
 <div class="calsheet" id="shareCardSheet" hidden>
@@ -7296,7 +7464,7 @@ function calcTrip(input) {
     /* 내 위치 따라가기는 '어디로' 탭에 있을 때만 */
     if (t === 'paneRoute') { if (homeIsFromMine()) { homeWatchStart(); } }
     else { homeWatchStop(); }
-    if (t === 'paneAccount') { acPaneRender(); }
+    if (t === 'paneAccount') { acPaneRender(); savingsRender(); }
     if (t === 'paneWish') { acWishSync(); }
     if (t === 'panePlan' || t === 'panePlanDetail') { acPlanSync(); }
     if (t === 'paneTravelLog') { travelSync(); }
@@ -13214,6 +13382,7 @@ function calcTrip(input) {
     updateMapStat();
     renderBooking();
     refreshDest(false);
+    saveBandRender();
   }
 
   /* ---------- KTX·SRT 주요 정보 요약 (상세 패널 맨 위, 비교 목록에서도 같은 블록) ---------- */
@@ -13762,6 +13931,7 @@ function calcTrip(input) {
       ta.select();
       var ok = document.execCommand && document.execCommand('copy');
       document.body.removeChild(ta);
+      if (ok) { savingsRecordNow(); }
       toast(ok ? '링크와 요약을 복사했어요!' : '주소창의 링크를 복사해 주세요');
     } catch (e) {
       toast('주소창의 링크를 복사해 주세요');
@@ -14001,7 +14171,7 @@ function calcTrip(input) {
     var p = sharePayload();
     var full = p.text + (p.url ? '\n' + p.url : '');
     if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(full).then(function () { toast('링크와 요약을 복사했어요!'); }, function () { fallbackCopy(full); });
+      navigator.clipboard.writeText(full).then(function () { toast('링크와 요약을 복사했어요!'); savingsRecordNow(); }, function () { fallbackCopy(full); });
     } else {
       fallbackCopy(full);
     }
@@ -14015,7 +14185,7 @@ function calcTrip(input) {
       try {
         var ret = nav.share({ title: p.title, text: p.text, url: p.url });
         if (ret && typeof ret.then === 'function') {
-          ret.then(function () {}, function (err) {
+          ret.then(function () { savingsRecordNow(); }, function (err) {
             if (err && err.name === 'AbortError') { return; }
             copyShare();
           });
@@ -18623,6 +18793,8 @@ function calcTrip(input) {
       toast('이 브라우저에 저장하지 못했어요');
       return;
     }
+    /* 저장한 이동의 비교 결과를 절약 기록에 남긴다 (같은 날짜·같은 구간은 갱신) */
+    savingsRecordEvent(ev);
     var p = calParse(ds);
     CAL.y = p.y; CAL.m = p.m; CAL.sel = ds;
     calSheetClose();
@@ -19424,6 +19596,215 @@ function calcTrip(input) {
       return;
     }
     toast('일정 요약을 준비했어요');
+  }
+
+  /* ================= 절약 기록 (trip.savings.v1) =================
+     사용자가 실제로 「캘린더에 담기」로 일정을 저장하거나 「친구에게 공유」한 이동만 남긴다.
+     한 줄에 그 이동의 비교 결과를 그대로 적는다 — 날짜·출발·도착·고른 수단·고른 금액·
+     최저가·비교 최고가(내 차·택시·항공 등)와 그 차액. 금액은 앱이 그 자리에서 계산한 값만 쓴다.
+     같은 날짜·같은 출발·도착이면 줄을 새로 만들지 않고 갱신한다(중복 합산 방지).
+     기존 저장 키(일정·가계부·준비물)는 읽기만 하고 건드리지 않는다. */
+  var SAVINGS_KEY = 'trip.savings.v1';
+  var SAVINGS_MAX = 400;   /* 최근 400건만 남긴다 */
+  function savingsObj(raw) {
+    try {
+      var o = JSON.parse(raw || 'null');
+      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    } catch (e) { return {}; }
+  }
+  function savingsLoad() {
+    try { return savingsObj(storeGet(SAVINGS_KEY)); } catch (e) { return {}; }
+  }
+  function savingsSave(map) {
+    try { storeSet(SAVINGS_KEY, JSON.stringify(map)); return true; } catch (e) { return false; }
+  }
+  function savingsKeyOf(ds, from, to) {
+    return String(ds || '') + '|' + String(from || '') + '|' + String(to || '');
+  }
+  /* 비교 결과(options) → {k,n,c} 목록. 금액이 없거나 0원인 수단은 뺀다 */
+  function savingsOptionList(list) {
+    var out = [], i, o, c;
+    if (!list || !list.length) { return out; }
+    for (i = 0; i < list.length; i++) {
+      o = list[i];
+      if (!o) { continue; }
+      c = Math.round(Number(o.cost !== undefined ? o.cost : o.c));
+      if (!isFinite(c) || c <= 0) { continue; }
+      out.push({
+        k: String(o.key !== undefined ? o.key : (o.k || '')),
+        n: String(o.name !== undefined ? o.name : (o.n || '')),
+        c: c
+      });
+    }
+    return out;
+  }
+  function savingsOptionListFromMap(map) {
+    var arr = [], k;
+    if (!map || typeof map !== 'object') { return arr; }
+    for (k in map) {
+      if (Object.prototype.hasOwnProperty.call(map, k)) { arr.push(map[k]); }
+    }
+    return savingsOptionList(arr);
+  }
+  function savingsRecord(d) {
+    try {
+      var r = d || {};
+      var ds = String(r.date || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) { return false; }
+      var from = String(r.from || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 60);
+      var to = String(r.to || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 60);
+      if (!from || !to) { return false; }
+      var opts = savingsOptionList(r.options);
+      if (opts.length < 2) { return false; }
+      var chosen = Math.round(Number(r.chosen));
+      if (!isFinite(chosen) || chosen <= 0) { return false; }
+      /* 비교는 같은 조건에서 실제로 고를 만한 수단끼리 한다 — 택시는 문 앞까지 가는 프리미엄 수단이라
+         다른 대안이 있으면 최고가 비교에서 뺀다(넣으면 모든 이동이 수십만 원 절약으로 보인다). */
+      var cmp = [], i;
+      for (i = 0; i < opts.length; i++) { if (opts[i].k !== 'taxi') { cmp.push(opts[i]); } }
+      if (cmp.length < 2) { cmp = opts; }
+      var lowest = cmp[0], highest = cmp[0];
+      for (i = 1; i < cmp.length; i++) {
+        if (cmp[i].c < lowest.c) { lowest = cmp[i]; }
+        if (cmp[i].c > highest.c) { highest = cmp[i]; }
+      }
+      var mode = String(r.mode || ''), modeName = String(r.modeName || '');
+      for (i = 0; i < opts.length; i++) {
+        if (opts[i].k === mode) { if (!modeName) { modeName = opts[i].n; } }
+      }
+      var map = savingsLoad(), key = savingsKeyOf(ds, from, to);
+      map[key] = {
+        date: ds, from: from, to: to,
+        mode: mode, modeName: modeName,
+        people: Math.max(1, Math.round(Number(r.people) || 1)),
+        round: !!r.round,
+        km: Math.max(0, Math.round(Number(r.km) || 0)),
+        chosen: chosen, lowest: lowest.c, highest: highest.c,
+        lowName: lowest.n, highName: highest.n,
+        save: Math.max(0, highest.c - chosen),
+        updated: Date.now()
+      };
+      var keys = Object.keys(map);
+      if (keys.length > SAVINGS_MAX) {
+        keys.sort(function (a, b) { return (map[a].updated || 0) - (map[b].updated || 0); });
+        for (i = 0; i < keys.length - SAVINGS_MAX; i++) { delete map[keys[i]]; }
+      }
+      if (savingsSave(map)) { savingsRender(); }
+      return true;
+    } catch (e) { return false; }
+  }
+  function savingsStats() {
+    var map = savingsLoad(), k, e, s = { n: 0, save: 0, high: 0, chosen: 0, low: 0, km: 0, rate: 0, last: '' };
+    for (k in map) {
+      if (!Object.prototype.hasOwnProperty.call(map, k)) { continue; }
+      e = map[k];
+      if (!e || typeof e !== 'object') { continue; }
+      s.n++;
+      s.save += Math.max(0, Math.round(Number(e.save) || 0));
+      s.high += Math.max(0, Math.round(Number(e.highest) || 0));
+      s.chosen += Math.max(0, Math.round(Number(e.chosen) || 0));
+      s.low += Math.max(0, Math.round(Number(e.lowest) || 0));
+      s.km += Math.max(0, Math.round(Number(e.km) || 0));
+      if (String(e.date || '') > s.last) { s.last = String(e.date || ''); }
+    }
+    s.rate = s.high > 0 ? Math.round(s.save / s.high * 100) : 0;
+    return s;
+  }
+  /* 가계부 총지출 — 날짜별 지출 합계(가계부 항목 + 일정에서 따라온 이동비)를 모두 더한다 (읽기만) */
+  function savingsSpendTotal() {
+    var all = ledgerLoadAll(), seen = {}, list = [], k, i, ds, total = 0;
+    for (k in all) {
+      if (Object.prototype.hasOwnProperty.call(all, k) && /^\d{4}-\d{2}-\d{2}$/.test(k) && !seen[k]) { seen[k] = 1; list.push(k); }
+    }
+    var evs = calLoad();
+    for (i = 0; i < evs.length; i++) {
+      ds = evs[i] && evs[i].date;
+      if (ds && /^\d{4}-\d{2}-\d{2}$/.test(ds) && !seen[ds]) { seen[ds] = 1; list.push(ds); }
+    }
+    for (i = 0; i < list.length; i++) {
+      total += Math.max(0, ledgerDayTotals(all, list[i]).gross);
+    }
+    return total;
+  }
+  /* 내 계정 — 절약 배너 + 여행 통계 3칸 (기록이 없으면 지어내지 않고 빈 상태) */
+  function savingsRender() {
+    var tot = $('saveTotal');
+    if (!tot) { return; }
+    var st = savingsStats(), spend = 0;
+    try { spend = savingsSpendTotal(); } catch (e2) { spend = 0; }
+    var tEl = $('saveTrips'), sEl = $('saveSpend'), rEl = $('saveRate');
+    if (st.n > 0) {
+      tot.className = 'savehero-num';
+      setTxt('saveTotal', comma(st.save) + '원');
+      setTxt('saveSub', '기록된 이동 ' + st.n + '건 · 가장 비싼 대안 ' + comma(st.high) + '원 대신 골라서 아낀 금액');
+    } else {
+      tot.className = 'savehero-num is-empty';
+      setTxt('saveTotal', '아직 기록이 없어요');
+      setTxt('saveSub', '이동수단을 비교하고 캘린더에 담거나 공유하면 여기에 쌓여요.');
+    }
+    if (tEl) { tEl.className = st.n ? '' : 'is-empty'; tEl.textContent = st.n ? (st.n + '회') : '기록 없음'; }
+    if (sEl) { sEl.className = spend > 0 ? '' : 'is-empty'; sEl.textContent = spend > 0 ? (comma(spend) + '원') : '기록 없음'; }
+    if (rEl) { rEl.className = st.n ? '' : 'is-empty'; rEl.textContent = st.n ? (st.rate + '%') : '—'; }
+  }
+  /* 뭐타 탭 — 지금 비교에서 고른 수단이 가장 비싼 대안보다 얼마나 싼지 (구간이 있어야 보인다) */
+  function saveBandRender() {
+    var box = $('chooseSaveBand');
+    if (!box) { return; }
+    try {
+      var f = placeOf('from'), t = placeOf('to');
+      if (!f || !t) { box.hidden = true; return; }
+      var trip = calcTrip(buildTripInput());
+      var key = MODE.sel || trip.cheapestKey, o = null, i;
+      for (i = 0; i < trip.options.length; i++) {
+        if (trip.options[i].key === key) { o = trip.options[i]; break; }
+      }
+      var mx = savingsMaxOf(trip.options);
+      var cost = o ? Math.round(Number(o.cost) || 0) : 0;
+      if (!o || cost <= 0 || !mx || mx.cost <= cost) { box.hidden = true; return; }
+      setTxt('chooseSaveAmt', comma(mx.cost - cost) + '원 아껴요');
+      setTxt('chooseSaveSub', o.name + ' 선택 · 가장 비싼 대안 ' + mx.name + ' ' + comma(mx.cost) + '원 대비');
+      box.hidden = false;
+    } catch (e) { box.hidden = true; }
+  }
+  /* 비교 최고가 대안 — 택시(프리미엄)는 다른 대안이 있으면 뺀다 */
+  function savingsMaxOf(list) {
+    var best = null, any = null, i, o, c;
+    for (i = 0; i < (list || []).length; i++) {
+      o = list[i];
+      if (!o) { continue; }
+      c = Math.round(Number(o.cost) || 0);
+      if (!isFinite(c) || c <= 0) { continue; }
+      if (!any || c > any.cost) { any = { cost: c, name: String(o.name || '') }; }
+      if (o.key === 'taxi') { continue; }
+      if (!best || c > best.cost) { best = { cost: c, name: String(o.name || '') }; }
+    }
+    return (best && best.cost > 0) ? best : any;
+  }
+  /* 공유 시점의 현재 비교 결과를 절약 기록에 남긴다 */
+  function savingsRecordNow() {
+    try {
+      var trip = calcTrip(buildTripInput());
+      var snap = calSnap();
+      if (!snap || !snap.from || !snap.to) { return; }
+      var key = snap.mode || trip.cheapestKey, nm = '', i;
+      for (i = 0; i < trip.options.length; i++) {
+        if (trip.options[i].key === key) { nm = trip.options[i].name; }
+      }
+      savingsRecord({
+        date: CAL.sel || calTodayStr(), from: snap.from.name, to: snap.to.name,
+        mode: key, modeName: nm, people: snap.people, round: snap.round, km: snap.km,
+        chosen: snap.cost, options: trip.options
+      });
+    } catch (e) {}
+  }
+  /* 일정을 저장한 순간 — 저장한 일정의 비교 결과(시트에 계산된 수단별 금액)로 남긴다 */
+  function savingsRecordEvent(ev) {
+    if (!ev) { return; }
+    savingsRecord({
+      date: ev.date, from: ev.from && ev.from.name, to: ev.to && ev.to.name,
+      mode: ev.mode, people: ev.people, round: ev.round, km: ev.km,
+      chosen: ev.cost, options: savingsOptionListFromMap(CAL_SHEET_OPTS.map)
+    });
   }
 
   /* ---------- 날짜별 가계부 + N빵 정산 ---------- */
@@ -21705,6 +22086,17 @@ function calcTrip(input) {
     });
     return JSON.stringify(cur);
   }
+  /* 절약 기록 — 같은 날짜·구간 줄은 더 최근에 갱신된 쪽을 남긴다 */
+  function bkMergeSavings(curV, incV) {
+    var cur = bkObj(curV) || {}, inc = bkObj(incV) || {};
+    Object.keys(inc).forEach(function (k) {
+      var a = cur[k], b = inc[k];
+      if (!b || typeof b !== 'object' || Array.isArray(b)) { return; }
+      if (!a || typeof a !== 'object' || Array.isArray(a)) { cur[k] = b; return; }
+      if ((Number(b.updated) || 0) > (Number(a.updated) || 0)) { cur[k] = b; }
+    });
+    return JSON.stringify(cur);
+  }
   function bkMergePlaces(curV, incV) {
     var cur = bkObj(curV) || {}, inc = bkObj(incV) || {};
     ['from', 'via', 'to'].forEach(function (w) {
@@ -21775,6 +22167,7 @@ function calcTrip(input) {
     }
     if (key === 'trip.recentPlaces.v1') { return bkMergePlaces(curV, incV); }
     if (key === 'trip.ledger.v1') { return bkMergeLedger(curV, incV); }
+    if (key === 'trip.savings.v1') { return bkMergeSavings(curV, incV); }
     var cur = bkObj(curV), inc = bkObj(incV);
     if (cur && inc) {
       Object.keys(inc).forEach(function (k) { if (!(k in cur)) { cur[k] = inc[k]; } });
