@@ -1923,6 +1923,11 @@ html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 .tr-badges>*{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .tr-bar{height:4px;margin-top:10px;background:#EEF1F4}
 .trow .tr-bar i{background:var(--mode,#94A3B8)}
+/* 실제 노선에 지하철 경로가 없을 때의 안내 줄 — 누를 수 있는 카드가 아니므로 가라앉힌다 */
+.trow.is-none{background:var(--surface3);border-style:dashed;box-shadow:none;cursor:default}
+.trow.is-none .tr-name{color:var(--ink2b)}
+.trow.is-none .tr-sub b{color:var(--ink3)}
+.trow.is-none .tr-cost{color:var(--ink3)}
 
 /* 예약·길찾기 */
 .book-h h2{font-size:calc(26px * var(--fs,1))}
@@ -4070,7 +4075,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
         <a id="tdNaver" href="https://map.naver.com/" target="_blank" rel="noopener">네이버 지도 대중교통</a>
         <a id="tdKakao" href="https://map.kakao.com/" target="_blank" rel="noopener">카카오맵</a>
       </div>
-      <p class="td-note">ODsay 실시간 노선이에요. 같은 출발·도착은 24시간 저장해 다시 부르지 않아요.</p>
+      <p class="td-note">ODsay 실제 노선이에요. 같은 출발·도착은 24시간 저장해 다시 부르지 않고, 여기서 받은 시간·요금이 뭐타 목록과 어디로 추천에도 바로 반영돼요.</p>
     </div>
 
     <div class="tabpane" id="paneCalendar" role="tabpanel" aria-labelledby="tabCalendar" hidden>
@@ -5782,19 +5787,31 @@ function calcTrip(input) {
      가까운 구간(40km 이하·1시간 이내)에서는 그대로 비교하고,
      100km 이상 장거리에서는 맨 아래에 접어 둘 수 있도록 계산해 둔다.
      그 사이 40~100km는 예전처럼 뺀다 — 시내버스 1회 요금으로 80km를 가는 건 비교로 무의미하다. */
+  /* 지하철 카드를 대신할 안내 — ODsay 실제 노선에 지하철이 닿는 경로가 하나도 없을 때 */
+  var subNone = null;
   if (range === 'near' || band === 'long') {
-    /* 시내버스 — 1회 승차 요금 × 인원 */
+    /* ODsay 실제 노선 캐시 — 사용자가 '실제 노선·환승 보기'를 눌러 받아 둔 구간만 넘어온다.
+       자동으로 부르지 않으므로(하루 30건 한도) 여기서는 주어진 값만 쓴다. */
+    var trIn = (range === 'near' && i.transit && (i.transit.bus || i.transit.sub)) ? i.transit : null;
+    var trBus = (trIn && trIn.bus) ? trIn.bus : null;
+    var trSub = (trIn && trIn.sub) ? trIn.sub : null;
     var cbIn = i.cbus || {};
     var bKey = BUS_REGIONS[cbIn.region] ? cbIn.region : 'busan';
     var bOne = busUnitFare(bKey, cbIn.fix);
-    var bCost = bOne * people * trips;
+    var bFix = toNum(cbIn.fix, 0) > 0;
+    var bLive = (trBus && trBus.min > 0) ? trBus : null;
+    var bFare = (bLive && !bFix && trBus.fare > 0) ? trBus.fare : bOne;
+    var bCost = bFare * people * trips;
     var bInfo = BUS_REGIONS[bKey] || BUS_REGIONS.busan;
     options.push({
       key: 'cbus', name: '시내버스', good: '교통카드',
-      cost: bCost, perPerson: bCost / people, fare: bOne,
-      time: (km / LOCAL_SPEED.bus * 60) * trips,
+      cost: bCost, perPerson: bCost / people, fare: bFare,
+      time: (bLive ? bLive.min : (km / LOCAL_SPEED.bus * 60)) * trips,
       parts: {fare: bCost}, region: bKey, regionName: bInfo.name, regionKind: bInfo.kind,
-      youth: bInfo.youth, child: bInfo.child, transfer: km >= 8
+      youth: bInfo.youth, child: bInfo.child,
+      transfer: bLive ? (bLive.transfers > 0) : (km >= 8),
+      live: !!bLive, liveMin: bLive ? bLive.min : 0,
+      liveTransfers: bLive ? bLive.transfers : 0, liveMixed: !!(bLive && bLive.mixed)
     });
 
     /* 지하철 — 두 지점이 같은 도시철도 권역일 때만 */
@@ -5802,15 +5819,25 @@ function calcTrip(input) {
     var sZone = sbIn.zone || (SUBWAY_REGIONS[sbIn.region] ? sbIn.region : '');
     if (sZone) {
       var sq = subwayFare(km, sZone, sbIn.fix);
-      var sCost = sq.fare * people * trips;
-      options.push({
-        key: 'sub', name: '지하철', good: '교통카드',
-        cost: sCost, perPerson: sCost / people, fare: sq.fare,
-        time: (km / LOCAL_SPEED.subway * 60 + 4) * trips,
-        parts: {fare: sCost}, zone: sq.zone, zoneName: sq.name, zoneKind: sq.kind,
-        sBase: sq.base, sExtra: sq.extra, sComputed: sq.computed,
-        sYouth: sq.youth, sChild: sq.child
-      });
+      if (trIn && !trSub) {
+        /* 실제 노선에 지하철이 닿는 경로가 0개 — 41분 같은 거리 추정 대신 안내한다 */
+        subNone = { busMin: trIn.bus ? trIn.bus.min : 0, busTransfers: trIn.bus ? trIn.bus.transfers : 0 };
+      } else {
+        var sFix = toNum(sbIn.fix, 0) > 0;
+        var sLive = (trSub && trSub.min > 0) ? trSub : null;
+        var sFare = (sLive && !sFix && trSub.fare > 0) ? trSub.fare : sq.fare;
+        var sCost = sFare * people * trips;
+        options.push({
+          key: 'sub', name: '지하철', good: '교통카드',
+          cost: sCost, perPerson: sCost / people, fare: sFare,
+          time: (sLive ? sLive.min : (km / LOCAL_SPEED.subway * 60 + 4)) * trips,
+          parts: {fare: sCost}, zone: sq.zone, zoneName: sq.name, zoneKind: sq.kind,
+          sBase: sq.base, sExtra: sq.extra, sComputed: sq.computed,
+          sYouth: sq.youth, sChild: sq.child,
+          live: !!sLive, liveMin: sLive ? sLive.min : 0,
+          liveTransfers: sLive ? sLive.transfers : 0, liveMixed: !!(sLive && sLive.mixed)
+        });
+      }
     }
   }
 
@@ -5869,7 +5896,8 @@ function calcTrip(input) {
     fastestTime: fastest.time,
     maxCost: maxCost,
     door: doorOn,
-    airAvailable: airFare > 0
+    airAvailable: airFare > 0,
+    subNone: subNone
   };
 }
 /* ==================== ENGINE:END ==================== */
@@ -6141,6 +6169,7 @@ function calcTrip(input) {
              night: !!S.trip.taxiNight, fix: S.trip.taxiFix, out: taxiOutNow()},
       cbus: {region: S.trip.cbusRegion === 'auto' ? autoRegion() : S.trip.cbusRegion, fix: S.trip.cbusFix},
       sub: {region: S.trip.subRegion, zone: subKeyNow(), fix: S.trip.subFix},
+      transit: transitCachedNow(),
       pax: S.trip.pax
     };
   }
@@ -12089,7 +12118,62 @@ function calcTrip(input) {
         for (i = 12; i < all.length; i++) { delete clean[all[i]]; }
       }
       localStorage.setItem(TD_STORE, JSON.stringify(clean));
+      TD_SYNC.key = '';   /* 방금 받은 값이 목록·추천에 바로 반영되게 메모를 비운다 */
     } catch (e) {}
+  }
+
+  /* ---------- 실제 노선 → 뭐타 목록·어디로 추천 자동 반영 ----------
+     사용자가 '실제 노선·환승 보기'를 눌러 localStorage 에 받아 둔 구간만 쓴다(자동 호출 없음).
+     그 구간의 실제 최단 경로에서 시내버스·지하철의 시간과 요금을 꺼낸다. */
+  function tdFastest(list) {
+    var best = null, i;
+    for (i = 0; i < list.length; i++) {
+      if (!best || list[i].totalTime < best.totalTime) { best = list[i]; }
+    }
+    return best;
+  }
+  function tdSyncOf(paths) {
+    /* 심야 전용 노선(반딧불이·N버스)은 낮에 타는 경로로 권하지 않는다 — 다른 경로가 있을 때만 뺀다 */
+    var day = [], i, p;
+    for (i = 0; i < paths.length; i++) { if (!tdPathNight(paths[i])) { day.push(paths[i]); } }
+    if (!day.length) { day = paths; }
+    var busOnly = [], busAny = [], subAny = [];
+    for (i = 0; i < day.length; i++) {
+      p = day[i];
+      if (p.bus > 0) {
+        busAny.push(p);
+        if (!(p.subway > 0)) { busOnly.push(p); }
+      }
+      if (p.subway > 0) { subAny.push(p); }
+    }
+    /* 버스는 버스만 타는 경로를 먼저 보고, 없으면 버스가 낀 복합 경로까지 본다 */
+    var bp = tdFastest(busOnly.length ? busOnly : busAny);
+    var sp = tdFastest(subAny);
+    function info(x) {
+      if (!x) { return null; }
+      var rides = Math.max(0, toNum(x.bus, 0) + toNum(x.subway, 0));
+      return {
+        min: Math.round(toNum(x.totalTime, 0)),
+        fare: Math.round(toNum(x.payment, 0)),
+        transfers: Math.max(0, rides - 1),
+        mixed: !!(toNum(x.bus, 0) > 0 && toNum(x.subway, 0) > 0)
+      };
+    }
+    var bus = info(bp), sub = info(sp);
+    if (!bus && !sub) { return null; }
+    return { paths: paths.length, bus: bus, sub: sub };
+  }
+  var TD_SYNC = { key: '', val: null };
+  /* 지금 출발·도착의 실제 노선 캐시 → calcTrip 입력값 (없으면 null) */
+  function transitCachedNow() {
+    var f = bookFrom(), t = bookTo();
+    if (!f || !t || !isNum(f.lat) || !isNum(f.lng) || !isNum(t.lat) || !isNum(t.lng)) { return null; }
+    var key = tdCoordKey(f, t);
+    if (TD_SYNC.key === key) { return TD_SYNC.val; }
+    var d = tdCacheRead(key);
+    var val = (d && d.ok && d.paths && d.paths.length) ? tdSyncOf(d.paths) : null;
+    TD_SYNC.key = key; TD_SYNC.val = val;
+    return val;
   }
 
   /* 뭐타 상세 → 실제 노선 화면 열기 */
@@ -12154,6 +12238,9 @@ function calcTrip(input) {
       if (ok) { TD_ST.data = j; TD_ST.err = ''; TD_ST.msg = ''; tdCacheWrite(key, j); }
       else { TD_ST.err = (j && j.error) || 'network'; TD_ST.msg = (j && j.message) || ''; }
       tdPaint();
+      /* 방금 받은 실제 노선을 뭐타 목록·어디로 추천·수단 카드에도 바로 반영한다.
+         화면은 이 노선 화면 그대로 두고 뒤쪽만 다시 계산한다. */
+      if (ok) { try { render(); } catch (e) {} }
     }
     try {
       fetch(url, ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' })
@@ -12204,7 +12291,7 @@ function calcTrip(input) {
         var isFirst = (i === 0);
         var lead = isFirst ? '도보' : (isLast ? '도착까지 도보' : '환승 도보');
         out += '<li class="td-step is-walk"><span class="td-mark"></span><div class="td-in">'
-          + '<span class="td-walktx">' + lead + ' ' + s.min + '분'
+          + '<span class="td-walktx">' + lead + ' ' + timeText(s.min)
           + (s.dist ? '<em>' + comma(s.dist) + 'm</em>' : '') + '</span>'
           + '</div></li>';
         continue;
@@ -12222,7 +12309,7 @@ function calcTrip(input) {
         + '<div class="td-ln">' + badge
         + (lineName ? '<span class="td-lnname">' + escHtml(lineName) + '</span>' : '')
         + (tdIsNight(s.no) ? '<span class="td-night">심야</span>' : '')
-        + '<span class="td-lnmeta">' + (s.stops || 0) + '정거장 · ' + s.min + '분</span></div>'
+        + '<span class="td-lnmeta">' + (s.stops || 0) + '정거장 · ' + timeText(s.min) + '</span></div>'
         + '<div class="td-bd"><b>' + escHtml(s.end) + '</b><span>하차</span></div>'
         + '</div></li>';
     }
@@ -12281,12 +12368,12 @@ function calcTrip(input) {
         var wait = tdWaitMin(p);
         out += '<section class="td-card' + (open ? ' is-open' : '') + '">'
           + '<button class="td-cardbtn" type="button" data-td="' + idx + '" aria-expanded="' + (open ? 'true' : 'false') + '">'
-          + '<div class="td-top"><b class="td-time">' + p.totalTime + '분</b>'
+          + '<div class="td-top"><b class="td-time">' + timeText(p.totalTime) + '</b>'
           + '<span class="td-fare">' + comma(p.payment) + '원</span>'
-          + '<span class="srcb srcb-live" title="ODsay 실시간 대중교통 조회 요금">실시간 조회</span>'
+          + '<span class="srcb srcb-live" title="ODsay 실제 대중교통 조회 요금">실시간 조회</span>'
           + (tags[idx] ? '<span class="td-chip">' + tags[idx] + '</span>' : '')
           + '</div>'
-          + '<div class="td-meta">' + tdPathLabel(p) + ' · ' + (wait ? '환승 ' + wait + '회' : '환승 없음') + ' · 도보 ' + p.walkMin + '분'
+          + '<div class="td-meta">' + tdPathLabel(p) + ' · ' + (wait ? '환승 ' + wait + '회' : '환승 없음') + ' · 도보 ' + timeText(p.walkMin)
           + (tdPathNight(p) ? ' <i>· 심야 노선</i>' : '') + '</div>'
           + (open ? '' : tdMiniHtml(p))
           + tdBarHtml(p)
@@ -12716,8 +12803,8 @@ function calcTrip(input) {
     }
     /* 내 차·전기차는 카카오내비 실시간 톨비가 들어가도 유류비·전비는 평균 계산이라 늘 예상 */
     if (k === 'car' || k === 'ev' || k === 'air') { return 'avg'; }
-    if (k === 'cbus') { return toNum(S.trip.cbusFix, 0) > 0 ? 'custom' : 'official'; }
-    if (k === 'sub') { return toNum(S.trip.subFix, 0) > 0 ? 'custom' : 'official'; }
+    if (k === 'cbus') { return toNum(S.trip.cbusFix, 0) > 0 ? 'custom' : ((o && o.live) ? 'live' : 'official'); }
+    if (k === 'sub') { return toNum(S.trip.subFix, 0) > 0 ? 'custom' : ((o && o.live) ? 'live' : 'official'); }
     return fareSrcNow(k) === 'official' ? 'official' : (fareSrcNow(k) === 'custom' ? 'custom' : 'avg');
   }
   /* 공시 요금표(프리셋 구간)와 지금 요금이 같은지 — 저장·링크로 들어온 값도 이 기준으로 판정한다 */
@@ -12736,7 +12823,10 @@ function calcTrip(input) {
   function srcDescOf(k, o) {
     var s = priceSrcOf(k, o);
     if (s === 'custom') { return '직접 넣은 요금이에요'; }
-    if (s === 'live') { return '카카오내비 실시간 예상 요금 · 실제 통행료 기준'; }
+    if (s === 'live') {
+      if (k === 'cbus' || k === 'sub') { return 'ODsay 실제 대중교통 노선 조회 요금 · 환승 포함'; }
+      return '카카오내비 실시간 예상 요금 · 실제 통행료 기준';
+    }
     if (k === 'ktx') { return s === 'official' ? '한국철도공사 공시 요금 기준 · 등급·할인은 평균' : '공시 구간이 아니라 거리 기준 평균 운임으로 계산'; }
     if (k === 'srt') { return s === 'official' ? 'KTX 통합운임 공시 요금 기준 · 등급·할인은 평균' : '공시 구간이 아니라 거리 기준 평균 운임으로 계산'; }
     if (k === 'bus') { return s === 'official' ? '고속버스 공시 요금 기준 · 등급 배율은 평균' : '공시 구간이 아니라 거리 기준 평균 운임으로 계산'; }
@@ -12889,6 +12979,24 @@ function calcTrip(input) {
         html += tripRowHtml(foldArr[i], trip, ' is-fold', minPer);
       }
     }
+    /* 실제 노선(ODsay)에 지하철이 닿는 경로가 하나도 없으면 41분 같은 거리 추정 대신 안내를 남긴다 */
+    if (trip.subNone) {
+      var st = MODE_TILE.sub || MODE_TILE.car;
+      var sbHint = (trip.subNone.busMin > 0)
+        ? ('버스 최단 ' + timeText(trip.subNone.busMin * trip.trips))
+        : '버스 경로도 없어요';
+      html += '<div class="trow is-none mode-sub" role="note" aria-label="지하철 경로 없음">' +
+        '<div class="tr-main">' +
+        '<span class="tr-ic" style="--tile-bg:' + st.bg + ';--tile-fg:' + st.fg + '" aria-hidden="true">' + kIco('sub') + '</span>' +
+        '<div class="tr-body">' +
+        '<span class="tr-name">지하철<span class="tr-badges"><span class="srcb srcb-live">실시간 조회</span></span></span>' +
+        '<span class="tr-sub"><b>경로 없음</b><i class="dot" aria-hidden="true"></i>' +
+        '<span class="tr-grade">' + escHtml(sbHint) + '</span></span>' +
+        '</div>' +
+        '<div class="tr-right"><span class="tr-cost">—</span></div>' +
+        '</div>' +
+        '</div>';
+    }
     var bars = $('tripBars');
     if (bars) {
       bars.className = 'trip-bars' + (BAR_OPEN ? ' is-open' : '');
@@ -12911,7 +13019,7 @@ function calcTrip(input) {
       var tile = MODE_TILE[o.key] || MODE_TILE.car;
       var extra = '';
       if (o.key === 'taxi' && o.taxis > 1) { extra = ' · 택시 ' + o.taxis + '대'; }
-      if (o.key === 'cbus' && o.transfer) { extra = ' · 환승 1회'; }
+      if (o.key === 'cbus' && o.transfer && !o.live) { extra = ' · 환승 1회'; }
       var act = modeActionOf(o.key);
       return '<div class="trow' + (foldCls || '') + ' mode-' + o.key + (o.isCheapest ? ' is-best' : '') + (o.isFastest && !o.isCheapest ? ' is-fast' : '') + '"' +
         ' data-pick="' + o.key + '" role="button" tabindex="0" aria-label="' + escHtml(o.name) + ' 상세 보기">' +
@@ -12932,7 +13040,7 @@ function calcTrip(input) {
         '</div>';
     }
 
-    sum.innerHTML = '<b>' + trip.people + '명 ' + (trip.round ? '왕복' : '편도') + ' · ' + comma(trip.dist) + 'km</b> 기준 — ' +
+    sum.innerHTML = '<b>' + trip.people + '명 ' + (trip.round ? '왕복' : '편도') + ' · ' + comma(trip.dist) + 'km</b> 기준 — ' + +
       '가장 저렴한 건 <b>' + trip.cheapestName + '</b>(' + manText1(trip.cheapestCost) + '), ' +
       '가장 빠른 건 <b>' + trip.fastestName + '</b>(' + timeText(trip.fastestTime) + ')';
 
@@ -13208,6 +13316,8 @@ function calcTrip(input) {
         var on = (k === MODE.sel) && !!o;
         card.className = 'mcard mode-' + k + (on ? ' is-on' : '') + (off ? ' is-off' : '') + (folded ? ' is-fold' : '');
         card.setAttribute('aria-selected', on ? 'true' : 'false');
+        /* 값이 없는 안내 카드는 순위 맨 뒤로 — 싼 순서 사이를 가로막지 않게 */
+        if (off) { card.style.order = String(ordered.length + 1); }
         if (o) {
           setTxt('mcost_' + k, manText1(o.cost));
           var perEl = $('mper_' + k);
@@ -13232,7 +13342,14 @@ function calcTrip(input) {
           setTxt('mcost_' + k, '');
           var perEl2 = $('mper_' + k);
           if (perEl2) { perEl2.hidden = true; perEl2.textContent = ''; }
-          setHtml('mdesc_' + k, '<span class="mc-note">이 구간엔 지하철 노선이 없어요</span>');
+          /* ODsay 실제 노선에 지하철이 닿지 않으면 그 사실과 버스 최단을 같이 알려 준다 */
+          var offNote = '이 구간엔 지하철 노선이 없어요';
+          if (trip.subNone) {
+            offNote = (trip.subNone.busMin > 0)
+              ? ('지하철 경로 없음 · 버스 ' + timeText(trip.subNone.busMin * trip.trips))
+              : '지하철 경로 없음';
+          }
+          setHtml('mdesc_' + k, '<span class="mc-note" title="' + escHtml(offNote) + '">' + escHtml(offNote) + '</span>');
           if ($('mbadge_' + k)) { $('mbadge_' + k).innerHTML = ''; }
         }
       }
@@ -13399,45 +13516,65 @@ function calcTrip(input) {
     var cb = map.cbus;
     if (cb) {
       var bReg = BUS_REGIONS[cb.region] || BUS_REGIONS.busan;
-      setTxt('pdCbusFareSub', cb.regionName + ' ' + (cb.regionKind || '일반버스') + ' · 교통카드');
+      setTxt('pdCbusFareSub', cb.live
+        ? 'ODsay 실제 노선 · 환승 포함'
+        : (cb.regionName + ' ' + (cb.regionKind || '일반버스') + ' · 교통카드'));
       setTxt('pdCbusFare', comma(cb.fare) + '원');
       setTxt('pdCbusMul', trip.people + '명 · ' + (trip.round ? '왕복' : '편도'));
       setTxt('pdCbusTotal', manText1(cb.cost));
       setTxt('pdCbusPerL', (trip.round ? '왕복' : '편도') + ' 기준');
       setTxt('pdCbusPer', manText1(cb.perPerson));
       setTxt('pdCbusTime', timeText(cb.time));
-      setTxt('pdCbusTimeSub', doorLead(cb) + '시내버스 평균 19km/h');
-      setTxt('pdCbusTransferSub', cb.transfer ? '8km 이상 · 환승 1회 예상' : '8km 미만 · 환승 없이');
-      setTxt('pdCbusTransfer', cb.transfer ? '1회' : '없음');
+      setTxt('pdCbusTimeSub', doorLead(cb) + (cb.live ? 'ODsay 실제 노선 최단' : '시내버스 평균 19km/h'));
+      setTxt('pdCbusTransferSub', cb.live
+        ? 'ODsay 실제 경로'
+        : (cb.transfer ? '8km 이상 · 환승 1회 예상' : '8km 미만 · 환승 없이'));
+      setTxt('pdCbusTransfer', cb.live
+        ? (cb.liveTransfers > 0 ? cb.liveTransfers + '회' : '없음')
+        : (cb.transfer ? '1회' : '없음'));
       setLocalVal('tCbus', S.trip.cbusFix > 0 ? S.trip.cbusFix : cb.fare);
       setTxt('hCbus', S.trip.cbusFix > 0
         ? '직접 넣은 요금으로 계산 중이에요. 0을 넣으면 지역 기본요금으로 돌아갑니다.'
-        : '지역 기본요금이에요. 고치면 그 값으로 계산합니다.');
-      setHtml('tipCbus', '<b>교통카드 · 성인 기준</b> ' + cb.regionName + ' 기본요금을 쓰고 있어요. 청소년 ' +
-        (bReg.youth ? comma(bReg.youth) + '원' : '무료') + ' · 어린이 ' + (bReg.child ? comma(bReg.child) + '원' : '무료') +
-        '이에요. 8km가 넘으면 환승 1회를 예상값으로 보여 주고, 요금은 1회 승차 기준이라 환승 요금은 따로 붙지 않아요.');
+        : (cb.live
+          ? 'ODsay 실제 노선에서 받은 요금이에요. 고치면 그 값으로 계산합니다.'
+          : '지역 기본요금이에요. 고치면 그 값으로 계산합니다.'));
+      setHtml('tipCbus', cb.live
+        ? '<b>ODsay 실제 노선</b> ' + (cb.liveMixed ? '버스·지하철이 섞인 최단 경로' : '버스 최단 경로') + '의 시간과 요금을 그대로 써요. 환승 ' +
+          (cb.liveTransfers > 0 ? cb.liveTransfers + '회' : '없음') + ' 기준이라 처음 탄 요금에 환승 요금이 더해져 있어요.' +
+          ' 청소년 ' + (bReg.youth ? comma(bReg.youth) + '원' : '무료') + ' · 어린이 ' + (bReg.child ? comma(bReg.child) + '원' : '무료') + '이에요.'
+        : '<b>교통카드 · 성인 기준</b> ' + cb.regionName + ' 기본요금을 쓰고 있어요. 청소년 ' +
+          (bReg.youth ? comma(bReg.youth) + '원' : '무료') + ' · 어린이 ' + (bReg.child ? comma(bReg.child) + '원' : '무료') +
+          '이에요. 8km가 넘으면 환승 1회를 예상값으로 보여 주고, 요금은 1회 승차 기준이라 환승 요금은 따로 붙지 않아요.');
     }
 
     var sb = map.sub;
     if (sb) {
       var sReg = SUBWAY_REGIONS[sb.zone] || {};
-      setTxt('pdSubBaseSub', (sReg.baseKm ? sReg.baseKm + 'km까지 · ' : '전 구간 · ') + sb.zoneName);
-      setTxt('pdSubBase', comma(sb.sBase) + '원');
-      setTxt('pdSubExtraSub', sb.sExtra > 0 ? (sReg.kind || '거리 추가운임') : (sReg.kind || '추가운임 없음'));
-      setTxt('pdSubExtra', sb.sExtra > 0 ? comma(sb.sExtra) + '원' : '0원');
+      setTxt('pdSubBaseSub', sb.live
+        ? 'ODsay 실제 노선 · 환승 포함'
+        : ((sReg.baseKm ? sReg.baseKm + 'km까지 · ' : '전 구간 · ') + sb.zoneName));
+      setTxt('pdSubBase', comma(sb.live ? sb.fare : sb.sBase) + '원');
+      setTxt('pdSubExtraSub', sb.live ? 'ODsay 실제 경로' : (sReg.kind || '추가운임 없음'));
+      setTxt('pdSubExtra', sb.live ? (sb.liveTransfers > 0 ? '환승 ' + sb.liveTransfers + '회' : '환승 없음')
+        : (sb.sExtra > 0 ? comma(sb.sExtra) + '원' : '0원'));
       setTxt('pdSubMul', trip.people + '명 · ' + (trip.round ? '왕복' : '편도'));
       setTxt('pdSubTotal', manText1(sb.cost));
       setTxt('pdSubTime', timeText(sb.time));
-      setTxt('pdSubTimeSub', doorLead(sb) + '표정속도 34km/h + 대기 4분');
+      setTxt('pdSubTimeSub', doorLead(sb) + (sb.live ? 'ODsay 실제 노선 최단' : '표정속도 34km/h + 대기 4분'));
       setTxt('pdSubPerL', (trip.round ? '왕복' : '편도') + ' 기준');
       setTxt('pdSubPer', manText1(sb.perPerson));
       setLocalVal('tSub', S.trip.subFix > 0 ? S.trip.subFix : sb.fare);
       setTxt('hSub', S.trip.subFix > 0
         ? '직접 넣은 운임으로 계산 중이에요. 0을 넣으면 거리로 다시 계산합니다.'
-        : '거리로 계산한 운임이에요. 고치면 그 값으로 계산합니다.');
-      setHtml('tipSub', '<b>교통카드 · 성인 기준</b> ' + sb.zoneName + ' 운임을 쓰고 있어요. 청소년 ' +
-        (sb.sYouth ? comma(sb.sYouth) + '원' : '무료') + ' · 어린이 ' + (sb.sChild ? comma(sb.sChild) + '원' : '무료') +
-        '(65세 이상 무임)이에요.');
+        : (sb.live
+          ? 'ODsay 실제 노선에서 받은 운임이에요. 고치면 그 값으로 계산합니다.'
+          : '거리로 계산한 운임이에요. 고치면 그 값으로 계산합니다.'));
+      setHtml('tipSub', sb.live
+        ? '<b>ODsay 실제 노선</b> ' + (sb.liveMixed ? '버스·지하철이 섞인 최단 경로' : '지하철 최단 경로') + '의 시간과 운임을 그대로 써요. 환승 ' +
+          (sb.liveTransfers > 0 ? sb.liveTransfers + '회' : '없음') + ' 기준이고, 요금은 교통카드 성인 기준이에요.'
+        : '<b>교통카드 · 성인 기준</b> ' + sb.zoneName + ' 운임을 쓰고 있어요. 청소년 ' +
+          (sb.sYouth ? comma(sb.sYouth) + '원' : '무료') + ' · 어린이 ' + (sb.sChild ? comma(sb.sChild) + '원' : '무료') +
+          '(65세 이상 무임)이에요.');
     }
   }
 
@@ -13671,7 +13808,11 @@ function calcTrip(input) {
     }
     if (trip.band === 'short') {
       bits.push('15km 이내 시내 구간이라 KTX·SRT·고속버스·국내선 항공은 목록 아래에 접어 뒀어요(앱에서 펼쳐 볼 수 있어요)');
-      if (!have.sub) { bits.push('지하철은 두 지점이 같은 도시철도 권역이 아니라 뺐어요'); }
+      if (!have.sub) {
+        bits.push(trip.subNone
+          ? '지하철은 실제 노선(ODsay)에 닿는 경로가 없어 뺐어요'
+          : '지하철은 두 지점이 같은 도시철도 권역이 아니라 뺐어요');
+      }
     } else if (trip.band === 'long') {
       bits.push('100km 이상 장거리라 시내버스·지하철은 목록 아래에 접어 뒀어요(앱에서 펼쳐 볼 수 있어요)');
       if (!have.air) { bits.push('국내선 항공은 요금이 없어(300km 미만) 뺐어요'); }

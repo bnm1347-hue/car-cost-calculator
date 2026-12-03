@@ -152,6 +152,8 @@
 
 - **무엇을 하나**: 뭐타 > 시내버스·지하철 상세 맨 위의 **`실제 노선·환승 보기`** 를 누르면 새 화면(`#paneTransitDetail`)에서 ODsay 대중교통 길찾기 결과를 네이버 지도 스타일로 보여 줍니다 — 경로 카드(총 소요 시간·요금·환승 횟수·도보 시간), 그리고 카드를 펼치면 승차 정류장/역 → 노선 배지(버스 종류별·지하철 호선별 색) → `N정거장 · M분` → 하차 정류장/역 → 도보·환승 타임라인.
 - **한도 보호(중요)**: ODsay Basic 은 **하루 30건**입니다. 그래서 `어디로` 입력·탭 이동·결과 계산에서는 절대 부르지 않고, **그 버튼을 눌렀을 때만** 부릅니다. 같은 출발·도착(소수 4자리 반올림 키)은 앱 `localStorage['motta.transit.v1']` 에 24시간, Worker Cache API 에도 24시간 저장해 다시 부르지 않습니다(최근 12쌍).
+- **목록·추천에 자동 반영(2026-12-03)**: 그렇게 받아 둔 구간은 다시 부르지 않고 **뭐타 수단 카드·비교 결과 목록·어디로 추천 카드**에 바로 씁니다. 시내버스는 버스만 타는 최단 경로(없으면 버스가 낀 복합 경로)의 `totalTime`·`payment` 를, 지하철은 `subway > 0` 인 경로의 최단 값을 씁니다. 실제 노선에 지하철이 닿는 경로가 0개면(진해 신항처럼) 거리로 만든 `41분` 대신 `지하철 경로 없음 · 버스 1시간 9분` 안내로 바꿉니다. 그 화면에서 방금 받아오면 `render()` 를 다시 돌려 뒤쪽 목록·추천도 즉시 최신화하고, 카드 배지는 `실시간 조회` 가 됩니다(직접 고친 요금은 그대로 존중).
+- **시간 표기**: 60분 이상은 `69분` 대신 `1시간 9분`(딱 떨어지면 `1시간`)으로 적습니다 — 노선 화면의 카드·타임라인·도보 시간까지 같은 규칙(`timeText`)입니다.
 - **중계(프록시)**: ODsay LAB URI 플랫폼 키는 **Referer 검사**를 합니다(Referer 없이 부르면 `ApiKeyAuthFailed`). 저장소가 공개라 키를 사이트 코드에 두지 않으려고 Cloudflare Worker 가 키를 들고 `Referer: https://bnm1347-hue.github.io/` 를 붙여 대신 부릅니다.
   - 주소: `https://motta-transit.bnm1347-hue.workers.dev/transit?SX=<경도>&SY=<위도>&EX=<경도>&EY=<위도>` → `{ ok:true, paths:[{ type, totalTime, payment, bus, subway, walk, walkMin, steps[] }] }` / `{ ok:false, error, message }`
   - 소스: `worker/motta-transit/`(index.js, wrangler.toml). 키는 Worker secret `ODSAY_API_KEY` 에만 있고 저장소·사이트 코드에는 없습니다.
