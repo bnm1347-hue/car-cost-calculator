@@ -1,28 +1,44 @@
-/* 뭐타 — 네이버 블로그 언급 수 중계 (Cloudflare Worker)
+/* 뭐타 — 네이버 블로그 중계 + 가게 한 줄 요약 (Cloudflare Worker)
  *
- * GET /blogcount?q=<검색어>
- *   → { q, total, items:[{title, link, bloggername, postdate}] }
+ * GET  /blogcount?q=<검색어>
+ *   → { q, total, items:[{title, link, bloggername, postdate}] }        (기존 그대로, 하위 호환)
+ *
+ * POST /places-enrich   body: { area:"하단역", kind:"food"|"cafe",
+ *                               places:[{ id, name, cat, dist }] }  (최대 24곳)
+ *   → { area, kind, ai:"gemini"|"snippet", model?, results:[
+ *         { id, total, summary, tags:[], local:0~1, ad:0~1, src:"ai"|"snippet" } ] }
+ *   한 요청으로 가게마다 네이버 블로그 검색(display=5)을 돌려
+ *   ① 전체 건수 ② 제목·요약 스니펫 ③ 스니펫 기반 폴백 요약을 만들고,
+ *   GEMINI_API_KEY가 있으면 15곳을 JSON 배열 1회 호출로 요약·광고/로컬 점수까지 받는다.
+ *   키가 없거나 한도·오류면 조용히 스니펫 요약으로 떨어진다(에러 아님).
+ *
+ * GET  /health → { ok, ai:true|false, model }   (키가 들어갔는지 확인용)
  *
  * 네이버 검색 API(블로그)는 브라우저에서 직접 부를 수 없다(CORS 헤더 없음, OPTIONS 404).
- * 그래서 키를 여기(Worker secret)에만 두고 서버에서 대신 부른 뒤 숫자만 돌려준다.
- * 키는 코드에 없다: NAVER_HUB_CLIENT_ID / NAVER_HUB_CLIENT_SECRET (wrangler secret).
+ * 그래서 키를 여기(Worker secret)에만 두고 서버에서 대신 부른다.
+ * 키는 코드에 없다: NAVER_HUB_CLIENT_ID / NAVER_HUB_CLIENT_SECRET / GEMINI_API_KEY (wrangler secret)
  *
  * - 허용 출처: ALLOW_ORIGIN (기본 https://bnm1347-hue.github.io) + http://localhost
- * - 캐시: 같은 검색어는 Cache API에 12시간 (쿼터 25,000회/일 아끼기)
- * - 초당 호출 제한: isolate 안에서 최소 간격 260ms(=약 4 RPS)로 늦춘다
+ * - 캐시: 같은 검색어·같은 가게 묶음은 Cache API에 24시간 (쿼터 25,000회/일 아끼기)
+ * - 초당 호출 제한: isolate 안에서 최소 간격 120ms(=약 8 RPS)로 늦춘다
  */
 
 const NAVER_URL = 'https://naverapihub.apigw.ntruss.com/search/v1/blog';
-const CACHE_TTL = 12 * 60 * 60;      // 초
+const CACHE_TTL = 12 * 60 * 60;      // /blogcount 캐시(초)
+const ENRICH_TTL = 24 * 60 * 60;     // /places-enrich 캐시(초)
 const MIN_GAP_MS = 120;              // 네이버 50 RPS·당일 25,000회 한도에 여유를 두고 초당 약 8회
 const MAX_Q_LEN = 60;
+const MAX_PLACES = 24;
+const ENRICH_VER = 2;                // 요약 규칙을 바꾸면 올린다(캐시 키에 들어감)
+const GEMINI_MODELS = ['gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.0-flash-lite'];
+const SNIPPETS = 5;                  // 가게마다 받는 블로그 결과 수
 
 let lastCall = 0;
 
 function corsHeaders(origin, allow) {
   const ok = origin && (origin === allow || /^http:\/\/localhost(:\d+)?$/.test(origin) || /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(origin));
   const h = {
-    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Accept, Content-Type',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin'
@@ -42,7 +58,13 @@ function json(obj, status, origin, allow, extra) {
 }
 
 function clean(s) {
-  return String(s || '').replace(/<\/?b>/g, '').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  return String(s || '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'")
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 async function sleepGap() {
@@ -52,6 +74,184 @@ async function sleepGap() {
   if (wait > 0) await new Promise(r => setTimeout(r, wait));
 }
 
+/* ---------- 네이버 블로그 검색 한 번 ---------- */
+async function naverBlog(env, q) {
+  const target = NAVER_URL
+    + '?query=' + encodeURIComponent(q)
+    + '&display=' + SNIPPETS + '&start=1&sort=sim&format=json';
+  let res;
+  try {
+    await sleepGap();
+    res = await fetch(target, {
+      headers: {
+        'X-NCP-APIGW-API-KEY-ID': env.NAVER_HUB_CLIENT_ID,
+        'X-NCP-APIGW-API-KEY': env.NAVER_HUB_CLIENT_SECRET
+      }
+    });
+  } catch (e) {
+    return { ok: false, error: 'upstream_failed' };
+  }
+  if (!res.ok) return { ok: false, error: 'upstream_status_' + res.status };
+  let j;
+  try { j = await res.json(); } catch (e) { return { ok: false, error: 'bad_json' }; }
+  if (!j || typeof j.total !== 'number') return { ok: false, error: 'no_total' };
+  const items = (Array.isArray(j.items) ? j.items : []).slice(0, SNIPPETS).map(it => ({
+    title: clean(it.title),
+    desc: clean(it.description),
+    link: String(it.link || ''),
+    bloggername: clean(it.bloggername),
+    postdate: String(it.postdate || '')
+  }));
+  return { ok: true, total: j.total, items: items };
+}
+
+/* ---------- 스니펫 폴백: 자주 나온 낱말로 대표 키워드 ---------- */
+const STOP = new Set(('맛집 카페 식당 부산 서울 대구 인천 광주 대전 울산 제주 근처 주변 추천 후기 리뷰 방문 오늘 어제 이번 우리 여기 저기 정말 진짜 너무 완전 매우 아주 많이 조금 그냥 그리고 하지만 그래서 있는 있었 있는데 합니다 했어요 합니다 했다 갔다 왔다 먹고 먹는 사먹 점심 저녁 아침 메뉴 가격 영업 시간 위치 주차 예약 포장 배달 정보 블로그 스토리 일상 기록 여행 나들이 데이트 모임 소개 인기 유명 맛있는 맛있게 맛나 분위기 가게 집 곳 곳곳 리스트 총정리 정리 추천해요 다녀왔어요 다녀온 후기입니다 내돈내산 협찬 체험단 제공').split(' '));
+const AD_WORDS = ['체험단', '협찬', '제공받', '제공을', '원고료', '소정의', '업체로부터', '무상으로', '서포터즈', '리뷰어', '캠페인', '광고', '이벤트 참여', '모집'];
+const LOCAL_WORDS = ['내돈내산', '재방문', '단골', '현지인', '줄서', '웨이팅', '오래된', '노포', '숨은', '아는 맛'];
+
+function tokenize(text) {
+  return String(text || '')
+    .replace(/[\[\]{}()<>"',.!?·…~\/\\|:;+*=#@^&%$`_-]/g, ' ')
+    .replace(/\d+/g, ' ')
+    .split(/\s+/)
+    .map(t => t.trim())
+    .filter(t => t.length >= 2 && t.length <= 8 && !STOP.has(t) && !/^[a-zA-Z]+$/.test(t));
+}
+
+function snippetFallback(name, snips, area) {
+  const freq = new Map();          /* 낱말 → 점수 */
+  const docs = new Map();          /* 낱말 → 몇 개의 글에서 나왔나 */
+  const nm = String(name || '').replace(/\s+/g, '');
+  const ar = String(area || '').replace(/\s+/g, '');
+  const skip = (tok) => {
+    if (nm.indexOf(tok) >= 0) return true;              /* 가게 이름에 든 낱말 */
+    if (ar && ar.indexOf(tok) >= 0) return true;         /* 도착지 동네 이름 */
+    if (/(역|점|동|구|시|군|로|길)$/.test(tok)) return true;  /* 위치·지점 꼬리 */
+    return false;
+  };
+  let adHits = 0, localHits = 0;
+  for (const s of snips) {
+    const seen = new Set();
+    for (const t of tokenize(s.title)) {
+      if (skip(t)) continue;
+      freq.set(t, (freq.get(t) || 0) + 2); seen.add(t);
+    }
+    for (const t of tokenize(s.desc)) {
+      if (skip(t)) continue;
+      freq.set(t, (freq.get(t) || 0) + 1); seen.add(t);
+    }
+    seen.forEach(t => docs.set(t, (docs.get(t) || 0) + 1));
+    const all = (s.title + ' ' + s.desc);
+    if (AD_WORDS.some(w => all.indexOf(w) >= 0)) adHits++;
+    if (LOCAL_WORDS.some(w => all.indexOf(w) >= 0)) localHits++;
+  }
+  /* 두 글 이상에서 나온 낱말만 대표 키워드로 — 한 글에만 있던 말은 우연일 수 있다 */
+  const tags = Array.from(freq.entries())
+    .filter(e => (docs.get(e[0]) || 0) >= 2)
+    .sort((a, b) => (b[1] - a[1]) || (b[0].length - a[0].length))
+    .slice(0, 3)
+    .map(e => e[0]);
+  const n = Math.max(1, snips.length);
+  const ad = Math.min(1, adHits / n);
+  const local = Math.max(0, Math.min(1, 0.5 - ad * 0.6 + (localHits > 0 ? 0.3 : 0)));
+  return {
+    summary: tags.length ? tags.join(' · ') : '',
+    tags: tags,
+    local: Math.round(local * 100) / 100,
+    ad: Math.round(ad * 100) / 100,
+    src: 'snippet'
+  };
+}
+
+/* ---------- Gemini 배치 요약 (15곳을 1회 호출) ---------- */
+function geminiPrompt(area, kind, rows) {
+  const word = kind === 'cafe' ? '카페' : '맛집';
+  const payload = rows.map(r => ({
+    id: r.id,
+    name: r.name,
+    cat: r.cat || '',
+    blog_total: r.total,
+    snippets: r.items.map(s => s.title + ' — ' + s.desc).slice(0, 5).map(s => s.slice(0, 180))
+  }));
+  return [
+    '너는 한국 여행지 주변 ' + word + '를 네이버 블로그 글 제목·요약만 보고 정리하는 도우미다.',
+    '아래 배열의 각 가게에 대해, 스니펫에 실제로 나온 말만 근거로 삼아 JSON으로만 답한다.',
+    '지역: ' + area,
+    '규칙:',
+    '1) summary: 한국어 한 줄, 30자 이내. "대표 메뉴·특징 · 분위기" 순서. 예: "물회·전복죽 유명 · 바다뷰 · 웨이팅".',
+    '2) 스니펫에 메뉴 단서가 없으면 분위기·동네 특징만 쓴다. 근거가 없으면 summary를 ""로 둔다.',
+    '3) tags: 대표 메뉴나 특징 2~3개, 각 8자 이내. 근거가 없으면 빈 배열.',
+    '4) local: 0~1. 체험단·협찬·광고 글 비중이 높으면 낮게(0.2 이하), 내돈내산·재방문·단골 후기가 많으면 높게(0.8 이상).',
+    '5) ad: 0~1. 광고·체험단 글 비중.',
+    '6) 영업시간·가격·주차처럼 스니펫에 없는 사실은 절대 쓰지 않는다. 과장하지 않는다.',
+    '출력 형식(다른 말 없이): {"items":[{"id":"...","summary":"...","tags":["...","..."],"local":0.8,"ad":0.1}]}',
+    '',
+    JSON.stringify(payload)
+  ].join('\n');
+}
+
+function parseGeminiJson(text) {
+  let t = String(text || '').trim();
+  t = t.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+  const s = t.indexOf('{'), e = t.lastIndexOf('}');
+  if (s >= 0 && e > s) t = t.slice(s, e + 1);
+  let j;
+  try { j = JSON.parse(t); } catch (err) { return null; }
+  const arr = Array.isArray(j) ? j : (j && Array.isArray(j.items) ? j.items : null);
+  return arr;
+}
+
+async function geminiBatch(env, area, kind, rows) {
+  const key = env.GEMINI_API_KEY;
+  if (!key) return { ok: false, error: 'no_key' };
+  const body = {
+    contents: [{ role: 'user', parts: [{ text: geminiPrompt(area, kind, rows) }] }],
+    generationConfig: {
+      temperature: 0.2,
+      maxOutputTokens: 2048,
+      responseMimeType: 'application/json'
+    }
+  };
+  const models = (env.GEMINI_MODEL ? [env.GEMINI_MODEL] : []).concat(GEMINI_MODELS);
+  let lastErr = 'gemini_failed';
+  for (const model of models) {
+    let res;
+    try {
+      res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify(body)
+      });
+    } catch (e) {
+      lastErr = 'gemini_network';
+      continue;
+    }
+    if (!res.ok) {
+      lastErr = 'gemini_' + res.status;
+      /* 모델 이름이 없거나 지원 종료면 다음 모델로, 한도·인증 오류는 바로 포기 */
+      if (res.status === 400 || res.status === 404) continue;
+      return { ok: false, error: lastErr };
+    }
+    let j;
+    try { j = await res.json(); } catch (e) { lastErr = 'gemini_bad_json'; continue; }
+    const cand = (j && j.candidates && j.candidates[0]) || null;
+    const parts = (cand && cand.content && cand.content.parts) || [];
+    const text = parts.map(p => p && p.text ? p.text : '').join('');
+    const arr = parseGeminiJson(text);
+    if (!arr) { lastErr = 'gemini_unparsable'; continue; }
+    return { ok: true, model: model, items: arr };
+  }
+  return { ok: false, error: lastErr };
+}
+
+function clamp01(v, dflt) {
+  const n = typeof v === 'number' ? v : parseFloat(v);
+  if (!isFinite(n)) return dflt;
+  return Math.max(0, Math.min(1, n));
+}
+
+/* ---------- 메인 ---------- */
 export default {
   async fetch(request, env) {
     const allow = (env && env.ALLOW_ORIGIN) || 'https://bnm1347-hue.github.io';
@@ -61,89 +261,173 @@ export default {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders(origin, allow) });
     }
-    if (request.method !== 'GET') {
+    if (request.method !== 'GET' && request.method !== 'POST') {
       return json({ error: 'method_not_allowed' }, 405, origin, allow);
     }
-    if (url.pathname !== '/blogcount') {
-      return json({ error: 'not_found' }, 404, origin, allow);
-    }
 
-    const q = (url.searchParams.get('q') || '').replace(/\s+/g, ' ').trim();
-    if (!q) return json({ error: 'missing_q' }, 400, origin, allow);
-    if (q.length > MAX_Q_LEN) return json({ error: 'q_too_long' }, 400, origin, allow);
+    /* ----- 상태 확인: 키가 들어갔는지 ----- */
+    if (url.pathname === '/health') {
+      return json({
+        ok: true,
+        ai: !!(env && env.GEMINI_API_KEY),
+        model: (env && env.GEMINI_MODEL) || GEMINI_MODELS[0]
+      }, 200, origin, allow);
+    }
 
     if (!env || !env.NAVER_HUB_CLIENT_ID || !env.NAVER_HUB_CLIENT_SECRET) {
       return json({ error: 'not_configured' }, 500, origin, allow);
     }
 
-    // 같은 검색어는 12시간 캐시
-    const cache = caches.default;
-    const cacheKey = new Request('https://motta-blog.internal/blogcount?q=' + encodeURIComponent(q.toLowerCase()), { method: 'GET' });
-    const hit = await cache.match(cacheKey);
-    if (hit) {
-      const body = await hit.text();
+    /* ================= 기존 /blogcount (그대로) ================= */
+    if (url.pathname === '/blogcount') {
+      if (request.method !== 'GET') return json({ error: 'method_not_allowed' }, 405, origin, allow);
+      const q = (url.searchParams.get('q') || '').replace(/\s+/g, ' ').trim();
+      if (!q) return json({ error: 'missing_q' }, 400, origin, allow);
+      if (q.length > MAX_Q_LEN) return json({ error: 'q_too_long' }, 400, origin, allow);
+
+      const cache = caches.default;
+      const cacheKey = new Request('https://motta-blog.internal/blogcount?q=' + encodeURIComponent(q.toLowerCase()), { method: 'GET' });
+      const hit = await cache.match(cacheKey);
+      if (hit) {
+        const body = await hit.text();
+        return new Response(body, {
+          status: 200,
+          headers: Object.assign({
+            'Content-Type': 'application/json; charset=utf-8',
+            'X-Cache': 'HIT'
+          }, corsHeaders(origin, allow))
+        });
+      }
+
+      const r = await naverBlog(env, q);
+      if (!r.ok) return json({ error: r.error }, 502, origin, allow);
+
+      const out = {
+        q: q,
+        total: r.total,
+        items: r.items.map(it => ({
+          title: it.title, link: it.link, bloggername: it.bloggername, postdate: it.postdate
+        }))
+      };
+      const body = JSON.stringify(out);
+      const stored = new Response(body, {
+        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=' + CACHE_TTL }
+      });
+      try { await cache.put(cacheKey, stored); } catch (e) { /* 캐시 실패는 무시 */ }
+
       return new Response(body, {
         status: 200,
         headers: Object.assign({
           'Content-Type': 'application/json; charset=utf-8',
-          'X-Cache': 'HIT'
+          'Cache-Control': 'public, max-age=' + CACHE_TTL,
+          'X-Cache': 'MISS'
         }, corsHeaders(origin, allow))
       });
     }
 
-    const target = NAVER_URL
-      + '?query=' + encodeURIComponent(q)
-      + '&display=5&start=1&sort=sim&format=json';
+    /* ================= 가게 묶음 한 줄 요약 /places-enrich ================= */
+    if (url.pathname === '/places-enrich') {
+      if (request.method !== 'POST') return json({ error: 'use_post' }, 405, origin, allow);
 
-    let res;
-    try {
-      await sleepGap();
-      res = await fetch(target, {
-        headers: {
-          'X-NCP-APIGW-API-KEY-ID': env.NAVER_HUB_CLIENT_ID,
-          'X-NCP-APIGW-API-KEY': env.NAVER_HUB_CLIENT_SECRET
-        }
-      });
-    } catch (e) {
-      return json({ error: 'upstream_failed' }, 502, origin, allow);
-    }
-    if (!res.ok) {
-      return json({ error: 'upstream_status_' + res.status }, 502, origin, allow);
-    }
-
-    let j;
-    try { j = await res.json(); } catch (e) { return json({ error: 'bad_json' }, 502, origin, allow); }
-    if (!j || typeof j.total !== 'number') {
-      return json({ error: 'no_total' }, 502, origin, allow);
-    }
-
-    const out = {
-      q: q,
-      total: j.total,
-      items: (Array.isArray(j.items) ? j.items : []).slice(0, 5).map(it => ({
-        title: clean(it.title),
-        link: String(it.link || ''),
-        bloggername: String(it.bloggername || ''),
-        postdate: String(it.postdate || '')
-      }))
-    };
-
-    const body = JSON.stringify(out);
-    const stored = new Response(body, {
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'public, max-age=' + CACHE_TTL
+      let body;
+      try { body = await request.json(); } catch (e) { return json({ error: 'bad_body' }, 400, origin, allow); }
+      const area = clean(body && body.area).slice(0, 24);
+      const kind = (body && body.kind === 'cafe') ? 'cafe' : 'food';
+      const rawPlaces = (body && Array.isArray(body.places)) ? body.places : [];
+      const places = [];
+      for (const p of rawPlaces) {
+        if (!p || !p.id || !p.name) continue;
+        places.push({
+          id: String(p.id).slice(0, 64),
+          name: clean(p.name).slice(0, 40),
+          cat: clean(p.cat).slice(0, 24)
+        });
+        if (places.length >= MAX_PLACES) break;
       }
-    });
-    try { await cache.put(cacheKey, stored); } catch (e) { /* 캐시 실패는 무시 */ }
+      if (!places.length) return json({ error: 'missing_places' }, 400, origin, allow);
 
-    return new Response(body, {
-      status: 200,
-      headers: Object.assign({
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'public, max-age=' + CACHE_TTL,
-        'X-Cache': 'MISS'
-      }, corsHeaders(origin, allow))
-    });
+      /* 같은 가게 묶음은 24시간 캐시 */
+      const cache = caches.default;
+      const ck = 'https://motta-blog.internal/enrich?v=' + ENRICH_VER + '&area=' + encodeURIComponent(area) + '&k=' + kind +
+        '&p=' + encodeURIComponent(places.map(p => p.id).join(','));
+      const cacheKey = new Request(ck, { method: 'GET' });
+      const hit = await cache.match(cacheKey);
+      if (hit) {
+        const t = await hit.text();
+        return new Response(t, {
+          status: 200,
+          headers: Object.assign({
+            'Content-Type': 'application/json; charset=utf-8',
+            'X-Cache': 'HIT'
+          }, corsHeaders(origin, allow))
+        });
+      }
+
+      /* 1) 가게마다 네이버 블로그 — 건수 + 스니펫 */
+      const rows = [];
+      let fails = 0;
+      for (const p of places) {
+        const q = (area ? area + ' ' : '') + p.name;
+        const r = await naverBlog(env, q.slice(0, MAX_Q_LEN));
+        if (!r.ok) { fails++; rows.push({ id: p.id, name: p.name, cat: p.cat, total: null, items: [] }); continue; }
+        rows.push({ id: p.id, name: p.name, cat: p.cat, total: r.total, items: r.items });
+      }
+      if (fails === rows.length) return json({ error: 'upstream_failed' }, 502, origin, allow);
+
+      /* 2) 스니펫 폴백 요약 먼저 만들고 */
+      const result = new Map();
+      for (const r of rows) {
+        const fb = snippetFallback(r.name, r.items, area);
+        result.set(r.id, Object.assign({ id: r.id, total: r.total }, fb));
+      }
+
+      /* 3) Gemini가 있으면 한 번에 덮어쓴다 */
+      let ai = 'snippet', model = '';
+      if (env.GEMINI_API_KEY) {
+        const g = await geminiBatch(env, area, kind, rows.filter(r => r.total !== null));
+        if (g.ok) {
+          ai = 'gemini'; model = g.model;
+          for (const it of g.items) {
+            const id = it && it.id ? String(it.id) : '';
+            const cur = result.get(id);
+            if (!cur) continue;
+            const summary = clean(it.summary).slice(0, 60);
+            const tags = (Array.isArray(it.tags) ? it.tags : [])
+              .map(t => clean(t).slice(0, 12)).filter(Boolean).slice(0, 3);
+            cur.summary = summary || cur.summary;
+            if (tags.length) cur.tags = tags;
+            cur.local = clamp01(it.local, cur.local);
+            cur.ad = clamp01(it.ad, cur.ad);
+            cur.src = 'ai';
+          }
+        } else {
+          model = g.error;
+        }
+      }
+
+      const out = {
+        area: area,
+        kind: kind,
+        ai: ai,
+        model: model,
+        results: Array.from(result.values())
+      };
+      const text = JSON.stringify(out);
+      const stored = new Response(text, {
+        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=' + ENRICH_TTL }
+      });
+      try { await cache.put(cacheKey, stored); } catch (e) { /* 무시 */ }
+
+      return new Response(text, {
+        status: 200,
+        headers: Object.assign({
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'public, max-age=' + ENRICH_TTL,
+          'X-Cache': 'MISS'
+        }, corsHeaders(origin, allow))
+      });
+    }
+
+    return json({ error: 'not_found' }, 404, origin, allow);
   }
 };

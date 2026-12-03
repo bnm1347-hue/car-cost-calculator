@@ -1721,6 +1721,20 @@ html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 .foodseg button{min-height:38px;font-size:calc(13px * var(--fs,1));padding:0 6px}
 .food-sorts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 11px}
 .food-sorts .chip{padding:7px 13px;font-size:calc(12.5px * var(--fs,1))}
+/* 종류 칩 — 375px에서 한 줄에 6개가 안 들어가면 두 줄로 접힌다(넘침 없이) */
+.food-types{margin-bottom:6px}
+.food-types .chip{padding:6px 11px;font-size:calc(12px * var(--fs,1))}
+.food-opts{margin-bottom:9px}
+.food-opts .chip{padding:6px 11px;font-size:calc(12px * var(--fs,1));color:var(--ink2b)}
+.food-opts .chip.is-on{color:var(--accent-ink-2)}
+/* 카드의 한 줄 평(AI 또는 블로그 키워드) + 대표 태그 */
+.food-sum{display:flex;align-items:center;gap:5px;margin-top:5px;min-width:0;font-size:calc(12px * var(--fs,1));font-weight:700;color:var(--ink2b);line-height:1.4}
+.food-sum > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.food-aib{flex:0 0 auto;font-style:normal;font-size:calc(10px * var(--fs,1));font-weight:800;letter-spacing:.02em;color:var(--ink3);background:var(--surface2);border-radius:6px;padding:2px 5px;line-height:1.3;white-space:nowrap}
+.food-aib.is-ai{color:var(--accent-ink-2);background:var(--accent-bg)}
+.food-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;min-width:0}
+.food-tag{font-style:normal;max-width:100%;font-size:calc(10.5px * var(--fs,1));font-weight:800;color:var(--accent-ink-2);background:var(--accent-bg);border-radius:6px;padding:2px 7px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.food-tag.is-kw{color:var(--ink2b);background:var(--surface2)}
 .food-list{display:grid;gap:8px}
 .food-list:empty{display:none}
 .foodrow{display:grid;gap:8px;padding:11px 11px 10px;border:1px solid var(--line2);border-radius:14px;background:var(--card);min-width:0;box-sizing:border-box}
@@ -3883,6 +3897,17 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
         <div class="uiseg foodseg" id="foodSeg" role="group" aria-label="맛집·카페">
           <button type="button" data-foodkind="food" class="is-on" aria-pressed="true">맛집</button>
           <button type="button" data-foodkind="cafe" aria-pressed="false">카페</button>
+        </div>
+        <div class="food-sorts food-types" id="foodTypes" role="group" aria-label="맛집 종류">
+          <button type="button" class="chip is-on" data-foodtype="all" aria-pressed="true">전체</button>
+          <button type="button" class="chip" data-foodtype="한식" aria-pressed="false">한식</button>
+          <button type="button" class="chip" data-foodtype="일식" aria-pressed="false">일식</button>
+          <button type="button" class="chip" data-foodtype="중식" aria-pressed="false">중식</button>
+          <button type="button" class="chip" data-foodtype="양식" aria-pressed="false">양식</button>
+          <button type="button" class="chip" data-foodtype="기타" aria-pressed="false">기타</button>
+        </div>
+        <div class="food-sorts food-opts" id="foodOpts" role="group" aria-label="목록 조건">
+          <button type="button" class="chip is-on" id="foodNoChain" data-foodnochain="1" aria-pressed="true">프랜차이즈 제외</button>
         </div>
         <div class="food-sorts" id="foodSorts" role="group" aria-label="맛집 정렬">
           <button type="button" class="chip is-on" data-foodsort="blog" aria-pressed="true">블로그 많은 순</button>
@@ -9331,7 +9356,7 @@ function calcTrip(input) {
   }
 
   /* ================= 도착지 반경 맛집·카페 (카카오 FD6·CE7 · 반경 5km · 블로그 언급 수 순) ================= */
-  var FOOD = { key:'', res:null, loading:false, bad:false, sort:'blog', byId:{}, favs:null, kind:'food', cache:{}, shown:[] };
+  var FOOD = { key:'', res:null, loading:false, bad:false, sort:'blog', byId:{}, favs:null, kind:'food', cache:{}, shown:[], type:'all', noChain:true };
   var FOOD_FAV_KEY = 'trip.foodFavs.v1';
   var FOOD_FAV_MAX = 120;
   var FOOD_RADIUS = 5000;   /* 도착지 반경 5km */
@@ -9358,6 +9383,48 @@ function calcTrip(input) {
     }
   };
 
+  /* 종류 칩 — 카카오 category_name만 보고 즉시 거른다(추가 조회 없음) */
+  var FOOD_TYPES = {
+    food: [['all','전체'],['한식','한식'],['일식','일식'],['중식','중식'],['양식','양식'],['기타','기타']],
+    cafe: [['all','전체'],['커피','커피/로스터리'],['디저트','디저트/베이커리'],['브런치','브런치/뷰']]
+  };
+
+  /* 전국 대형 체인 — 이름이 이 브랜드로 시작하면 프랜차이즈로 본다(짧은 브랜드는 앞에 붙은 경우만) */
+  var FOOD_CHAIN = ('스타벅스,투썸플레이스,투썸,이디야,메가MGC커피,메가커피,컴포즈커피,컴포즈,빽다방,파리바게뜨,뚜레쥬르,' +
+    '배스킨라빈스,던킨,크리스피크림,설빙,엔제리너스,탐앤탐스,할리스,커피빈,폴바셋,더벤티,매머드커피,달콤커피,요거프레소,샐러디,퀴즈노스,' +
+    '맥도날드,버거킹,롯데리아,KFC,맘스터치,노브랜드버거,서브웨이,써브웨이,이삭토스트,한솥도시락,본죽,김밥천국,김밥나라,놀부,죽이야기,' +
+    '미스터피자,도미노피자,피자헛,파파존스,피자스쿨,반올림피자,애슐리,빕스,아웃백,TGI,쿠우쿠우,서가앤쿡,교촌,BHC,BBQ,푸라닭,처갓집,굽네,' +
+    '네네치킨,페리카나,멕시카나,봉구스밥버거,홍콩반점,역전우동,고봉민김밥,청년다방,신전떡볶이,엽기떡볶이').split(',');
+
+  function foodNorm(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+  var FOOD_CHAIN_N = (function () { var a = [], i; for (i = 0; i < FOOD_CHAIN.length; i++) { a.push(foodNorm(FOOD_CHAIN[i])); } return a; })();
+  function foodChainOf(name) {
+    var n = foodNorm(name), i, b;
+    if (!n) { return false; }
+    for (i = 0; i < FOOD_CHAIN_N.length; i++) {
+      b = FOOD_CHAIN_N[i];
+      if (!b) { continue; }
+      if (n.indexOf(b) === 0) { return true; }
+      /* '부산스타벅스하단점'처럼 동네가 앞에 붙은 경우 — 긴 브랜드만 본다 */
+      if (b.length >= 4 && n.indexOf(b) > 0) { return true; }
+    }
+    return false;
+  }
+
+  function foodTypeOf(r, it, kind) {
+    var cn = String((r && r.category_name) || ''), nm = String((it && it.name) || '');
+    if (kind === 'cafe') {
+      if (/브런치/.test(cn) || /브런치|오션뷰|바다뷰|루프탑|전망|정원|가든/.test(nm)) { return '브런치'; }
+      if (/빵|베이커리|제과|디저트|케이크|마카롱|도넛|와플|아이스크림|빙수|젤라또|푸딩/.test(cn + ' ' + nm)) { return '디저트'; }
+      return '커피';
+    }
+    if (/한식|국밥|찌개|백반|냉면|육류|고기|구이|해산물|해물/.test(cn)) { return '한식'; }
+    if (/일식|초밥|돈까스|라멘|우동|이자카야|횟집|사시미|덮밥/.test(cn)) { return '일식'; }
+    if (/중식|중화|마라탕|양꼬치/.test(cn)) { return '중식'; }
+    if (/양식|이탈리안|프렌치|스테이크|멕시칸|파스타|피자|브런치/.test(cn)) { return '양식'; }
+    return '기타';
+  }
+
   function foodCard() { return $('foodCard'); }
   function foodNum(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
   function foodKindCfg() { return FOOD_KINDS[FOOD.kind] || FOOD_KINDS.food; }
@@ -9373,6 +9440,8 @@ function calcTrip(input) {
   var BLOG_KEEP = 3;                   /* 그래도 최소 이만큼은 남긴다 */
   var BLOG_PAR = 3;                    /* 동시에 보내는 요청 수 — Worker가 알아서 초당 8회 아래로 늦춘다 */
   var BLOG_MAX_ENT = 16;               /* 기기에 들고 다니는 도착지 기록 수 */
+  /* 가게 묶음 한 번에 받기 — 건수 + 한 줄 평(블로그 스니펫 / Gemini). 실패하면 예전 /blogcount로 */
+  var ENRICH_API = 'https://motta-blog.bnm1347-hue.workers.dev/places-enrich';
   var BLOG = { map: {} };
 
   /* 카테고리 이름('음식점 > 한식 > 국밥')에서 둘째 칸만. 카페는 '카페' 다음 칸(커피전문점 등) */
@@ -9568,15 +9637,24 @@ function calcTrip(input) {
       key: key,
       at: saved ? toNum(saved.at, 0) : 0,
       n: (saved && saved.n && typeof saved.n === 'object') ? saved.n : {},
+      s: (saved && saved.s && typeof saved.s === 'object') ? saved.s : {},   /* id → {sum,tags,local,ad,src} */
+      ai: !!(saved && saved.ai),
       loading: false, fails: 0
     };
     return st;
   }
 
+  function blogHasAny(o) {
+    var k;
+    if (!o || typeof o !== 'object') { return false; }
+    for (k in o) { if (o.hasOwnProperty(k)) { return true; } }
+    return false;
+  }
+
   function blogPersist(st) {
     if (!st) { return; }
     var o = blogStoreRead();
-    o[st.key] = { at: st.at, n: st.n };
+    o[st.key] = { at: st.at, n: st.n, s: st.s || {}, ai: !!st.ai };
     blogStoreWrite(o);
   }
 
@@ -9599,6 +9677,80 @@ function calcTrip(input) {
         .then(function (j) { finish(j && typeof j.total === 'number' ? j.total : null); })
         .catch(function () { finish(null); });
     } catch (e) { finish(null); }
+  }
+
+  /* ---------- 한 번에 받기: 가게 묶음 건수 + 한 줄 평 ----------
+   * Worker가 가게 15곳의 블로그 검색을 대신 돌려 {id,total,summary,tags,local,ad}를 한 번에 준다.
+   * AI 키가 없어도 블로그 제목·요약에서 뽑은 키워드를 주므로 카드가 비지 않는다.
+   * 이 통로가 막히면(옛 Worker·오프라인) 조용히 예전 방식(건수만, blogStart)으로 돌아간다. */
+  function blogEnrich(p, items, st, force) {
+    if (!st || st.loading || !ENRICH_API) { return false; }
+    var now = Date.now();
+    if (st.dead && (now - st.dead) < 300000) { return false; }
+    var area = blogArea(p), todo = [], seen = {}, i;
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (!it || !it.id || seen[it.id]) { continue; }
+      /* 건수(또는 '조회했는데 없음' 표시)와 한 줄 평이 이미 있으면 이번엔 안 부른다.
+         종류 칩으로 새 가게가 드러나면 그 가게만 따로 더 부른다. */
+      if (!force && typeof st.n[it.id] === 'number' && st.s && st.s[it.id]) { continue; }
+      seen[it.id] = 1;
+      todo.push({ id: it.id, name: String(it.name || '').slice(0, 40), cat: String(it.cat || '').slice(0, 24) });
+      if (todo.length >= 20) { break; }
+    }
+    if (!todo.length) { if (blogHasAny(st.n)) { st.at = now; } return true; }
+    st.loading = true; st.fails = 0; st.at = now;
+    var done = false, ctrl = null, timer = null;
+    var finish = function (ok) {
+      if (done) { return; }
+      done = true;
+      if (timer) { clearTimeout(timer); }
+      st.loading = false;
+      if (!ok) { st.at = 0; ENRICH_API = ''; }   /* 이번 방문에는 예전 방식(건수만)으로 */
+      blogPersist(st);
+      foodRender();
+      if (!ok) { try { blogStart(p, items, st, true); } catch (e) {} }
+    };
+    timer = setTimeout(function () { try { if (ctrl) { ctrl.abort(); } } catch (e) {} finish(false); }, 14000);
+    try {
+      ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      fetch(ENRICH_API, {
+        method: 'POST',
+        signal: ctrl ? ctrl.signal : undefined,
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ area: area, kind: FOOD.kind, places: todo })
+      }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!j || !j.results || !j.results.length) { finish(false); return; }
+          var got = 0, k, r2;
+          for (k = 0; k < j.results.length; k++) {
+            r2 = j.results[k];
+            if (!r2 || !r2.id) { continue; }
+            /* 네이버 호출이 실패한 가게는 -1로 표시해 두고, 다음에 다시 부르지 않는다 */
+            st.n[r2.id] = (typeof r2.total === 'number') ? r2.total : -1;
+            st.s[r2.id] = {
+              sum: String(r2.summary || '').slice(0, 80),
+              tags: (r2.tags && r2.tags.length ? r2.tags : []).slice(0, 3).map(function (t) { return String(t).slice(0, 12); }),
+              local: (typeof r2.local === 'number') ? r2.local : null,
+              ad: (typeof r2.ad === 'number') ? r2.ad : null,
+              src: (r2.src === 'ai') ? 'ai' : 'snippet'
+            };
+            got++;
+          }
+          st.ai = (j.ai === 'gemini');
+          if (!got) { finish(false); return; }
+          finish(true);
+        })
+        .catch(function () { finish(false); });
+    } catch (e) { finish(false); }
+    return true;
+  }
+
+  /* 새 통로를 먼저, 막히면 옛 통로 */
+  function blogGo(p, items, st, force) {
+    if (blogEnrich(p, items, st, force)) { return; }
+    blogStart(p, items, st, force);
   }
 
   /* 한 화면 분량을 받는 대로 화면에 반영한다. 전부 실패하면 캐시 시각을 비워 다음에 다시 시도한다 */
@@ -9650,13 +9802,22 @@ function calcTrip(input) {
     pump();
   }
 
+  /* 순위 점수 — 블로그 건수가 기본이고, 광고·체험단 글 비중이 높으면 조금 내리고
+     내돈내산·재방문 같은 실제 후기가 많으면 조금 올린다(가중치는 ±20% 안쪽) */
+  function blogScore(it) {
+    var b = (typeof it.blogs === 'number') ? it.blogs : 0;
+    var lo = (typeof it.local === 'number') ? it.local : 0.5;
+    var ad = (typeof it.ad === 'number') ? it.ad : 0;
+    return b * (0.7 + 0.4 * lo) * (1 - 0.4 * ad);
+  }
+
   /* '블로그 많은 순' — 언급이 거의 없는 곳은 빼고, 그래도 3곳은 남긴다 */
   function blogRank(items) {
     var rated = [], i, keep = [];
     for (i = 0; i < items.length; i++) {
       if (typeof items[i].blogs === 'number') { rated.push(items[i]); }
     }
-    rated.sort(function (a, b) { return (b.blogs - a.blogs) || (a.m - b.m); });
+    rated.sort(function (a, b) { return (blogScore(b) - blogScore(a)) || (a.m - b.m); });
     for (i = 0; i < rated.length; i++) { if (rated[i].blogs >= BLOG_MIN) { keep.push(rated[i]); } }
     if (keep.length < BLOG_KEEP) { keep = rated.slice(0, Math.min(rated.length, Math.max(BLOG_KEEP, keep.length))); }
     return keep;
@@ -9676,13 +9837,29 @@ function calcTrip(input) {
         ? '<em class="food-kind">' + (it.kind === 'cafe' ? '카페' : '맛집') + '</em><em>' + escHtml(it.cat) + '</em>'
         : '<em>' + escHtml(it.cat) + '</em>';
       var rank = (typeof it.rank === 'number')
-        ? '<em class="food-rank' + (it.rank <= 3 ? ' is-top' : '') + '" aria-label="' + it.rank + '위">' + it.rank + '</em>'
+        ? '<em class="food-rank' + (it.rank <= 3 ? ' is-top' : '')
+          + '" aria-label="' + it.rank + '위">' + it.rank + '</em>'
         : '';
+      /* 한 줄 평 — AI가 요약했으면 문장, 아니면 블로그 제목·요약에서 뽑은 키워드 */
+      var aiSum = '';
+      if (!isFav) {
+        var tg = (it.tags && it.tags.length) ? it.tags : [], th = '', j;
+        if (it.src === 'ai' && it.sum) {
+          aiSum += '<span class="food-sum"><em class="food-aib is-ai">AI</em><span>' + escHtml(it.sum) + '</span></span>';
+        }
+        if (tg.length) {
+          for (j = 0; j < tg.length; j++) {
+            th += '<em class="food-tag' + (it.src === 'ai' ? '' : ' is-kw') + '">' + escHtml(tg[j]) + '</em>';
+          }
+          aiSum += '<span class="food-tags">' + (it.src === 'ai' ? '' : '<em class="food-aib">블로그 키워드</em>') + th + '</span>';
+        }
+      }
       html += '<div class="foodrow">' +
         '<div class="food-top"><div class="food-main">' +
           '<span class="food-name">' + rank + '<b>' + escHtml(it.name) + '</b>' + tags + '</span>' +
           (bits.length ? '<span class="food-meta">' + bits.join(' · ') + '</span>' : '') +
           (it.addr ? '<span class="food-addr">' + escHtml(it.addr) + '</span>' : '') +
+          aiSum +
         '</div>' +
         '<button type="button" class="food-fav' + (on ? ' is-on' : '') + '" data-foodfav="' + escHtml(it.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + escHtml(it.name + (on ? ' 저장 취소' : ' 저장')) + '">' + ico('star') + '</button>' +
         '</div>' +
@@ -9721,21 +9898,65 @@ function calcTrip(input) {
       btns[i].className = 'chip' + (on ? ' is-on' : '');
       btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
+    /* 종류 칩 — 맛집·카페마다 다른 목록이라 묶음이 바뀔 때만 다시 그린다 */
+    var box = $('foodTypes');
+    if (box) {
+      var list = FOOD_TYPES[FOOD.kind] || FOOD_TYPES.food, sig = FOOD.kind + '|' + list.length;
+      if (box.getAttribute('data-sig') !== sig) {
+        var th = '';
+        for (i = 0; i < list.length; i++) {
+          th += '<button type="button" class="chip" data-foodtype="' + escHtml(list[i][0]) + '" aria-pressed="false">' + escHtml(list[i][1]) + '</button>';
+        }
+        box.innerHTML = th;
+        box.setAttribute('data-sig', sig);
+        box.setAttribute('aria-label', cfg.word + ' 종류');
+      }
+      var tb = box.querySelectorAll('[data-foodtype]');
+      for (i = 0; i < tb.length; i++) {
+        var onT = tb[i].getAttribute('data-foodtype') === FOOD.type;
+        tb[i].className = 'chip' + (onT ? ' is-on' : '');
+        tb[i].setAttribute('aria-pressed', onT ? 'true' : 'false');
+      }
+    }
+    var nc = $('foodNoChain');
+    if (nc) {
+      nc.className = 'chip' + (FOOD.noChain ? ' is-on' : '');
+      nc.setAttribute('aria-pressed', FOOD.noChain ? 'true' : 'false');
+    }
   }
 
   /* 여행 탭 '저장한 곳' 카드는 삭제됨 — 찜 목록은 내 계정 > 찜에서 본다.
      저장값(foodFavLoad/foodFavSave)과 별표 토글은 그대로 살아 있다. */
 
   /* 목록 아래 한 줄 — 지금 정렬·중계 상태를 사실대로 적는다 */
-  function foodNoteText(cfg, known) {
+  function foodNoteText(cfg, known, hasSum, ai) {
+    var s;
     if (FOOD.sort === 'blog') {
-      return known
+      s = known
         ? '네이버 블로그 언급 수로 매긴 참고 순위예요 · 도착지 반경 5km · 거리는 직선'
         : '지금은 블로그 통계를 못 받아 가까운 순으로 보여 드려요 · 도착지 반경 5km';
+    } else if (FOOD.sort === 'dist') {
+      s = '도착지에서 가까운 순서예요 · 반경 5km · 거리는 직선으로 잰 값';
+    } else if (FOOD.sort === 'acc') {
+      s = '카카오 지도 노출 순서예요 · 평점 정보는 제공되지 않아요';
+    } else {
+      s = '이름 가나다순이에요 · 도착지 반경 5km';
     }
-    if (FOOD.sort === 'dist') { return '도착지에서 가까운 순서예요 · 반경 5km · 거리는 직선으로 잰 값'; }
-    if (FOOD.sort === 'acc') { return '카카오 지도 노출 순서예요 · 평점 정보는 제공되지 않아요'; }
-    return '이름 가나다순이에요 · 도착지 반경 5km';
+    if (FOOD.noChain) { s += ' · 프랜차이즈 제외'; }
+    if (hasSum) {
+      s += ai ? ' · 한 줄 평은 AI가 블로그 후기로 요약했어요' : ' · 카드 키워드는 블로그 글 제목·요약에서 뽑았어요';
+    }
+    return s;
+  }
+
+  /* 거른 결과가 비었을 때 이유를 짚어 준다 */
+  function foodEmptyText(cfg) {
+    if (FOOD.type !== 'all' && FOOD.noChain) {
+      return '이 종류에 남는 ' + cfg.word + '이 없어요 · 다른 종류를 눌러 보세요';
+    }
+    if (FOOD.type !== 'all') { return '이 종류로는 찾지 못했어요 · 다른 종류를 눌러 보세요'; }
+    if (FOOD.noChain) { return '프랜차이즈를 빼면 남는 곳이 없어요 · 위 칩을 끄면 보여 드려요'; }
+    return cfg.empty;
   }
 
   function foodRenderBody() {
@@ -9767,21 +9988,37 @@ function calcTrip(input) {
       foodSortBtns();
       return;
     }
-    rows = FOOD.res || []; items = []; var seen = {};
-    for (i = 0; i < rows.length && items.length < FOOD_CAND; i++) {
+    rows = FOOD.res || []; var all = [], seen = {};
+    for (i = 0; i < rows.length && all.length < FOOD_CAND; i++) {
       var it = foodItemOf(rows[i], p, FOOD.kind);
       if (!it.name || !it.id || seen[it.id]) { continue; }
       /* 카페에 섞여 오는 만화카페·보드게임카페·PC방·안마·룸카페는 뺀다 */
       if (FOOD.kind === 'cafe' && FOOD_CAFE_BAN.test(String(rows[i].category_name || '') + ' ' + it.name)) { continue; }
+      it.type = foodTypeOf(rows[i], it, FOOD.kind);
+      it.chain = foodChainOf(it.name);
       seen[it.id] = 1;
-      items.push(it);
+      all.push(it);
       FOOD.byId[it.id] = it;
     }
-    /* 블로그 언급 수 — 받아 둔 게 있으면 붙이고, 없거나 하루 지났으면 뒤에서 조회를 시작한다 */
-    var bs = blogSetOf(wxKeyOf(p), FOOD.kind), known = 0;
+    /* 종류 칩 + 프랜차이즈 제외 — 카카오가 준 목록에서 바로 거른다. 지도 마커도 이 목록을 쓴다 */
+    items = [];
+    for (i = 0; i < all.length; i++) {
+      if (FOOD.type !== 'all' && all[i].type !== FOOD.type) { continue; }
+      if (FOOD.noChain && all[i].chain) { continue; }
+      items.push(all[i]);
+    }
+    /* 블로그 언급 수·한 줄 평 — 받아 둔 게 있으면 붙이고, 없거나 하루 지났으면 뒤에서 조회를 시작한다 */
+    var bs = blogSetOf(wxKeyOf(p), FOOD.kind), known = 0, sumCount = 0;
     for (i = 0; i < items.length; i++) {
-      items[i].blogs = (typeof bs.n[items[i].id] === 'number') ? bs.n[items[i].id] : null;
+      items[i].blogs = (typeof bs.n[items[i].id] === 'number' && bs.n[items[i].id] >= 0) ? bs.n[items[i].id] : null;
       if (items[i].blogs !== null) { known++; }
+      var bi = (bs.s && bs.s[items[i].id]) || null;
+      items[i].sum = (bi && bi.sum) ? bi.sum : '';
+      items[i].tags = (bi && bi.tags && bi.tags.length) ? bi.tags : [];
+      items[i].local = (bi && typeof bi.local === 'number') ? bi.local : null;
+      items[i].ad = (bi && typeof bi.ad === 'number') ? bi.ad : null;
+      items[i].src = (bi && bi.src) ? bi.src : '';
+      if (bi && bi.sum) { sumCount++; }
     }
     /* '추천순'(카페)은 카카오가 준 순서를 그대로 둔다 */
     if (FOOD.sort === 'name') {
@@ -9799,15 +10036,15 @@ function calcTrip(input) {
     FOOD.shown = items;   /* 지도 마커가 쓰는 '지금 화면에 보이는 목록' (순서 = 순위) */
     if (list) { list.innerHTML = items.length ? foodRowsHtml(items, false) : ''; }
     if (empty) {
-      empty.textContent = cfg.empty;
+      empty.textContent = rows.length ? foodEmptyText(cfg) : cfg.empty;
       empty.hidden = items.length > 0;
     }
     if (sub) { sub.textContent = '반경 5km · ' + (items.length ? items.length + '곳' : sortLabel); }
     if (note) {
-      note.textContent = foodNoteText(cfg, known);
+      note.textContent = foodNoteText(cfg, known, sumCount, !!(bs && bs.ai));
       note.hidden = items.length === 0;
     }
-    if (!bs.loading && (!bs.at || (Date.now() - bs.at) > BLOG_TTL)) { blogStart(p, items, bs, false); }
+    if (!bs.loading && (!bs.at || (Date.now() - bs.at) > BLOG_TTL)) { blogGo(p, items, bs, false); }
     foodSortBtns();
   }
 
@@ -9829,10 +10066,24 @@ function calcTrip(input) {
     foodFetch(false);
   }
 
+  /* 종류 칩 — 받아 둔 카카오 목록을 그 자리에서 거른다(다시 조회하지 않는다) */
+  function foodSetType(t) {
+    t = String(t || 'all');
+    var list = FOOD_TYPES[FOOD.kind] || FOOD_TYPES.food, ok = false, i;
+    for (i = 0; i < list.length; i++) { if (list[i][0] === t) { ok = true; break; } }
+    FOOD.type = ok ? t : 'all';
+    foodRender();
+  }
+  function foodToggleChain() {
+    FOOD.noChain = !FOOD.noChain;
+    foodRender();
+  }
+
   function foodSetKind(k) {
     k = (k === 'cafe') ? 'cafe' : 'food';
     if (k === FOOD.kind) { return; }
     FOOD.kind = k;
+    FOOD.type = 'all';
     FOOD.sort = 'blog';
     FOOD.key = '';
     FOOD.res = null;
@@ -9934,6 +10185,9 @@ function calcTrip(input) {
         while (t && t !== card && t.getAttribute) {
           var kd = t.getAttribute('data-foodkind');
           if (kd) { foodSetKind(kd); return; }
+          var tp = t.getAttribute('data-foodtype');
+          if (tp) { foodSetType(tp); return; }
+          if (t.getAttribute('data-foodnochain')) { foodToggleChain(); return; }
           var s = t.getAttribute('data-foodsort');
           if (s) { foodSetSort(s); return; }
           var f = t.getAttribute('data-foodfav');
