@@ -13408,17 +13408,91 @@ function calcTrip(input) {
 
   function fitAc(w) { syncSugPanel(); }
 
+  /* ---------- 검색 결과 줄 세우기 — 이름이 잘 맞는 것 먼저, 같은 조건이면 지금 있는 곳에서 가까운 것 먼저 ----------
+     '서면'처럼 전국에 여럿 있는 이름을 치면 충남 서천군 서면 같은 먼 행정구역이 맨 위에 오던 것을,
+     카카오가 준 정확도 순서는 그대로 두고 거리로 한 번 더 줄을 세워 바로잡는다. */
+  function acNorm(t) { return String(t || '').replace(/\s+/g, '').toLowerCase(); }
+
+  /* 0 똑같음 · 1 이름이 검색어로 시작(주소는 '경남 창원시'처럼 지역 이름이 검색어로 시작) ·
+     2 이름 안에 들어 있음 · 3 낱말이 전부 주소까지 들어 있음 · 4 그 밖 */
+  function acNameTier(q, it) {
+    var qn = acNorm(q), nm = acNorm(it && it.name), toks, words = [], hay, i, j;
+    if (!qn) { return 4; }
+    if (nm === qn) { return 0; }
+    if (nm.indexOf(qn) === 0) { return 1; }
+    if (it && it.kind === '주소') {
+      toks = String(it.name || '').replace(/\s+/g, ' ').split(' ');
+      for (i = 0; i < toks.length; i++) {
+        if (toks[i] && acNorm(toks[i]).indexOf(qn) === 0) { return 1; }
+      }
+    }
+    if (nm.indexOf(qn) >= 0) { return 2; }
+    toks = String(q || '').replace(/\s+/g, ' ').replace(/^ | $/g, '').split(' ');
+    for (i = 0; i < toks.length; i++) { if (acNorm(toks[i])) { words.push(acNorm(toks[i])); } }
+    if (words.length > 1) {
+      hay = acNorm(String(it.name || '') + ' ' + String(it.addr || ''));
+      for (j = 0; j < words.length; j++) { if (hay.indexOf(words[j]) < 0) { return 4; } }
+      return 3;
+    }
+    return 4;
+  }
+
+  /* 기준 좌표에서의 거리 단계 — 10·30·80·200km 로 나눠 서열만 매긴다(정확도 순서를 흔들지 않게) */
+  function acKmStep(ref, it) {
+    if (!ref || !it || !isNum(it.lat) || !isNum(it.lng)) { return 0; }
+    var km = haversineKm(ref, it);
+    return km <= 10 ? 0 : km <= 30 ? 1 : km <= 80 ? 2 : km <= 200 ? 3 : 4;
+  }
+
+  /* 검색 기준 좌표 — 도착·경유를 찾을 때는 출발지, 그다음 지금 위치, 지도 중심.
+     아무것도 없으면 null 을 돌려 거리 가중 없이 카카오 정확도 순서만 쓴다. */
+  function acRefPoint(w) {
+    var c = null, cc;
+    if (w !== 'from' && GEO.from && isNum(GEO.from.lat) && isNum(GEO.from.lng)) { c = GEO.from; }
+    if (!c && HOME.last && isNum(HOME.last.lat) && isNum(HOME.last.lng)) { c = HOME.last; }
+    if (!c) {
+      try {
+        if (K.map && typeof K.map.getCenter === 'function') {
+          cc = K.map.getCenter();
+          if (cc && isNum(cc.getLat()) && isNum(cc.getLng())) { c = { lat: cc.getLat(), lng: cc.getLng() }; }
+        }
+      } catch (e) { c = null; }
+    }
+    return (c && isNum(c.lat) && isNum(c.lng)) ? { lat: Number(c.lat), lng: Number(c.lng) } : null;
+  }
+
   function searchWhich(w, q, cb) {
-    var items = [], seen = {}, pending = 2;
+    var items = [], seen = {}, pending = 2, ref = acRefPoint(w), i, j;
     function add(it) {
       if (!it || !isFinite(it.lat) || !isFinite(it.lng)) { return; }
-      var key = it.lat.toFixed(4) + ',' + it.lng.toFixed(4);
-      if (seen[key]) { return; }
-      seen[key] = 1; items.push(it);
+      var key = it.lat.toFixed(4) + ',' + it.lng.toFixed(4), at = seen[key];
+      if (at !== undefined) {
+        /* 같은 자리면 이름이 더 잘 맞는 쪽을 남긴다 */
+        if (acNameTier(q, it) < acNameTier(q, items[at])) { items[at] = it; }
+        return;
+      }
+      seen[key] = items.length; items.push(it);
+    }
+    /* ① 검색어와의 일치 → ② 기준 좌표에서의 거리 → ③ 기준이 있으면 지역(주소) 먼저, 없으면 장소 먼저 → ④ 카카오가 준 순서 */
+    function rankItems(list) {
+      var rows = [], out = [], r;
+      for (i = 0; i < list.length; i++) {
+        rows.push({ it: list[i], t: acNameTier(q, list[i]), d: acKmStep(ref, list[i]),
+          k: (list[i].kind === '주소') ? 0 : 1, n: i });
+      }
+      rows.sort(function (a, b) {
+        if (a.t !== b.t) { return a.t - b.t; }
+        if (a.d !== b.d) { return a.d - b.d; }
+        var ka = ref ? a.k : 1 - a.k, kb = ref ? b.k : 1 - b.k;
+        if (ka !== kb) { return ka - kb; }
+        return a.n - b.n;
+      });
+      for (j = 0; j < rows.length; j++) { out.push(rows[j].it); }
+      return out;
     }
     function fin() {
       pending = pending - 1;
-      if (pending === 0) { cb(items.slice(0, 8)); }
+      if (pending === 0) { cb(rankItems(items).slice(0, 8)); }
     }
     function isOk(st) { return !!kakao.maps.services.Status && st === kakao.maps.services.Status.OK; }
 
@@ -13449,7 +13523,7 @@ function calcTrip(input) {
           }
         }
         fin();
-      });
+      }, { size: 15 });
     } catch (e) { fin(); }
   }
 
