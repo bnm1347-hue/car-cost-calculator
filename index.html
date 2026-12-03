@@ -4040,7 +4040,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
           <button type="button" id="planPrepAdd">+ 추가</button>
         </div>
       </section>
-      <p class="acct-note">가계부는 캘린더 탭과 같은 저장소를 써서 한쪽에서 고치면 다른 쪽에도 그대로 보여요. 여행 준비 리스트는 이 일정에만 붙어요.</p>
+      <p class="acct-note">가계부와 여행 준비 리스트는 캘린더 탭과 같은 저장소를 써서, 한쪽에서 담기·이름 고치기·체크·지우기를 해도 다른 쪽에 그대로 보여요.</p>
     </div>
 
     <div class="tabpane acct-pane" id="paneBudget" role="tabpanel" aria-labelledby="tabAccount" hidden>
@@ -4408,7 +4408,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
       <span>나눌 인원</span>
       <div class="nb-ppl-ctrl">
         <button type="button" id="nbPplMinus" aria-label="인원 줄이기">−</button>
-        <input type="number" id="nbPeople" inputmode="numeric" min="2" max="50" value="2">
+        <input type="number" id="nbPeople" inputmode="numeric" min="1" max="50" value="1">
         <button type="button" id="nbPplPlus" aria-label="인원 늘리기">＋</button>
       </div>
     </div>
@@ -5956,6 +5956,81 @@ function calcTrip(input) {
     try { history.go(-n); } catch (e) { NAV_CLEAR--; }
   }
 
+  /* ---------- 시트·팝업 히스토리 (iOS 뒤로가기 스와이프로 닫기) ----------
+     시트(결과 팝업·일정 시트·N빵·앱 선택·내 차·화면 설정 등)를 열 때 history 칸을 하나 쌓고,
+     스와이프·브라우저 뒤로가기(popstate)가 오면 열려 있는 시트만 닫는다(탭은 그대로).
+     X·바깥 탭·닫기 버튼으로 닫을 때는 그 칸을 한 번 되돌려, 뒤로가기가 두 번 걸리지 않게 한다.
+     시트끼리 갈아탈 때(예: 결과 팝업 위에 일정 시트)는 칸을 그대로 이어받아 뒤로가기가 꼬이지 않게 한다. */
+  var SHEET_STACK = [];   /* 히스토리에 쌓은 시트 id (아래 칸을 먼저 닫으면 그 자리는 '') */
+  var SHEET_ON = '';      /* 마지막으로 연 시트 id */
+  var SHEET_QUIET = 0;    /* 앱이 스스로 되돌린 시트 칸 수 */
+  var SHEET_REUSE = false;/* 다음 시트가 갈아탈 칸을 그대로 쓴다 */
+  var SHEET_CLOSERS = {
+    paneResult: function () { closeResultSheet(); },
+    profSheet: function () { closeProf(); },
+    carSheet: function () { closeCarSheet(); },
+    quickSheet: function () { closeQuick(); },
+    pwaSheet: function () { closePwa(); },
+    dispSheet: function () { dispClose(); },
+    calSheet: function () { calSheetClose(); },
+    pickSheet: function () { closePickSheet(); },
+    nbreadSheet: function () { nbreadClose(); },
+    lgSheet: function () { ledgerSheetClose(); },
+    calMonthPop: function () { calPopClose(); }
+  };
+  /* 시트 열기 — 히스토리 칸을 쌓는다 (같은 시트를 다시 그리면 칸을 새로 만들지 않는다) */
+  function sheetHistPush(id) {
+    if (!id) { return; }
+    var top = SHEET_STACK.length ? SHEET_STACK[SHEET_STACK.length - 1] : null;
+    SHEET_ON = id;
+    try {
+      if (typeof history === 'undefined' || !history.pushState) { return; }
+      if (top === id) {
+        history.replaceState({ mwotaSheet: id }, '');
+      } else if (SHEET_REUSE && top !== null) {
+        SHEET_STACK[SHEET_STACK.length - 1] = id;
+        history.replaceState({ mwotaSheet: id }, '');
+      } else {
+        history.pushState({ mwotaSheet: id }, '');
+        SHEET_STACK.push(id);
+      }
+    } catch (e) {} finally { SHEET_REUSE = false; }
+  }
+  /* 시트 닫기 — 그 시트의 칸이 맨 위일 때만 한 번 되돌린다 */
+  function sheetHistPop(id) {
+    if (!id) { return; }
+    if (SHEET_ON === id) { SHEET_ON = ''; }
+    var i = SHEET_STACK.lastIndexOf(id);
+    if (i < 0) { return; }
+    if (i !== SHEET_STACK.length - 1) { SHEET_STACK[i] = ''; return; }  /* 아래 칸: 칸만 비워 둔다 */
+    SHEET_STACK.pop();
+    SHEET_ON = SHEET_STACK.length ? SHEET_STACK[SHEET_STACK.length - 1] : '';
+    SHEET_QUIET++;
+    try {
+      if (typeof history !== 'undefined' && history.back) { history.back(); }
+      else { SHEET_QUIET--; }
+    } catch (e) { SHEET_QUIET--; }
+  }
+  /* 시트끼리 갈아타기 — 화면에서만 치우고 히스토리 칸은 다음 시트가 이어받는다 */
+  function sheetSwapClose(id) {
+    var el = $(id);
+    if (el) { el.hidden = true; }
+    if (SHEET_ON === id) { SHEET_ON = ''; }
+    var i = SHEET_STACK.lastIndexOf(id);
+    if (i >= 0 && i === SHEET_STACK.length - 1) { SHEET_STACK[i] = ''; SHEET_REUSE = true; }
+    else if (i >= 0) { SHEET_STACK[i] = ''; }
+  }
+  /* popstate — 맨 위 시트를 히스토리 조작 없이 닫는다. 한 칸을 처리했으면 true */
+  function sheetHistBack() {
+    if (!SHEET_STACK.length) { SHEET_ON = ''; return false; }
+    var id = SHEET_STACK.pop();
+    SHEET_ON = SHEET_STACK.length ? SHEET_STACK[SHEET_STACK.length - 1] : '';
+    if (!id) { return true; }   /* 이미 닫힌 칸 — 한 단계만 소모하고 화면은 그대로 */
+    var fn = SHEET_CLOSERS[id];
+    if (fn) { try { fn(); } catch (e) {} }
+    return true;
+  }
+
   /* 결과 팝업 열기/닫기 — 어디로 화면 위에 덮어서 띄운다 */
   function goResults() {
     var rs = $('paneResult');
@@ -5964,10 +6039,13 @@ function calcTrip(input) {
       var body = rs.querySelector('.ressheet-body');
       if (body) { body.scrollTop = 0; }
     }
+    /* iOS 뒤로가기 스와이프로 결과 팝업만 닫히게 */
+    sheetHistPush('paneResult');
   }
   function closeResultSheet() {
     var rs = $('paneResult');
     if (rs) { rs.hidden = true; }
+    sheetHistPop('paneResult');
   }
   /* 수단별 바로 예매·길찾기 링크 (여러 선택지가 있는 수단은 고르는 창을 띄운다) */
   function modeOptionsOf(key) {
@@ -6004,6 +6082,7 @@ function calcTrip(input) {
   function closePickSheet() {
     var ps = $('pickSheet');
     if (ps) { ps.hidden = true; }
+    sheetHistPop('pickSheet');
   }
   function openModePicker(key) {
     var opts = modeOptionsOf(key), ps = $('pickSheet'), list = $('pickSheetList'), ttl = $('pickSheetTitle');
@@ -6021,6 +6100,7 @@ function calcTrip(input) {
     }
     list.innerHTML = html.join('');
     ps.hidden = false;
+    sheetHistPush('pickSheet');
   }
   function modeActionOf(key) {
     if (key === 'ktx') { return { label: '코레일 예매', url: 'https://www.korail.com/' }; }
@@ -6809,9 +6889,10 @@ function calcTrip(input) {
   function nbStateOf(ds, o) {
     o = o || budgetLoad();
     var nb = (o.nb && typeof o.nb === 'object' && !Array.isArray(o.nb)) ? o.nb[ds] : null;
-    if (!nb || typeof nb !== 'object') { return { on: false, has: false, ppl: 0, off: {} }; }
-    var ppl = Math.round(Number(nb.ppl) || Number((o.split || {})[ds]) || 2);
-    if (!(ppl >= 2)) { ppl = 2; }
+    if (!nb || typeof nb !== 'object') { return { on: false, has: false, ppl: 1, off: {} }; }
+    /* 기본은 1명 — 나누는 사람이 있을 때만 2명 이상으로 올린다 */
+    var ppl = Math.round(Number(nb.ppl) || Number((o.split || {})[ds]) || 1);
+    if (!(ppl >= 1)) { ppl = 1; }
     return { on: !!nb.on, has: true, ppl: Math.min(50, ppl), off: (nb.off && typeof nb.off === 'object' && !Array.isArray(nb.off)) ? nb.off : {} };
   }
   /* 한 항목이 예산·가계부에 들어갈 내 몫 — 정산 안 한 날, 뺀 항목, 일정 인원 1명은 총액 그대로 */
@@ -6820,7 +6901,9 @@ function calcTrip(input) {
     if (!st || !st.on || a <= 0) { return a; }
     if (key && st.off && st.off[key]) { return a; }
     if (evPeople != null && !(Number(evPeople) >= 2)) { return a; }
-    return Math.round(a / Math.max(2, Math.min(50, Math.round(Number(st.ppl) || 2))));
+    var p = Math.round(Number(st.ppl) || 1);
+    if (!(p >= 2)) { return a; }   /* 1명이면 나누지 않는다 — 1인당 절반으로 보이지 않게 */
+    return Math.round(a / Math.min(50, p));
   }
   function nbMine(ds, key, amount, evPeople, o) {
     return nbMineWith(nbStateOf(ds, o), key, amount, evPeople);
@@ -7070,7 +7153,7 @@ function calcTrip(input) {
         cnt++;
       }
       if (!cnt || !sum) { return; }
-      var ppl = st.on ? st.ppl : Math.max(2, Math.min(50, Math.round(Number(o.split[ds]) || Number(built.people) || 2)));
+      var ppl = st.on ? st.ppl : Math.max(1, Math.min(50, Math.round(Number(o.split[ds]) || Number(built.people) || 1)));
       rows.push({ ds: ds, total: sum, ppl: ppl, per: per, on: st.on });
       if (st.on) { settled++; sumPer += per; }
     });
@@ -7190,7 +7273,7 @@ function calcTrip(input) {
         var it = NB_STATE.items[i];
         if (it && it.key && it.checked === false) { off[it.key] = 1; }
       }
-      var p = Math.max(2, Math.min(50, Math.round(Number(NB_STATE.people) || 2)));
+      var p = Math.max(1, Math.min(50, Math.round(Number(NB_STATE.people) || 1)));
       var o = budgetLoad();
       if (!o.nb || typeof o.nb !== 'object' || Array.isArray(o.nb)) { o.nb = {}; }
       o.nb[ds] = { on: NB_STATE.on ? 1 : 0, ppl: p, off: off };
@@ -7479,29 +7562,17 @@ function calcTrip(input) {
     planRenderList();
   }
 
-  /* ---- 여행 준비 리스트 (일정 id별 — trip.prep.v1) ---- */
+  /* ---- 여행 준비 리스트 (일정 id별 — trip.prep.v1, 캘린더 일정 카드와 같은 저장소) ---- */
   function planPrepAll() {
-    try {
-      var raw = storeGet(PLAN_PREP_KEY);
-      var d = raw ? JSON.parse(raw) : {};
-      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
-    } catch (e) { return {}; }
+    return prepStoreRead();
   }
   function planPrepList(id) {
-    var a = planPrepAll()[String(id)], out = [], i;
-    if (!a || typeof a.length !== 'number') { return out; }
-    for (i = 0; i < a.length; i++) {
-      var it = a[i];
-      if (!it || typeof it.text !== 'string' || !it.text) { continue; }
-      out.push({ id: String(it.id || ('q' + i)), text: String(it.text).slice(0, 40), done: !!it.done });
-    }
-    return tombDrop('prep', out, tombIdOf).arr;
+    /* 캘린더 카드와 같은 목록 — 일정에 남아 있는 옛 준비물(ev.packs)도 같이 읽어 온다 */
+    return prepListOf(calFind(id));
   }
   function planPrepWrite(id, arr) {
-    var all = planPrepAll();
-    all[String(id)] = arr;
-    storeSet(PLAN_PREP_KEY, JSON.stringify(all));
-    return true;
+    /* 저장소·일정·캘린더 카드를 한 번에 맞춘다 */
+    return prepSaveOf(calFind(id), arr);
   }
   function planPrepRender() {
     var ev = calFind(PLAN_SEL);
@@ -7964,6 +8035,7 @@ function calcTrip(input) {
     if (btn) { btn.setAttribute('aria-expanded', 'true'); }
     var pan = $('dispPanel');
     if (pan && pan.focus) { try { pan.focus(); } catch (e) {} }
+    sheetHistPush('dispSheet');
   }
 
   function dispClose() {
@@ -7971,6 +8043,7 @@ function calcTrip(input) {
     if (sh) { sh.hidden = true; }
     var btn = $('setDisplay');
     if (btn) { btn.setAttribute('aria-expanded', 'false'); }
+    sheetHistPop('dispSheet');
   }
 
   function shareInvite() {
@@ -8006,16 +8079,18 @@ function calcTrip(input) {
     var inp = $('profName');
     if (inp) { inp.value = PROF_DRAFT.name; }
     profRenderAv();
-    closeQuick();
+    sheetSwapClose('quickSheet');
     var sh = $('profSheet');
     if (sh) { sh.hidden = false; }
     var pan = $('profPanel');
     if (pan && pan.focus) { try { pan.focus(); } catch (e) {} }
+    sheetHistPush('profSheet');
   }
 
   function closeProf() {
     var sh = $('profSheet');
     if (sh) { sh.hidden = true; }
+    sheetHistPop('profSheet');
   }
 
   function shrinkPhoto(file, cb) {
@@ -8244,6 +8319,10 @@ function calcTrip(input) {
     if (wr) { wr.addEventListener('click', function () { acWishRemoveHere(); }); }
     if (typeof window !== 'undefined' && window.addEventListener) {
       window.addEventListener('popstate', function () {
+        /* 앱이 X·바깥 탭으로 스스로 닫은 시트 칸은 건너뛴다 */
+        if (SHEET_QUIET > 0) { SHEET_QUIET--; return; }
+        /* 열려 있는 시트가 있으면 그 시트만 닫고 탭은 그대로 둔다 */
+        if (sheetHistBack()) { return; }
         /* 앱이 ‹ 버튼으로 스스로 되돌린 단계는 이미 화면을 옮겼으니 건너뛴다 */
         if (NAV_QUIET > 0) { NAV_QUIET--; return; }
         /* 탭 전환 때 여러 단계를 한 번에 걷어낸 경우 — 화면은 이미 옮겨져 있다 */
@@ -8336,7 +8415,7 @@ function calcTrip(input) {
   }
 
   function openCarSheet() {
-    closeQuick(); closePwa();
+    sheetSwapClose('quickSheet'); sheetSwapClose('pwaSheet');
     writeInputs();
     syncToolCarSub();
     var s = $('carSheet');
@@ -8349,6 +8428,7 @@ function calcTrip(input) {
       if (pan.scrollTop) { pan.scrollTop = 0; }
       if (pan.focus) { try { pan.focus(); } catch (e) {} }
     }
+    sheetHistPush('carSheet');
   }
 
   function closeCarSheet() {
@@ -8357,18 +8437,24 @@ function calcTrip(input) {
     var tc = $('toolCar');
     if (tc) { tc.setAttribute('aria-expanded', 'false'); }
     syncToolCarSub();
+    sheetHistPop('carSheet');
   }
 
   function openQuick() {
-    closePwa();
+    sheetSwapClose('pwaSheet');
     fillQuick();
     var s = $('quickSheet');
     if (!s) { return; }
     s.hidden = false;
     var pan = $('quickPanel');
     if (pan && pan.focus) { try { pan.focus(); } catch (e) {} }
+    sheetHistPush('quickSheet');
   }
-  function closeQuick() { var s = $('quickSheet'); if (s) { s.hidden = true; } }
+  function closeQuick() {
+    var s = $('quickSheet');
+    if (s) { s.hidden = true; }
+    sheetHistPop('quickSheet');
+  }
 
   function fillQuick() {
     var now = routeSummary();
@@ -8409,15 +8495,20 @@ function calcTrip(input) {
   }
 
   function openPwa() {
-    closeQuick();
+    sheetSwapClose('quickSheet');
     var s = $('pwaSheet');
     if (s) {
       s.hidden = false;
       var pan = $('pwaPanel');
       if (pan && pan.focus) { try { pan.focus(); } catch (e) {} }
+      sheetHistPush('pwaSheet');
     }
   }
-  function closePwa() { var s = $('pwaSheet'); if (s) { s.hidden = true; } }
+  function closePwa() {
+    var s = $('pwaSheet');
+    if (s) { s.hidden = true; }
+    sheetHistPop('pwaSheet');
+  }
 
   function bindOverlays() {
     var qb = $('btnQuick'); if (qb) { qb.addEventListener('click', openQuick); }
@@ -10505,7 +10596,13 @@ function calcTrip(input) {
     }
     $('heroAltK').textContent = (alt.key === 'car') ? '내 차' : alt.name;
     $('heroCar').innerHTML = kIco(alt.key) + manText1(alt.cost);
-    if ($('heroPerK')) { $('heroPerK').textContent = trip.round ? '1인 환산' : '왕복이면'; }
+    /* 왕복이면 칩에는 어느 수단의 금액인지 이름을 같이 적는다 — '왕복이면 43.5만원'만으로는
+       어떤 수단인지 알 수 없다. 편도를 골랐으면 '고속버스 왕복', 왕복을 골랐으면 'KTX 1인'. */
+    if ($('heroPerK')) {
+      $('heroPerK').textContent = trip.round
+        ? (cheap.name + (trip.people > 1 ? ' 1인' : ' 총액'))
+        : (cheap.name + ' 왕복');
+    }
     $('heroPer').textContent = manText1(trip.round ? cheap.perPerson : cheap.cost * 2);
     if ($('goCheapAmt')) {
       $('goCheapAmt').textContent = trip.people > 1
@@ -15263,7 +15360,7 @@ function calcTrip(input) {
       pEl.value = String(initPpl);
     }
     calUpdateNbreadPreview();
-    CAL_SHEET_PACK = (ev && ev.packs && ev.packs.length) ? ev.packs.slice() : [];
+    CAL_SHEET_PACK = ev ? prepListOf(ev).map(function (x) { return x.text; }) : [];
     calSheetRenderPack(targetDs);
     calSyncModeSelect(ev ? ev.mode : (CAL.snap ? CAL.snap.mode : ''), 'open');
     if (sum && !CAL_SHEET_OPTS.map) {
@@ -15280,12 +15377,14 @@ function calcTrip(input) {
       }
     }
     sheet.hidden = false;
+    sheetHistPush('calSheet');
   }
   function calSheetClose() {
     var sheet = $('calSheet');
     if (sheet) { sheet.hidden = true; }
     CAL.editId = '';
     CAL.snap = null;
+    sheetHistPop('calSheet');
   }
   function calNum(v) { return typeof v === 'number' && isFinite(v); }
   function calMetaText(o) {
@@ -15419,6 +15518,8 @@ function calcTrip(input) {
     var p = calParse(ds);
     CAL.y = p.y; CAL.m = p.m; CAL.sel = ds;
     calSheetClose();
+    /* 이 일정의 준비물도 시트에서 고른 목록으로 맞춘다 (체크 상태는 이름이 같으면 유지) */
+    prepApplySheet(ev);
     calRender();
     toast(wasEdit ? '일정을 고쳤어요' : '캘린더에 담았어요');
   }
@@ -15484,6 +15585,14 @@ function calcTrip(input) {
     /* 지운 id를 남겨 두어야 예전 복사본이 덮어써도 다시 나타나지 않는다 */
     tombAdd('cal', id);
     calPersist(out);
+    /* 일정을 지우면 그 일정에만 붙어 있던 준비물 목록도 같이 지운다 */
+    try {
+      var pAll = prepStoreRead();
+      if (Object.prototype.hasOwnProperty.call(pAll, String(id))) {
+        delete pAll[String(id)];
+        prepStoreWriteAll(pAll);
+      }
+    } catch (e) {}
     if (CAL.editId && String(CAL.editId) === String(id)) { calSheetClose(); }
     if (PLAN_SEL && String(PLAN_SEL) === String(id)) { PLAN_SEL = ''; }
     calRender();
@@ -15765,21 +15874,22 @@ function calcTrip(input) {
       totalTxt = '합계 ' + comma(grandTotal) + '원';
     }
     var packsHtml = '';
-    if (ev.packs && ev.packs.length) {
-      var pd = (ev.packDone && typeof ev.packDone === 'object') ? ev.packDone : {}, pDoneCnt = 0, pChips = [], pi;
-      var packOpen = !!CAL_PACK_OPEN[String(ev.id)];
-      for (pi = 0; pi < ev.packs.length; pi++) {
-        var pn = ev.packs[pi], isPd = !!pd[pn], isExtra = pi >= 3;
+    /* 준비물은 내 계정 > 내 일정 상세와 같은 목록(trip.prep.v1)을 본다 */
+    var prepArr = prepListOf(ev);
+    if (prepArr.length) {
+      var packOpen = !!CAL_PACK_OPEN[String(ev.id)], pDoneCnt = 0, pChips = [], pi;
+      for (pi = 0; pi < prepArr.length; pi++) {
+        var pit = prepArr[pi], isPd = !!pit.done, isExtra = pi >= 3;
         if (isPd) { pDoneCnt++; }
         pChips.push('<button type="button" class="calev-pack-chip' + (isPd ? ' is-done' : '') + (isExtra ? ' is-extra' : '') + '"' +
           ((isExtra && !packOpen) ? ' hidden' : '') +
-          ' data-calpack-toggle="' + id + '|' + escHtml(pn) + '">' + (isPd ? '✓ ' : '') + escHtml(pn) + '</button>');
+          ' data-calpack-toggle="' + id + '|' + escHtml(pit.id) + '">' + (isPd ? '✓ ' : '') + escHtml(pit.text) + '</button>');
       }
       var packMore = '';
-      if (ev.packs.length > 3) {
-        packMore = '<button type="button" class="calev-pack-more" data-calpack-more="' + id + '" aria-expanded="' + (packOpen ? 'true' : 'false') + '">' + (packOpen ? '접기' : '+' + (ev.packs.length - 3)) + '</button>';
+      if (prepArr.length > 3) {
+        packMore = '<button type="button" class="calev-pack-more" data-calpack-more="' + id + '" aria-expanded="' + (packOpen ? 'true' : 'false') + '">' + (packOpen ? '접기' : '+' + (prepArr.length - 3)) + '</button>';
       }
-      packsHtml = '<div class="calev-packs"><span class="calev-packs-lbl">준비물 ' + pDoneCnt + '/' + ev.packs.length + ' 챙김</span>' + pChips.join('') + packMore + '</div>';
+      packsHtml = '<div class="calev-packs"><span class="calev-packs-lbl">준비물 ' + pDoneCnt + '/' + prepArr.length + ' 챙김</span>' + pChips.join('') + packMore + '</div>';
     }
     var book = calMinusMonth(ev.date), bn = calDiffDays(book);
     var bcls = bn < 0 ? ' is-done' : (bn === 0 ? ' is-today' : '');
@@ -15884,7 +15994,9 @@ function calcTrip(input) {
     if (c) { c.textContent = html.length ? (html.length + '개') : ''; }
   }
 
-  /* ---------- 이번 달 예정 이동비·가계부 합계 ---------- */
+  /* ---------- 이번 달 예정 이동비·가계부 합계 ----------
+     예정 이동비는 일정에 잡힌 이동비만 센다. 그날 가계부에 적은 지출(회식·카페 등)은
+     여기 섞지 않고, 달력 위 가계부 요약(수입·지출·잔액)과 예산 합계에만 들어간다. */
   function calMonthStat(y, m) {
     var arr = calLoad(), pre = y + '-' + calPad(m) + '-';
     var n = 0, total = 0, perTotal = 0, perN = 0, i;
@@ -15897,7 +16009,8 @@ function calcTrip(input) {
         perN++;
       }
     }
-    var lAll = ledgerLoadAll(), lk;
+    /* 가계부 지출은 따로만 세어 둔다 (예정 이동비 합계에는 넣지 않는다) */
+    var lAll = ledgerLoadAll(), lk, lTotal = 0, lDays = 0;
     for (lk in lAll) {
       if (Object.prototype.hasOwnProperty.call(lAll, lk) && lk.indexOf(pre) === 0) {
         var ld = lAll[lk], li, lsum = 0;
@@ -15907,15 +16020,10 @@ function calcTrip(input) {
             if (ld.items[li].checked !== false) { lsum += Math.max(0, Number(ld.items[li].amount) || 0); }
           }
         }
-        if (lsum > 0) {
-          total += lsum;
-          if (!n) { n = 1; }
-          var lp = (ld && ld.people > 1) ? Number(ld.people) : 1;
-          if (lp >= 2) { perTotal += lsum / lp; perN++; }
-        }
+        if (lsum > 0) { lTotal += lsum; lDays++; }
       }
     }
-    return { n: n, total: total, perTotal: perTotal, perN: perN };
+    return { n: n, total: total, perTotal: perTotal, perN: perN, ledgerTotal: lTotal, ledgerDays: lDays };
   }
   function calRenderMonthSum() {
     var el = $('calMonthSum');
@@ -16168,7 +16276,7 @@ function calcTrip(input) {
 
   /* ---------- 날짜별 가계부 + N빵 정산 ---------- */
   var LEDGER_KEY = 'trip.ledger.v1';
-  var NB_STATE = { ds: '', items: [], people: 2, on: false };
+  var NB_STATE = { ds: '', items: [], people: 1, on: false };
   var LG_CUSTOM = '직접 입력';
   var LG_CATS = { expense: ['식비', '교통비', '여가/취미', '생활용품', '쇼핑', LG_CUSTOM], income: ['월급', '용돈', '부수입', LG_CUSTOM] };
   var LG_PAYS = ['카드', '체크카드', '현금'];
@@ -16187,9 +16295,9 @@ function calcTrip(input) {
   }
   function ledgerGetDay(ds) {
     var all = ledgerLoadAll(), d = all[ds];
-    if (!d || typeof d !== 'object') { return { people: 2, items: [], autoOff: {} }; }
+    if (!d || typeof d !== 'object') { return { people: 1, items: [], autoOff: {} }; }
     return {
-      people: Math.max(1, Math.min(50, Math.round(Number(d.people) || 2))),
+      people: Math.max(1, Math.min(50, Math.round(Number(d.people) || 1))),
       items: Array.isArray(d.items) ? tombDrop('ledger', d.items, tombIdOf).arr : [],
       autoOff: (d.autoOff && typeof d.autoOff === 'object') ? d.autoOff : {}
     };
@@ -16605,11 +16713,13 @@ function calcTrip(input) {
     lgHideInline();
     sheet.hidden = false;
     LG.open = true;
+    sheetHistPush('lgSheet');
   }
   function ledgerSheetClose() {
     var sheet = $('lgSheet');
     if (sheet) { sheet.hidden = true; }
     LG.open = false;
+    sheetHistPop('lgSheet');
   }
   function lgSaveEntry(keepOpen) {
     var total = lgEval(LG.expr);
@@ -16705,10 +16815,12 @@ function calcTrip(input) {
     CALPOP.y = CAL.y || calTodayParts().y;
     calPopRender();
     pop.hidden = false;
+    sheetHistPush('calMonthPop');
   }
   function calPopClose() {
     var pop = $('calMonthPop');
     if (pop) { pop.hidden = true; }
+    sheetHistPop('calMonthPop');
   }
   function calPopGo(m) {
     CAL.y = CALPOP.y;
@@ -16751,19 +16863,24 @@ function calcTrip(input) {
     }
     var budPpl = 0;
     try { budPpl = Math.round(Number((o.split || {})[ds]) || 0); } catch (e) { budPpl = 0; }
-    return { items: items, people: (st.has ? st.ppl : (budPpl >= 2 ? budPpl : (ppl >= 2 ? ppl : (ld.people >= 2 ? ld.people : ((S && S.trip && S.trip.people >= 2) ? S.trip.people : 2))))) };
+    /* 기본 인원은 1명 — 그 날 2명 이상 일정이 있으면 그 인원, 아니면 1명.
+       (예전에는 어디로 탭의 승객 수 기본값 2가 그대로 따라와 혼자 쓴 날도 절반으로 나뉘었다) */
+    var pplDefault = (budPpl >= 2) ? budPpl : (ppl >= 2 ? ppl : (ld.people >= 2 ? ld.people : 1));
+    return { items: items, people: (st.has ? st.ppl : pplDefault) };
   }
   function nbreadRender() {
     var box = $('nbreadList'), em = $('nbreadEmpty'), pIn = $('nbPeople');
     if (!box) { return; }
     var html = [], i, total = 0;
-    var ppl = Math.max(2, Math.min(50, Math.round(Number(NB_STATE.people) || 2)));
+    var ppl = Math.max(1, Math.min(50, Math.round(Number(NB_STATE.people) || 1)));
+    var split = ppl >= 2;   /* 2명 이상일 때만 나눈다 — 1명이면 총액 그대로 */
     var st = { on: !!NB_STATE.on, ppl: ppl, off: {} };
     var per = 0;
     for (i = 0; i < NB_STATE.items.length; i++) {
       var it = NB_STATE.items[i];
-      var mine = NB_STATE.on ? nbMineWith(st, it.key, it.amount, it.evPeople)
-        : ((it.evPeople != null && !(Number(it.evPeople) >= 2)) ? it.amount : Math.round(it.amount / ppl));
+      var mine = !split ? it.amount
+        : (NB_STATE.on ? nbMineWith(st, it.key, it.amount, it.evPeople)
+          : ((it.evPeople != null && !(Number(it.evPeople) >= 2)) ? it.amount : Math.round(it.amount / ppl)));
       if (it.checked) { total += it.amount; per += mine; }
       html.push('<label class="nb-row' + (it.checked ? '' : ' is-off') + '">' +
         '<span class="nb-row-l"><input type="checkbox" data-nbidx="' + i + '"' + (it.checked ? ' checked' : '') + '><span>' + escHtml(it.name) + (it.sub ? (' <small>(' + escHtml(it.sub) + ')</small>') : '') + '</span></span>' +
@@ -16775,7 +16892,8 @@ function calcTrip(input) {
     if (em) { em.hidden = NB_STATE.items.length > 0; }
     if (pIn && document.activeElement !== pIn) { pIn.value = String(ppl); }
     setTxt('nbTotalLabel', '선택 합계 ' + comma(total) + '원');
-    setTxt('nbPerLabel', (NB_STATE.on ? (ppl + '명 N빵 · 내 몫 ') : (ppl + '명으로 나누면 · 1인 ')) + comma(per) + '원');
+    setTxt('nbPerLabel', !split ? ('1명 · 나누지 않음')
+      : ((NB_STATE.on ? (ppl + '명 N빵 · 내 몫 ') : (ppl + '명으로 나누면 · 1인 ')) + comma(per) + '원'));
     var offCnt = 0, k;
     for (k = 0; k < NB_STATE.items.length; k++) { if (NB_STATE.items[k].checked === false) { offCnt++; } }
     var offNote = $('nbOffNote');
@@ -16803,21 +16921,25 @@ function calcTrip(input) {
     setTxt('nbreadDateLabel', calDateText(targetDs, true) + ' · 캘린더·가계부 항목 선택');
     nbreadRender();
     sheet.hidden = false;
+    sheetHistPush('nbreadSheet');
   }
   function nbreadClose() {
     var sheet = $('nbreadSheet');
     if (sheet) { sheet.hidden = true; }
+    sheetHistPop('nbreadSheet');
   }
   function nbreadShare() {
     var i, total = 0, lines = [];
-    var ppl = Math.max(2, Math.min(50, Math.round(Number(NB_STATE.people) || 2)));
+    var ppl = Math.max(1, Math.min(50, Math.round(Number(NB_STATE.people) || 1)));
     var st = { on: !!NB_STATE.on, ppl: ppl, off: {} }, per = 0;
+    var split = ppl >= 2;
     for (i = 0; i < NB_STATE.items.length; i++) {
       var it = NB_STATE.items[i];
       if (it.checked) {
         total += it.amount;
-        per += NB_STATE.on ? nbMineWith(st, it.key, it.amount, it.evPeople)
-          : ((it.evPeople != null && !(Number(it.evPeople) >= 2)) ? it.amount : Math.round(it.amount / ppl));
+        per += !split ? it.amount
+          : (NB_STATE.on ? nbMineWith(st, it.key, it.amount, it.evPeople)
+            : ((it.evPeople != null && !(Number(it.evPeople) >= 2)) ? it.amount : Math.round(it.amount / ppl)));
         var subTx = it.sub ? (' (' + it.sub + ')') : '';
         lines.push('• ' + it.name + subTx + ': ' + comma(it.amount) + '원');
       }
@@ -16847,7 +16969,8 @@ function calcTrip(input) {
     msgParts.push(lines.join('\n'));
     msgParts.push('');
     msgParts.push('💰 총합: ' + comma(total) + '원');
-    msgParts.push('👥 ' + ppl + '명 N빵: ' + (NB_STATE.on ? '내 몫 ' : '1인 ') + comma(per) + '원');
+    msgParts.push(split ? ('👥 ' + ppl + '명 N빵: ' + (NB_STATE.on ? '내 몫 ' : '1인 ') + comma(per) + '원')
+      : ('👥 나누지 않음 · 합계 ' + comma(total) + '원'));
     if (NB_STATE.on) { msgParts.push('📊 예산·가계부 합계에 내 몫으로 들어가 있어요.'); }
     msgParts.push('');
     msgParts.push('※ 금액과 소요시간은 평균 기준 추정치라 실제와 오차가 있을 수 있어요.');
@@ -16964,18 +17087,16 @@ function calcTrip(input) {
     packRender();
     toast(removed ? '완료한 ' + removed + '개를 지웠어요' : '완료한 항목이 없어요');
   }
-  function calTogglePackItem(id, name) {
-    var arr = calLoad(), i;
-    for (i = 0; i < arr.length; i++) {
-      if (String(arr[i].id) === String(id)) {
-        if (!arr[i].packDone || typeof arr[i].packDone !== 'object') { arr[i].packDone = {}; }
-        arr[i].packDone[name] = !arr[i].packDone[name];
-        calPersist(arr);
-        calRenderDay();
-        calRenderUpcoming();
-        return;
-      }
+  function calTogglePackItem(id, itemId) {
+    var ev = calFind(id);
+    if (!ev) { return; }
+    var list = prepListOf(ev), i, hit = false;
+    for (i = 0; i < list.length; i++) {
+      if (String(list[i].id) === String(itemId)) { list[i].done = !list[i].done; hit = true; break; }
     }
+    if (!hit) { return; }
+    /* 저장하면 캘린더 카드와 내 일정 상세가 같이 다시 그려진다 */
+    prepSaveOf(ev, list);
   }
   function packRender() {
     var list = $('packList');
@@ -17128,10 +17249,32 @@ function calcTrip(input) {
         changed = true;
       }
     }
-    if (!changed) { return; }
-    calPersist(arr);
-    try { calRenderDay(); } catch (e) {}
-    try { calRenderUpcoming(); } catch (e) {}
+    if (changed) {
+      calPersist(arr);
+      try { calRenderDay(); } catch (e) {}
+      try { calRenderUpcoming(); } catch (e) {}
+    }
+    /* 일정별 준비물 저장소(trip.prep.v1)의 같은 이름도 같이 바꿔,
+       내 일정 상세에 옛 이름이 남지 않게 한다 */
+    var pAll = prepStoreRead(), pk, changedP = false;
+    for (pk in pAll) {
+      if (!Object.prototype.hasOwnProperty.call(pAll, pk)) { continue; }
+      var pl = prepCleanItems(pAll[pk]), nl = [], seenT = {}, hitP = false, pj, ptx;
+      for (pj = 0; pj < pl.length; pj++) {
+        ptx = (pl[pj].text === oldText) ? newText : pl[pj].text;
+        if (ptx !== pl[pj].text) { hitP = true; }
+        if (seenT[ptx]) { hitP = true; continue; }
+        seenT[ptx] = true;
+        nl.push({ id: pl[pj].id, text: ptx, done: !!pl[pj].done });
+      }
+      if (hitP) { pAll[pk] = nl; changedP = true; }
+    }
+    if (changedP) {
+      prepStoreWriteAll(pAll);
+      try { calRenderDay(); } catch (e) {}
+      try { calRenderUpcoming(); } catch (e) {}
+      if (PLAN_SEL && TAB_NOW === 'panePlanDetail') { try { planPrepRender(); } catch (e) {} }
+    }
   }
   function packBeginEdit(id) {
     var arr = packLoad(), old = null, i;
@@ -17139,6 +17282,103 @@ function calcTrip(input) {
     var row = packElRow('packList', 'data-packid', id);
     if (old === null || !row) { return; }
     packEditStart({ row: row, old: old, apply: function (v) { return packRename(id, v); }, redraw: packRender });
+  }
+
+  /* ---------- 일정별 준비물 — 두 화면이 같은 저장소를 본다 ----------
+     캘린더 일정 카드의 준비물 칩과 내 계정 > 내 일정 상세의 준비 리스트가
+     같은 목록(trip.prep.v1)을 읽고 쓴다. 어느 쪽에서 담기·이름 고치기·체크·지우기를 해도
+     두 화면이 바로 같이 바뀐다.
+     예전 저장값(일정 카드의 ev.packs·ev.packDone)은 처음 읽을 때 목록으로 옮겨 담고,
+     저장할 때마다 ev.packs·ev.packDone도 맞춰 둔다(다른 기기·예전 화면과도 어긋나지 않게). */
+  function prepStoreRead() {
+    try {
+      var raw = storeGet(PLAN_PREP_KEY);
+      var d = raw ? JSON.parse(raw) : {};
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+  function prepStoreWriteAll(obj) { storeSet(PLAN_PREP_KEY, JSON.stringify(obj)); }
+  function prepNewId() { return 'q' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36); }
+  function prepCleanItems(a) {
+    var out = [], i;
+    if (!a || typeof a.length !== 'number') { return out; }
+    for (i = 0; i < a.length; i++) {
+      var it = a[i];
+      if (!it || typeof it.text !== 'string' || !it.text) { continue; }
+      out.push({ id: String(it.id || ('q' + i)), text: String(it.text).slice(0, 40), done: !!it.done });
+    }
+    return tombDrop('prep', out, tombIdOf).arr;
+  }
+  /* 한 일정의 준비물 목록 (읽기). 저장소에 없고 일정에 옛 목록이 있으면 한 번 옮겨 담는다. */
+  function prepListOf(ev) {
+    if (!ev || !ev.id) { return []; }
+    var key = String(ev.id), all = prepStoreRead();
+    var had = Object.prototype.hasOwnProperty.call(all, key);
+    var list = prepCleanItems(all[key]);
+    var packs = (ev.packs && typeof ev.packs.length === 'number') ? ev.packs : [];
+    var doneMap = (ev.packDone && typeof ev.packDone === 'object') ? ev.packDone : {};
+    var seen = {}, i, changed = false;
+    for (i = 0; i < list.length; i++) { seen[list[i].text] = true; }
+    for (i = 0; i < packs.length; i++) {
+      var tx = String(packs[i] == null ? '' : packs[i]).replace(/^\s+|\s+$/g, '').slice(0, 40);
+      if (!tx || seen[tx]) { continue; }
+      list.push({ id: prepNewId(), text: tx, done: !!doneMap[tx] });
+      seen[tx] = true; changed = true;
+    }
+    for (i = 0; i < list.length; i++) {
+      if (doneMap[list[i].text] && !list[i].done) { list[i].done = true; changed = true; }
+    }
+    if (!had && (list.length > 0 || packs.length > 0)) { changed = true; }
+    if (changed) { all[key] = list; prepStoreWriteAll(all); }
+    return list;
+  }
+  /* 한 일정의 준비물 목록 (쓰기) — 저장소·일정·두 화면을 한 번에 맞춘다 */
+  function prepSaveOf(ev, arr) {
+    if (!ev || !ev.id) { return false; }
+    var key = String(ev.id), all = prepStoreRead();
+    var list = [], seen = {}, i;
+    for (i = 0; i < (arr || []).length; i++) {
+      var it = arr[i];
+      if (!it || typeof it.text !== 'string' || !it.text) { continue; }
+      var tx = String(it.text).slice(0, 40);
+      if (seen[tx]) { continue; }
+      seen[tx] = true;
+      list.push({ id: String(it.id || prepNewId()), text: tx, done: !!it.done });
+    }
+    all[key] = list;
+    prepStoreWriteAll(all);
+    /* 일정에도 같은 목록을 남긴다 — 다른 기기·예전 화면이 읽는 값 */
+    var packs = [], doneMap = {}, arrEv = calLoad(), changed = false, ei;
+    for (i = 0; i < list.length; i++) { packs.push(list[i].text); if (list[i].done) { doneMap[list[i].text] = true; } }
+    for (ei = 0; ei < arrEv.length; ei++) {
+      if (String(arrEv[ei].id) !== key) { continue; }
+      if (JSON.stringify(arrEv[ei].packs || []) !== JSON.stringify(packs)) { arrEv[ei].packs = packs; changed = true; }
+      if (JSON.stringify(arrEv[ei].packDone || {}) !== JSON.stringify(doneMap)) { arrEv[ei].packDone = doneMap; changed = true; }
+      break;
+    }
+    if (changed) { calPersist(arrEv); }
+    prepSyncViews(ev);
+    return true;
+  }
+  /* 준비물이 바뀌면 캘린더 카드와 내 일정 상세를 같이 다시 그린다 */
+  function prepSyncViews(ev) {
+    try { calRenderDay(); } catch (e) {}
+    try { calRenderUpcoming(); } catch (e) {}
+    try {
+      if (ev && PLAN_SEL && String(PLAN_SEL) === String(ev.id) && TAB_NOW === 'panePlanDetail') { planPrepRender(); }
+    } catch (e) {}
+  }
+  /* 일정 시트에서 고른 준비물 이름 목록을 그 일정의 준비물로 반영 (같은 이름은 체크 상태 유지) */
+  function prepApplySheet(ev) {
+    if (!ev || !ev.id) { return; }
+    var old = prepListOf(ev), byText = {}, out = [], i, tx;
+    for (i = 0; i < old.length; i++) { byText[old[i].text] = old[i]; }
+    for (i = 0; i < CAL_SHEET_PACK.length; i++) {
+      tx = String(CAL_SHEET_PACK[i] == null ? '' : CAL_SHEET_PACK[i]).slice(0, 40);
+      if (!tx) { continue; }
+      out.push(byText[tx] ? { id: byText[tx].id, text: tx, done: !!byText[tx].done } : { id: prepNewId(), text: tx, done: false });
+    }
+    prepSaveOf(ev, out);
   }
 
   /* ---------- 이벤트 ---------- */
@@ -17476,21 +17716,21 @@ function calcTrip(input) {
     }
     if (nbPpl) {
       nbPpl.addEventListener('input', function () {
-        NB_STATE.people = Math.max(2, Math.min(50, Math.round(Number(nbPpl.value) || 2)));
+        NB_STATE.people = Math.max(1, Math.min(50, Math.round(Number(nbPpl.value) || 1)));
         nbreadRender();
         if (typeof budPersistSplit === 'function') { budPersistSplit(); }
       });
     }
     if (nbMinus) {
       nbMinus.addEventListener('click', function () {
-        NB_STATE.people = Math.max(2, (Number(NB_STATE.people) || 2) - 1);
+        NB_STATE.people = Math.max(1, (Number(NB_STATE.people) || 1) - 1);
         nbreadRender();
         if (typeof budPersistSplit === 'function') { budPersistSplit(); }
       });
     }
     if (nbPlus) {
       nbPlus.addEventListener('click', function () {
-        NB_STATE.people = Math.min(50, (Number(NB_STATE.people) || 2) + 1);
+        NB_STATE.people = Math.min(50, (Number(NB_STATE.people) || 1) + 1);
         nbreadRender();
         if (typeof budPersistSplit === 'function') { budPersistSplit(); }
       });
