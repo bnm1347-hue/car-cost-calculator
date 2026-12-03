@@ -1035,9 +1035,9 @@ html[data-theme="dark"] .bk-err,html[data-theme="black"] .bk-err{background:rgba
 html[data-fs="xl"] .savelist .sv-name{font-size:calc(13px * var(--fs,1))}
 html[data-fs="xl"] .savelist .sv-meta{font-size:calc(10.5px * var(--fs,1))}
 .trip-bars{display:grid;gap:9px}
-.tr-book{display:inline-flex;align-items:center;justify-content:center;margin-top:5px;padding:5px 9px;border-radius:999px;background:var(--ink);color:#fff;font-size:calc(10.5px * var(--fs,1));font-weight:800;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
+.tr-book{display:inline-flex;align-items:center;justify-content:center;margin-top:5px;padding:5px 9px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:calc(10.5px * var(--fs,1));font-weight:800;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
 .tr-book:active{opacity:.82}
-html[data-theme="dark"] .tr-book{background:#fff;color:#111}
+html[data-theme="dark"] .tr-book{background:var(--accent);color:var(--on-accent)}
 .panel-book-wrap{margin-top:12px}
 .panel-book{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);box-shadow:0 8px 20px -12px rgba(var(--accent-rgb),.75);font-size:calc(13.5px * var(--fs,1));font-weight:800;text-decoration:none;letter-spacing:-.02em}
 .panel-book:active{background:var(--accent-deep)}
@@ -1640,7 +1640,7 @@ html[data-theme="dark"] .srcb-custom{background:rgba(255,255,255,.08);border-col
   border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--ink2b);
   font-size:calc(15px * var(--fs,1));font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;
 }
-.seg.num button.is-on{background:var(--dark-chip);border-color:var(--dark-chip);color:#fff;font-weight:800}
+.seg.num button.is-on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:800}
 .choose-cond .seg.num{flex:1 1 100%}
 .cc-k{display:block;font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink3);margin:0 0 5px 1px;letter-spacing:-.01em}
 .mode-grid{display:grid;grid-template-columns:1fr;gap:9px;margin-bottom:12px}
@@ -2112,7 +2112,7 @@ html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 .cal-nav{display:flex;align-items:center;gap:5px;flex:0 0 auto}
 .cal-nav button{border:1px solid var(--line2);background:var(--card);color:var(--ink);font-size:calc(15px * var(--fs,1));font-weight:800;border-radius:10px;padding:7px 10px;line-height:1;cursor:pointer}
 .cal-nav button:active{transform:scale(.96)}
-.cal-nav button.is-today{background:var(--dark-chip);color:#fff;border-color:var(--dark-chip);font-size:calc(12.5px * var(--fs,1));padding:8px 10px}
+.cal-nav button.is-today{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-size:calc(12.5px * var(--fs,1));padding:8px 10px}
 .cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:12px 0 3px}
 .cal-week span{text-align:center;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--ink2);white-space:nowrap}
 .cal-week span.is-sun{color:#DC2626}
@@ -2173,7 +2173,7 @@ html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 .calev-chk input{flex:0 0 auto;width:14px;height:14px;margin:0;accent-color:var(--accent-3)}
 .calev-acts{display:flex;gap:6px;margin-top:10px}
 .calev-acts button{flex:1 1 0;min-width:0;border:1px solid var(--line2);background:var(--card);border-radius:10px;padding:9px 4px;font-size:calc(12px * var(--fs,1));font-weight:800;color:var(--ink2b);white-space:nowrap;cursor:pointer}
-.calev-acts button.is-go{background:var(--dark-chip);color:#fff;border-color:var(--dark-chip)}
+.calev-acts button.is-go{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .calev-acts button.is-del{flex:0 0 auto;color:#B91C1C;border-color:#FECACA;padding:9px 10px}
 html[data-theme="dark"] .calev-acts button.is-del{color:#FF8A8A;border-color:#5A2020}
 .calev-more{margin-top:6px;border-top:.5px solid var(--ios-sep)}
@@ -2207,7 +2207,7 @@ html[data-theme="dark"] .calev-acts button.is-del{color:#FF8A8A;border-color:#5A
 .calev-item-del{border:0;background:transparent;color:var(--muted);font-size:15px;line-height:1;padding:2px 4px;cursor:pointer;flex:0 0 auto}
 .calev-item-add{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr) auto;gap:5px;margin-bottom:8px;min-width:0}
 .calev-item-add input{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:calc(12px * var(--fs,1));font-weight:700;color:var(--ink);background:var(--card)}
-.calev-item-add button{border:0;border-radius:8px;background:var(--ink);color:var(--card);font-size:calc(11.5px * var(--fs,1));font-weight:800;padding:0 10px;cursor:pointer;white-space:nowrap}
+.calev-item-add button{border:0;border-radius:8px;background:var(--accent);color:var(--on-accent);font-size:calc(11.5px * var(--fs,1));font-weight:800;padding:0 10px;cursor:pointer;white-space:nowrap}
 .calev-budget-grid label{display:flex;flex-direction:column;gap:3px;font-size:calc(10.5px * var(--fs,1));font-weight:700;color:var(--ink3)}
 .calev-budget-grid input{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:6px 7px;font-size:calc(12px * var(--fs,1));font-weight:700;color:var(--ink);background:var(--card);text-align:right}
 .calev-budget-sum{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:9px;background:var(--surface3);font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink2)}
@@ -2241,8 +2241,8 @@ html[data-theme="dark"] .calev-acts button.is-del{color:#FF8A8A;border-color:#5A
 .cheap-toll{margin:0 0 2px;padding:0 14px 6px;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink2);line-height:1.4}
 .cheap-toll[hidden]{display:none}
 .cheap-toll b{font-weight:900;color:var(--ink)}
-.ledger-nbread-btn{flex:0 0 auto;min-height:38px;border:1px solid var(--dark-chip);background:var(--dark-chip);color:#fff;border-radius:10px;padding:0 14px;font-size:calc(12.5px * var(--fs,1));font-weight:800;cursor:pointer;white-space:nowrap}
-.ledger-nbread-btn:active{opacity:.88}
+.ledger-nbread-btn{flex:0 0 auto;min-height:38px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:10px;padding:0 14px;font-size:calc(12.5px * var(--fs,1));font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 6px 16px -12px rgba(var(--accent-rgb),.8)}
+.ledger-nbread-btn:active{background:var(--accent-deep);border-color:var(--accent-deep);opacity:.94}
 .nb-list{display:grid;gap:7px;max-height:42dvh;overflow-y:auto;margin-top:4px}
 .nb-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid var(--line2);border-radius:11px;background:var(--card);cursor:pointer}
 .nb-row.is-off{background:var(--surface3);opacity:.6}
@@ -2321,7 +2321,7 @@ html[data-theme="dark"] .nb-switch i{background:#f2f5fa}
 .calsave{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--accent-line);background:var(--accent-bg);color:var(--accent-ink);font-size:calc(13.5px * var(--fs,1));font-weight:800;padding:12px 10px;border-radius:13px;cursor:pointer;white-space:nowrap}
 .calsave svg{width:18px;height:18px;flex:0 0 auto}
 .calsave:active{transform:scale(.985)}
-.calsave.is-dark{background:var(--dark-chip);border-color:var(--dark-chip);color:#fff}
+.calsave.is-dark{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .calsave.is-share{border-color:var(--line2);background:var(--surface3);color:var(--ink2b)}
 .calsave.is-share:active{background:var(--press)}
 .calsheet{position:fixed;inset:0;z-index:130;display:flex;align-items:flex-end;justify-content:center;background:rgba(17,24,39,.45);padding:0 12px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box;overflow-x:hidden}
@@ -2798,9 +2798,9 @@ html[data-theme="dark"] #uiMap .mapopt.is-on{background:#636366 !important;color
 .calsave.is-share{background:var(--card);color:var(--ink2b);border:.5px solid var(--ios-sep);box-shadow:none}
 html[data-theme="dark"] .calsave,html[data-theme="dark"] .calsave.is-dark{background:var(--accent);color:var(--on-accent);box-shadow:0 6px 20px -10px rgba(var(--accent-rgb),.55)}
 html[data-theme="dark"] .calsave.is-share{background:var(--surface2);color:var(--ink);border-color:transparent}
-.sqdone{background:#1C1C1E;color:#FFFFFF;border-radius:14px}
+.sqdone{background:var(--accent);color:var(--on-accent);border-radius:14px;box-shadow:0 8px 20px -12px rgba(var(--accent-rgb),.75)}
 html[data-theme="dark"] .sqdone{background:var(--accent);color:var(--on-accent)}
-.calsheet-acts .is-save{background:#1C1C1E;color:#FFFFFF}
+.calsheet-acts .is-save{background:var(--accent);color:var(--on-accent)}
 html[data-theme="dark"] .calsheet-acts .is-save{background:var(--accent);color:var(--on-accent)}
 .calsheet-acts .is-cancel{background:var(--surface2);color:var(--ink2b)}
 .maplink,.goldbanner,.ap-save{background:var(--card);color:var(--ink2b);border:.5px solid var(--ios-sep);box-shadow:none}
@@ -2840,7 +2840,7 @@ html[data-theme="dark"] .calsheet,html[data-theme="dark"] .sheetmask{background:
 .trow .tr-bar i{opacity:.5}
 html[data-theme="dark"] .tr-bar{background:rgba(255,255,255,.12)}
 .cal-nav button{border:.5px solid var(--ios-sep)}
-.cal-nav button.is-today{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cal-nav button.is-today{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .calcell.is-today{background:rgba(var(--accent-rgb),.10);box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.35)}
 .calcell.is-sel{background:rgba(var(--accent-rgb),.14)}
 .calcell.is-sel .cal-n{color:var(--accent-deep-ink)}
@@ -3037,7 +3037,7 @@ html[data-theme="dark"] .lg-seg button.is-on{background:#3A3A3C;color:#fff}
 .lg-key.is-del svg{width:22px;height:22px}
 .lg-actions{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
 .lg-actions button{min-height:50px;border-radius:14px;font-size:calc(14.5px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;padding:0 14px;box-sizing:border-box;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.lg-save{background:#1C1C1E;color:#fff;border:0}
+.lg-save{background:var(--accent);color:var(--on-accent);border:0}
 html[data-theme="dark"] .lg-save{background:var(--accent);color:var(--on-accent)}
 .lg-save:disabled{opacity:.42}
 .lg-save:active{transform:scale(.99)}
@@ -3066,7 +3066,7 @@ html[data-theme="dark"] .calpop{background:rgba(2,6,14,.5)}
 .calpop-m{min-height:42px;border:.5px solid var(--ios-sep);background:var(--surface3);border-radius:11px;color:var(--ink);font-size:calc(13.5px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit;font-variant-numeric:tabular-nums}
 .calpop-m.is-on{background:var(--accent-bg);border:1px solid var(--accent-3);color:var(--accent-ink)}
 .calpop-m.is-cur{box-shadow:inset 0 0 0 1.5px var(--accent-3)}
-.calpop-today{display:block;width:100%;margin-top:12px;min-height:44px;border:0;border-radius:12px;background:#1C1C1E;color:#fff;font-size:calc(13.5px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit}
+.calpop-today{display:block;width:100%;margin-top:12px;min-height:44px;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font-size:calc(13.5px * var(--fs,1));font-weight:800;cursor:pointer;font-family:inherit}
 html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-accent)}
 @media(max-height:720px){
   .lg-keypad{grid-auto-rows:minmax(42px,1fr);margin-top:8px}
@@ -13044,7 +13044,7 @@ function calcTrip(input) {
         '</div>';
     }
 
-    sum.innerHTML = '<b>' + trip.people + '명 ' + (trip.round ? '왕복' : '편도') + ' · ' + comma(trip.dist) + 'km</b> 기준 — ' + +
+    sum.innerHTML = '<b>' + trip.people + '명 ' + (trip.round ? '왕복' : '편도') + ' · ' + comma(trip.dist) + 'km</b> 기준 — ' +
       '가장 저렴한 건 <b>' + trip.cheapestName + '</b>(' + manText1(trip.cheapestCost) + '), ' +
       '가장 빠른 건 <b>' + trip.fastestName + '</b>(' + timeText(trip.fastestTime) + ')';
 
