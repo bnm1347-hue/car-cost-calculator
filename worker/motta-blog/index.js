@@ -275,7 +275,13 @@ async function geminiBatch(env, area, kind, rows) {
     }
     if (!res.ok) {
       lastErr = 'gemini_' + res.status;
-      /* 모델 이름이 없거나 지원 종료면 다음 모델로, 한도·인증 오류는 바로 포기 */
+      let msg = '';
+      try { msg = (await res.text()).slice(0, 400); } catch (e) { msg = ''; }
+      /* 키가 틀렸으면 모델을 더 시도하지 않는다(다른 모델도 같은 키로 실패) */
+      if (/api key not valid|api_key_invalid|permission denied/i.test(msg)) {
+        return { ok: false, error: 'gemini_key' };
+      }
+      /* 모델 이름이 없거나 지원 종료(404)·파라미터 거부(400)면 다음 모델로, 한도(429)는 포기 */
       if (res.status === 400 || res.status === 404) continue;
       return { ok: false, error: lastErr };
     }
