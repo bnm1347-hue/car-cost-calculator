@@ -156,8 +156,11 @@ html[data-theme="dark"] .rt-sug{background:var(--surface3);border-color:rgba(255
 .rt-gw.is-loading::after{content:"";position:absolute;right:28px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--accent-3);animation:acspin .7s linear infinite;pointer-events:none}
 .rt-field[data-k="to"] .rt-gw.is-loading::after{right:44px}
 .rt-field.is-on .rt-gw.is-loading::after{right:2px}
-.rt-cta{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 8px);margin:8px 4px 4px;min-height:52px;border:0;border-radius:16px;background:var(--ink);color:var(--card);font-family:inherit;font-size:calc(15.5px * var(--fs,1));font-weight:800;letter-spacing:-.03em;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.rt-cta:active{transform:scale(.995);opacity:.92}
+.rt-cta{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 8px);margin:8px 4px 4px;min-height:52px;border:0;border-radius:16px;background:var(--accent);color:var(--on-accent);box-shadow:0 8px 20px -12px rgba(var(--accent-rgb),.75);font-family:inherit;font-size:calc(15.5px * var(--fs,1));font-weight:800;letter-spacing:-.03em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rt-cta:active{transform:scale(.995);background:var(--accent-deep)}
+/* 흰색 테마는 테마색이 배경과 거의 같아 버튼이 사라져 보인다 — 한 단계 진한 회색으로 */
+html[data-theme="white"] .rt-cta,html[data-theme="white"] .panel-book{background:var(--accent-deep);color:#111827}
+html[data-theme="white"] .rt-cta:active,html[data-theme="white"] .panel-book:active{background:#6B7280}
 .rt-cta-ar{font-size:1.12em;line-height:1;transform:translateY(-1px)}
 .rt-hero .chips{margin-top:10px}
 .rt-peoplewrap{position:relative;height:0}
@@ -989,9 +992,8 @@ html[data-fs="xl"] .savelist .sv-meta{font-size:calc(10.5px * var(--fs,1))}
 .tr-book:active{opacity:.82}
 html[data-theme="dark"] .tr-book{background:#fff;color:#111}
 .panel-book-wrap{margin-top:12px}
-.panel-book{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;border-radius:12px;background:var(--ink);color:#fff;font-size:calc(13.5px * var(--fs,1));font-weight:800;text-decoration:none;letter-spacing:-.02em}
-.panel-book:active{opacity:.86}
-html[data-theme="dark"] .panel-book{background:#fff;color:#111}
+.panel-book{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);box-shadow:0 8px 20px -12px rgba(var(--accent-rgb),.75);font-size:calc(13.5px * var(--fs,1));font-weight:800;text-decoration:none;letter-spacing:-.02em}
+.panel-book:active{background:var(--accent-deep)}
 .trow{
   border:1px solid var(--line);border-radius:13px;padding:11px 12px;background:var(--card);
   transition:.15s;
@@ -3621,7 +3623,6 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
             <button class="linkbtn" id="btnTollAuto" type="button" hidden>거리 기준으로 자동 계산</button>
           </div>
         </div>
-        <a class="maplink wide" id="kakaoRoute2" href="https://map.kakao.com" target="_blank" rel="noopener" hidden><span class="maplink-tx">카카오맵 길찾기 열기</span> <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <p class="tip" id="tipCar"><b>카카오내비 실시간</b> — 출발·도착을 지도에서 고르면 실제 도로 거리·실시간 교통 주행시간과 실제 통행료를 먼저 쓰고, 못 받으면 거리로 추정해요.</p>
         <p class="cau"><b>평균값 기준</b>이에요. 유가·연비·통행료는 실제와 다를 수 있어요. 정체가 심하면 기름값과 시간이 더 들어요.</p>
       </div>
@@ -3661,7 +3662,6 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
           </div>
         </div>
         <p class="tip"><b>기본값은 국내 평균 근사치</b> 전비 4.3km/kWh(전기 승용 공시 평균), 급속 326원/kWh(2026년 8월 공공 급속 50~100kW), 급속 1회 25분·300km 기준이에요.</p>
-        <a class="maplink wide" id="kakaoRouteEv" href="https://map.kakao.com" target="_blank" rel="noopener" hidden><span class="maplink-tx">카카오맵 길찾기 열기</span> <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <p class="cau"><b>평균값 기준</b>이에요. 충전 단가·전비는 계절과 충전 방식에 따라 크게 달라지고, 급속 충전은 더 비쌀 수 있어요.</p>
       </div>
 
@@ -15590,8 +15590,8 @@ function calcTrip(input) {
   }
 
   function updateRouteLink() {
-    var a = $('kakaoRoute'), b = $('kakaoRoute2'), c = $('kakaoRouteEv');
-    var list = [a, b, c];
+    /* 길찾기 링크는 어디로 탭 한 곳만 둔다 — 수단 상세는 「길찾기 · 앱 선택」 하나로 */
+    var list = [$('kakaoRoute')];
     if (!GEO.from || !GEO.to) {
       for (var i = 0; i < list.length; i++) { if (list[i]) { list[i].hidden = true; } }
       return;
@@ -15608,7 +15608,7 @@ function calcTrip(input) {
       el.hidden = false;
       var sp = null;
       try { sp = el.querySelector('.maplink-tx'); } catch (e) { sp = null; }
-      if (sp) { sp.textContent = (el === a) ? tx : tx + ' 열기'; }
+      if (sp) { sp.textContent = tx; }
     }
   }
 
