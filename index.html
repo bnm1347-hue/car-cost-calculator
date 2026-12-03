@@ -903,7 +903,6 @@ html[data-mode="dark"] .bk-err{background:rgba(248,113,113,.16);color:#FCA5A5}
 .hchip{
   background:rgba(255,255,255,.54);border:1px solid rgba(150,85,0,.14);
   border-radius:12px;padding:8px 10px;min-width:0;
-  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
 }
 .hchip span{display:block;font-size:calc(10.5px * var(--fs,1));color:rgba(70,40,10,.66);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hchip b{display:block;font-size:calc(15px * var(--fs,1));font-weight:800;letter-spacing:-.3px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1148,7 +1147,7 @@ details .dbody{padding-top:10px}
 .toast{
   position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
   background:rgba(17,24,39,.95);color:var(--accent-bg2);font-size:calc(12.5px * var(--fs,1));font-weight:700;
-  padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.22s;z-index:60;
+  padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;z-index:60;
   box-shadow:0 14px 30px -12px rgba(17,24,39,.65);white-space:nowrap;max-width:90vw;
 }
 .toast.is-on{opacity:1;transform:translate(-50%,0)}
@@ -1463,7 +1462,7 @@ button,a,[role="tab"],.chip,.tab{cursor:pointer;touch-action:manipulation}
 @keyframes fadePop{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
 .ressheet-panel,.calsheet-panel{animation:fadePop .18s cubic-bezier(.22,1,.36,1)}
 button,.chip,.tab,.mcard,.trow,.svbtn,.addroute,.roundgo,.cheapbar,.bigsearch,.searchpill,.goldbanner,.linkbtn{
-  transition:transform .13s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease;
+  transition:transform .13s ease, background-color .15s ease, border-color .15s ease, color .15s ease;
 }
 button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,.addroute:active,
 .roundgo:active,.cheapbar:active,.bigsearch:active,.searchpill:active,.goldbanner:active,.linkbtn:active{
@@ -1474,7 +1473,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
    나가는 화면은 바로 숨겨 두 화면이 겹치지 않게 한다. */
 @keyframes paneIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 @keyframes paneBackIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.tabpane.is-in{animation:paneIn .21s cubic-bezier(.22,.61,.36,1) both}
+.tabpane.is-in{animation:paneIn .22s cubic-bezier(.22,1,.36,1) both}
 .tabpane.is-in.is-back{animation-name:paneBackIn;animation-duration:.17s}
 @media (prefers-reduced-motion:reduce){.tabpane.is-in,.tabpane.is-in.is-back{animation:none}}
 
@@ -3167,7 +3166,7 @@ html[data-mode="dark"] .calpop-today{background:var(--accent-fill,var(--accent))
 :root{
   --mo-fast:.13s;
   --mo-mid:.22s;
-  --mo-ease:cubic-bezier(.22,.61,.36,1);
+  --mo-ease:cubic-bezier(.22,1,.36,1);
   --mo-spring:cubic-bezier(.32,.72,0,1);
 }
 @keyframes rowIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
@@ -5291,7 +5290,7 @@ html[data-theme="white"] .sharecard-btn.is-primary{background:var(--accent-deep)
   --scene-a:#F5FBFF;--scene-b:#EFF9FC;--scene-c:#F3FBF4;
   --glow-a:rgba(147,197,253,.42);--glow-b:rgba(134,239,172,.36);
   --scene-ink:#0F6B7A;
-  --glass-card:rgba(255,255,255,.74);--glass-edge:rgba(255,255,255,.55);
+  --glass-card:rgba(255,255,255,.93);--glass-edge:rgba(255,255,255,.55);
   --glass-shadow:0 1px 2px rgba(17,24,39,.035),0 14px 32px -22px rgba(31,74,104,.34);
   --chip-bg:rgba(255,255,255,.66);--chip-bg2:rgba(240,251,247,.86);
   --save-fill:var(--accent-grad);--save-ink:var(--on-accent);
@@ -5312,7 +5311,7 @@ html[data-mode="dark"]{
   --scene-a:#05090C;--scene-b:#061014;--scene-c:#06120F;
   --glow-a:rgba(74,141,246,.16);--glow-b:rgba(45,212,191,.14);
   --scene-ink:#7FE9C0;
-  --glass-card:rgba(28,28,30,.74);--glass-edge:rgba(255,255,255,.10);
+  --glass-card:rgba(30,30,32,.93);--glass-edge:rgba(255,255,255,.10);
   --glass-shadow:0 1px 2px rgba(0,0,0,.55),0 18px 40px -26px rgba(0,0,0,.9);
   --chip-bg:rgba(44,44,46,.72);--chip-bg2:rgba(52,64,64,.8);
   --save-tile:rgba(255,255,255,.08);
@@ -5329,15 +5328,19 @@ html[data-mode="dark"][data-theme="black"]{--scene-a:#000000;--scene-b:#050506;-
 
 /* --- 페이지 배경: 옅은 세로 그라데이션 + 은은한 구름(빛 번짐) --- */
 html{background:var(--scene-a)}
-body{
+body{background:transparent}
+/* 배경 그라데이션·구름은 스크롤과 함께 다시 칠하지 않도록 화면에 고정된 별도 레이어에 그린다.
+   body에 background-attachment:fixed로 두면 iOS가 스크롤 프레임마다 배경을 다시 그려 끊긴다. */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
     radial-gradient(120% 62% at 8% -8%,var(--glow-a) 0%,rgba(255,255,255,0) 60%),
     radial-gradient(115% 58% at 96% 2%,var(--glow-b) 0%,rgba(255,255,255,0) 64%),
     radial-gradient(90% 46% at 50% 104%,var(--glow-b) 0%,rgba(255,255,255,0) 70%),
     linear-gradient(180deg,var(--scene-a) 0%,var(--scene-b) 46%,var(--scene-c) 100%);
-  background-attachment:fixed;
+  transform:translateZ(0);backface-visibility:hidden;
 }
-html[data-mode="dark"] body{
+html[data-mode="dark"] body::before{
   background:
     radial-gradient(120% 62% at 8% -8%,var(--glow-a) 0%,rgba(0,0,0,0) 60%),
     radial-gradient(115% 58% at 96% 2%,var(--glow-b) 0%,rgba(0,0,0,0) 64%),
@@ -5345,16 +5348,18 @@ html[data-mode="dark"] body{
     linear-gradient(180deg,var(--scene-a) 0%,var(--scene-b) 46%,var(--scene-c) 100%);
 }
 
-/* --- 카드: 반투명 유리 흰색 · 22px 라운드 --- */
+/* --- 카드: 반투명 유리 흰색 · 22px 라운드 ---
+   스크롤되는 목록 안의 카드에는 backdrop-filter를 쓰지 않는다.
+   iOS·안드로이드 웹뷰에서 스크롤 영역 안 여러 장에 blur가 걸리면 프레임이 뚝뚝 떨어진다.
+   대신 거의 불투명한 흰색(93%)으로 같은 유리 느낌을 낸다. */
 .card,.appcard,.mapcard,.mapcard.rt-card,.reco-card,.hero,.trow,.cs-card,#chooseCard{
   background:var(--glass-card);
-  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
   border-color:var(--glass-edge);
   box-shadow:var(--glass-shadow);
 }
 .card,.appcard,.mapcard,.mapcard.rt-card,.reco-card,#chooseCard{border-radius:22px}
 .reco-card{border-radius:20px}
-.mcard{background:var(--glass-card);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);border-color:var(--glass-edge)}
+.mcard{background:var(--glass-card);border-color:var(--glass-edge)}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
   .card,.appcard,.mapcard,.mapcard.rt-card,.reco-card,.hero,.trow,.cs-card,#chooseCard,.mcard{background:var(--card)}
 }
@@ -17665,11 +17670,37 @@ function calcTrip(input) {
     bindLocalFares();
     mountIcons();
     bindBookLinks();
-    /* 키보드가 올라와 화면이 줄면 열린 추천 목록 높이를 다시 맞춘다 */
+    /* 키보드가 올라와 화면이 줄면 열린 추천 목록 높이를 다시 맞춘다.
+       iOS에서는 페이지를 스크롤할 때도 visualViewport scroll이 매 프레임 오기 때문에,
+       그대로 두면 스크롤하는 동안 매 프레임 레이아웃을 다시 계산해 끊긴다.
+       → 한 프레임에 한 번만(rAF로 묶음) + 화면 높이·위치가 실제로 바뀔 때만 다시 맞춘다. */
     if (typeof window !== 'undefined' && window.visualViewport && window.visualViewport.addEventListener) {
-      var refit = function () { if (AC_OPEN_W) { fitAc(AC_OPEN_W); } };
-      window.visualViewport.addEventListener('resize', refit);
-      window.visualViewport.addEventListener('scroll', refit);
+      var refitPend = false, refitSig = '';
+      var refitNow = function () {
+        refitPend = false;
+        var vv = window.visualViewport;
+        if (!vv) { return; }
+        var sig = Math.round(vv.height) + ':' + Math.round(vv.offsetTop);
+        if (sig === refitSig) { return; }
+        refitSig = sig;
+        if (AC_OPEN_W) { fitAc(AC_OPEN_W); }
+      };
+      var refit = function () {
+        if (refitPend) { return; }
+        refitPend = true;
+        if (typeof requestAnimationFrame === 'function') { requestAnimationFrame(refitNow); }
+        else if (typeof setTimeout === 'function') { setTimeout(refitNow, 16); }
+        else { refitNow(); }
+      };
+      /* 스크롤·리사이즈 반응은 preventDefault를 쓰지 않으므로 passive로 걸어 둔다
+         (passive가 아니면 iOS가 스크롤 시작을 기다리는 동안 메인 스레드 작업을 막는다) */
+      try {
+        window.visualViewport.addEventListener('resize', refit, { passive: true });
+        window.visualViewport.addEventListener('scroll', refit, { passive: true });
+      } catch (e) {
+        window.visualViewport.addEventListener('resize', refit);
+        window.visualViewport.addEventListener('scroll', refit);
+      }
     }
     syncPresetGeo();
     restoreSavedGeo();
