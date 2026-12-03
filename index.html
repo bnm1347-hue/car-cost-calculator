@@ -3555,6 +3555,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
           </div>
         </div>
         <a class="maplink wide" id="kakaoRoute2" href="https://map.kakao.com" target="_blank" rel="noopener" hidden><span class="maplink-tx">카카오맵 길찾기 열기</span> <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.4 8H16v6.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <p class="tip" id="tipCar"><b>카카오내비 실시간</b> 출발·도착을 지도에서 고르면 실제 도로 거리·실시간 교통 주행시간과 실제 통행료를 먼저 쓰고, 못 받으면 거리로 추정해요.</p>
         <p class="cau"><b>평균값 기준</b>이에요. 유가·연비·통행료는 실제와 다를 수 있어요. 정체가 심하면 기름값과 시간이 더 들어요.</p>
       </div>
 
@@ -3808,10 +3809,11 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
 
       <div class="mode-panel" id="panel_taxi" role="tabpanel" hidden>
         <div class="pd">
-          <div class="pd-line"><span>기본요금</span><em id="pdTaxiBaseSub">2km까지</em><b id="pdTaxiBase">-</b></div>
-          <div class="pd-line"><span>거리요금</span><em id="pdTaxiUnitSub">132m마다 100원</em><b id="pdTaxiUnit">-</b></div>
+          <div class="pd-line" id="pdTaxiLiveLine" hidden><span>카카오내비 예상</span><em id="pdTaxiLiveSub">실시간 교통·시외할증 반영</em><b id="pdTaxiLive">-</b></div>
+          <div class="pd-line" id="pdTaxiBaseLine"><span>기본요금</span><em id="pdTaxiBaseSub">2km까지</em><b id="pdTaxiBase">-</b></div>
+          <div class="pd-line" id="pdTaxiUnitLine"><span>거리요금</span><em id="pdTaxiUnitSub">132m마다 100원</em><b id="pdTaxiUnit">-</b></div>
           <div class="pd-line"><span>심야 할증</span><em id="pdTaxiNightSub">주간</em><b id="pdTaxiNight">-</b></div>
-          <div class="pd-line"><span>시외 할증</span><em id="pdTaxiOutSub">자동 · 같은 시</em><b id="pdTaxiOut">0원</b></div>
+          <div class="pd-line" id="pdTaxiOutLine"><span>시외 할증</span><em id="pdTaxiOutSub">자동 · 같은 시</em><b id="pdTaxiOut">0원</b></div>
           <div class="pd-line" id="pdTaxiTollLine" hidden><span>통행료</span><em id="pdTaxiTollSub">고속도로 1대</em><b id="pdTaxiToll">-</b></div>
           <div class="pd-line"><span>대수</span><em id="pdTaxiCarsSub">4인 1대</em><b id="pdTaxiCars">-</b></div>
           <div class="pd-line"><span>예상 시간</span><em id="pdTaxiTimeSub">시내 평균 28km/h</em><b id="pdTaxiTime">-</b></div>
@@ -3839,7 +3841,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
             <p class="hint" id="hTaxi">거리로 계산한 값이에요. 고치면 그 값으로 계산합니다.</p>
           </div>
         </div>
-        <p class="tip" id="tipTaxi"><b>중형택시 · 4명이 1대</b> 부산 4,800원(2km)·132m마다 100원·33초당 100원, 서울 4,800원(1.6km)·131m마다 100원·30초당 100원(2023년 인상 요금)이에요. 심야는 부산 23~04시 20%(00~02시 30%), 서울 22~04시 20%(23~02시 40%)로 시간대마다 다른데, 계산은 낮은 쪽인 <b>+20%</b>로 잡았습니다. 출발·도착이 다른 시·군이면 <b>시외(시계외) 할증</b>을 자동으로 얹고(서울·경기 20%, 인천·부산·대전·울산·세종 30%, 대구·광주 35%), 시외로 나갈 때는 고속도로 <b>통행료</b>도 1대 몫으로 더합니다. 5명부터는 택시 2대로 계산하고, 호출료는 빼고 미터 요금만 넣었어요.</p>
+        <p class="tip" id="tipTaxi"><b>중형택시 · 4명이 1대</b> 부산 4,800원(2km)·132m마다 100원·33초당 100원, 서울 4,800원(1.6km)·131m마다 100원·30초당 100원(2023년 인상 요금)이에요. 심야는 부산 23~04시 20%(00~02시 30%), 서울 22~04시 20%(23~02시 40%)로 시간대마다 다른데, 계산은 낮은 쪽인 <b>+20%</b>로 잡았습니다. 출발·도착이 다른 시·군이면 <b>시외(시계외) 할증</b>을 자동으로 얹고(서울·경기 20%, 인천·부산·대전·울산·세종 30%, 대구·광주 35%), 시외로 나갈 때는 고속도로 <b>통행료</b>도 1대 몫으로 더합니다. 5명부터는 택시 2대로 계산하고, 호출료는 빼고 미터 요금만 넣었어요. 지도에서 출발·도착을 고르면 <b>카카오내비 실시간 예상 택시요금</b>(시외 할증·교통 반영)을 먼저 쓰고, 받지 못하면 이 미터 요금으로 계산합니다.</p>
         <p class="cau"><b>평균값 기준</b>이에요. 시외 할증은 원래 시 경계를 넘은 구간에만 붙는데, 여기서는 미터 요금 전체에 얹은 근사값이에요. 심야와 겹치면 지역에 따라 복합할증으로 조금 낮아질 수 있어요.</p>
       </div>
 
@@ -4515,8 +4517,8 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
       </button>
       <div class="basis-body" id="basisBody">
       <ul class="basis">
-        <li><b>거리</b> — 출발지·도착지 직선거리에 도로 보정계수 1.28을 곱한 근사치입니다. 산간·우회 구간은 실제보다 짧게 나올 수 있어요. 실제 도로 경로를 받아오면 그 거리를 쓰고 화면에 <b>실측</b>으로 표시합니다(공개 경로 서비스 OSRM, 좌표만 전송).</li>
-        <li><b>통행료(톨비)</b> — 출발지에서 도착지까지 <b>전 구간 고속도로를 이용한다고 가정</b>하고, 승용차 1종 기준 km당 <b>46.5원</b>을 거리에 곱해 자동 계산합니다(2026년 6월 공시 요금 4개 구간 기준 근사: 서울→부산 400km 18,600원). 왕복이면 ×2. 화면에서 직접 고칠 수 있고, 고친 뒤 「거리 기준으로 자동 계산」으로 되돌릴 수 있어요.</li>
+        <li><b>거리·시간</b> — 출발지·도착지 직선거리에 도로 보정계수 1.28을 곱한 근사치에서 시작하고, 지도에서 출발·도착(경유지)을 고르면 <b>카카오모빌리티 길찾기</b>로 실제 도로 거리와 실시간 교통이 반영된 주행시간을 받아 그 값으로 다시 계산합니다(화면에 <b>카카오내비</b> 표시, 좌표만 전송). 카카오 응답을 못 받으면 공개 경로 서비스 OSRM의 실측 거리를, 그것도 실패하면 근사치를 씁니다.</li>
+        <li><b>통행료(톨비)</b> — 지도에서 고른 구간은 <b>카카오내비가 계산한 실제 통행료</b>(승용차 1종·하이패스 기준, 실제 이용한 유료도로)를 먼저 씁니다. 카카오 값을 못 받으면 출발지에서 도착지까지 <b>전 구간 고속도로를 이용한다고 가정</b>하고 승용차 1종 기준 km당 <b>46.5원</b>을 거리에 곱해 계산합니다(2026년 6월 공시 요금 4개 구간 기준 근사: 서울→부산 400km 18,600원). 왕복이면 ×2. 화면에서 직접 고칠 수 있고, 고친 뒤 「거리 기준으로 자동 계산」으로 되돌릴 수 있어요.</li>
         <li><b>유가·연비</b> — 2026년 12월 2일 오피넷 전국 평균 휘발유 1,853원/L·경유 1,840원/L·LPG 1,178원/L, 승용차 평균 연비 10.4km/L(한국에너지공단 공시 복합연비 평균 10.43, 2020년 이후 휘발유 승용 1,552건)를 기본값으로 씁니다. 모두 직접 수정할 수 있어요.</li>
         <li><b>전기차</b> — 평균 전비 4.3km/kWh(공시 전기 승용 평균 4.32)와 2026년 8월 1일부터 적용되는 공공 충전요금(완속 295 · 급속 326 · 초급속 393원/kWh)을 기본값으로 씁니다. 계절·충전기·요금제·회원 여부에 따라 달라지고, 충전 시간은 만충 출발에 300km마다 급속 25분으로 단순 가정했어요.</li>
         <li><b>대중교통 요금</b> — KTX 2026년 9월 통합운임 일반실, 고속버스 2026년 10월 운임 상한 인상 반영, 국내선 항공 평균 70,000원을 기준으로 합니다. <b>좌석 등급 배율</b>(우등실 1.4·특실 1.6 / 우등 1.5·프리미엄 1.8 / 비즈니스 2.8·퍼스트 4.5)은 평균적 배율을 적용한 근사치라 실제 노선·시간대·조기예매·할인에 따라 달라집니다.</li>
@@ -4526,8 +4528,8 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
         <li><b>수단별 편차</b> — 모든 금액은 국내 <b>평균값</b> 기준이라 확정 견적이 아니에요. 내 차(유가·연비·정체), 전기차(계절·충전 방식), 택시(지역·심야·시외할증), 시내버스·지하철(교통카드 성인 기준·대기 시간 제외), KTX·SRT(출발역·시각·등급), 고속버스(등급·터미널·시간대), 항공(항공사·운임 등급·예약 시점)에 따라 달라집니다.</li>
         <li><b>결과는 참고용 추정치</b>입니다. 실제 결제 금액과 다를 수 있으니 최종 금액은 코레일·버스 예매처·항공사에서 확인하세요.</li>
         <li><b>손익분기 문장</b> — 차(내 차·전기차 중 싼 쪽) 총액을 가장 저렴한 대중교통 1인당 요금과 비교해 몇 명부터 유리한지 계산한 값입니다.</li>
-        <li><b>근거리·장거리</b> — 편도 <b>40km 이내</b>이거나 차로 <b>1시간 안</b>에 닿는 구간은 <b>근거리</b>로 보고 내 차·전기차·택시·시내버스·지하철을 비교합니다(지도에서 실측 주행시간을 받으면 그 시간을 씁니다). 그보다 멀면 장거리로 보아 내 차·전기차·<b>택시</b>·KTX·SRT·고속버스·국내선 항공을 비교합니다. 근거리·장거리 모두 <b>전 구간 고속도로를 이용한다고 보고 통행료</b>를 넣습니다(공시 구간 요금이 있으면 그 값, 없으면 km당 46.5원). 실제로 무료 도로로 가면 뭐타 탭의 내 차 상세에서 톨비를 직접 고칠 수 있어요.</li>
-        <li><b>택시</b> — 중형택시 기준 부산 4,800원(2km)·132m당 100원·33초당 100원, 서울 4,800원(1.6km)·131m당 100원·30초당 100원이에요(2023년 조정 요금이 2026-12-01 현재 그대로). 심야 할증은 부산 23~04시 20%(00~02시 30%), 서울 22~04시 20%(23~02시 40%)인데 계산은 낮은 쪽인 +20%로 잡았습니다. 출발·도착이 다른 시·군이면 시계외 할증을 자동으로 얹고(서울·경기 20%, 인천·부산·대전·울산·세종 30%, 대구·광주 35%), 시외로 나갈 때는 고속도로 통행료도 1대 몫으로 더합니다(무료도로를 고르면 0원). 정원 4명이라 5명부터는 택시 2대로 계산하고, 호출료는 넣지 않았어요. 장거리도 같은 미터 요금으로 계산합니다.</li>
+        <li><b>근거리·장거리</b> — 편도 <b>40km 이내</b>이거나 차로 <b>1시간 안</b>에 닿는 구간은 <b>근거리</b>로 보고 내 차·전기차·택시·시내버스·지하철을 비교합니다(카카오내비 실시간 주행시간을 받으면 그 시간을 씁니다). 그보다 멀면 장거리로 보아 내 차·전기차·<b>택시</b>·KTX·SRT·고속버스·국내선 항공을 비교합니다. 근거리·장거리 모두 <b>전 구간 고속도로를 이용한다고 보고 통행료</b>를 넣습니다(공시 구간 요금이 있으면 그 값, 없으면 km당 46.5원). 실제로 무료 도로로 가면 뭐타 탭의 내 차 상세에서 톨비를 직접 고칠 수 있어요.</li>
+        <li><b>택시</b> — 지도에서 고른 구간은 <b>카카오내비 예상 택시요금</b>(시외 할증·교통 반영, 통행료 별도)을 먼저 쓰고, 받지 못하면 아래 미터 근사로 계산합니다. 중형택시 기준 부산 4,800원(2km)·132m당 100원·33초당 100원, 서울 4,800원(1.6km)·131m당 100원·30초당 100원이에요(2023년 조정 요금이 2026-12-01 현재 그대로). 심야 할증은 부산 23~04시 20%(00~02시 30%), 서울 22~04시 20%(23~02시 40%)인데 계산은 낮은 쪽인 +20%로 잡았습니다. 출발·도착이 다른 시·군이면 시계외 할증을 자동으로 얹고(서울·경기 20%, 인천·부산·대전·울산·세종 30%, 대구·광주 35%), 시외로 나갈 때는 고속도로 통행료도 1대 몫으로 더합니다(무료도로를 고르면 0원). 정원 4명이라 5명부터는 택시 2대로 계산하고, 호출료는 넣지 않았어요. 장거리도 같은 미터 요금으로 계산합니다.</li>
         <li><b>시내버스</b> — 교통카드 성인 기준 부산 1,550원·서울 1,500원·대구 1,500원·대전 1,500원·광주 1,250원(2026-12-01 확인)을 기본값으로 씁니다. 시간은 평균 19km/h로만 계산해 <b>정류장 정차·환승 대기</b>가 빠졌고, 8km 이상이면 환승 1회를 예상값으로 표시합니다(요금은 1회 승차 기준 단순화).</li>
         <li><b>지하철</b> — 수도권 전철 1,550원(10km까지, 10~50km는 5km마다·50km 넘으면 8km마다 100원), 부산 도시철도 1,600원(1구간 10km까지)·1,800원(2구간), 대구 1,500원(전 구간), 대전 1,550·1,650원, 광주 1,250원(전 구간)을 교통카드 성인 기준으로 넣었습니다. 시간은 표정속도 34km/h에 대기 4분을 더했고 <b>역 접근·환승 도보</b>는 빠졌습니다. 출발·도착이 모두 도시철도 권역이 아니면 해당 카드를 「이 구간엔 지하철 노선이 없어요」로 비활성 표시합니다.</li>
         <li><b>날씨</b> — 도착지 좌표로 무료 예보 서비스(Open-Meteo)의 7일 예보(날씨·최저/최고 기온·강수확률)를 불러옵니다. 예보는 시간이 지나면 달라지고 실제 날씨와 다를 수 있어요. 인터넷이 끊기면 「날씨 정보를 불러오지 못했어요」로만 표시됩니다.</li>
@@ -4538,7 +4540,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
       </div>
     </div>
     <div class="disc">
-      <b>참고용 시뮬레이션입니다.</b> 열차·버스·항공 요금과 톨비는 시점, 구간, 할인 상품에 따라 크게 달라집니다. 실제 예매 전에는 코레일·버스 예매처·항공사에서 요금을 확인하세요. 주소 검색은 카카오맵, 도로 거리 조회는 공개 경로 서비스(OSRM), 날씨는 Open-Meteo로 위치 좌표만 보내며, 입력값은 우리 서버에 저장되지 않고 지금 쓰는 브라우저 안에서만 계산됩니다.
+      <b>참고용 시뮬레이션입니다.</b> 열차·버스·항공 요금과 톨비는 시점, 구간, 할인 상품에 따라 크게 달라집니다. 실제 예매 전에는 코레일·버스 예매처·항공사에서 요금을 확인하세요. 주소 검색은 카카오맵, 도로 거리·주행시간·톨비·택시요금 조회는 카카오모빌리티(중계 Cloudflare Worker), 날씨는 Open-Meteo로 위치 좌표만 보내며, 입력값은 우리 서버에 저장되지 않고 지금 쓰는 브라우저 안에서만 계산됩니다.
     </div>
   </div>
 </main>
@@ -5428,11 +5430,22 @@ function calcTrip(input) {
   var tOut = txIn.out || null;
   var tOutOn = !!(tOut && tOut.on);
   var tOutRate = tOutOn ? Math.max(0, toNum(tOut.rate, 0)) : 0;
-  var tq = taxiFare(km, tKey, {night: !!(txIn.night || i.depTime === 'night'), outRate: tOutRate});
+  var tNight = !!(txIn.night || i.depTime === 'night');
+  var tReg = TAXI_REGIONS[tKey] || TAXI_REGIONS.busan;
+  var tq = taxiFare(km, tKey, {night: tNight, outRate: tOutRate});
   var tFix = toNum(txIn.fix, 0);
-  /* 시외로 나가면 고속도로를 타는 셈이라 통행료도 1대 몫에 넣는다 (무료도로를 고르면 0원) */
-  var tTollOne = (tOutOn && !i.tollFree) ? Math.max(0, toNum(i.toll, 0)) : 0;
-  var tOne = tFix > 0 ? tFix : (tq.fare + tTollOne);
+  /* 카카오내비 예상 택시요금 — 시외 할증이 이미 반영돼 온다. 사용자가 시외 할증을 '꺼짐'으로
+     두면 그 선택을 존중해 미터 근사로 계산하고, 심야 할증은 켜져 있을 때만 위에 더한다. */
+  var tLiveIn = (i.live && toNum(i.live.taxi, 0) > 0) ? toNum(i.live.taxi, 0) : 0;
+  var tLiveOk = tLiveIn > 0 && !(tOut && tOut.mode === 'off');
+  var tLiveNight = (tLiveOk && tNight) ? Math.round(tLiveIn * tReg.nightLow / 100) * 100 : 0;
+  var tLiveFare = tLiveOk ? (tLiveIn + tLiveNight) : 0;
+  /* 톨비를 직접 고쳤으면 택시 통행료도 그 값을 존중하고, 아니면 카카오 실측 통행료를 쓴다
+     (시외 할증을 꺼도 실제 유료도로를 지나면 통행료는 따로 붙는다) */
+  var tLiveToll = (tLiveIn > 0 && i.tollAuto !== false) ? Math.max(0, toNum(i.live.toll, 0)) : null;
+  /* 통행료: 카카오 실측이 있으면 실제 유료도로 기준, 없으면 시외로 나갈 때만 1대 몫 (무료도로는 0원) */
+  var tTollOne = tFix > 0 ? 0 : (i.tollFree ? 0 : (tLiveToll !== null ? tLiveToll : (tOutOn ? Math.max(0, toNum(i.toll, 0)) : 0)));
+  var tOne = tFix > 0 ? tFix : ((tLiveOk ? tLiveFare : tq.fare) + tTollOne);
   var tCost = tOne * taxis * trips;
   /* 시외로 나가면 일부를 고속도로로 달리므로 시내 평균과 고속 평균 사이(45km/h)로 잡는다 */
   var tSpeed = (range === 'near') ? (tOutOn ? LOCAL_SPEED.taxiOut : LOCAL_SPEED.taxi) : LOCAL_SPEED.taxiFar;
@@ -5444,6 +5457,8 @@ function calcTrip(input) {
     region: tKey, regionName: tq.name, night: !!txIn.night, nightRate: tq.rate,
     units: tq.units, base: tq.base, baseKm: tq.baseKm, distCost: tq.distCost, unitWon: tq.unitWon,
     meter: tq.meter, nightAdd: tq.nightAdd, outAdd: tq.outAdd, outToll: tTollOne,
+    liveOn: tLiveOk, liveBase: tLiveIn, liveNightAdd: tLiveNight, liveFare: tLiveFare,
+    liveToll: (tLiveToll !== null ? tLiveToll : 0), tollLive: tLiveToll !== null,
     outOn: tOutOn, outRate: tOutRate, outMode: (tOut && tOut.mode) || 'auto',
     outAuto: !!(tOut && tOut.auto), outKnown: !!(tOut && tOut.known),
     outFrom: (tOut && tOut.fromLabel) || '', outTo: (tOut && tOut.toLabel) || '',
@@ -5805,6 +5820,8 @@ function calcTrip(input) {
       km: S.trip.km, people: S.trip.people, round: S.trip.round,
       eff: S.trip.eff, unit: S.trip.unit, toll: S.trip.toll,
       tollFree: !!S.trip.tollFree,
+      tollAuto: S.trip.tollAuto !== false,
+      live: liveFareNow(),
       ktx: fareOf('ktx'), srt: fareOf('srt'), bus: fareOf('bus'), air: fareOf('air'),
       evEff: S.trip.evEff, evUnit: S.trip.evUnit, evToll: S.trip.evToll,
       door: !!S.trip.door,
@@ -5831,18 +5848,23 @@ function calcTrip(input) {
     if (he) { he.hidden = evAuto; }
     var h = $('hTollSub');
     if (h) {
+      var liveToll = S.trip.tollFree ? null : liveTollFor(S.trip.km);
       if (S.trip.tollFree) {
         h.innerHTML = '무료도로 선택 · 톨비 <b>0원</b> (고속도로를 타려면 위에서 고속도로를 누르세요)';
       } else {
         h.innerHTML = auto
-          ? '고속도로 이용 기준 자동 계산 · ' + comma(S.trip.km) + 'km × km당 ' + TOLL_PER_KM + '원 → <b>' + comma(S.trip.toll) + '원</b>'
+          ? (liveToll !== null
+            ? '카카오내비 실시간 톨비 · 실제 유료도로 기준 → <b>' + comma(S.trip.toll) + '원</b>'
+            : '고속도로 이용 기준 자동 계산 · ' + comma(S.trip.km) + 'km × km당 ' + TOLL_PER_KM + '원 → <b>' + comma(S.trip.toll) + '원</b>')
           : '직접 입력한 톨비예요. 거리로 계산하려면 아래 버튼';
       }
     }
     var hv = $('hEv');
     if (hv) {
       hv.innerHTML = evAuto
-        ? '내 차와 같은 기준 · 고속도로 전 구간 이용 (편도 ' + comma(S.trip.evToll) + '원)'
+        ? ((!S.trip.tollFree && liveTollFor(S.trip.km) !== null)
+          ? '내 차와 같은 카카오내비 실시간 톨비 (편도 ' + comma(S.trip.evToll) + '원)'
+          : '내 차와 같은 기준 · 고속도로 전 구간 이용 (편도 ' + comma(S.trip.evToll) + '원)')
         : '직접 입력한 톨비예요. 위 버튼으로 자동 계산';
     }
   }
@@ -6367,8 +6389,14 @@ function calcTrip(input) {
     if (S.trip && S.trip.tollFree) {
       est.toll = 0;
     } else {
-      var kt = knownRouteToll(km);
-      if (kt !== null) { est.toll = kt; }
+      /* 카카오내비 실측 톨비가 있으면 그 값이 가장 정확 — 공시 구간·km당 추정보다 먼저 쓴다 */
+      var lt = liveTollFor(km);
+      if (lt !== null) {
+        est.toll = lt;
+      } else {
+        var kt = knownRouteToll(km);
+        if (kt !== null) { est.toll = kt; }
+      }
     }
     return est;
   }
@@ -12410,13 +12438,14 @@ function calcTrip(input) {
     updateModeDetailHead(trip, map);
 
     var t = S.trip, trips = trip.round ? 2 : 1;
+    var naviLive = liveFor(S.trip.km) ? DIST.live : null;
     var car = map.car;
     if (car) {
       setTxt('pdCarFuelSub', (trip.round ? '왕복 ' : '편도 ') + comma(trip.km * trips) + 'km ÷ ' + t.eff + 'km/L × ' + comma(t.unit) + '원');
       setTxt('pdCarFuel', manText1(car.parts.fuel));
-      setTxt('pdCarTollSub', '편도 ' + comma(t.toll) + '원 × ' + trips);
+      setTxt('pdCarTollSub', '편도 ' + comma(t.toll) + '원 × ' + trips + ((naviLive && t.tollAuto !== false && !t.tollFree) ? ' · 카카오내비 실시간' : ''));
       setTxt('pdCarToll', manText1(car.parts.toll));
-      setTxt('pdCarTimeSub', doorLead(car) + '고속도로 평균 90km/h');
+      setTxt('pdCarTimeSub', naviLive ? '카카오내비 실시간 교통 반영' : (doorLead(car) + '고속도로 평균 90km/h'));
       setTxt('pdCarTime', timeText(car.time));
       setTxt('pdCarPer', '1인 ' + manText1(car.perPerson));
       setTxt('pdCarTotal', manText1(car.cost));
@@ -12432,13 +12461,13 @@ function calcTrip(input) {
     if (ev) {
       setTxt('pdEvChargeSub', (trip.round ? '왕복 ' : '편도 ') + comma(trip.dist) + 'km ÷ ' + t.evEff + 'km/kWh × ' + comma(t.evUnit) + '원');
       setTxt('pdEvCharge', manText1(ev.parts.charge));
-      setTxt('pdEvTollSub', '편도 ' + comma(t.evToll) + '원 × ' + trips);
+      setTxt('pdEvTollSub', '편도 ' + comma(t.evToll) + '원 × ' + trips + ((naviLive && t.evTollAuto !== false && !t.tollFree) ? ' · 카카오내비 실시간' : ''));
       setTxt('pdEvToll', manText1(ev.parts.toll));
       setTxt('pdEvStops', ev.stops > 0
         ? '급속 ' + ev.stops + '회 × ' + EV_CHARGE_MIN + '분 (만충 출발, 1회 ' + EV_RANGE_KM + 'km 기준)'
         : '만충 출발하면 충전 없이 왕복 가능');
       setTxt('pdEvChargeMin', ev.stops > 0 ? timeText(ev.chargeMin) : '0분');
-      setTxt('pdEvTimeSub', doorLead(ev) + '고속도로 평균 90km/h + 충전');
+      setTxt('pdEvTimeSub', naviLive ? '카카오내비 실시간 교통 반영 + 충전' : (doorLead(ev) + '고속도로 평균 90km/h + 충전'));
       setTxt('pdEvTime', timeText(ev.time));
       setTxt('pdEvPer', '1인 ' + manText1(ev.perPerson));
       setTxt('pdEvTotal', manText1(ev.cost));
@@ -12463,18 +12492,34 @@ function calcTrip(input) {
     var tx = map.taxi;
     if (tx) {
       var tReg = TAXI_REGIONS[tx.region] || TAXI_REGIONS.busan;
-      setTxt('pdTaxiBaseSub', tx.baseKm + 'km까지 · ' + tx.regionName);
-      setTxt('pdTaxiBase', comma(tx.base) + '원');
-      setTxt('pdTaxiUnitSub', comma(tx.units) + '구간 × ' + comma(tx.unitWon) + '원 (' + tReg.unitM + 'm마다)');
-      setTxt('pdTaxiUnit', comma(tx.distCost) + '원');
-      setTxt('pdTaxiNightSub', tx.night ? ('심야 ' + tReg.nightFrom + ' +' + Math.round(tx.nightRate * 100) + '%') : ('주간 · 심야 ' + tReg.nightFrom + ' +' + Math.round(tReg.nightLow * 100) + '%'));
-      setTxt('pdTaxiNight', tx.night ? '+' + Math.round(tx.nightRate * 100) + '%' : '0원');
-      /* 시외(시계외) 할증 — 자동 감지 결과와 금액을 함께 보여 준다 */
       var txFix = toNum(S.trip.taxiFix, 0) > 0;
+      /* 카카오내비 실시간 예상이 쓰이면 기본·거리·시외 줄 대신 한 줄로 보여 준다 */
+      var liveTx = !!(tx.liveOn && !txFix);
+      var lineBase = $('pdTaxiBaseLine'), lineUnit = $('pdTaxiUnitLine'), lineOut = $('pdTaxiOutLine'), lineLive = $('pdTaxiLiveLine');
+      if (lineBase) { lineBase.hidden = liveTx; }
+      if (lineUnit) { lineUnit.hidden = liveTx; }
+      if (lineOut) { lineOut.hidden = liveTx; }
+      if (lineLive) { lineLive.hidden = !liveTx; }
+      if (liveTx) {
+        setTxt('pdTaxiLiveSub', '실시간 교통·시외할증 반영');
+        setTxt('pdTaxiLive', comma(tx.liveBase) + '원');
+        setTxt('pdTaxiNightSub', tx.night ? ('심야 ' + tReg.nightFrom + ' +' + Math.round(tReg.nightLow * 100) + '%') : ('주간 · 심야 ' + tReg.nightFrom + ' +' + Math.round(tReg.nightLow * 100) + '%'));
+        setTxt('pdTaxiNight', tx.night ? '+' + comma(tx.liveNightAdd) + '원' : '0원');
+      } else {
+        setTxt('pdTaxiBaseSub', tx.baseKm + 'km까지 · ' + tx.regionName);
+        setTxt('pdTaxiBase', comma(tx.base) + '원');
+        setTxt('pdTaxiUnitSub', comma(tx.units) + '구간 × ' + comma(tx.unitWon) + '원 (' + tReg.unitM + 'm마다)');
+        setTxt('pdTaxiUnit', comma(tx.distCost) + '원');
+        setTxt('pdTaxiNightSub', tx.night ? ('심야 ' + tReg.nightFrom + ' +' + Math.round(tx.nightRate * 100) + '%') : ('주간 · 심야 ' + tReg.nightFrom + ' +' + Math.round(tReg.nightLow * 100) + '%'));
+        setTxt('pdTaxiNight', tx.night ? '+' + Math.round(tx.nightRate * 100) + '%' : '0원');
+      }
+      /* 시외(시계외) 할증 — 자동 감지 결과와 금액을 함께 보여 준다 */
       var txPair = (tx.outFrom && tx.outTo) ? (tx.outFrom + '→' + tx.outTo) : '';
       var outSub;
       if (txFix) {
         outSub = '직접 넣은 요금';
+      } else if (liveTx) {
+        outSub = '카카오내비 포함';
       } else if (tx.outOn) {
         outSub = '시외 +' + Math.round(tx.outRate) + '%' + ((txPair && tx.outAuto) ? ' · ' + txPair : '');
       } else if (tx.outMode === 'off') {
@@ -12485,36 +12530,43 @@ function calcTrip(input) {
         outSub = '자동 · 시·군 판단 불가';
       }
       setTxt('pdTaxiOutSub', outSub);
-      setTxt('pdTaxiOut', (txFix || !tx.outOn) ? '0원' : '+' + comma(tx.outAdd) + '원');
+      setTxt('pdTaxiOut', (txFix || liveTx || !tx.outOn) ? '0원' : '+' + comma(tx.outAdd) + '원');
       var tollEl = $('pdTaxiTollLine');
       if (tollEl) { tollEl.hidden = !(tx.outToll > 0); }
       if (tx.outToll > 0) {
-        setTxt('pdTaxiTollSub', (tx.outFrom && tx.outTo) ? (tx.outFrom + '→' + tx.outTo + ' 고속도로 · 1대') : '고속도로 · 1대');
+        setTxt('pdTaxiTollSub', tx.tollLive
+          ? '카카오내비 실제 통행료 · 1대'
+          : ((tx.outFrom && tx.outTo) ? (tx.outFrom + '→' + tx.outTo + ' 고속도로 · 1대') : '고속도로 · 1대'));
         setTxt('pdTaxiToll', '+' + comma(tx.outToll) + '원');
       }
       var hOut = $('hTaxiOut');
       if (hOut) {
-        hOut.textContent = tx.outOn
-          ? (tx.outMode === 'on'
-            ? '시외 할증을 직접 켰어요 — 미터기 요금에 +' + Math.round(tx.outRate) + '%를 더해요.' + (tx.outToll > 0 ? ' 고속도로 통행료도 1대 몫으로 넣었어요.' : '')
-            : '자동 감지: 다른 시·군(' + (txPair || '출발 → 도착') + ')이라 시계외 할증 +' + Math.round(tx.outRate) + '%를 넣었어요.' + (tx.outToll > 0 ? ' 통행료도 함께 넣었어요.' : ''))
-          : (tx.outMode === 'off'
-            ? '시외 할증을 껐어요 — 미터기 요금과 심야 할증만 넣습니다.'
-            : (tx.outKnown
-              ? '자동 감지: 같은 시·군(' + (txPair || '출발 → 도착') + ')이라 시외 할증이 없어요.'
-              : '주소에서 시·군을 알아내지 못했어요. 다른 시·군으로 가면 「켜짐」을 눌러 주세요.'));
+        hOut.textContent = liveTx
+          ? '카카오내비 예상 택시요금에는 시외 할증이 이미 들어 있어요. 「꺼짐」을 누르면 미터 근사로 다시 계산합니다.' + (tx.outToll > 0 ? ' 통행료는 1대 몫으로 따로 더했어요.' : '')
+          : (tx.outOn
+            ? (tx.outMode === 'on'
+              ? '시외 할증을 직접 켰어요 — 미터기 요금에 +' + Math.round(tx.outRate) + '%를 더해요.' + (tx.outToll > 0 ? ' 고속도로 통행료도 1대 몫으로 넣었어요.' : '')
+              : '자동 감지: 다른 시·군(' + (txPair || '출발 → 도착') + ')이라 시계외 할증 +' + Math.round(tx.outRate) + '%를 넣었어요.' + (tx.outToll > 0 ? ' 통행료도 함께 넣었어요.' : ''))
+            : (tx.outMode === 'off'
+              ? '시외 할증을 껐어요 — 미터기 요금과 심야 할증만 넣습니다.'
+              : (tx.outKnown
+                ? '자동 감지: 같은 시·군(' + (txPair || '출발 → 도착') + ')이라 시외 할증이 없어요.'
+                : '주소에서 시·군을 알아내지 못했어요. 다른 시·군으로 가면 「켜짐」을 눌러 주세요.')));
       }
       setTxt('pdTaxiCarsSub', '정원 ' + TAXI_SEATS + '명');
       setTxt('pdTaxiCars', tx.taxis + '대');
-      setTxt('pdTaxiTimeSub', tx.speed >= 80 ? '시외 평균 ' + tx.speed + 'km/h'
-        : (tx.speed > LOCAL_SPEED.taxi ? '시내외 평균 ' + tx.speed + 'km/h' : '시내 평균 ' + tx.speed + 'km/h'));
+      setTxt('pdTaxiTimeSub', naviLive ? '카카오내비 실시간 교통 반영'
+        : (tx.speed >= 80 ? '시외 평균 ' + tx.speed + 'km/h'
+          : (tx.speed > LOCAL_SPEED.taxi ? '시내외 평균 ' + tx.speed + 'km/h' : '시내 평균 ' + tx.speed + 'km/h')));
       setTxt('pdTaxiTime', timeText(tx.time));
       setTxt('pdTaxiPer', '1인 ' + manText1(tx.perPerson));
       setTxt('pdTaxiTotal', manText1(tx.cost));
       setLocalVal('tTaxi', S.trip.taxiFix > 0 ? S.trip.taxiFix : tx.taxiOne);
       setTxt('hTaxi', S.trip.taxiFix > 0
         ? '직접 넣은 요금으로 계산 중이에요. 지우고 0을 넣으면 거리로 다시 계산합니다.'
-        : '거리로 계산한 값이에요. 고치면 그 값으로 계산합니다.');
+        : (liveTx
+          ? '카카오내비 실시간 예상 택시요금(통행료 포함)이에요. 고치면 그 값으로 계산합니다.'
+          : '거리로 계산한 값이에요. 고치면 그 값으로 계산합니다.'));
     }
 
     var cb = map.cbus;
@@ -12736,10 +12788,10 @@ function calcTrip(input) {
       bits.push(comma(trip.dist) + 'km 주행');
     } else if (o.key === 'taxi') {
       bits.push((o.regionName || '부산') + (o.night ? ' 심야' : ' 주간') + ' 중형택시' +
-        (o.outOn ? (' · 시외 +' + Math.round(o.outRate) + '%') : ''));
-      /* 미터 요금(기본+거리+심야+시외)과 통행료를 나눠 적는다 — 직접 넣은 요금이면 그 값 하나만 */
+        (o.liveOn ? ' · 카카오내비 예상' : (o.outOn ? (' · 시외 +' + Math.round(o.outRate) + '%') : '')));
+      /* 미터 요금(기본+거리+심야+시외)과 통행료를 나눠 적는다 — 직접 넣은 요금·카카오 예상이면 그 값 하나만 */
       var oneMeter = toNum(o.meter, 0) + toNum(o.nightAdd, 0) + toNum(o.outAdd, 0);
-      if (toNum(S.trip.taxiFix, 0) > 0 || oneMeter <= 0) {
+      if (toNum(S.trip.taxiFix, 0) > 0 || oneMeter <= 0 || o.liveOn) {
         bits.push('편도 1대 ' + shareWon(o.taxiOne) + (trips > 1 ? ' × 왕복' : ''));
       } else {
         bits.push('편도 1대 ' + shareWon(oneMeter) +
@@ -13488,7 +13540,7 @@ function calcTrip(input) {
     S.trip.km = km;
     /* 지도에서 고른 구간은 공시 요금이 없으니 '직접 입력'으로 본다 */
     S.trip.preset = 'custom';
-    DIST.src = 'approx'; DIST.key = ''; DIST.min = 0;
+    DIST.src = 'approx'; DIST.key = ''; DIST.min = 0; DIST.live = null;
     applyFares(km);
     writeInputs();
     render();
@@ -13684,7 +13736,49 @@ function calcTrip(input) {
   }
 
   /* ---------- 실제 도로 거리 (브라우저에서 바로 부를 수 있는 경로 조회, 실패하면 근사치) ---------- */
-  var DIST = { src: 'public', min: 0, key: '', coords: null };
+  var DIST = { src: 'public', min: 0, key: '', coords: null, live: null, at: 0 };
+  /* 카카오모빌리티 길찾기 중계(Cloudflare Worker) — 키는 Worker 시크릿에만 있고 앱은 좌표만 보낸다 */
+  var NAVI_WORKER = 'https://motta-navi.bnm1347-hue.workers.dev/directions';
+  var NAVI_TTL = 5 * 60 * 1000;   /* 같은 구간은 5분간 다시 부르지 않는다 */
+  var ROUTE_MEM = {};             /* key → {live, coords, at} */
+
+  function naviPt(p) {
+    return (p && isFinite(p.lng) && isFinite(p.lat)) ? (Number(p.lng).toFixed(5) + ',' + Number(p.lat).toFixed(5)) : '';
+  }
+
+  function naviWps(v) {
+    var out = [], i;
+    if (!v) { return ''; }
+    if (Object.prototype.toString.call(v) === '[object Array]') {
+      for (i = 0; i < v.length; i++) { if (v[i]) { out.push(naviPt(v[i])); } }
+    } else { out.push(naviPt(v)); }
+    return out.filter(function (s) { return !!s; }).join('|');
+  }
+
+  /* 지금 화면 구간에 맞는 카카오내비 실시간 값 — 거리가 다르면 쓰지 않는다 */
+  function liveFor(km) {
+    var L = DIST.live, i, pts = [], k;
+    if (!L || !(L.distance > 0)) { return null; }
+    if (GEO.from) { pts.push(GEO.from); }
+    for (i = 0; i < GEO_VIAS.length; i++) { if (GEO_VIAS[i]) { pts.push(GEO_VIAS[i]); } }
+    if (GEO.to) { pts.push(GEO.to); }
+    k = [];
+    for (i = 0; i < pts.length; i++) { k.push(pts[i].lng.toFixed(4) + ',' + pts[i].lat.toFixed(4)); }
+    if (DIST.key !== k.join(';')) { return null; }
+    if (km !== undefined && km !== null && Math.abs(toNum(km, 0) - L.distance / 1000) > 0.8) { return null; }
+    return L;
+  }
+
+  function liveTollFor(km) {
+    var L = liveFor(km);
+    return (L && L.toll >= 0) ? L.toll : null;
+  }
+
+  function liveFareNow() {
+    var L = liveFor(S.trip.km);
+    if (!L || !(L.taxi > 0)) { return null; }
+    return {taxi: L.taxi, toll: L.toll, distance: L.distance, duration: L.duration};
+  }
 
   function distKey(f, v, t) {
     var pts = [], i;
@@ -13723,23 +13817,24 @@ function calcTrip(input) {
     pushUrl();
   }
 
-  /* 도로 경로 조회 — 성공하면 실측 거리+경로 좌표, 실패하면 직선×1.28 근사치 유지 */
+  /* 도로 경로 조회 — 카카오모빌리티(Worker) 실시간 경로를 먼저 쓰고,
+     실패하면 OSRM 실측, 그것도 실패하면 직선×1.28 근사치를 그대로 둔다. */
   var ROAD_CTRL = null;
-  function fetchRoadKm(f, v, t, drawOnly) {
-    if (!f || !t) { return; }
-    if (!drawOnly) { acSpin('from', true); acSpin('to', true); }
-    if (!drawOnly && typeof window.saveRecentRoute === 'function') { window.saveRecentRoute(f, t); }
-    if (typeof fetch !== 'function') { if (!drawOnly) { DIST.src = 'approx'; updateMapStat(); } return; }
-    var key = distKey(f, v, t);
-    if (DIST.key === key && DIST.src === 'real' && DIST.coords && DIST.coords.length >= 2) { return; }
-    if (!drawOnly) { DIST.src = 'approx'; }
-    if (DIST.key !== key) { DIST.coords = null; }
-    DIST.key = key;
+
+  function applyLiveRoute(key, live, coords, drawOnly) {
+    if (DIST.key !== key) { return; }
+    if (coords && coords.length >= 2) { DIST.coords = coords; drawGeo(); }
+    if (drawOnly) { return; }
+    /* 카카오 duration 은 실시간 교통이 반영된 값이라 +22%·+10% 보정을 하지 않는다 */
+    applyRoadKm(live.distance / 1000, live.duration / 60);
+  }
+
+  /* 폴백 — 공개 OSRM (좌표만 전송). 성공하면 실측 거리·경로, 실패하면 근사치 유지 */
+  function fetchOsrmRoute(key, drawOnly) {
     var url = 'https://router.project-osrm.org/route/v1/driving/' + key + '?overview=simplified&geometries=geojson&alternatives=false';
     var ctrl = null, timer = null;
     try {
       if (typeof AbortController === 'function') {
-        if (ROAD_CTRL) { try { ROAD_CTRL.abort(); } catch (e) {} }
         ctrl = new AbortController();
         ROAD_CTRL = ctrl;
       }
@@ -13772,7 +13867,77 @@ function calcTrip(input) {
       })['catch'](function () {
         if (timer && typeof clearTimeout === 'function') { clearTimeout(timer); }
         acSpin('from', false); acSpin('to', false);
+        if (DIST.key !== key) { return; }
         if (!drawOnly) { updateMapStat(); }
+      });
+    } catch (e) { if (!drawOnly) { DIST.src = 'approx'; updateMapStat(); } }
+  }
+
+  function fetchRoadKm(f, v, t, drawOnly) {
+    if (!f || !t) { return; }
+    if (!drawOnly) { acSpin('from', true); acSpin('to', true); }
+    if (!drawOnly && typeof window.saveRecentRoute === 'function') { window.saveRecentRoute(f, t); }
+    if (typeof fetch !== 'function') { if (!drawOnly) { DIST.src = 'approx'; updateMapStat(); } return; }
+    var key = distKey(f, v, t);
+    if (DIST.key === key && DIST.src === 'real' && DIST.coords && DIST.coords.length >= 2) { return; }
+    if (!drawOnly) { DIST.src = 'approx'; }
+    if (DIST.key !== key) { DIST.coords = null; DIST.live = null; }
+    DIST.key = key;
+
+    /* 5분 메모리 캐시 — 화면을 오가며 같은 구간을 다시 물어도 Worker 를 부르지 않는다 */
+    var memo = ROUTE_MEM[key];
+    if (memo && (Date.now() - memo.at) < NAVI_TTL) {
+      DIST.live = memo.live; DIST.at = memo.at;
+      acSpin('from', false); acSpin('to', false);
+      applyLiveRoute(key, memo.live, memo.coords, drawOnly);
+      return;
+    }
+
+    var wps = naviWps(v);
+    var url = NAVI_WORKER + '?origin=' + naviPt(f) + '&destination=' + naviPt(t) + (wps ? '&waypoints=' + wps : '');
+    var ctrl = null, timer = null;
+    try {
+      if (typeof AbortController === 'function') {
+        if (ROAD_CTRL) { try { ROAD_CTRL.abort(); } catch (e) {} }
+        ctrl = new AbortController();
+        ROAD_CTRL = ctrl;
+      }
+    } catch (e) { ctrl = null; }
+    if (ctrl && typeof setTimeout === 'function') {
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 6500);
+    }
+    var opt = ctrl ? { signal: ctrl.signal } : undefined;
+    try {
+      fetch(url, opt).then(function (r) { return r.json(); }).then(function (j) {
+        if (timer && typeof clearTimeout === 'function') { clearTimeout(timer); }
+        if (DIST.key !== key) { return; }
+        if (!j || !j.ok || !(j.distance > 0)) { throw new Error(j && j.error ? j.error : 'navi'); }
+        var live = {distance: j.distance, duration: j.duration, toll: Math.max(0, toNum(j.toll, 0)), taxi: Math.max(0, toNum(j.taxi, 0)), at: Date.now()};
+        var coords = [], i;
+        if (j.roads && j.roads.length) {
+          for (i = 0; i < j.roads.length; i++) {
+            var c = j.roads[i];
+            if (c && c.length >= 2 && isFinite(c[0]) && isFinite(c[1])) { coords.push([c[0], c[1]]); }
+          }
+        }
+        DIST.live = live; DIST.at = live.at;
+        ROUTE_MEM[key] = {live: live, coords: (coords.length >= 2 ? coords : null), at: live.at};
+        /* 오래된 구간이 쌓이지 않게 80개를 넘으면 만료된 것부터 지운다 */
+        var mk = [];
+        for (var rk in ROUTE_MEM) { if (ROUTE_MEM.hasOwnProperty(rk)) { mk.push(rk); } }
+        if (mk.length > 80) {
+          for (var mi = 0; mi < mk.length; mi++) {
+            if (Date.now() - ROUTE_MEM[mk[mi]].at > NAVI_TTL) { delete ROUTE_MEM[mk[mi]]; }
+          }
+        }
+        acSpin('from', false); acSpin('to', false);
+        applyLiveRoute(key, live, coords, drawOnly);
+      })['catch'](function () {
+        if (timer && typeof clearTimeout === 'function') { clearTimeout(timer); }
+        if (DIST.key !== key) { return; }
+        /* 카카오 실패 → OSRM 폴백. 실패한 값이 남아 요금에 섞이지 않게 지운다 */
+        DIST.live = null;
+        fetchOsrmRoute(key, drawOnly);
       });
     } catch (e) { if (!drawOnly) { DIST.src = 'approx'; updateMapStat(); } }
   }
@@ -14882,6 +15047,12 @@ function calcTrip(input) {
       if (p && p.from && p.to && S.trip.preset !== 'custom') {
         setDistBadge('공시');
         el.innerHTML = '<b>' + escHtml(p.name) + '</b> 예시 구간 · 공시 거리 ' + kmPhrase() + '로 계산 중 (직선 ' + Math.round(g.sum) + 'km) — 출발지·도착지를 검색하면 바뀝니다';
+      } else if (DIST.src === 'real' && DIST.live && liveFor(S.trip.km)) {
+        setDistBadge('카카오내비');
+        el.innerHTML = '카카오내비 실시간 경로 ' + kmPhrase() + driveTimePhrase() +
+          ' · 통행료 ' + comma(DIST.live.toll) + '원' +
+          (DIST.live.taxi > 0 ? ' · 예상 택시 ' + comma(DIST.live.taxi) + '원' : '') +
+          (GEO_VIAS.length ? ' (경유지 ' + GEO_VIAS.length + '곳 포함)' : '');
       } else if (DIST.src === 'real') {
         setDistBadge('실측');
         el.innerHTML = '실제 도로 거리 ' + kmPhrase() + driveTimePhrase() +
@@ -16741,6 +16912,8 @@ function calcTrip(input) {
       baseIn.range = tripRange(km, DIST.min);
     } else {
       baseIn.driveMin = 0;
+      /* 캘린더에서 다른 구간을 고르면 지금 화면의 카카오내비 실시간 값은 쓰지 않는다 */
+      baseIn.live = null;
       baseIn.range = tripRange(km, 0);
       var tf = tripFareEstimate(km);
       /* 어디로 탭과 같은 공시 구간 톨비를 쓴다 — 같은 구간인데 화면마다 금액이 달라지지 않게 */
@@ -19929,10 +20102,17 @@ function calcTrip(input) {
         if (t) { setGeo('to', {name: t.name, addr: t.addr || '', lat: Number(t.lat), lng: Number(t.lng), kind: t.kind || '검증'}); }
         return {from: GEO.from, to: GEO.to, km: S.trip.km, out: taxiOutNow()};
       },
+      /* 경유지를 좌표로 바로 꽂을 때 (검증용) — 화면과 같은 경로로 다시 계산한다 */
+      setVias: function (list) {
+        setVias(list);
+        if (GEO.from && GEO.to) { recalcFromGeo(); drawGeo(); }
+        return GEO_VIAS;
+      },
       state: function () {
         return {
           from: GEO.from, via: GEO.via, vias: GEO_VIAS, to: GEO.to, preset: S.trip.preset,
           km: S.trip.km, toll: S.trip.toll, ktx: S.trip.ktx, bus: S.trip.bus, air: S.trip.air,
+          distSrc: DIST.src, min: DIST.min, live: DIST.live,
           ready: K.ready, fail: K.fail
         };
       },

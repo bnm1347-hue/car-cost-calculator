@@ -1,0 +1,7 @@
+name = "motta-navi"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+# 카카오모빌리티 길찾기 중계 Worker
+# KAKAO_REST_API_KEY 는 wrangler secret(또는 Cloudflare API secrets)으로만 넣습니다.
+# 무료 쿼터: 하루 10,000건.
