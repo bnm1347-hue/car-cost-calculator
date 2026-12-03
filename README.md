@@ -239,7 +239,7 @@
 실기기(아이폰 사파리·안드로이드 웹뷰)에서 스크롤할 때 프레임이 떨어지던 원인을 없앴습니다. 디자인(시안 2 유리 톤·테마 20조합)과 기능은 그대로입니다.
 
 - **카드의 `backdrop-filter` 제거**: `.card·.appcard·.mapcard·.reco-card·.hero·.trow·.cs-card·.mcard·#chooseCard`에 걸려 있던 `blur(18px)/blur(14px)`를 뺐습니다. 스크롤 영역 안 카드마다 blur가 있으면 iOS가 매 프레임 뒤 배경을 다시 흐리게 그려 끊깁니다. 대신 카드 색을 `--glass-card` **93%**(밝게 `rgba(255,255,255,.93)` / 어둡게 `rgba(30,30,32,.93)`)로 거의 불투명하게 바꿔 같은 유리 느낌을 냈습니다. blur는 **상단 헤더·하단 탭바·시트(모달)·지도 위 칩**처럼 화면에 고정된 요소에만 남겼습니다.
-- **배경 고정 레이어**: `body`의 그라데이션 + `background-attachment:fixed`를 `body::before` 고정 레이어(`position:fixed; translateZ(0)`)로 옮겼습니다. 배경이 스크롤 프레임마다 다시 칠해지지 않습니다. 보이는 색은 이전과 같습니다.
+- **배경 고정 레이어**: `body`의 그라데이션 + `background-attachment:fixed`를 `body::before` 고정 레이어(`position:fixed; translateZ(0)`)로 옮겼습니다. 배경이 스크롤 프레임마다 다시 칠해지지 않습니다. 보이는 색은 이전과 같고, `::before`가 그려지지 않는 브라우저에서도 `html`의 같은 계열 그라데이션이 안전판으로 남습니다.
 - **전환·눌림**: 포괄 트랜지션(`transition:.22s` = all) 제거, 버튼 공통 트랜지션에서 `box-shadow` 제거(`transform·background-color·border-color·color`만), 감속 곡선을 `cubic-bezier(.22,1,.36,1)`로 통일(탭 화면 0.22s·시트 0.22~0.26s).
 - **스크롤 중 레이아웃 재계산 제거**: iOS는 페이지를 스크롤할 때도 `visualViewport`의 `scroll`을 매 프레임 보냅니다. 검색 추천 목록 높이를 맞추던 리스너가 그때마다 `getBoundingClientRect`를 읽어 레이아웃을 다시 잡고 있었습니다. → `passive` + `requestAnimationFrame`으로 한 프레임에 한 번, **화면 높이·위치가 실제로 바뀔 때만** 다시 맞추게 했습니다.
 - **실측(로컬 Chromium 375×812 · CPU 4배 감속 · 120프레임 스크롤)**: 스크롤하는 동안 다시 그리기(RasterTask) **1,282 → 9회**(어디로), **1,290 → 0회**(비교 결과 시트), `PaintImage` 476/480 → 0, 합성 레이어 14 → 10 · 26 → 13. 프레임: 어디로 58.5 → 60fps, 비교 결과 54.5 → 60fps(24ms 넘는 프레임 7 → 0). 글자 대비는 카드 위 16.83:1 이상, 본문 14.68:1 이상으로 오히려 조금 올랐습니다(20조합 실측).

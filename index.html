@@ -5326,8 +5326,9 @@ html[data-mode="dark"][data-theme="red"]{--scene-a:#0B0505;--scene-b:#120707;--s
 html[data-mode="dark"][data-theme="white"]{--scene-a:#07070A;--scene-b:#0A0B0E;--scene-c:#0C0D11;--glow-a:rgba(255,255,255,.07);--glow-b:rgba(255,255,255,.04);--scene-ink:#D1D5DB}
 html[data-mode="dark"][data-theme="black"]{--scene-a:#000000;--scene-b:#050506;--scene-c:#070708;--glow-a:rgba(255,255,255,.05);--glow-b:rgba(255,255,255,.03);--scene-ink:#9CA3AF}
 
-/* --- 페이지 배경: 옅은 세로 그라데이션 + 은은한 구름(빛 번짐) --- */
-html{background:var(--scene-a)}
+/* --- 페이지 배경: 옅은 세로 그라데이션 + 은은한 구름(빛 번짐) ---
+   html의 그라데이션은 body::before가 그려지지 않는 브라우저를 위한 안전판이다(색이 비슷하게 남는다). */
+html{background:linear-gradient(180deg,var(--scene-a) 0%,var(--scene-b) 46%,var(--scene-c) 100%)}
 body{background:transparent}
 /* 배경 그라데이션·구름은 스크롤과 함께 다시 칠하지 않도록 화면에 고정된 별도 레이어에 그린다.
    body에 background-attachment:fixed로 두면 iOS가 스크롤 프레임마다 배경을 다시 그려 끊긴다. */
