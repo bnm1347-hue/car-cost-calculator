@@ -17361,7 +17361,7 @@ function calcTrip(input) {
           if (!lChk) { lTags.push('<span class="cal-lgi-chip">합계 제외</span>'); }
           lHtml.push('<li class="cal-lgi' + (lChk ? '' : ' is-off') + '">' +
             '<button type="button" class="cal-lgi-btn" data-ledgeredit="' + escHtml(low.id) + '" aria-label="' +
-              escHtml((lName || lCat || (lIn ? '수입' : '지출')) + ' ' + comma(lAmt) + '원 고치기">') +
+              escHtml((lName || lCat || (lIn ? '수입' : '지출')) + ' ' + comma(lAmt) + '원 고치기') + '">' +
               '<span class="cal-lgi-main"><span class="cal-lgi-name">' + escHtml(lName || lCat || (lIn ? '수입' : '지출')) + '</span>' +
               (lTags.length ? ('<span class="cal-lgi-tags">' + lTags.join('') + '</span>') : '') + '</span>' +
               '<em' + (lIn ? ' class="is-in"' : '') + '>' + escHtml((lIn ? '+' : '') + comma(lAmt) + '원') + '</em>' +
