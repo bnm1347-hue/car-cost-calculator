@@ -96,6 +96,53 @@ html[data-theme="dark"] .msp-icon,html[data-theme="black"] .msp-icon{
   }catch(e){}
 })();
 </script>
+<style>
+/* ================= 어디로 탭 — 미니멀 히어로 + 추천 카드 (2026-12-03) ================= */
+.rt-hero{display:block}
+.rt-title{margin:2px 0 0;font-size:calc(27px * var(--fs,1));font-weight:800;letter-spacing:-1.3px;line-height:1.22;color:var(--ink);word-break:keep-all}
+.rt-sub{margin-top:6px;font-size:calc(13.5px * var(--fs,1));font-weight:600;color:var(--ink2);line-height:1.5;letter-spacing:-.01em;word-break:keep-all}
+.mapcard.rt-card{margin-top:14px;padding:4px;background:var(--surface2);border:.5px solid var(--ios-sep);border-radius:22px;box-shadow:none;position:relative;display:block}
+.rt-rows{position:relative}
+.rt-row{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;border:0;background:transparent;padding:12px 14px;border-radius:16px;text-align:left;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.rt-row:active{background:var(--press)}
+.rt-k{display:block;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink3);letter-spacing:0}
+.rt-v{display:block;max-width:100%;padding-right:46px;font-size:calc(17.5px * var(--fs,1));font-weight:800;color:var(--ink);letter-spacing:-.5px;line-height:1.32;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-v.is-ph{color:var(--ink3);font-weight:700}
+.rt-div{display:block;height:1px;margin:0 14px;background:var(--ios-sep)}
+.rt-swap{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:.5px solid var(--ios-sep);background:var(--card);color:var(--ink2b);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 1px 3px rgba(0,0,0,.06);z-index:2}
+.rt-swap:active{background:var(--press)}
+.rt-swap svg{width:17px;height:17px}
+.rt-cta{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 8px);margin:8px 4px 4px;min-height:52px;border:0;border-radius:16px;background:var(--ink);color:var(--card);font-family:inherit;font-size:calc(15.5px * var(--fs,1));font-weight:800;letter-spacing:-.03em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rt-cta:active{transform:scale(.995);opacity:.92}
+.rt-cta-ar{font-size:1.12em;line-height:1;transform:translateY(-1px)}
+.rt-card .mroute{margin:8px 4px 0;border:.5px solid var(--ios-sep);border-radius:16px;background:var(--card);padding:11px 11px 9px}
+html[data-theme="dark"] .rt-card .mroute{background:var(--surface3)}
+.rt-hero .chips{margin-top:10px}
+.rt-peoplewrap{position:relative;height:0}
+.rt-peoplewrap .sortlist{right:0;top:6px}
+
+/* 추천 이동 방법 */
+.reco{display:block;margin-top:2px}
+.reco-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 4px;margin:18px 0 0}
+.reco-h h2{margin:0;font-size:calc(19px * var(--fs,1));font-weight:800;letter-spacing:-.6px;color:var(--ink)}
+.reco-basis{font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink3);white-space:nowrap}
+.reco-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;width:100%;margin-top:10px;padding:15px 16px 14px;border:.5px solid var(--ios-sep);border-radius:18px;background:var(--card);text-align:left;font-family:inherit;cursor:pointer;box-shadow:var(--ios-shadow);-webkit-tap-highlight-color:transparent}
+.reco-card:active{background:var(--press)}
+.reco-k{display:block;font-size:calc(13.5px * var(--fs,1));font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.reco-big{display:block;margin-top:7px;font-size:calc(29px * var(--fs,1));font-weight:800;letter-spacing:-1.4px;line-height:1.12;color:var(--ink);font-variant-numeric:tabular-nums}
+.reco-big.is-money{color:#0E8A4B}
+.reco-sub{display:block;margin-top:7px;font-size:calc(12.5px * var(--fs,1));font-weight:600;color:var(--ink3);letter-spacing:-.01em;line-height:1.42;word-break:keep-all}
+.reco-badge{position:absolute;right:14px;top:14px;padding:4px 10px;border-radius:999px;background:#DCF6E4;color:#0B7A3E;font-size:calc(11.5px * var(--fs,1));font-weight:800;letter-spacing:-.01em}
+html[data-theme="dark"] .reco-big.is-money{color:#5BE59B}
+html[data-theme="dark"] .reco-badge{background:rgba(52,199,89,.18);color:#7BF0AC}
+
+/* 거리·요금 기준 줄 */
+.rt-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 4px}
+.rt-foot .mapstat{flex:1 1 100%;margin:0;font-size:calc(11px * var(--fs,1));line-height:1.5;color:var(--ink3)}
+
+/* 화면에서 뺀 입력칸 — 값·바인딩은 그대로 살려 둔다 */
+.rt-off[hidden]{display:none !important}
+</style>
 </head>
 <body>
 
@@ -2947,18 +2994,24 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
 
     <div class="tabpane tabpane-map" id="paneRoute" role="tabpanel" aria-labelledby="tabRoute">
       <div class="under">
-        <div class="mapcard" id="mapCard">
-          <div class="msearch">
-            <button class="bigsearch" id="bigSearch" type="button" aria-expanded="false" aria-controls="mRoute">
-              <span class="bigsearch-ic" aria-hidden="true">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.8"/></svg>
-              </span>
-              <span class="bigsearch-tx" id="bigSearchTxt">어디서 어디로 갈까요?</span>
-              <span class="bigsearch-chev" id="bigSearchChev" aria-hidden="true"></span>
-            </button>
-            <button class="ms-swap" id="btnSwap" type="button" aria-label="출발지와 도착지 바꾸기" title="출발지 ↔ 도착지"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.5 8.5h10l-2.8-2.8M16.5 15.5h-10l2.8 2.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <button class="roundgo" id="btnBigCalc" type="button" aria-label="비교 결과 검색" title="비교 결과 검색"><span aria-hidden="true">검색</span></button>
-          </div>
+
+        <section class="rt-hero" aria-labelledby="rtTitle">
+          <h2 class="rt-title" id="rtTitle">어디까지 가세요?</h2>
+          <p class="rt-sub">가장 저렴하고 빠른 이동 방법을 찾아드려요.</p>
+
+          <div class="mapcard rt-card" id="mapCard">
+            <div class="rt-rows">
+              <button class="rt-row" id="rtFromRow" type="button" aria-expanded="false" aria-controls="mRoute">
+                <span class="rt-k">출발지</span>
+                <span class="rt-v" id="rtFromVal">출발지를 고르세요</span>
+              </button>
+              <span class="rt-div" aria-hidden="true"></span>
+              <button class="rt-row" id="rtToRow" type="button" aria-expanded="false" aria-controls="mRoute">
+                <span class="rt-k">도착지</span>
+                <span class="rt-v" id="rtToVal">도착지를 고르세요</span>
+              </button>
+              <button class="rt-swap" id="btnSwap" type="button" aria-label="출발지와 도착지 바꾸기" title="출발지 ↔ 도착지"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.5 8.5h10l-2.8-2.8M16.5 15.5h-10l2.8 2.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
           <div class="mroute" id="mRoute" hidden>
             <div class="mroute-in">
               <div id="recentRoutesWrap" style="margin-bottom:8px" hidden>
@@ -3023,6 +3076,9 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
                       </div>
             </div>
           </div>
+            <button class="rt-cta" id="btnBigCalc" type="button" aria-label="이동수단 비교하기">이동수단 비교하기 <span class="rt-cta-ar" aria-hidden="true">→</span></button>
+          </div>
+
           <div class="chips" role="group" aria-label="이동 조건">
             <button class="chip" id="chipRound" type="button" aria-pressed="false">→ 편도</button>
             <button class="chip" id="chipPeople" type="button" aria-pressed="false">인원 2명</button>
@@ -3030,6 +3086,52 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
             <button class="chip" id="btnFavQuick" type="button">+ 자주 가는 길</button>
             <span class="chip-stage" id="geoStep" hidden></span>
           </div>
+          <div class="sortwrap rt-peoplewrap" id="segPeopleWrap">
+            <div class="sortlist picklist" id="peopleList" role="listbox" aria-label="인원" hidden>
+              <button class="sortopt is-on" type="button" role="option" data-people="1" aria-selected="true">1명</button>
+              <button class="sortopt" type="button" role="option" data-people="2" aria-selected="false">2명</button>
+              <button class="sortopt" type="button" role="option" data-people="3" aria-selected="false">3명</button>
+              <button class="sortopt" type="button" role="option" data-people="4" aria-selected="false">4명</button>
+              <button class="sortopt" type="button" role="option" data-people="5" aria-selected="false">5명</button>
+              <button class="sortopt" type="button" role="option" data-people="6" aria-selected="false">6명</button>
+              <button class="sortopt" type="button" role="option" data-people="7" aria-selected="false">7명</button>
+              <button class="sortopt" type="button" role="option" data-people="8" aria-selected="false">8명</button>
+              <button class="sortopt" type="button" role="option" data-people="9" aria-selected="false">9명</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="reco" id="recoBox" aria-labelledby="recoTitle">
+          <div class="reco-h">
+            <h2 id="recoTitle">추천 이동 방법</h2>
+            <span class="reco-basis" id="recoBasis"></span>
+          </div>
+          <button class="reco-card" id="recoCheap" type="button">
+            <span class="reco-badge" id="recoCheapBadge">최저가</span>
+            <span class="reco-k">가장 저렴한 방법</span>
+            <span class="reco-big is-money" id="recoCheapBig">-</span>
+            <span class="reco-sub" id="recoCheapSub"></span>
+          </button>
+          <button class="reco-card" id="recoFast" type="button">
+            <span class="reco-k">가장 빠른 방법</span>
+            <span class="reco-big" id="recoFastBig">-</span>
+            <span class="reco-sub" id="recoFastSub"></span>
+          </button>
+          <button class="reco-card" id="recoCarCard" type="button">
+            <span class="reco-k">내 차로 이동</span>
+            <span class="reco-big" id="recoCarBig">-</span>
+            <span class="reco-sub" id="recoCarSub"></span>
+          </button>
+        </section>
+
+        <div class="rangebar" id="rangeChip" hidden></div>
+
+        <div class="rt-foot">
+          <p class="mapstat" id="mapStat">출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
+          <span class="dbadge" id="distBadge" hidden></span>
+          <span class="dbadge rt-dbadge">요금 2026-12-02 기준</span>
+        </div>
+
           <div class="calsaverow" id="whereShareRow" hidden>
             <button class="calsave" id="calAddWhere" type="button">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.6v3M16 3.6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.2 13.4h7.6M8.2 16.4h4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -3040,15 +3142,6 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
               <span>친구에게 공유</span>
             </button>
           </div>
-          <div class="rangebar" id="rangeChip" hidden></div>
-          <div class="cheapcard" id="cheapCard">
-            <div class="mapfoot">
-              <p class="mapstat" id="mapStat">출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
-              <span class="dbadge" id="distBadge" hidden></span>
-              <span class="dbadge" style="background:var(--bg2);color:var(--ink2)">요금 2026-12-02 기준</span>
-            </div>
-          </div>
-        </div>
 
         <button class="wx-mini" id="wxBadge" type="button" hidden>
           <span class="wx-mini-ic" id="wxBadgeIc" aria-hidden="true"></span>
@@ -3147,52 +3240,20 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
               </div>
         </section>
 
-        <section class="appcard" aria-labelledby="condTitle">
-          <div class="appcard-h">
-            <h3 id="condTitle">이동 조건</h3>
-            <span class="appcard-sub">거리·인원</span>
-          </div>
-          <div class="fields" style="margin-top:11px">
-          <div class="field full">
+        <div class="rt-off" hidden aria-hidden="true">
           <label for="tKm" id="tKmLabel">편도 거리</label>
           <div class="iw"><input id="tKm" type="number" inputmode="numeric" min="5" max="1200" step="10" value="400" data-k="trip.km"><span class="unit">km</span></div>
           <p class="hint" id="hToll">왕복 톨비 3.7만원 (1종 승용, 편도 18,600원)</p>
-          </div>
-          </div>
-
-          <div class="mm-quick">
-          <div class="field">
-          <label for="btnPeople">인원 (명)</label>
-          <div class="pickwrap" id="segPeopleWrap">
-          <button class="pickbtn" id="btnPeople" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="peopleList">
-          <span id="btnPeopleTx">인원 1명</span>
-          </button>
-          <div class="sortlist picklist" id="peopleList" role="listbox" aria-label="인원" hidden>
-                  <button class="sortopt is-on" type="button" role="option" data-people="1" aria-selected="true">1명</button>
-                  <button class="sortopt" type="button" role="option" data-people="2" aria-selected="false">2명</button>
-                  <button class="sortopt" type="button" role="option" data-people="3" aria-selected="false">3명</button>
-                  <button class="sortopt" type="button" role="option" data-people="4" aria-selected="false">4명</button>
-                  <button class="sortopt" type="button" role="option" data-people="5" aria-selected="false">5명</button>
-                  <button class="sortopt" type="button" role="option" data-people="6" aria-selected="false">6명</button>
-                  <button class="sortopt" type="button" role="option" data-people="7" aria-selected="false">7명</button>
-                  <button class="sortopt" type="button" role="option" data-people="8" aria-selected="false">8명</button>
-                  <button class="sortopt" type="button" role="option" data-people="9" aria-selected="false">9명</button>
-          </div>
-          </div>
-          </div>
-          <div class="field">
-          <label>이동 방식</label>
+          <button class="pickbtn" id="btnPeople" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="peopleList"><span id="btnPeopleTx">인원 1명</span></button>
           <div class="seg mode" id="segRound" data-k="trip.round" data-type="bool" aria-label="이동 방식">
-          <button type="button" data-val="0" class="is-on" aria-pressed="true">→ 편도</button>
-          <button type="button" data-val="1" aria-pressed="false">↔ 왕복</button>
+            <button type="button" data-val="0" class="is-on" aria-pressed="true">→ 편도</button>
+            <button type="button" data-val="1" aria-pressed="false">↔ 왕복</button>
           </div>
-          </div>
-          </div>
-        </section>
+        </div>
+
       </div>
 
     </div>
-
     <div class="ressheet" id="paneResult" hidden>
       <div class="ressheet-panel" role="dialog" aria-modal="true" aria-labelledby="resSheetTitle">
         <div class="ressheet-h">
@@ -10907,10 +10968,16 @@ function calcTrip(input) {
      이미 골라져 있는 카드를 다시 눌러도 늘 새로 열린다. */
   var MD_NAME = { car: '내 차', ev: '전기차', ktx: 'KTX', srt: 'SRT', bus: '고속버스', air: '국내선 항공', taxi: '택시', cbus: '시내버스', sub: '지하철' };
   var MD_SCROLL = 0;     /* 상세를 열기 전 목록의 스크롤 위치 — 돌아올 때 그 자리로 */
+  var MD_ORIGIN = 'paneChoose';   /* 상세를 연 화면 — ‹ 버튼이 그 화면으로 돌려놓는다 */
 
   function openModeDetail(k) {
     if (!k) { return; }
     var already = (TAB_NOW === 'paneModeDetail');
+    /* 어디로 탭의 추천 카드에서 열었으면 ‹·뒤로가기도 어디로로 돌아간다 */
+    if (!already) {
+      MD_ORIGIN = (TAB_NOW === 'paneRoute') ? 'paneRoute' : 'paneChoose';
+      NAV_PARENT.paneModeDetail = MD_ORIGIN;
+    }
     MODE.sel = k;
     render();
     if (already) { return; }   /* 이미 이 화면 — 값만 다시 그려 준다 */
@@ -10952,19 +11019,26 @@ function calcTrip(input) {
     }
     setTxt('mdSub', sub || '상세 계산');
     setTxt('mdPrice', o ? manText1(o.cost) : '-');
+    var mdb = $('modeDetailBack');
+    if (mdb) {
+      var lbl = (MD_ORIGIN === 'paneRoute') ? '어디로' : '뭐타';
+      mdb.setAttribute('aria-label', lbl + ' 화면으로 돌아가기');
+      mdb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' + lbl;
+    }
   }
 
   /* 상세 화면 ‹ 뭐타 — 목록으로 돌아온다 (앱 공통 히스토리) */
   function modeDetailBack() {
     if (TAB_NOW !== 'paneModeDetail') { return; }
+    var up = (MD_ORIGIN === 'paneRoute') ? 'paneRoute' : 'paneChoose';
     if (NAV_DEPTH > 0) {
       navPopQuiet();
-      showTab('paneChoose');
+      showTab(up);
       mdRestoreScroll();
     } else {
       /* 결과 팝업 칸을 이어받은 경우 — 그 칸을 되돌린다 */
       try { if (typeof history !== 'undefined' && history.back) { history.back(); return; } } catch (e) {}
-      showTab('paneChoose');
+      showTab(up);
       mdRestoreScroll();
     }
   }
@@ -11006,6 +11080,29 @@ function calcTrip(input) {
     if (GEO_LBL.from && GEO_LBL.to) { return GEO_LBL.from + ' → ' + GEO_LBL.to; }
     if (GEO.from) { return GEO.from.name + ' → 도착지?'; }
     return '';
+  }
+
+  /* 어디로 히어로 — 출발지·도착지 두 줄에 지금 고른 곳을 적는다 */
+  function placeLabelOf(w) {
+    var g = (w === 'from') ? GEO.from : GEO.to;
+    if (g && g.name) { return String(g.name); }
+    var lbl = (w === 'from') ? GEO_LBL.from : GEO_LBL.to;
+    return lbl ? String(lbl) : '';
+  }
+  function syncRouteHero() {
+    var f = placeLabelOf('from'), t = placeLabelOf('to');
+    var fEl = $('rtFromVal'), tEl = $('rtToVal');
+    if (fEl) {
+      fEl.textContent = f || '출발지를 고르세요';
+      fEl.className = 'rt-v' + (f ? '' : ' is-ph');
+    }
+    if (tEl) {
+      tEl.textContent = t || '도착지를 고르세요';
+      tEl.className = 'rt-v' + (t ? '' : ' is-ph');
+    }
+    var fr = $('rtFromRow'), tr = $('rtToRow');
+    if (fr) { fr.setAttribute('aria-expanded', ROUTE_OPEN ? 'true' : 'false'); }
+    if (tr) { tr.setAttribute('aria-expanded', ROUTE_OPEN ? 'true' : 'false'); }
   }
 
   function syncRouteUI() {
@@ -11055,6 +11152,7 @@ function calcTrip(input) {
     syncRangeChip();
     syncPeopleUI();
     syncSortLabel();
+    syncRouteHero();
   }
 
   /* 상단에 작게 — 근거리/장거리와 거리·예상 시간
@@ -11171,6 +11269,31 @@ function calcTrip(input) {
       });
     }
     /* 상세 설정 칩(출발 시간·톨비·평일 요금·문 앞까지)은 화면에서 뺐다. 값은 resetOptionChips()가 기본으로 고정한다. */
+    /* 히어로의 출발지·도착지 줄 — 누르면 그 칸의 검색이 펼쳐진다 */
+    var goField = function (w) {
+      setRouteOpen(true);
+      var inp = $(w === 'from' ? 'geoFrom' : 'geoTo');
+      if (!inp || typeof setTimeout !== 'function') { return; }
+      setTimeout(function () {
+        try { inp.focus(); } catch (e) {}
+        try {
+          var r = inp.getBoundingClientRect();
+          var vh = window.innerHeight || 812;
+          if (r.top < 84 || r.bottom > vh - 150) { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        } catch (e) {}
+      }, 140);
+    };
+    var fr = $('rtFromRow');
+    if (fr) { fr.addEventListener('click', function () { goField('from'); }); }
+    var tr = $('rtToRow');
+    if (tr) { tr.addEventListener('click', function () { goField('to'); }); }
+    /* 추천 카드 — 그 수단의 상세 화면으로 바로 */
+    var rc = $('recoCheap');
+    if (rc) { rc.addEventListener('click', function () { if (RECO.cheap) { openModeDetail(RECO.cheap); } }); }
+    var rf = $('recoFast');
+    if (rf) { rf.addEventListener('click', function () { if (RECO.fast) { openModeDetail(RECO.fast); } }); }
+    var rcar = $('recoCarCard');
+    if (rcar) { rcar.addEventListener('click', function () { if (RECO.car) { openModeDetail(RECO.car); } }); }
     var bs = $('bigSearch');
     if (bs) { bs.addEventListener('click', toggleRoute); }
     var bc = $('btnBigCalc');
@@ -11359,6 +11482,46 @@ function calcTrip(input) {
       }
     }
     if ($('breakEven')) { $('breakEven').textContent = breakEvenText(trip); }
+  }
+
+  /* ---------- 어디로: 추천 이동 방법 3장 — 지금 조건으로 계산한 값을 그대로 보여 준다 ---------- */
+  var RECO = { cheap: '', fast: '', car: '' };
+  function recoMoney(n) { return comma(Math.max(0, Math.round(toNum(n, 0)))) + '원'; }
+  function renderReco(trip) {
+    if (!trip || !trip.options || !trip.options.length) { return; }
+    var cheap = null, fast = null, car = null, i, o;
+    for (i = 0; i < trip.options.length; i++) {
+      o = trip.options[i];
+      if (!cheap || o.cost < cheap.cost) { cheap = o; }
+      if (!fast || o.time < fast.time) { fast = o; }
+      if (o.key === 'car') { car = o; }
+    }
+    if (!cheap || !fast) { return; }
+    RECO.cheap = cheap.key;
+    RECO.fast = fast.key;
+    RECO.car = car ? car.key : '';
+    var basis = $('recoBasis');
+    if (basis) {
+      basis.textContent = trip.people + '명 ' + (trip.round ? '왕복' : '편도') + ' · ' + comma(trip.dist) + 'km';
+    }
+
+    setTxt('recoCheapBig', recoMoney(cheap.cost));
+    var csub = cheap.name + ' · 예상 ' + timeText(cheap.time);
+    if (trip.people > 1) { csub += ' · 1인 ' + manText1(cheap.perPerson); }
+    setTxt('recoCheapSub', csub);
+
+    setTxt('recoFastBig', timeText(fast.time));
+    setTxt('recoFastSub', fast.name + ' · 약 ' + recoMoney(fast.cost));
+
+    var carCard = $('recoCarCard');
+    if (carCard) { carCard.hidden = !car; }
+    if (car) {
+      var fuel = toNum(car.parts && car.parts.fuel, 0);
+      var toll = toNum(car.parts && car.parts.toll, 0);
+      setTxt('recoCarBig', '약 ' + recoMoney(car.cost));
+      setTxt('recoCarSub', '기름값 ' + recoMoney(fuel) + (toll > 0 ? ' + 톨비 ' + recoMoney(toll) : '') +
+        ' · ' + comma(trip.dist) + 'km');
+    }
   }
 
   /* 몇 명부터 차(전기차)가 대중교통보다 싼지 — 1인당 요금과 차 총액 비교 */
@@ -11569,6 +11732,7 @@ function calcTrip(input) {
   function render() {
     var trip = calcTrip(buildTripInput());
     renderHero(trip);
+    renderReco(trip);
     renderTrip(trip);
     renderChoose(trip);
     renderSmartTip();
@@ -19276,7 +19440,7 @@ function calcTrip(input) {
           var rp = (typeof shareRouteParts === 'function') ? shareRouteParts() : { from: '', via: '', to: '' };
           var route = (rp.from && rp.to)
             ? (rp.from + ' → ' + (rp.via ? rp.via + ' → ' : '') + rp.to)
-            : ($('bigSearchTxt') ? $('bigSearchTxt').textContent : '부산 → 서울');
+            : ((typeof routeSummary === 'function' && routeSummary()) || '부산 → 서울');
           var w = 760, rowH = 64, topH = 190, botH = 74;
           var h = topH + trip.options.length * rowH + botH;
           var c = document.createElement('canvas');
