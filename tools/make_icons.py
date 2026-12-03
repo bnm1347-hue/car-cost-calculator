@@ -6,6 +6,7 @@
 - icon-maskable-512   : purpose maskable — 같은 배경을 깔고 마크를 92%로 줄여 안전영역 확보
 - apple-touch-icon    : 180 — iOS가 모서리를 깎으므로 전면 채움·불투명
 사용: python3 tools/make_icons.py
+(원본을 마크 그라데이션 변경 뒤에 다시 굽는다면 먼저 `python3 tools/render_brand_icon.py`)
 """
 import os
 from PIL import Image

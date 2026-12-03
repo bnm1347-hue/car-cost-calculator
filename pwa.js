@@ -58,7 +58,7 @@
     '<svg viewBox="12 11.5 40.5 40.5" fill="none" aria-hidden="true">' +
     '<defs>' +
     '<linearGradient id="ygA" x1="13" y1="18" x2="51.5" y2="45" gradientUnits="userSpaceOnUse">' +
-    '<stop offset="0" stop-color="#4A8DF6"/><stop offset="1" stop-color="#21C79C"/></linearGradient>' +
+    '<stop offset="0" stop-color="#4A8DF6"/><stop offset=".1" stop-color="#4A8DF6"/><stop offset=".32" stop-color="#2DD4BF"/><stop offset="1" stop-color="#21C79C"/></linearGradient>' +
     '</defs>' +
     '<path fill="none" d="M16.46 18.94h10.04c8 0 9 12.2 16.5 12.2" stroke="url(#ygA)" stroke-width="3.68" stroke-linecap="round"/>' +
     '<path fill="none" d="M16.46 44.6h10.04c8 0 9-12.2 16.5-12.2" stroke="url(#ygA)" stroke-width="3.68" stroke-linecap="round"/>' +

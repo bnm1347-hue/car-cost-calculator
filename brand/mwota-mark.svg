@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="뭐타">
   <defs>
     <linearGradient id="mwota-mark" x1="13" y1="18" x2="51.5" y2="45" gradientUnits="userSpaceOnUse">
+      <!-- 블루는 왼쪽 윗점 포인트로만, 10%에서 32%로 빠르게 청량한 민트(#2DD4BF)로 넘어가 나머지 68%가 민트 -->
       <stop offset="0" stop-color="#4A8DF6"/>
+      <stop offset=".1" stop-color="#4A8DF6"/>
+      <stop offset=".32" stop-color="#2DD4BF"/>
       <stop offset="1" stop-color="#21C79C"/>
     </linearGradient>
   </defs>
