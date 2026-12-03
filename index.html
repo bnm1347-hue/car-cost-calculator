@@ -1547,6 +1547,23 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .tbadge.money{background:var(--accent-bg2);color:var(--accent-ink-2)}
 .tbadge.time{background:var(--surface2);color:var(--ink2b)}
 
+/* ---------- 요금 출처 배지 — 실시간 조회 · 공식 요금 기준 · 평균 예상 요금 ---------- */
+/* 카드마다 같은 자리에 같은 색으로 붙어, 어떤 값이 실제 조회·공시 요금이고 어떤 값이 예상인지
+   한눈에 구분되게 한다. 색만으로도 구분되도록 초록(실시간)·파랑(공시)·앰버(예상)로 나눈다. */
+.srcb{display:inline-block;padding:1px 7px;border-radius:999px;border:1px solid transparent;font-size:calc(10px * var(--fs,1));line-height:1.5;font-weight:800;letter-spacing:-.01em;white-space:nowrap;vertical-align:1px}
+.srcb-live{background:#E4F6EC;border-color:#B9E5CC;color:#0A6B44}
+.srcb-official{background:#E8F0FE;border-color:#CADDFA;color:#1B4DA8}
+.srcb-avg{background:#FBF1DF;border-color:#EFDCBB;color:#8A5608}
+.srcb-custom{background:var(--surface2);border-color:var(--line2);color:var(--ink2)}
+html[data-theme="dark"] .srcb-live{background:rgba(52,199,123,.17);border-color:rgba(52,199,123,.34);color:#8DE7B6}
+html[data-theme="dark"] .srcb-official{background:rgba(96,165,250,.17);border-color:rgba(96,165,250,.34);color:#AACCFF}
+html[data-theme="dark"] .srcb-avg{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.32);color:#F3C87C}
+html[data-theme="dark"] .srcb-custom{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#C3CBD9}
+.reco-k .srcb{margin-left:6px}
+.md-src{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 2px 0;font-size:calc(11.5px * var(--fs,1));font-weight:600;color:var(--ink3);line-height:1.45;letter-spacing:-.01em;word-break:keep-all}
+.md-src .srcb{font-size:calc(11px * var(--fs,1));padding:2px 9px}
+.md-src[hidden]{display:none}
+
 /* 뭐 타고 갈까 정렬 — 384px 한 줄에 세 개 */
 .seg.sortrun{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px;width:100%}
 .seg.sortrun button{padding:7px 2px;font-size:calc(12px * var(--fs,1));font-weight:800;letter-spacing:-.03em;white-space:nowrap}
@@ -3212,17 +3229,17 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
           </div>
           <button class="reco-card" id="recoCheap" type="button">
             <span class="reco-badge" id="recoCheapBadge">최저가</span>
-            <span class="reco-k">가장 저렴한 방법</span>
+            <span class="reco-k">가장 저렴한 방법 <span class="srcb" id="recoCheapSrc"></span></span>
             <span class="reco-big is-money" id="recoCheapBig">-</span>
             <span class="reco-sub" id="recoCheapSub"></span>
           </button>
           <button class="reco-card" id="recoFast" type="button">
-            <span class="reco-k">가장 빠른 방법</span>
+            <span class="reco-k">가장 빠른 방법 <span class="srcb" id="recoFastSrc"></span></span>
             <span class="reco-big" id="recoFastBig">-</span>
             <span class="reco-sub" id="recoFastSub"></span>
           </button>
           <button class="reco-card" id="recoCarCard" type="button">
-            <span class="reco-k">내 차로 이동</span>
+            <span class="reco-k">내 차로 이동 <span class="srcb" id="recoCarSrc"></span></span>
             <span class="reco-big" id="recoCarBig">-</span>
             <span class="reco-sub" id="recoCarSub"></span>
           </button>
@@ -3588,6 +3605,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
         </div>
         <b class="md-price" id="mdPrice">-</b>
       </div>
+      <div class="md-src" id="mdSrc" hidden></div>
       <div class="mode-detail-body" id="modeDetailBody">
       <div class="mode-panel" id="panel_car" role="tabpanel">
         <div class="pd">
@@ -3719,7 +3737,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
           </div>
         </div>
         <p class="tip"><b>KTX 팁</b> 주말·명절엔 매진이 빨라요. 역까지 가는 시간과 대기 50분을 넣었고, 실제 KTX는 일반실·특실 2단계예요.</p>
-        <p class="cau"><b>평균값 기준</b>이에요. 우등실·특실 배율과 할인은 평균값이라 실제 발권 금액과 다를 수 있어요.</p>
+        <p class="cau"><b id="cauKtxK">평균값 기준</b>이에요. 우등실·특실 배율과 할인은 평균값이라 실제 발권 금액과 다를 수 있어요.</p>
       </div>
 
       <div class="mode-panel" id="panel_srt" role="tabpanel" hidden>
@@ -3776,7 +3794,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
           </div>
         </div>
         <p class="tip"><b>SRT (수서 출발)</b> 2026년 9월 1일부터 SRT는 KTX로 통합돼 열차 이름은 KTX-산천, 예매는 코레일+에서 해요. 요금은 2026-09-01 통합운임표 수서 출발 일반실(수서→부산 52,900원) 기준이에요.</p>
-        <p class="cau"><b>평균값 기준</b>이에요. 우등실·특실 배율과 할인은 평균값이라 실제 발권 금액과 다를 수 있어요.</p>
+        <p class="cau"><b id="cauSrtK">평균값 기준</b>이에요. 우등실·특실 배율과 할인은 평균값이라 실제 발권 금액과 다를 수 있어요.</p>
       </div>
 
       <div class="mode-panel" id="panel_bus" role="tabpanel" hidden>
@@ -3827,7 +3845,7 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
           </div>
         </div>
         <p class="tip"><b>고속버스 팁</b> 터미널이 시내에 있어 접근 시간을 짧게 잡았습니다.</p>
-        <p class="cau"><b>평균값 기준</b>이에요. 등급(일반·우등·프리미엄)과 출발 터미널·시간대에 따라 요금이 달라져요.</p>
+        <p class="cau"><b id="cauBusK">평균값 기준</b>이에요. 등급(일반·우등·프리미엄)과 출발 터미널·시간대에 따라 요금이 달라져요.</p>
       </div>
 
       <div class="mode-panel" id="panel_air" role="tabpanel" hidden>
@@ -5808,6 +5826,11 @@ function calcTrip(input) {
     }
   };
 
+  /* KTX·SRT·고속버스 요금을 사용자가 직접 고쳤는지만 기억한다('custom').
+     공시 요금표에 맞는 값인지는 그때그때 요금과 표를 견줘 fareSrcNow()가 판단한다
+     — 저장된 값·공유 링크로 들어온 값도 같은 기준으로 표시되게. */
+  var FARE_SRC = { ktx: 'est', srt: 'est', bus: 'est' };
+
   /* 2026-12-02 오피넷 전국 평균 주유소 판매가 (원/L) */
   var FUEL_PRICE = { gasoline: 1853, diesel: 1840, lpg: 1178 };
   /* 2026-08-01부터 적용되는 공공 충전요금 (원/kWh) */
@@ -6476,6 +6499,51 @@ function calcTrip(input) {
     }
     return null;
   }
+  /* ---------- 주요 구간 공시 요금 ----------
+     빠른 구간(프리셋 = TRIP_PRESETS)에 들어 있는 공시 요금을 지도에서 고른 같은 구간에도 그대로 쓴다.
+     숫자를 따로 적지 않고 프리셋을 읽으므로, 요금 갱신 작업이 프리셋을 고치면 이 표도 같이 따라온다.
+     [출발 도시, 도착 도시, 프리셋 키 또는 {ktx,srt,bus}, 그 구간의 대략적인 도로 거리(km)] */
+  var KNOWN_ROUTE_FARES = [
+    ['부산', '서울', 'busan_seoul'],
+    ['서울', '광주', 'seoul_gwangju'],
+    ['서울', '강릉', 'seoul_gangneung'],
+    /* 프리셋에 없는 구간 — 코레일 2026.9.1 KTX·SRT 통합운임표 서울→대전 일반실 21,600원 */
+    ['서울', '대전', {ktx: 21600}, 165]
+  ];
+  function knownRouteFares(km, fromText, toText) {
+    var srcA, srcB;
+    if (fromText !== undefined || toText !== undefined) {
+      srcA = String(fromText || '');
+      srcB = String(toText || '');
+    } else {
+      if (!(GEO && GEO.from && GEO.to)) { return null; }
+      srcA = String(GEO.from.name || '') + ' ' + String(GEO.from.addr || '');
+      srcB = String(GEO.to.name || '') + ' ' + String(GEO.to.addr || '');
+    }
+    var a = tollRegionKeys(srcA);
+    var b = tollRegionKeys(srcB);
+    var kk = toNum(km, 0);
+    for (var i = 0; i < KNOWN_ROUTE_FARES.length; i++) {
+      var p = KNOWN_ROUTE_FARES[i];
+      if (!((a[p[0]] && b[p[1]]) || (a[p[1]] && b[p[0]]))) { continue; }
+      var fares = p[2], ref = toNum(p[3], 0);
+      if (typeof fares === 'string') {
+        var pp = TRIP_PRESETS[fares];
+        if (!pp) { continue; }
+        ref = toNum(pp.km, 0);
+        fares = {ktx: toNum(pp.ktx, 0), srt: toNum(pp.srt, 0), bus: toNum(pp.bus, 0)};
+      }
+      /* 같은 도시 이름이라도 실제 이동 거리가 그 구간에 한참 못 미치면(도심 안 이동) 붙이지 않는다 */
+      if (kk > 0 && ref && kk < ref * 0.6) { return null; }
+      var out = {};
+      if (toNum(fares.ktx, 0) > 0) { out.ktx = toNum(fares.ktx, 0); }
+      if (toNum(fares.srt, 0) > 0) { out.srt = toNum(fares.srt, 0); }
+      if (toNum(fares.bus, 0) > 0) { out.bus = toNum(fares.bus, 0); }
+      return out;
+    }
+    return null;
+  }
+
   /* 거리 기준 요금 근사 — 기본은 고속도로 톨비 포함, 무료도로를 골랐을 때만 0원 */
   function tollEstimate(km) {
     var est = tripFareEstimate(km);
@@ -6513,14 +6581,23 @@ function calcTrip(input) {
     } else if (S.trip.tollAuto !== false) {
       S.trip.toll = est.toll;
     }
+    /* 지도에서 고른 구간이라도 공시 요금표에 있는 구간이면 그 값을 먼저 쓴다
+       — 부산→서울 KTX 54,400원처럼 실제 공시 요금이 있는 구간을 거리 추정으로 두지 않는다 */
+    var cor = knownRouteFares(km);
+    if (cor) {
+      if (ktx === undefined || ktx === null) { ktx = cor.ktx; }
+      if (srt === undefined || srt === null) { srt = cor.srt; }
+      if (bus === undefined || bus === null) { bus = cor.bus; }
+    }
     S.trip.ktx = toNum(ktx, est.ktx); S.trip.srt = toNum(srt, toNum(ktx, est.ktx)); S.trip.bus = toNum(bus, est.bus); S.trip.air = toNum(air, est.air);
     if (S.trip.evTollAuto !== false) { S.trip.evToll = est.toll; }
     S.trip.kx = gradeFares('ktx', S.trip.ktx);
     S.trip.sx = gradeFares('srt', S.trip.srt);
     S.trip.bx = gradeFares('bus', S.trip.bus);
     S.trip.ax = gradeFares('air', S.trip.air);
+    /* 요금을 다시 계산했으니 '직접 고침' 표시는 지운다 (공시 여부는 그릴 때 fareSrcNow()가 견준다) */
+    FARE_SRC.ktx = 'est'; FARE_SRC.srt = 'est'; FARE_SRC.bus = 'est';
   }
-
   /* URL·저장 구간은 일반 등급 요금만 들고 온다 — 나머지 등급은 배율로 다시 채운다 */
   function ensureGrades() {
     S.trip.kx = gradeFares('ktx', S.trip.ktx);
@@ -6592,9 +6669,11 @@ function calcTrip(input) {
           if (/^trip\.(eff|unit|evEff|evUnit)$/.test(path)) { saveTune(); }
           if (path === 'trip.toll') { S.trip.tollAuto = false; syncTollUI(); }
           if (path === 'trip.evToll') { S.trip.evTollAuto = false; syncTollUI(); }
-          /* 일반 등급 요금을 고치면 대표 요금(공유·저장용)도 같이 맞춘다 */
-          if (path === 'trip.kx.normal') { S.trip.ktx = v; }
-          if (path === 'trip.bx.normal') { S.trip.bus = v; }
+          /* 일반 등급 요금을 고치면 대표 요금(공유·저장용)도 같이 맞추고, 출처를 '직접 입력'으로 바꿔 */
+          /* 카드 배지가 공시·평균이라고 우기지 않게 한다 */
+          if (path === 'trip.kx.normal') { S.trip.ktx = v; FARE_SRC.ktx = 'custom'; }
+          if (path === 'trip.sx.normal') { S.trip.srt = v; FARE_SRC.srt = 'custom'; }
+          if (path === 'trip.bx.normal') { S.trip.bus = v; FARE_SRC.bus = 'custom'; }
           if (path === 'trip.ax.normal') { S.trip.air = v; }
           /* 자유롭게 고칠 수 있는 값이므로 자동 저장은 건너뛰지 않는다 */
           if (/^trip\.[kba]x\./.test(path)) {
@@ -11685,6 +11764,17 @@ function calcTrip(input) {
     }
     setTxt('mdSub', sub || '상세 계산');
     setTxt('mdPrice', o ? manText1(o.cost) : '-');
+    /* 요금 출처 — 같은 배지 + 이 금액이 무엇을 기준으로 나온 값인지 한 줄 */
+    var srcEl = $('mdSrc');
+    if (srcEl) {
+      if (o) {
+        srcEl.hidden = false;
+        srcEl.innerHTML = srcBadgeOf(k, o) + '<span>' + escHtml(srcDescOf(k, o)) + '</span>';
+      } else {
+        srcEl.hidden = true;
+        srcEl.innerHTML = '';
+      }
+    }
     var mdb = $('modeDetailBack');
     if (mdb) {
       var lbl = (MD_ORIGIN === 'paneRoute') ? '어디로' : '뭐타';
@@ -11994,6 +12084,7 @@ function calcTrip(input) {
           + '<button class="td-cardbtn" type="button" data-td="' + idx + '" aria-expanded="' + (open ? 'true' : 'false') + '">'
           + '<div class="td-top"><b class="td-time">' + p.totalTime + '분</b>'
           + '<span class="td-fare">' + comma(p.payment) + '원</span>'
+          + '<span class="srcb srcb-live" title="ODsay 실시간 대중교통 조회 요금">실시간 조회</span>'
           + (tags[idx] ? '<span class="td-chip">' + tags[idx] + '</span>' : '')
           + '</div>'
           + '<div class="td-meta">' + tdPathLabel(p) + ' · ' + (wait ? '환승 ' + wait + '회' : '환승 없음') + ' · 도보 ' + p.walkMin + '분'
@@ -12368,7 +12459,7 @@ function calcTrip(input) {
       $('heroUnit').textContent = '원';
     }
     $('heroTag').textContent = trip.people + '명 ' + (trip.round ? '왕복' : '편도') + ' · ' + comma(trip.dist) + 'km';
-    $('heroSub').innerHTML = kIco(cheap.key) + escHtml(cheap.name) + ' · ' + trip.people + '명 ' +
+    $('heroSub').innerHTML = srcBadgeOf(cheap.key, cheap) + ' ' + kIco(cheap.key) + escHtml(cheap.name) + ' · ' + trip.people + '명 ' +
       (trip.round ? '왕복' : '편도') + (trip.people > 1 ? ' · 1인 ' + manText1(cheap.perPerson) : '');
     $('heroCheap').innerHTML = kIco(cheap.key) + escHtml(cheap.name) + ' ' + manText1(cheap.cost);
     $('heroFast').innerHTML = kIco(fast.key) + escHtml(fast.name) + ' ' + timeText(fast.time);
@@ -12420,6 +12511,62 @@ function calcTrip(input) {
     if ($('breakEven')) { $('breakEven').textContent = breakEvenText(trip); }
   }
 
+  /* ---------- 요금 출처 배지 — 실시간 조회 · 공식 요금 기준 · 평균 예상 요금 ----------
+     카드의 금액이 어디서 왔는지 한눈에 알 수 있게 붙인다(2026-12-03 지인 피드백).
+     실시간 조회는 카카오내비 예상 택시요금이 실제로 들어온 카드에만 붙인다. */
+  var SRC_LABEL = { live: '실시간 조회', official: '공식 요금 기준', avg: '평균 예상 요금', custom: '직접 입력' };
+  function priceSrcOf(k, o) {
+    if (k === 'taxi') {
+      if (toNum(S.trip.taxiFix, 0) > 0) { return 'custom'; }
+      return (o && o.liveOn) ? 'live' : 'avg';
+    }
+    /* 내 차·전기차는 카카오내비 실시간 톨비가 들어가도 유류비·전비는 평균 계산이라 늘 예상 */
+    if (k === 'car' || k === 'ev' || k === 'air') { return 'avg'; }
+    if (k === 'cbus') { return toNum(S.trip.cbusFix, 0) > 0 ? 'custom' : 'official'; }
+    if (k === 'sub') { return toNum(S.trip.subFix, 0) > 0 ? 'custom' : 'official'; }
+    return fareSrcNow(k) === 'official' ? 'official' : (fareSrcNow(k) === 'custom' ? 'custom' : 'avg');
+  }
+  /* 공시 요금표(프리셋 구간)와 지금 요금이 같은지 — 저장·링크로 들어온 값도 이 기준으로 판정한다 */
+  function fareSrcNow(mode) {
+    if (FARE_SRC[mode] === 'custom') { return 'custom'; }
+    var cor = knownRouteFares(S.trip.km);
+    var v = (mode === 'ktx') ? S.trip.ktx : (mode === 'srt' ? S.trip.srt : S.trip.bus);
+    if (cor && isNum(cor[mode]) && Math.abs(toNum(v, 0) - cor[mode]) < 1) { return 'official'; }
+    return 'est';
+  }
+  /* 요금 기준 줄에 쓰는 짧은 말 — '공시 요금' · '직접 넣은 요금' · '평균값' */
+  function fareSrcLabel(mode) {
+    var s = fareSrcNow(mode);
+    return s === 'official' ? '공시 요금' : (s === 'custom' ? '직접 넣은 요금' : '평균값');
+  }
+  function srcDescOf(k, o) {
+    var s = priceSrcOf(k, o);
+    if (s === 'custom') { return '직접 넣은 요금이에요'; }
+    if (s === 'live') { return '카카오내비 실시간 예상 요금 · 실제 통행료 기준'; }
+    if (k === 'ktx') { return s === 'official' ? '한국철도공사 공시 요금 기준 · 등급·할인은 평균' : '공시 구간이 아니라 거리 기준 평균 운임으로 계산'; }
+    if (k === 'srt') { return s === 'official' ? 'KTX 통합운임 공시 요금 기준 · 등급·할인은 평균' : '공시 구간이 아니라 거리 기준 평균 운임으로 계산'; }
+    if (k === 'bus') { return s === 'official' ? '고속버스 공시 요금 기준 · 등급 배율은 평균' : '공시 구간이 아니라 거리 기준 평균 운임으로 계산'; }
+    if (k === 'cbus') { return '지자체 고시 교통카드 요금 기준'; }
+    if (k === 'sub') { return '도시철도 고시 운임 기준'; }
+    if (k === 'car') { return '평균 연비·주유소 평균 유가 기반 예상'; }
+    if (k === 'ev') { return '평균 전비·충전 단가 기반 예상'; }
+    if (k === 'air') { return '구간 평균 운임으로 계산한 예상'; }
+    return '평균값으로 계산한 예상 요금';
+  }
+  function srcBadgeOf(k, o) {
+    var s = priceSrcOf(k, o);
+    return '<span class="srcb srcb-' + s + '" title="' + escHtml(srcDescOf(k, o)) + '">' + SRC_LABEL[s] + '</span>';
+  }
+  function fillSrcBadge(id, k, o) {
+    var e = $(id);
+    if (!e) { return; }
+    var s = priceSrcOf(k, o);
+    e.className = 'srcb srcb-' + s;
+    e.textContent = SRC_LABEL[s];
+    e.title = srcDescOf(k, o);
+    e.setAttribute('aria-label', SRC_LABEL[s] + ' · ' + srcDescOf(k, o));
+  }
+
   /* ---------- 어디로: 추천 이동 방법 3장 — 지금 조건으로 계산한 값을 그대로 보여 준다 ---------- */
   var RECO = { cheap: '', fast: '', car: '' };
   function recoMoney(n) { return comma(Math.max(0, Math.round(toNum(n, 0)))) + '원'; }
@@ -12442,11 +12589,13 @@ function calcTrip(input) {
     }
 
     setTxt('recoCheapBig', recoMoney(cheap.cost));
+    fillSrcBadge('recoCheapSrc', cheap.key, cheap);
     var csub = cheap.name + ' · 예상 ' + timeText(cheap.time);
     if (trip.people > 1) { csub += ' · 1인 ' + manText1(cheap.perPerson); }
     setTxt('recoCheapSub', csub);
 
     setTxt('recoFastBig', timeText(fast.time));
+    fillSrcBadge('recoFastSrc', fast.key, fast);
     setTxt('recoFastSub', fast.name + ' · 약 ' + recoMoney(fast.cost));
 
     var carCard = $('recoCarCard');
@@ -12454,6 +12603,7 @@ function calcTrip(input) {
     if (car) {
       var fuel = toNum(car.parts && car.parts.fuel, 0);
       var toll = toNum(car.parts && car.parts.toll, 0);
+      fillSrcBadge('recoCarSrc', 'car', car);
       setTxt('recoCarBig', '약 ' + recoMoney(car.cost));
       setTxt('recoCarSub', '기름값 ' + recoMoney(fuel) + (toll > 0 ? ' + 톨비 ' + recoMoney(toll) : '') +
         ' · ' + comma(trip.dist) + 'km');
@@ -12525,15 +12675,16 @@ function calcTrip(input) {
     var html = '';
     for (var i = 0; i < arr.length; i++) {
       var o = arr[i];
-      var badges = '';
+      /* 맨 앞에 요금 출처 — 줄마다 같은 자리에 붙어 서로 비교되게 */
+      var badges = srcBadgeOf(o.key, o);
       if (SORT.by === 'per') {
         if (minPer && o.key === minPer.key) { badges += '<span class="tbadge money">최저 1인</span>'; }
       } else if (o.isCheapest) {
         badges += '<span class="tbadge money">최저가</span>';
       }
       if (o.isFastest) { badges += '<span class="tbadge time">최단 시간</span>'; }
-      if (o.key === 'taxi' && o.outOn) { badges += '<span class="tbadge" style="background:#dcfce7;color:#166534">시외할증 ' + Math.round(o.outRate) + '% 포함</span>'; }
-      else if (o.key === 'taxi' && trip.range === 'far') { badges += '<span class="tbadge" style="background:#fef3c7;color:#92400e">참고용·시외할증 별도</span>'; }
+      if (o.key === 'taxi' && o.outOn) { badges += '<span class="tbadge">시외할증 ' + Math.round(o.outRate) + '%</span>'; }
+      else if (o.key === 'taxi' && trip.range === 'far') { badges += '<span class="tbadge">참고용·시외할증 별도</span>'; }
       var state = cardGrade(o.key, o);
       var tile = MODE_TILE[o.key] || MODE_TILE.car;
       var extra = '';
@@ -12682,6 +12833,8 @@ function calcTrip(input) {
   }
 
   /* ---------- KTX·SRT 주요 정보 요약 (상세 패널 맨 위, 비교 목록에서도 같은 블록) ---------- */
+  /* 코레일 운임표 기준일 — 요금 자동 갱신 작업이 이 한 곳을 고친다(상세 패널 '요금 기준' 줄에 쓰임) */
+  var RAIL_FARE_DATE = '2026.9.1 통합운임';
   function railStationOf(place) {
     var h = railHint(place);
     if (h && h.station) { return h.station; }
@@ -12698,7 +12851,7 @@ function calcTrip(input) {
     return {
       route: route,
       time: o ? ('약 ' + timeText(o.time)) : '-',
-      basis: gradeName(mode) + ' · 2026.9.1 통합운임 평균값 · 1인 편도'
+      basis: gradeName(mode) + ' · ' + RAIL_FARE_DATE + ' ' + fareSrcLabel(mode) + ' · 1인 편도'
     };
   }
   function renderRailSummary(ktx, srt) {
@@ -12709,6 +12862,10 @@ function calcTrip(input) {
     setTxt('sumSrtRoute', s.route);
     setTxt('sumSrtTime', s.time);
     setTxt('sumSrtBasis', s.basis);
+    /* 아래 주의 문구도 출처에 맞춘다 — 공시 요금인데 '평균값 기준'이라고 두면 서로 어긋난다 */
+    setTxt('cauKtxK', fareSrcLabel('ktx') + ' 기준');
+    setTxt('cauSrtK', fareSrcLabel('srt') + ' 기준');
+    setTxt('cauBusK', fareSrcLabel('bus') + ' 기준');
   }
 
   /* 카드 순서 — 최저가(총액) · 빠른(시간) · 1인당(1인 금액), 동률이면 총액 → 시간 */
@@ -12819,11 +12976,11 @@ function calcTrip(input) {
             descHtml += '<span class="mc-toll">톨비 ' + escHtml(manText1(toNum(o.parts.toll, 0))) + '</span>';
           }
           setHtml('mdesc_' + k, descHtml);
-          var tags = '';
-          if (o.isCheapest) { tags = '<span class="tbadge money">최저가</span>'; }
-          else if (o.isFastest) { tags = '<span class="tbadge time">최단 시간</span>'; }
-          if (k === 'taxi' && o.outOn) { tags += '<span class="tbadge" style="background:#dcfce7;color:#166534">시외할증 ' + Math.round(o.outRate) + '% 포함</span>'; }
-          else if (k === 'taxi' && !near) { tags += '<span class="tbadge" style="background:#fef3c7;color:#92400e">참고용·시외할증 별도</span>'; }
+          var tags = srcBadgeOf(k, o);
+          if (o.isCheapest) { tags += '<span class="tbadge money">최저가</span>'; }
+          else if (o.isFastest) { tags += '<span class="tbadge time">최단 시간</span>'; }
+          if (k === 'taxi' && o.outOn) { tags += '<span class="tbadge">시외할증 ' + Math.round(o.outRate) + '%</span>'; }
+          else if (k === 'taxi' && !near) { tags += '<span class="tbadge">참고용·시외할증 별도</span>'; }
           if ($('mbadge_' + k)) { $('mbadge_' + k).innerHTML = tags; }
         } else if (off) {
           setTxt('mcost_' + k, '');
