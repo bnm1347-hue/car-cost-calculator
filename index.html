@@ -2570,6 +2570,31 @@ html[data-theme="dark"]{--amt-out:#FF8087;--amt-in:#4ADE80}
 .cal-daysum b{font-weight:900;color:var(--amt-out)}
 .cal-daysum b.is-in{color:var(--amt-in)}
 .cal-daysum .cal-dayg{margin-left:5px;font-size:calc(10px * var(--fs,1));font-weight:700;color:var(--ink3);letter-spacing:0}
+/* 이 날 카드 안의 가계부 내역 — 그 날 적은 가계부 항목을 여기서 바로 보여 주고, 누르면 아래 목록과 같은 수정 시트가 열린다 (2026-12-03) */
+.cal-daylg{margin-top:10px;padding:8px 9px 5px;border-radius:14px;background:var(--surface3);border:.5px solid var(--ios-sep);box-sizing:border-box;min-width:0;max-width:100%}
+.cal-daylg[hidden]{display:none}
+.cal-daylg-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px 3px}
+.cal-daylg-h b{font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--ink2b);letter-spacing:-.01em}
+.cal-daylg-h span{font-size:calc(10.5px * var(--fs,1));font-weight:800;color:var(--ink3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cal-daylg-list{display:grid;gap:1px;margin:0;padding:0;list-style:none;min-width:0}
+.cal-lgi{min-width:0}
+.cal-lgi-btn{width:100%;display:flex;align-items:center;gap:7px;min-height:38px;padding:4px 3px;margin:0;border:0;border-radius:9px;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;box-sizing:border-box;min-width:0}
+.cal-lgi-btn:active{background:var(--press)}
+.cal-lgi-btn:focus-visible{outline:2px solid var(--accent-3);outline-offset:-1px}
+.cal-lgi-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cal-lgi-name{display:block;min-width:0;font-size:calc(13px * var(--fs,1));font-weight:800;color:var(--ink);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-lgi-tags{display:flex;align-items:center;gap:4px;min-width:0;white-space:nowrap;overflow:hidden}
+.cal-lgi-chip{flex:0 0 auto;font-size:calc(10px * var(--fs,1));font-weight:800;line-height:1.25;color:var(--ink2);background:var(--surface2);border-radius:999px;padding:1px 6px;white-space:nowrap}
+.cal-lgi-chip.is-in{background:rgba(14,159,110,.14);color:var(--amt-in)}
+.cal-lgi-chip.is-nb{background:var(--accent-bg);color:var(--accent-ink-2);border:.5px solid var(--accent-line)}
+html[data-theme="dark"] .cal-lgi-chip.is-in{background:rgba(74,222,128,.16)}
+.cal-lgi-pay{flex:0 0 auto;font-size:calc(10px * var(--fs,1));font-weight:700;color:var(--ink3);white-space:nowrap}
+.cal-lgi-btn em{flex:0 0 auto;margin-left:auto;font-style:normal;font-size:calc(13px * var(--fs,1));font-weight:900;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cal-lgi-btn em.is-in{color:var(--amt-in)}
+.cal-lgi-arrow{flex:0 0 auto;width:12px;height:12px;color:var(--ink3)}
+.cal-lgi.is-off .cal-lgi-name,.cal-lgi.is-off .cal-lgi-btn em{text-decoration:line-through;color:var(--ink3)}
+.cal-lgi.is-off .cal-lgi-tags{opacity:.6}
+.cal-empty.is-note{margin-top:9px;padding-left:2px;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink3)}
 .ledger-gross{color:var(--ink3)!important}
 .ledger-list em small{display:block;margin-top:1px;font-size:calc(10px * var(--fs,1));font-weight:700;color:var(--ink3);text-decoration:none;letter-spacing:0}
 .ledger-list li.is-off em small{color:var(--ink3)}
@@ -3707,6 +3732,13 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
         <p class="cal-daysum" id="calDaySum" hidden></p>
         <p class="cal-holname" id="calHolName" hidden></p>
         <ul class="cal-evlist" id="calDayList"></ul>
+        <section class="cal-daylg" id="calDayLedger" hidden aria-labelledby="calDayLgTitle">
+          <div class="cal-daylg-h">
+            <b id="calDayLgTitle">가계부</b>
+            <span id="calDayLgCount"></span>
+          </div>
+          <ul class="cal-daylg-list" id="calDayLgList"></ul>
+        </section>
         <p class="cal-empty" id="calDayEmpty">이 날 담긴 일정이 없어요.</p>
         <button class="cal-addbtn" id="calAddDay" type="button">+ 이 날 일정 추가</button>
       </section>
@@ -16239,8 +16271,52 @@ function calcTrip(input) {
       if (arr[i].date === ds) { html.push(calCardHtml(arr[i])); }
     }
     if (list) { list.innerHTML = html.join(''); }
+    /* 그 날 가계부에 적은 항목도 이 카드에 그대로 — 줄을 누르면 아래 가계부 목록과 같은 키패드 수정 시트가 열린다 */
+    var lday = ledgerGetDay(ds), lItems = (lday && Array.isArray(lday.items)) ? lday.items : [];
+    var lgEl = $('calDayLedger'), lgList = $('calDayLgList');
+    if (lgEl && lgList) {
+      if (lItems.length) {
+        var lgs = nbStateOf(ds), lHtml = [], li, ln = 0;
+        for (li = 0; li < lItems.length; li++) {
+          var low = lItems[li];
+          if (!low) { continue; }
+          ln++;
+          var lAmt = Math.max(0, Math.round(Number(low.amount) || 0));
+          var lIn = ledgerTypeOf(low) === 'income';
+          var lChk = low.checked !== false;
+          var lMine = lIn ? lAmt : nbMineWith(lgs, 'lg:' + low.id, lAmt, null);
+          var lName = String(low.name || '').replace(/^\s+|\s+$/g, '');
+          var lCat = String(low.cat || '').replace(/^\s+|\s+$/g, '');
+          var lTags = [];
+          if (lCat && lCat !== lName) { lTags.push('<span class="cal-lgi-chip' + (lIn ? ' is-in' : '') + '">' + escHtml(lCat) + '</span>'); }
+          if (!lIn && low.pay) { lTags.push('<span class="cal-lgi-pay">' + escHtml(low.pay) + '</span>'); }
+          if (lChk && !lIn && lMine < lAmt) { lTags.push('<span class="cal-lgi-chip is-nb">N빵 ' + lgs.ppl + '명</span>'); }
+          if (!lChk) { lTags.push('<span class="cal-lgi-chip">합계 제외</span>'); }
+          lHtml.push('<li class="cal-lgi' + (lChk ? '' : ' is-off') + '">' +
+            '<button type="button" class="cal-lgi-btn" data-ledgeredit="' + escHtml(low.id) + '" aria-label="' +
+              escHtml((lName || lCat || (lIn ? '수입' : '지출')) + ' ' + comma(lAmt) + '원 고치기">') +
+              '<span class="cal-lgi-main"><span class="cal-lgi-name">' + escHtml(lName || lCat || (lIn ? '수입' : '지출')) + '</span>' +
+              (lTags.length ? ('<span class="cal-lgi-tags">' + lTags.join('') + '</span>') : '') + '</span>' +
+              '<em' + (lIn ? ' class="is-in"' : '') + '>' + escHtml((lIn ? '+' : '') + comma(lAmt) + '원') + '</em>' +
+              '<svg class="cal-lgi-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 6.5l5.5 5.5-5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+            '</button></li>');
+        }
+        lgList.innerHTML = lHtml.join('');
+        setTxt('calDayLgCount', ln + '건');
+        lgEl.hidden = false;
+      } else {
+        lgList.innerHTML = '';
+        setTxt('calDayLgCount', '');
+        lgEl.hidden = true;
+      }
+    }
     var em = $('calDayEmpty');
-    if (em) { em.hidden = html.length > 0; }
+    if (em) {
+      var hasLg = lItems.length > 0;
+      em.hidden = html.length > 0;
+      em.textContent = hasLg ? '일정은 아직 없어요.' : '이 날 담긴 일정이 없어요.';
+      em.classList.toggle('is-note', hasLg);
+    }
   }
   function calRenderUpcoming() {
     var list = $('calUpList');
