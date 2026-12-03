@@ -22,6 +22,7 @@ const SKIP_KEYS = [
   'trip.ui.v1'            /* 화면 세그먼트 상태 */
 ];
 const META_KEY = 'yeoga.cloud.meta.v1';   /* { "trip.savedRoutes.v1": 1699999999999 } */
+const LOCAL_WRITE_KEY = 'yeoga.cloud.lw.v1'; /* 이 기기에서 마지막으로 저장한 시각 — 화면(index.html)이 남긴다 */
 const TOMB_KEY = 'trip.deleted.v1';      /* 사용자가 지운 항목 id — 기기끼리 합쳐서만 늘린다 */
 const UID_KEY = 'yeoga.cloud.uid.v1';
 const PROF_KEY = 'yeoga.profile.v1';      /* 마지막으로 읽은 계정 이름·사진 — 새로고침 직후에도 바로 그립니다 */
@@ -60,6 +61,13 @@ function metaDrop(k) {
   const m = metaAll();
   delete m[k];
   lsSet(META_KEY, JSON.stringify(m));
+}
+/* 이 기기에서 마지막으로 저장한 시각 — 서버 문서보다 이르면 서버가 최신이고, 늦으면 이 기기가 최신이다 */
+function localWriteOf(k) {
+  try {
+    const m = JSON.parse(lsGet(LOCAL_WRITE_KEY) || '{}') || {};
+    return Number(m[k] || 0);
+  } catch (e) { return 0; }
 }
 function isSyncKey(k) {
   return typeof k === 'string' && k.indexOf(SYNC_PREFIX) === 0 && SKIP_KEYS.indexOf(k) < 0;
@@ -123,7 +131,9 @@ async function pull() {
       return;
     }
     out.remote[key] = { v: v, t: t };
-    if (t > metaOf(key)) {
+    /* 서버 값이 더 새로워도, 이 기기에서 그 뒤에 저장한 값이 있으면 이 기기 값을 지킨다.
+       (앱을 다시 켜자 예전에 올려 둔 설정이 되살아나던 문제) */
+    if (t > metaOf(key) && localWriteOf(key) <= t) {
       if (lsGet(key) !== v) {
         lsSet(key, v);
         out.replaced.push(key);
@@ -297,6 +307,8 @@ async function startSync(nextUid) {
       if (!r || metaOf(k) > r.t) { dirty[k] = now; }
       /* 같은 시각인데 내용이 다르면 올리지 못한 기기 변경이다 — 기기 값을 올려 맞춘다 */
       else if (metaOf(k) === r.t && lsGet(k) !== r.v) { dirty[k] = now; }
+      /* 서버보다 이 기기에서 더 늦게 저장했으면 그 값을 올린다 (아래 pull이 서버 값을 버린 경우) */
+      else if (localWriteOf(k) > r.t && lsGet(k) !== r.v) { dirty[k] = now; }
     });
     if (res.tomb) { dirty[TOMB_KEY] = now; }   /* 합친 지운 기록을 계정에도 올린다 */
     emit('ready', { replaced: res.replaced.length });

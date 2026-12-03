@@ -5616,6 +5616,25 @@ function calcTrip(input) {
   var STATE_KEY = 'trip.state.v4';
   var GEO_SAVED = null;   /* loadState가 읽어 둔 마지막 구간 — boot에서 화면에 되살린다 */
 
+  /* 공유 링크(?fl=)·옛 홈 화면 주소에 실려 오는 내 차 값(유종·연비·유가·전비·충전단가·충전방식).
+     이 기기에 저장된 내 차 설정이 이미 있으면 링크 값은 무시한다 — 링크를 열었다는 이유로
+     내 유종이 바뀌거나 그 값이 저장되면 안 된다(예전 주소 ?fl=lpg 때문에 LPG로 되돌아가던 문제). */
+  var CAR_URL_KEYS = { fl: 1, te: 1, tu: 1, ee: 1, eu: 1, es: 1 };
+  var STATE_LOADED = false;   /* 이 기기에 저장된 화면 설정을 읽었는지 */
+
+  /* 이 기기에서 마지막으로 저장한 시각 — 계정 동기화가 예전 서버 값을 이 최신 저장 위에 덮지 않게 한다 */
+  var LOCAL_WRITE_KEY = 'yeoga.cloud.lw.v1';
+  function markLocalWrite(key) {
+    if (!storageOk()) { return; }
+    try {
+      var raw = localStorage.getItem(LOCAL_WRITE_KEY);
+      var o = raw ? JSON.parse(raw) : {};
+      if (!o || typeof o !== 'object') { o = {}; }
+      o[key] = Date.now();
+      localStorage.setItem(LOCAL_WRITE_KEY, JSON.stringify(o));
+    } catch (e) {}
+  }
+
   function saveState() {
     if (!storageOk()) { return; }
     try {
@@ -5636,6 +5655,9 @@ function calcTrip(input) {
         basisOpen: !!($('basisCard') && (' ' + $('basisCard').className + ' ').indexOf(' is-open ') >= 0)
       };
       localStorage.setItem(STATE_KEY, JSON.stringify(o));
+      markLocalWrite(STATE_KEY);
+      /* 차 값은 두 곳(trip.state.v4·trip.tune.v2)에 나뉘어 저장된다 — 한쪽만 옛 값으로 남지 않게 같이 맞춘다 */
+      saveTune();
     } catch (e) {}
   }
 
@@ -5715,6 +5737,7 @@ function calcTrip(input) {
         eff: S.trip.eff, unit: S.trip.unit, fuel: S.trip.fuel,
         evEff: S.trip.evEff, evUnit: S.trip.evUnit, evSpeed: S.trip.evSpeed
       }));
+      markLocalWrite(TUNE_KEY);
     } catch (e) {}
   }
 
@@ -5901,6 +5924,8 @@ function calcTrip(input) {
       }
     }
     syncChips();
+    /* 내 계정 > 도구의 「내 차 · 유종 기본 설정」 자막도 유종·연비·유가가 바뀔 때마다 맞춘다 */
+    if (typeof syncToolCarSub === 'function') { syncToolCarSub(); }
   }
 
   /* 저장한 구간 칩 하이라이트를 현재 값에 맞춘다 (공유 링크로 들어와도 유지) */
@@ -11306,6 +11331,11 @@ function calcTrip(input) {
       S.trip.km = pp.km;
       applyFares(pp.km, pp.ktx, pp.bus, pp.air, pp.toll, pp.srt);
     }
+    /* 내 차 값이 링크에 실려 와도, 이 기기에 저장된 설정이 있으면 그게 우선이다 —
+       링크·예전 주소가 내 유종·연비·유가를 덮지 않게 링크 값은 버린다. */
+    if (STATE_LOADED) {
+      for (var ck in CAR_URL_KEYS) { if (CAR_URL_KEYS.hasOwnProperty(ck)) { delete map[ck]; } }
+    }
     /* 예전 두 탭 시절 공유 링크(t=trip)도 그대로 열리도록 t는 무시한다 */
     for (var key in QMAP) {
       if (!QMAP.hasOwnProperty(key) || map[key] === undefined) { continue; }
@@ -14479,7 +14509,7 @@ function calcTrip(input) {
     loadTune();
     loadSort();
     loadBookTab();
-    loadState();
+    STATE_LOADED = loadState();
     MP.provider = loadMapSel();
     readUrl();
     /* 화면에서 빼 상세 설정 칩의 값은 기본으로 고정 (예전 링크·저장값으로 요금이 달라지지 않게) */
