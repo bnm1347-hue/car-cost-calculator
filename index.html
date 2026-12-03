@@ -2163,6 +2163,14 @@ html[data-mode="dark"] .rangebar.is-far b{color:#A8C0EE}
 .calev-total span{font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--ink2);white-space:nowrap}
 .calev-total b{margin-left:auto;font-size:calc(17px * var(--fs,1));font-weight:900;color:var(--accent-ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .calev-total em{flex:1 0 100%;font-style:normal;font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink2b);line-height:1.35;overflow-wrap:anywhere}
+/* 합계 줄 아래 구성 — 기름·톨비·가계부 카테고리를 '+ '로 잇는다. 375px에서 줄이 넘치지 않게
+   조각(이름+금액) 사이에서만 줄을 바꾸고, 금액은 절대 쪼개지 않는다 (2026-12-03) */
+.calev-total .cal-totparts{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 5px;min-width:0;max-width:100%}
+.calev-total .cal-tp{display:inline-flex;align-items:baseline;gap:3px;min-width:0;max-width:100%}
+.calev-total .cal-tp-k,.calev-total .cal-tp-v{font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink2b)}
+.calev-total .cal-tp-k{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.calev-total .cal-tp-v{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.calev-total .cal-tppi{font-style:normal;font-weight:700;color:var(--ink3)}
 .calev-parts,.calev-ledger{margin-top:6px;font-size:calc(11px * var(--fs,1));font-weight:700;line-height:1.45;color:var(--ink2b);overflow-wrap:anywhere}
 .calev-ledger{color:var(--accent-ink-2);margin-top:3px}
 .calev-book{display:flex;align-items:center;gap:6px;margin-top:8px;padding:6px 2px 0;border-top:.5px solid var(--ios-sep);border-radius:0;background:transparent;font-size:calc(11.5px * var(--fs,1));font-weight:700;color:var(--ink2b);line-height:1.35}
@@ -19187,6 +19195,49 @@ function calcTrip(input) {
         '<button type="button" data-calitem-add="' + id + '">+ 추가</button>' +
       '</div>';
   }
+  /* ---------- 합계 줄의 구성 (2026-12-03) ----------
+     '이동비 110,600 + 가계부 25,000'처럼 뭉뚱그리지 않고, 이동비는 기름·톨비로,
+     가계부는 카테고리(여가/취미·식비…)별로 나눠 적는다. 금액 계산은 건드리지 않는다. */
+  function calTotPartHtml(k, v) {
+    return '<span class="cal-tp"><span class="cal-tp-k">' + escHtml(k) + '</span><span class="cal-tp-v">' + escHtml(v) + '</span></span>';
+  }
+  /* 이동비 구성 — 내 차·전기차는 기름(충전)·톨비·주차비를 따로 쓴다.
+     저장된 구성의 합이 이동비와 다르면(합계를 직접 고친 일정) 수단을 알 수 없으니 '이동비' 하나로 둔다. */
+  function calMoveCostParts(ev, moveCost) {
+    var out = [], f = 0, t = 0, p = 0;
+    if (moveCost > 0 && (ev.mode === 'car' || ev.mode === 'ev')) {
+      f = calNum(ev.fuelCost) ? Math.round(ev.fuelCost) : 0;
+      t = calNum(ev.tollCost) ? Math.round(ev.tollCost) : 0;
+      p = calNum(ev.parkCost) ? Math.round(ev.parkCost) : 0;
+      if ((f > 0 || t > 0 || p > 0) && (f + t + p) === moveCost) {
+        if (f > 0) { out.push({ k: ev.mode === 'ev' ? '충전' : '기름', v: comma(f) }); }
+        if (t > 0) { out.push({ k: '톨비', v: comma(t) }); }
+        if (p > 0) { out.push({ k: '주차비', v: comma(p) }); }
+      }
+    }
+    if (!out.length && moveCost > 0) { out.push({ k: '이동비', v: comma(moveCost) }); }
+    return out;
+  }
+  /* 가계부 항목을 카테고리별로 묶는다 — 저장된 cat 필드를 그대로 쓰고, 없으면 항목 이름을 쓴다.
+     수입은 '수입' 한 줄로 모은다. 합계 숫자는 부르는 쪽이 따로 세므로 여기서는 표시용 합만 만든다. */
+  function calLedgerCatParts(items) {
+    var out = [], idx = {}, i;
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (!it || it.checked === false) { continue; }
+      var amt = Math.max(0, Math.round(Number(it.amount) || 0));
+      if (!amt) { continue; }
+      var inc = ledgerTypeOf(it) === 'income';
+      var cat = String(it.cat || '').replace(/^\s+|\s+$/g, '');
+      var nm = String(it.name || '').replace(/^\s+|\s+$/g, '');
+      var label = inc ? '수입' : (cat || nm || '지출');
+      var key = (inc ? 'in|' : 'out|') + label;
+      if (!idx[key]) { idx[key] = { k: label, v: 0 }; out.push(idx[key]); }
+      idx[key].v += amt;
+    }
+    for (i = 0; i < out.length; i++) { out[i] = { k: out[i].k, v: comma(out[i].v) }; }
+    return out;
+  }
   function calCardHtml(ev, compact, hideLedgerLine) {
     var p = calParse(ev.date);
     if (!p) { return ''; }
@@ -19225,13 +19276,23 @@ function calcTrip(input) {
     var grandTotal = moveCost + lSum;
     var totalTxt = '';
     var totalBig = '';
+    var moveParts = [], partsShown = false;
     if (grandTotal > 0) {
+      moveParts = calMoveCostParts(ev, moveCost);
+      var allParts = moveParts.concat(calLedgerCatParts(ld.items));
+      /* 조각이 둘 이상이면 아래에 나눠 적는다 — 하나뿐이면 위 큰 금액과 같은 말이라 적지 않는다 */
+      partsShown = allParts.length >= 2 || (moveCost === 0 && allParts.length > 0);
+      var partsHtml = '', pcs = [], pi;
+      for (pi = 0; pi < allParts.length; pi++) { pcs.push(calTotPartHtml(allParts[pi].k, allParts[pi].v)); }
+      if (partsShown) {
+        partsHtml = '<em class="cal-totparts">' + pcs.join('<i class="cal-tppi" aria-hidden="true">+</i>') + '</em>';
+      }
       var bigLabel = moveCost > 0 ? (lSum > 0 ? '합계' : '이동비') : '지출 합계';
-      totalBig = '<div class="calev-total"><span>' + escHtml(bigLabel) + '</span><b>' + escHtml(comma(grandTotal) + '원') + '</b>' +
-        ((moveCost > 0 && lSum > 0) ? ('<em>이동비 ' + escHtml(comma(moveCost)) + ' + 가계부 ' + escHtml(comma(lSum)) + '</em>') : '') +
-        '</div>';
+      totalBig = '<div class="calev-total"><span>' + escHtml(bigLabel) + '</span><b>' + escHtml(comma(grandTotal) + '원') + '</b>' + partsHtml + '</div>';
       totalTxt = '합계 ' + comma(grandTotal) + '원';
     }
+    /* 이동비 구성이 합계 줄에 이미 나왔으면 아래 '기름값 · 톨비' 줄은 두 번 쓰지 않는다 */
+    var partsInTotal = partsShown && !(moveParts.length === 1 && moveParts[0].k === '이동비');
     var packsHtml = '';
     /* 준비물은 내 계정 > 내 일정 상세와 같은 목록(trip.prep.v1)을 본다 */
     var prepArr = prepListOf(ev);
@@ -19289,7 +19350,7 @@ function calcTrip(input) {
         '</div>' +
       '</div>' +
       totalBig +
-      (fuelTollTxt ? ('<div class="calev-parts">' + escHtml(fuelTollTxt) + '</div>') : '') +
+      (fuelTollTxt && !partsInTotal ? ('<div class="calev-parts">' + escHtml(fuelTollTxt) + '</div>') : '') +
       (ledgerTxt && !hideLedgerLine ? ('<div class="calev-ledger">' + escHtml(ledgerTxt) + '</div>') : '') +
       packsHtml +
       (isRail ? ('<div class="calev-book' + bcls + '"><span>' + escHtml(btx) + '</span><em>' + escHtml(calDateText(book) + ' 오전 7시') + '</em></div>') : '') +
