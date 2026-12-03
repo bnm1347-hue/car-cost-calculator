@@ -9431,7 +9431,7 @@ function calcTrip(input) {
   var FOOD_FAV_KEY = 'trip.foodFavs.v1';
   var FOOD_FAV_MAX = 120;
   var FOOD_RADIUS = 5000;   /* 도착지 반경 5km */
-  var FOOD_CAND = 45;       /* 카카오에서 받아 오는 후보(최대 45) */
+  var FOOD_CAND = 45;       /* 카카오에서 받아 오는 후보(최대 45) — 관련도 3페이지 + 필요하면 가까운 순 1페이지 */
   var FOOD_MAX = 15;        /* 화면에 보여 주는 곳 */
 
   /* 묶음 설정 — 음식점 FD6 / 카페 CE7. 정렬은 '가까운 순' + (이름순 | 추천순) */
@@ -9538,6 +9538,10 @@ function calcTrip(input) {
   /* 카페 목록에서 빼는 업종 — 만화카페·보드게임카페·PC방·안마·룸카페
      카카오가 그냥 '카페'로 분류하는 보드게임카페(레드버튼 등)는 상호·보드카페 표기로도 거른다 */
   var FOOD_CAFE_BAN = /만화카페|만화\s*카페|보드게임|보드카페|레드버튼|PC방|PC\s*방|피시방|안마|룸카페|룸\s*카페|키즈카페|키즈룸|키즈|놀이방|놀이터|스터디카페|스터디룸|독서실|당구|오락|노래방|만화방|사주|타로|공방|체험관|방탈출/;
+
+  /* 여행지 맛집으로 볼 수 없는 업종 — 구내식당·직원식당·단체급식·푸드코트·장례식장.
+     카카오가 음식점(FD6)으로 분류해 45곳 안에 섞여 들어오므로 카테고리·상호로 걸러 낸다. */
+  var FOOD_BAN = /구내식당|사내식당|직원식당|교직원식당|학생식당|기숙사식당|단체급식|위탁급식|급식소|푸드\s*코트|푸드코트|장례식장|장례식|상조회관|추모관|병원식당|구내매점/;
 
   function foodDistText(m) {
     if (!isFinite(m) || m < 0) { return ''; }
@@ -9926,15 +9930,27 @@ function calcTrip(input) {
     return b * (0.7 + 0.4 * lo) * (1 - 0.4 * ad);
   }
 
-  /* '블로그 많은 순' — 언급이 거의 없는 곳은 빼고, 그래도 3곳은 남긴다 */
+  /* '블로그 많은 순' — 언급이 많은 곳을 앞에, 그래도 15곳을 채운다.
+     건수를 못 받은 가게(조회 실패)는 '글이 적은 가게'와 달리 목록에서 빼지 않고 거리순으로 뒤에 붙인다.
+     이렇게 하지 않으면 조회가 일부만 성공한 날 목록이 3~4곳으로 줄어든다. */
   function blogRank(items) {
-    var rated = [], i, keep = [];
+    var rated = [], unk = [], low = [], i, keep = [], used = {};
     for (i = 0; i < items.length; i++) {
-      if (typeof items[i].blogs === 'number') { rated.push(items[i]); }
+      if (typeof items[i].blogs === 'number' && items[i].blogs >= 0) { rated.push(items[i]); }
+      else { unk.push(items[i]); }
     }
     rated.sort(function (a, b) { return (blogScore(b) - blogScore(a)) || (a.m - b.m); });
-    for (i = 0; i < rated.length; i++) { if (rated[i].blogs >= BLOG_MIN) { keep.push(rated[i]); } }
-    if (keep.length < BLOG_KEEP) { keep = rated.slice(0, Math.min(rated.length, Math.max(BLOG_KEEP, keep.length))); }
+    unk.sort(function (a, b) { return a.m - b.m; });
+    for (i = 0; i < rated.length; i++) {
+      if (rated[i].blogs >= BLOG_MIN) { keep.push(rated[i]); used[rated[i].id] = 1; }
+      else { low.push(rated[i]); }
+    }
+    /* 건수를 못 받은 곳으로 빈자리를 채운다 — 있는 15곳보다 적게 보이지 않게 */
+    for (i = 0; i < unk.length && keep.length < FOOD_MAX; i++) { keep.push(unk[i]); used[unk[i].id] = 1; }
+    /* 그래도 모자라면 언급이 적은 곳으로 채운다 */
+    for (i = 0; i < low.length && keep.length < FOOD_MAX; i++) {
+      if (!used[low[i].id]) { keep.push(low[i]); used[low[i].id] = 1; }
+    }
     return keep;
   }
 
@@ -10089,6 +10105,7 @@ function calcTrip(input) {
       s = '이름 가나다순이에요 · 도착지 반경 5km';
     }
     if (FOOD.noChain) { s += ' · 프랜차이즈 제외'; }
+    s += ' · 구내식당·푸드코트 제외';
     if (hasSum) {
       s += ai ? ' · 한 줄 평은 AI 요약' : ' · 키워드는 블로그 글에서';
     }
@@ -10141,6 +10158,8 @@ function calcTrip(input) {
       if (!it.name || !it.id || seen[it.id]) { continue; }
       /* 카페에 섞여 오는 만화카페·보드게임카페·PC방·안마·룸카페는 뺀다 */
       if (FOOD.kind === 'cafe' && FOOD_CAFE_BAN.test(String(rows[i].category_name || '') + ' ' + it.name)) { continue; }
+      /* 구내식당·직원식당·푸드코트·장례식장처럼 여행지 맛집과 무관한 곳은 뺀다 */
+      if (FOOD_BAN.test(String(rows[i].category_name || '') + ' ' + it.name)) { continue; }
       it.type = foodTypeOf(rows[i], it, FOOD.kind);
       it.chain = foodChainOf(it.name);
       seen[it.id] = 1;
@@ -10278,8 +10297,10 @@ function calcTrip(input) {
       return;
     }
     dk = wxKeyOf(p);
-    /* '블로그 많은 순'은 카카오에서 받은 목록을 다시 매기는 것이라 같은 조회를 쓴다 */
-    ks = (FOOD.sort === 'blog') ? 'dist' : FOOD.sort;
+    /* '블로그 많은 순'은 카카오 '관련도(인기) 순'으로 후보를 받는다.
+       거리순으로 받으면 도착지 건물 코앞(구내식당·지하상가)만 45곳이 차서, 그 안에서 몇 곳만
+       블로그 건수가 잡히면 목록이 3~4곳으로 줄어든다. 관련도 순이면 반경 안 대표 맛집이 후보가 된다. */
+    ks = (FOOD.sort === 'blog') ? 'acc' : FOOD.sort;
     key = dk + '|' + FOOD.kind + '|' + ks;
     ent = FOOD.cache[key];
     if (!force && ent) {
@@ -10310,25 +10331,50 @@ function calcTrip(input) {
       foodRender();
     };
     try {
-      /* 카카오는 한 번에 15곳까지만 주므로 페이지를 넘겨 45곳까지 받는다 */
-      var all = [], page = 1;
-      var stepPage = function () {
+      /* 카카오는 한 번에 15곳까지만 주므로 페이지를 넘겨 모은다.
+         '블로그 많은 순'은 관련도(ACCURACY) 순으로 받고, 45곳이 안 차는 작은 동네에서는
+         '가까운 순' 1페이지를 더해 채운다(중복은 id로 거른다). */
+      var all = [], seenId = {}, lastSt = null;
+      var keep = function (arr) {
+        for (var j = 0; j < arr.length; j++) {
+          var rid = String((arr[j] && arr[j].id) || '');
+          if (!rid || seenId[rid]) { continue; }
+          seenId[rid] = 1; all.push(arr[j]);
+        }
+      };
+      var readPage = function (sortKey, page, cb) {
         var opts = { location: new kakao.maps.LatLng(p.lat, p.lng), radius: FOOD_RADIUS, size: 15, page: page };
-        try { opts.sort = (ks === 'acc') ? kakao.maps.services.SortBy.ACCURACY : kakao.maps.services.SortBy.DISTANCE; } catch (e0) {}
+        try { opts.sort = (sortKey === 'acc') ? kakao.maps.services.SortBy.ACCURACY : kakao.maps.services.SortBy.DISTANCE; } catch (e0) {}
         K.places.categorySearch(cfg.code, function (res, st) {
-          var got = (st === kakao.maps.services.Status.OK && res) ? res.length : 0;
-          if (got) { all = all.concat(res); }
-          if (got === 15 && page < 3 && all.length < FOOD_CAND) {
-            page++;
-            setTimeout(stepPage, 120);
-            return;
-          }
-          if (all.length) { finish(all, false); return; }
-          if (st === kakao.maps.services.Status.ZERO_RESULT) { finish([], false); return; }
-          finish(null, true);
+          var arr = (st === kakao.maps.services.Status.OK && res) ? res : [];
+          keep(arr);
+          cb(arr.length, st);
         }, opts);
       };
-      stepPage();
+      var readSort = function (sortKey, maxPages, done) {
+        var page = 1;
+        var step = function () {
+          readPage(sortKey, page, function (got, st) {
+            lastSt = st;
+            if (got === 15 && page < maxPages && all.length < FOOD_CAND) {
+              page++;
+              setTimeout(step, 120);
+              return;
+            }
+            done();
+          });
+        };
+        step();
+      };
+      var settle = function () {
+        if (all.length) { finish(all, false); return; }
+        if (lastSt === kakao.maps.services.Status.ZERO_RESULT) { finish([], false); return; }
+        finish(null, true);
+      };
+      readSort(ks, 3, function () {
+        if (ks === 'acc' && all.length < FOOD_CAND) { readSort('dist', 1, settle); return; }
+        settle();
+      });
     } catch (e) { finish(null, true); }
   }
 
@@ -19125,6 +19171,24 @@ function calcTrip(input) {
           subRegion: S.trip.subRegion, subFix: S.trip.subFix, subZone: subKeyNow()
         };
       }
+    };
+
+    /* 맛집·카페 카드 검증용 창구 — 화면과 같은 경로로 후보·목록을 본다 */
+    window.__tripFood = {
+      state: function () {
+        return {
+          kind: FOOD.kind, sort: FOOD.sort, type: FOOD.type, noChain: FOOD.noChain,
+          loading: FOOD.loading, bad: FOOD.bad, res: (FOOD.res || []).length,
+          shown: (FOOD.shown || []).map(function (it) {
+            return { name: it.name, cat: it.cat, m: Math.round(it.m), blogs: it.blogs, rank: it.rank };
+          })
+        };
+      },
+      sort: function (s) { foodSetSort(s); },
+      type: function (t) { foodSetType(t); },
+      kind: function (k) { foodSetKind(k); },
+      noChain: function (v) { if (!!v !== FOOD.noChain) { foodToggleChain(); } },
+      refetch: function () { foodFetch(true); }
     };
   }
 
