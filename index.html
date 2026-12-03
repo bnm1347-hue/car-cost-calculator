@@ -1386,7 +1386,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .mc-state{font-size:calc(10.5px * var(--fs,1));font-weight:700;color:var(--ink2);background:var(--surface2);border-radius:6px;padding:1px 6px;white-space:nowrap;letter-spacing:-.01em}
 .mcard.is-on .mc-state{background:var(--accent-bg2);color:var(--accent-ink-2)}
 .mc-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:calc(12px * var(--fs,1));line-height:1.4;font-weight:600;color:var(--ink2);text-wrap:balance}
-.mc-toll{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;font-weight:800;color:var(--ink2b);white-space:nowrap}
+.mc-toll{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;margin-left:2px;font-weight:800;color:var(--ink2b);white-space:nowrap}
 .mc-right{display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right}
 .mc-price{display:block;font-size:calc(17px * var(--fs,1));font-weight:800;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mcard.is-on .mc-price{color:var(--accent-deep-ink)}
@@ -1585,7 +1585,7 @@ html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 .mc-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mc-badges{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
 .mc-badges:empty{display:none}
-.mc-desc{display:flex;align-items:center;gap:5px;min-width:0;font-size:calc(13px * var(--fs,1));line-height:1.35;font-weight:600;color:var(--ink2b);white-space:nowrap;overflow:hidden}
+.mc-desc{display:flex;align-items:center;flex-wrap:wrap;column-gap:5px;row-gap:0;min-width:0;font-size:calc(13px * var(--fs,1));line-height:1.35;font-weight:600;color:var(--ink2b);white-space:nowrap;overflow:hidden}
 .mc-desc b{font-size:calc(14px * var(--fs,1));font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;flex:0 0 auto}
 .mc-desc .dot{flex:0 0 auto;width:3px;height:3px;border-radius:50%;background:#CBD5E1;font-size:0}
 .mc-desc .mc-grade{min-width:0;flex:0 0 auto;overflow:hidden;text-overflow:ellipsis;color:var(--ink2);font-weight:700;font-size:calc(12.5px * var(--fs,1))}
@@ -11259,7 +11259,7 @@ function calcTrip(input) {
           var descHtml = '<b>' + escHtml(timeText(o.time)) + '</b>' + doorBadge(o, 'mc-door') +
             '<i class="dot" aria-hidden="true"></i><span class="mc-grade">' + escHtml(cardGrade(k, o)) + '</span>';
           if ((k === 'car' || k === 'ev') && o.parts && toNum(o.parts.toll, 0) > 0) {
-            descHtml += '<span class="mc-toll"> · 톨비 ' + escHtml(manText1(toNum(o.parts.toll, 0))) + '</span>';
+            descHtml += '<span class="mc-toll">톨비 ' + escHtml(manText1(toNum(o.parts.toll, 0))) + '</span>';
           }
           setHtml('mdesc_' + k, descHtml);
           var tags = '';
