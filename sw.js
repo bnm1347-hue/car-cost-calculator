@@ -1,9 +1,10 @@
 /* 뭐타 — 서비스 워커
  * 앱 셸(index.html·manifest·아이콘·pwa.js)만 캐시하고, 지도 타일·외부 API는 건드리지 않습니다.
- * HTML은 네트워크 우선(3.5초) → 실패하면 캐시로 폴백. 배포하면 아래 VERSION을 올리면
- * 이전 캐시가 지워지고 새 셸이 설치됩니다.
+ * HTML은 캐시에 있으면 곧바로 그려 스플래시가 늦지 않게 하고, 뒤에서 새 HTML을 받아
+ * 캐시를 갱신합니다(다음 실행부터 최신). 캐시가 없을 때만 네트워크를 기다립니다.
+ * 배포하면 아래 VERSION을 올리면 이전 캐시가 지워지고 새 셸이 설치됩니다.
  */
-const VERSION = '2026-12-03-166';
+const VERSION = '2026-12-03-167';
 const CACHE = 'yeoga-shell-' + VERSION;
 const SHELL = [
   './',
@@ -87,7 +88,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (req.mode === 'navigate') {
-    event.respondWith(networkFirst(req));
+    event.respondWith(navigationShell(req, event));
     return;
   }
   event.respondWith(cacheFirst(req));
@@ -119,31 +120,52 @@ function withTimeout(promise, ms) {
   });
 }
 
-async function networkFirst(req) {
-  const cache = await caches.open(CACHE);
-  try {
+/* 화면(index.html)은 캐시에서 곧바로 내보내 스플래시가 네트워크를 기다리지 않게 하고,
+   새 HTML은 뒤에서 받아 다음 실행을 위해 캐시를 갱신합니다. 캐시가 없을 때만 네트워크를 기다립니다. */
+function navigationShell(req, event) {
+  let release;
+  const cacheRead = new Promise((resolve) => { release = resolve; });
+
+  const fresh = (async () => {
     const res = await withTimeout(
       fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin', redirect: 'follow' })),
       NAV_TIMEOUT
     );
+    await cacheRead;   /* 이 화면에 캐시를 먼저 쓴 뒤에 갱신한다 */
     if (res && res.ok) {
+      const cache = await caches.open(CACHE);
       cache.put('./index.html', res.clone()).catch(() => {});
     }
     return res;
-  } catch (err) {
-    const cached = (await cache.match(req, { ignoreSearch: true })) || (await cache.match('./index.html'));
+  })().catch(() => null);
+
+  event.waitUntil(fresh.then(() => {}));
+
+  return (async () => {
+    let cached = null;
+    try {
+      const cache = await caches.open(CACHE);
+      cached = (await cache.match(req, { ignoreSearch: true })) || (await cache.match('./index.html'));
+    } catch (err) {}
+    release();
     if (cached) return cached;
-    return new Response(
-      '<!doctype html><html lang="ko"><head><meta charset="utf-8">' +
-      '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-      '<title>여가 — 오프라인</title></head>' +
-      '<body style="margin:0;font-family:-apple-system,BlinkMacSystemFont,\'Apple SD Gothic Neo\',sans-serif;' +
-      'display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;text-align:center;color:#111827">' +
-      '<div><p style="font-size:16px;font-weight:800;margin:0 0 8px">지금은 오프라인이에요</p>' +
-      '<p style="font-size:13px;color:#6B7280;margin:0">연결되면 다시 열어 주세요.</p></div></body></html>',
-      { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-    );
-  }
+    const res = await fresh;
+    if (res && res.ok) return res;
+    return offlinePage();
+  })();
+}
+
+function offlinePage() {
+  return new Response(
+    '<!doctype html><html lang="ko"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<title>뭐타 — 오프라인</title></head>' +
+    '<body style="margin:0;font-family:-apple-system,BlinkMacSystemFont,\'Apple SD Gothic Neo\',sans-serif;' +
+    'display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;text-align:center;color:#111827">' +
+    '<div><p style="font-size:16px;font-weight:800;margin:0 0 8px">지금은 오프라인이에요</p>' +
+    '<p style="font-size:13px;color:#6B7280;margin:0">연결되면 다시 열어 주세요.</p></div></body></html>',
+    { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+  );
 }
 
 async function cacheFirst(req) {

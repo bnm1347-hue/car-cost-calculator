@@ -2710,26 +2710,23 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
   touch-action:none;-webkit-tap-highlight-color:transparent;
   opacity:1;transition:opacity .4s ease;will-change:opacity}
 .msp.is-out{opacity:0;pointer-events:none}
+/* 첫 프레임에 그대로 그려지도록 등장 애니메이션은 두지 않는다 — 사진이 늦게 떠 보이던 원인 */
 .msp-brand{display:flex;flex-direction:column;align-items:center;gap:15px}
 .msp-icon{
   width:104px;height:104px;border-radius:28px;flex:0 0 auto;
   background:#FEFCFA;border:.5px solid rgba(17,24,39,.08);
   box-shadow:0 20px 44px -26px rgba(17,24,39,.5),0 2px 6px rgba(17,24,39,.05);
-  display:flex;align-items:center;justify-content:center;
-  animation:mspIcon .5s cubic-bezier(.2,.7,.3,1) both}
+  display:flex;align-items:center;justify-content:center;opacity:1}
 html[data-theme="dark"] .msp-icon,html[data-theme="black"] .msp-icon{
   border-color:rgba(255,255,255,.16);box-shadow:0 20px 44px -22px rgba(0,0,0,.9)}
-.msp-name{font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1;color:var(--ink)}
-.msp-copy{display:flex;flex-direction:column;align-items:center;gap:7px;max-width:320px;text-align:center;
-  animation:mspCopy .5s ease .06s both}
-.msp-sub{margin:0;font-size:calc(13.5px * var(--fs,1));font-weight:700;color:var(--ink3);letter-spacing:.1px}
+.msp-name{font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1;color:var(--ink,#111827)}
+.msp-copy{display:flex;flex-direction:column;align-items:center;gap:7px;max-width:320px;text-align:center;opacity:1}
+.msp-sub{margin:0;font-size:calc(13.5px * var(--fs,1));font-weight:700;color:var(--ink3,#9CA3AF);letter-spacing:.1px}
 .msp-title{margin:0;font-size:calc(21px * var(--fs,1));font-weight:800;line-height:1.42;letter-spacing:-.6px;
-  color:var(--ink);word-break:keep-all}
+  color:var(--ink,#111827);word-break:keep-all}
 .msp-title span{display:inline-block}
-@keyframes mspIcon{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
-@keyframes mspCopy{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
-  .msp,.msp-icon,.msp-copy{animation:none;transition:none}
+  .msp{transition:none}
 }
 </style>
 <!-- 뭐타 PWA: 홈 화면에 추가 -->
