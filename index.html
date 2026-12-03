@@ -2481,6 +2481,17 @@ html[data-theme="dark"] .lg-fab{box-shadow:0 12px 26px -10px rgba(0,0,0,.85)}
 html[data-theme="dark"] .ledger-list .lg-i-chip.is-in{background:rgba(74,222,128,.16)}
 .ledger-list .lg-i-pay{font-size:calc(10px * var(--fs,1));font-weight:700;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ledger-list em.is-in{color:var(--amt-in)}
+/* 저장한 항목을 눌러 고치기 — 체크상자는 그대로 두고 이름·금액쪽만 수정 버튼 (2026-12-03) */
+.ledger-list li.lg-item{padding:4px 6px 4px 8px}
+.ledger-list li.lg-item .lg-chk{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ledger-list .lg-i-btn{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 2px;margin:0;border:0;border-radius:9px;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ledger-list .lg-i-btn:active{background:var(--press)}
+.ledger-list .lg-i-btn:focus-visible{outline:2px solid var(--accent-3);outline-offset:1px}
+.ledger-list .lg-i-btn .lg-i-main{flex:1 1 auto;font-size:calc(13px * var(--fs,1));font-weight:700;color:var(--ink)}
+.ledger-list .lg-i-btn em{margin-left:auto}
+.ledger-list li.is-off .lg-i-btn .lg-i-main{text-decoration:line-through;color:var(--ink3)}
+.ledger-list li.is-off .lg-i-btn em{text-decoration:line-through;color:var(--ink3)}
+.lg-hint{margin:10px 0 0}
 .lgsheet{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center;background:rgba(17,24,39,.45);box-sizing:border-box}
 .lgsheet[hidden]{display:none}
 html[data-theme="dark"] .lgsheet{background:rgba(2,6,14,.66)}
@@ -2534,6 +2545,11 @@ html[data-theme="dark"] .lg-save{background:var(--accent);color:var(--on-accent)
 .lg-save:active{transform:scale(.99)}
 .lg-cont{background:var(--accent-bg);border:1px solid var(--accent-line);color:var(--accent-ink)}
 .lg-cont:active{background:var(--accent-bg2)}
+.lg-del{background:transparent;border:1px solid var(--line2);color:var(--amt-out);box-shadow:none}
+.lg-del[hidden]{display:none}
+.lg-del:active{background:rgba(220,38,38,.09)}
+html[data-theme="dark"] .lg-del{border-color:rgba(248,113,113,.42);color:#F87171}
+html[data-theme="dark"] .lg-del:active{background:rgba(248,113,113,.14)}
 .lg-inline{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:8px;padding:8px 12px;border-radius:11px;background:var(--surface2);color:var(--ink2);font-size:calc(11.5px * var(--fs,1));font-weight:800;flex:0 0 auto}
 .lg-inline[hidden]{display:none}
 .lg-inline button{border:0;background:transparent;color:var(--accent-ink-2);font-size:calc(11.5px * var(--fs,1));font-weight:900;cursor:pointer;font-family:inherit;padding:2px 4px;text-decoration:underline}
@@ -3694,6 +3710,7 @@ html[data-theme="dark"] .msp-icon,html[data-theme="black"] .msp-icon{
             <button type="button" id="ledgerAdd">+ 추가</button>
           </div>
         </details>
+        <p class="pack-hint lg-hint" id="ledgerHint" hidden><b>항목을 누르면</b> 금액·카테고리·결제수단을 고칠 수 있어요</p>
         <ul class="ledger-list" id="ledgerList"></ul>
         <p class="cal-empty" id="ledgerEmpty">누른 날짜에 이름과 금액을 추가하면 바로 합산돼요.</p>
         <div class="ledger-foot">
@@ -4086,6 +4103,7 @@ html[data-theme="dark"] .msp-icon,html[data-theme="black"] .msp-icon{
           <input id="planLedgerAmt" type="number" inputmode="numeric" min="0" step="100" placeholder="금액 (원)" aria-label="가계부 금액">
           <button type="button" id="planLedgerAdd">+ 추가</button>
         </div>
+        <p class="pack-hint lg-hint" id="planLedgerHint" hidden><b>항목을 누르면</b> 금액·카테고리·결제수단을 고칠 수 있어요</p>
         <ul class="ledger-list" id="planLedgerList"></ul>
         <p class="cal-empty" id="planLedgerEmpty">이 날 가계부에 담긴 항목이 없어요.</p>
         <div class="ledger-foot">
@@ -4104,7 +4122,7 @@ html[data-theme="dark"] .msp-icon,html[data-theme="black"] .msp-icon{
           <button type="button" id="planPrepAdd">+ 추가</button>
         </div>
       </section>
-      <p class="acct-note">가계부와 여행 준비 리스트는 캘린더 탭과 같은 저장소를 써서, 한쪽에서 담기·이름 고치기·체크·지우기를 해도 다른 쪽에 그대로 보여요.</p>
+      <p class="acct-note">가계부와 여행 준비 리스트는 캘린더 탭과 같은 저장소를 써서, 한쪽에서 담기·이름 고치기·체크·지우기를 해도 다른 쪽에 그대로 보여요. 가계부 항목을 누르면 금액·카테고리·결제수단을 바로 고칠 수 있어요.</p>
     </div>
 
     <div class="tabpane acct-pane" id="paneBudget" role="tabpanel" aria-labelledby="tabAccount" hidden>
@@ -4534,6 +4552,7 @@ html[data-theme="dark"] .msp-icon,html[data-theme="black"] .msp-icon{
     <div class="lg-actions">
       <button type="button" class="lg-save" id="lgSave">저장</button>
       <button type="button" class="lg-cont" id="lgCont">+ 계속</button>
+      <button type="button" class="lg-del" id="lgDel" hidden>삭제</button>
     </div>
   </div>
 </div>
@@ -7557,15 +7576,21 @@ function calcTrip(input) {
       var it = d.items[i], chk = it.checked !== false, amt = Math.max(0, Math.round(Number(it.amount) || 0));
       var iMine = nbMineWith(st, 'lg:' + it.id, amt, null);
       if (chk) { total += amt; mine += iMine; }
-      html.push('<li class="' + (chk ? '' : 'is-off') + '">' +
-        '<label><input type="checkbox" data-planled-chk="' + escHtml(it.id) + '"' + (chk ? ' checked' : '') + '><span>' + escHtml(it.name) + '</span></label>' +
+      html.push('<li class="lg-item' + (chk ? '' : ' is-off') + '">' +
+        '<label class="lg-chk"><input type="checkbox" data-planled-chk="' + escHtml(it.id) + '"' + (chk ? ' checked' : '') +
+          ' aria-label="' + escHtml(it.name) + ' 합계에 넣기"></label>' +
+        '<button type="button" class="lg-i-btn" data-planled-edit="' + escHtml(it.id) + '" aria-label="' + escHtml(it.name) + ' 고치기">' +
+        '<span class="lg-i-main"><span class="lg-i-name">' + escHtml(it.name) + '</span></span>' +
         '<em>' + escHtml(comma(amt) + '원') + (chk && iMine < amt ? ('<small>내 몫 ' + escHtml(comma(iMine) + '원') + '</small>') : '') + '</em>' +
+        '</button>' +
         '<button type="button" class="pack-del" data-planled-del="' + escHtml(it.id) + '" aria-label="' + escHtml(it.name) + ' 지우기">×</button>' +
         '</li>');
     }
     list.innerHTML = html.join('');
     var empty = $('planLedgerEmpty');
     if (empty) { empty.hidden = (autos.length + d.items.length) > 0; }
+    var hint2 = $('planLedgerHint');
+    if (hint2) { hint2.hidden = d.items.length <= 0; }
     setTxt('planLedgerTotal', comma(total) + '원');
     var nbEl = $('planLedgerNb');
     if (nbEl) {
@@ -7768,6 +7793,12 @@ function calcTrip(input) {
         while (t && t !== dp && t.getAttribute) {
           var ld = t.getAttribute('data-planled-del');
           if (ld !== null) { planLedgerDel(ld); return; }
+          var le = t.getAttribute('data-planled-edit');
+          if (le !== null) {
+            var lev = calFind(PLAN_SEL);
+            ledgerSheetEdit(lev ? lev.date : packDay(), le);
+            return;
+          }
           var pd = t.getAttribute('data-planprep-del');
           if (pd !== null) { planPrepDel(pd); return; }
           var pe = t.getAttribute('data-planprep-edit');
@@ -16372,7 +16403,7 @@ function calcTrip(input) {
   var LG_CUSTOM = '직접 입력';
   var LG_CATS = { expense: ['식비', '교통비', '여가/취미', '생활용품', '쇼핑', LG_CUSTOM], income: ['월급', '용돈', '부수입', LG_CUSTOM] };
   var LG_PAYS = ['카드', '체크카드', '현금'];
-  var LG = { ds: '', type: 'expense', cat: '', pay: '', expr: '', custom: false, catName: '', open: false, undo: null, timer: 0, inlineTimer: 0 };
+  var LG = { ds: '', type: 'expense', cat: '', pay: '', expr: '', custom: false, catName: '', open: false, undo: null, timer: 0, inlineTimer: 0, mode: 'new', editId: '', editDs: '', fresh: false };
   var CALPOP = { y: 0 };
   function ledgerLoadAll() {
     try {
@@ -16576,18 +16607,23 @@ function calcTrip(input) {
       if (it.cat) { meta.push('<span class="lg-i-chip' + (isIn ? ' is-in' : '') + '">' + escHtml(it.cat) + '</span>'); }
       if (it.pay) { meta.push('<span class="lg-i-pay">' + escHtml(it.pay) + '</span>'); }
       if (chk && !isIn && iMine < amt) { meta.push('<span class="lg-i-chip is-nb">N빵 ' + st.ppl + '명</span>'); }
-      html.push('<li class="' + (chk ? '' : 'is-off') + '">' +
-        '<label><input type="checkbox" data-ledgerchk="' + escHtml(it.id) + '"' + (chk ? ' checked' : '') + '>' +
+      html.push('<li class="lg-item' + (chk ? '' : ' is-off') + '">' +
+        '<label class="lg-chk"><input type="checkbox" data-ledgerchk="' + escHtml(it.id) + '"' + (chk ? ' checked' : '') +
+          ' aria-label="' + escHtml(it.name) + ' 합계에 넣기"></label>' +
+        '<button type="button" class="lg-i-btn" data-ledgeredit="' + escHtml(it.id) + '" aria-label="' + escHtml(it.name) + ' 고치기">' +
         '<span class="lg-i-main"><span class="lg-i-name">' + escHtml(it.name) + '</span>' +
-        (meta.length ? ('<span class="lg-i-tags">' + meta.join('') + '</span>') : '') + '</span></label>' +
+        (meta.length ? ('<span class="lg-i-tags">' + meta.join('') + '</span>') : '') + '</span>' +
         '<em' + (isIn ? ' class="is-in"' : '') + '>' + escHtml((isIn ? '+' : '') + comma(amt) + '원') +
           (chk && !isIn && iMine < amt ? ('<small>내 몫 ' + escHtml(comma(iMine) + '원') + '</small>') : '') + '</em>' +
+        '</button>' +
         '<button type="button" class="pack-del" data-ledgerdel="' + escHtml(it.id) + '" aria-label="' + escHtml(it.name) + ' 지우기">×</button>' +
         '</li>');
     }
     list.innerHTML = html.join('');
     var em = $('ledgerEmpty');
     if (em) { em.hidden = (autos.length + d.items.length) > 0; }
+    var hint = $('ledgerHint');
+    if (hint) { hint.hidden = d.items.length <= 0; }
     setTxt('ledgerTotal', comma(tout) + '원');
     var grossEl = $('ledgerGross');
     if (grossEl) {
@@ -16650,24 +16686,35 @@ function calcTrip(input) {
   }
   function lgUpdateAmount() {
     var total = lgEval(LG.expr), hasOp = /[+\-×÷]/.test(LG.expr);
+    var editing = (LG.mode === 'edit');
     var numEl = $('lgAmtNum'), boxEl = $('lgAmt'), exprEl = $('lgExpr'), saveEl = $('lgSave');
     if (numEl) { numEl.textContent = comma(Math.max(0, total)); }
     if (boxEl) { boxEl.className = 'lg-amt' + (total <= 0 ? ' is-zero' : '') + (LG.type === 'income' ? ' is-in' : ''); }
-    if (exprEl) { exprEl.textContent = hasOp ? (lgExprText(LG.expr) + (total > 0 ? (' = ' + comma(total) + '원') : '')) : ''; }
+    if (exprEl) {
+      if (hasOp) { exprEl.textContent = lgExprText(LG.expr) + (total > 0 ? (' = ' + comma(total) + '원') : ''); }
+      else if (editing) { exprEl.textContent = LG.fresh ? '수정 중 · 숫자를 누르면 새로 입력돼요' : '수정 중'; }
+      else { exprEl.textContent = ''; }
+    }
     if (saveEl) {
       saveEl.disabled = total <= 0;
-      saveEl.textContent = total > 0 ? ('= ' + comma(total) + '원 저장') : '금액을 입력하세요';
+      saveEl.textContent = total > 0
+        ? ('= ' + comma(total) + '원 ' + (editing ? '수정' : '저장'))
+        : '금액을 입력하세요';
     }
   }
   function lgKeyPress(k) {
     if (k === 'del') {
+      LG.fresh = false;
       LG.expr = LG.expr.slice(0, -1);
     } else if (k === '+' || k === '-' || k === '×' || k === '÷') {
       if (!LG.expr) { return; }
+      LG.fresh = false;
       var last = LG.expr.slice(-1);
       if ('+-×÷'.indexOf(last) >= 0) { LG.expr = LG.expr.slice(0, -1) + k; }
       else { LG.expr += k; }
     } else {
+      /* 수정 모드에서 처음 누른 숫자는 기존 금액을 지우고 새로 시작한다 */
+      if (LG.fresh) { LG.expr = ''; LG.fresh = false; }
       var digits = LG.expr.replace(/[^0-9]/g, '');
       if (digits.length >= 12) { return; }
       var seg = LG.expr.split(/[+\-×÷]/).pop();
@@ -16786,9 +16833,43 @@ function calcTrip(input) {
     if (LG.timer) { clearTimeout(LG.timer); }
     LG.timer = setTimeout(lgHideToast, 5200);
   }
+  /* 수정 모드일 때는 하단에 삭제를, 새로 담을 때는 '+ 계속'을 보여 준다 */
+  function lgSyncMode() {
+    var editing = (LG.mode === 'edit');
+    var del = $('lgDel'), cont = $('lgCont'), title = $('lgSheetTitle');
+    if (del) { del.hidden = !editing; }
+    if (cont) { cont.hidden = editing; }
+    if (title) { title.textContent = editing ? '가계부 수정' : '가계부 입력'; }
+  }
+  /* 가계부 항목 하나를 id로 찾는다 — 날짜가 바뀌었거나 묵은 목록에서 눌렀으면 다른 날도 본다 */
+  function ledgerItemFind(ds, id) {
+    var sid = String(id), i, d = ledgerGetDay(ds);
+    for (i = 0; i < d.items.length; i++) {
+      if (String(d.items[i] && d.items[i].id) === sid) { return { ds: ds, item: d.items[i] }; }
+    }
+    var all = ledgerLoadAll(), k;
+    for (k in all) {
+      if (!Object.prototype.hasOwnProperty.call(all, k) || k === ds) { continue; }
+      d = ledgerGetDay(k);
+      for (i = 0; i < d.items.length; i++) {
+        if (String(d.items[i] && d.items[i].id) === sid) { return { ds: k, item: d.items[i] }; }
+      }
+    }
+    return null;
+  }
+  /* 가계부 저장값이 바뀌면 달력 칸·날짜 합계·월 요약·이 날 목록·내 일정 상세를 한 번에 다시 그린다 */
+  function ledgerAfterChange(ds) {
+    var p = calParse(ds);
+    if (p) { CAL.y = p.y; CAL.m = p.m; CAL.sel = ds; }
+    calRender();
+    saveUiState();
+    try { if (PLAN_SEL) { planLedgerRender(); planRenderList(); } } catch (e) {}
+    try { if (TAB_NOW === 'paneBudget') { budgetRender(); } } catch (e2) {}
+  }
   function ledgerSheetOpen(ds) {
     var sheet = $('lgSheet');
     if (!sheet) { return; }
+    LG.mode = 'new'; LG.editId = ''; LG.editDs = ''; LG.fresh = false;
     LG.ds = ds || packDay() || calTodayStr();
     LG.type = 'expense';
     LG.cat = LG_CATS.expense[0];
@@ -16799,6 +16880,7 @@ function calcTrip(input) {
     LG.undo = null;
     var nm = $('lgName');
     if (nm) { nm.value = ''; }
+    lgSyncMode();
     lgSyncDate();
     lgSyncType();
     lgUpdateAmount();
@@ -16806,6 +16888,36 @@ function calcTrip(input) {
     sheet.hidden = false;
     LG.open = true;
     sheetHistPush('lgSheet');
+  }
+  /* 저장해 둔 항목을 눌렀을 때 — 같은 키패드 시트를 수정 모드로 열고 기존 값을 다 채운다 */
+  function ledgerSheetEdit(ds, id) {
+    var sheet = $('lgSheet');
+    var hit = ledgerItemFind(ds || packDay(), id);
+    if (!sheet || !hit) { toast('항목을 찾지 못했어요'); return false; }
+    var it = hit.item;
+    LG.mode = 'edit'; LG.editId = String(it.id); LG.editDs = hit.ds;
+    LG.ds = hit.ds;
+    LG.undo = null;
+    LG.fresh = true;
+    LG.type = ledgerTypeOf(it);
+    var base = LG_CATS[LG.type] || LG_CATS.expense, cat = String(it.cat || '');
+    if (cat && cat !== LG_CUSTOM && base.indexOf(cat) >= 0) { LG.custom = false; LG.cat = cat; LG.catName = ''; }
+    else if (cat) { LG.custom = true; LG.cat = LG_CUSTOM; LG.catName = cat; }
+    else { LG.custom = false; LG.cat = ''; LG.catName = ''; }
+    var pay = String(it.pay || '');
+    LG.pay = (LG.type !== 'income' && LG_PAYS.indexOf(pay) >= 0) ? pay : '';
+    LG.expr = String(Math.max(0, Math.round(Number(it.amount) || 0)));
+    var nm = $('lgName');
+    if (nm) { nm.value = String(it.name || ''); }
+    lgSyncMode();
+    lgSyncDate();
+    lgSyncType();
+    lgUpdateAmount();
+    lgHideInline();
+    sheet.hidden = false;
+    LG.open = true;
+    sheetHistPush('lgSheet');
+    return true;
   }
   function ledgerSheetClose() {
     var sheet = $('lgSheet');
@@ -16828,6 +16940,7 @@ function calcTrip(input) {
     var nameEl = $('lgName');
     var name = nameEl ? String(nameEl.value || '').replace(/^\s+|\s+$/g, '') : '';
     if (!name) { name = cat || (LG.type === 'income' ? '수입' : '지출'); }
+    if (LG.mode === 'edit' && LG.editId) { lgApplyEdit(name, cat, Math.round(total)); return; }
     var ds = LG.ds || packDay();
     var d = ledgerGetDay(ds);
     var item = {
@@ -16853,11 +16966,106 @@ function calcTrip(input) {
       lgToast('저장했어요', true);
     }
   }
+  /* 수정 모드 저장 — 새 항목을 더하지 않고 같은 id를 제자리에서 바꾼다.
+     날짜를 바꿨으면 그 날로 옮긴다. */
+  function lgApplyEdit(name, cat, amount) {
+    var id = String(LG.editId), hit = ledgerItemFind(LG.editDs, id);
+    if (!hit) { lgToast('항목을 찾지 못했어요', false); ledgerSheetClose(); return false; }
+    var fromDs = hit.ds, toDs = LG.ds || fromDs, prev = hit.item;
+    var next = {
+      id: (prev.id !== undefined ? prev.id : id),
+      name: String(name).slice(0, 40), amount: amount, checked: prev.checked !== false,
+      type: LG.type, cat: cat, pay: (LG.type === 'income' ? '' : LG.pay),
+      createdAt: prev.createdAt || Date.now(), updated: Date.now()
+    };
+    if (fromDs === toDs) {
+      var d = ledgerGetDay(toDs), out = [], i;
+      for (i = 0; i < d.items.length; i++) {
+        out.push((String(d.items[i] && d.items[i].id) === id) ? next : d.items[i]);
+      }
+      d.items = out;
+      ledgerSetDay(toDs, d);
+    } else {
+      var dOld = ledgerGetDay(fromDs), keep = [], j;
+      for (j = 0; j < dOld.items.length; j++) {
+        if (String(dOld.items[j] && dOld.items[j].id) !== id) { keep.push(dOld.items[j]); }
+      }
+      dOld.items = keep;
+      ledgerSetDay(fromDs, dOld);
+      var dNew = ledgerGetDay(toDs);
+      dNew.items.push(next);
+      ledgerSetDay(toDs, dNew);
+    }
+    LG.undo = { kind: 'edit', ds: fromDs, toDs: toDs, id: id, prev: prev };
+    ledgerSheetClose();
+    ledgerAfterChange(toDs);
+    lgToast('수정했어요', true);
+    return true;
+  }
+  /* 수정 모드에서 시트 안 삭제 — 기존 × 버튼(ledgerDelItem)과 같은 저장소·지운 기록을 쓴다 */
+  function lgDeleteEditing() {
+    var id = String(LG.editId), hit = ledgerItemFind(LG.editDs, id);
+    if (!hit) { lgToast('항목을 찾지 못했어요', false); ledgerSheetClose(); return false; }
+    var d = ledgerGetDay(hit.ds), out = [], i;
+    for (i = 0; i < d.items.length; i++) {
+      if (String(d.items[i] && d.items[i].id) !== id) { out.push(d.items[i]); }
+    }
+    d.items = out;
+    tombAdd('ledger', id);
+    ledgerSetDay(hit.ds, d);
+    LG.undo = { kind: 'delete', ds: hit.ds, id: id, prev: hit.item };
+    ledgerSheetClose();
+    ledgerAfterChange(hit.ds);
+    lgToast('지웠어요', true);
+    return true;
+  }
   function lgUndoLast() {
     var u = LG.undo;
     if (!u) { return; }
     LG.undo = null;
-    var d = ledgerGetDay(u.ds), out = [], i;
+    var i, d, out;
+    /* 수정을 되돌린다 — 바뀐 자리에서 빼고 원래 날짜·값으로 다시 넣는다 */
+    if (u.kind === 'edit' && u.prev) {
+      var eid = String(u.id);
+      d = ledgerGetDay(u.toDs); out = [];
+      for (i = 0; i < d.items.length; i++) {
+        if (String(d.items[i] && d.items[i].id) !== eid) { out.push(d.items[i]); }
+      }
+      d.items = out;
+      ledgerSetDay(u.toDs, d);
+      d = ledgerGetDay(u.ds); out = [];
+      for (i = 0; i < d.items.length; i++) {
+        if (String(d.items[i] && d.items[i].id) !== eid) { out.push(d.items[i]); }
+      }
+      out.push(u.prev);
+      d.items = out;
+      ledgerSetDay(u.ds, d);
+      ledgerAfterChange(u.ds);
+      lgHideToast();
+      lgHideInline();
+      toast('되돌렸어요');
+      return;
+    }
+    /* 지운 항목을 되살린다 — 지운 id는 계정에도 남아야 하므로 새 id로 담는다 */
+    if (u.kind === 'delete' && u.prev) {
+      var pv = u.prev;
+      var fresh = {
+        id: 'lg' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
+        name: String(pv.name || ''), amount: Math.max(0, Math.round(Number(pv.amount) || 0)),
+        checked: pv.checked !== false, type: ledgerTypeOf(pv),
+        cat: String(pv.cat || ''), pay: String(pv.pay || ''),
+        createdAt: pv.createdAt || Date.now(), updated: Date.now()
+      };
+      d = ledgerGetDay(u.ds);
+      d.items.push(fresh);
+      ledgerSetDay(u.ds, d);
+      ledgerAfterChange(u.ds);
+      lgHideToast();
+      lgHideInline();
+      toast('되살렸어요');
+      return;
+    }
+    d = ledgerGetDay(u.ds); out = [];
     for (i = 0; i < d.items.length; i++) {
       if (String(d.items[i].id) !== String(u.id)) { out.push(d.items[i]); }
     }
@@ -17512,6 +17720,8 @@ function calcTrip(input) {
       }
       var ldel = t.getAttribute('data-ledgerdel');
       if (ldel) { ledgerDelItem(ldel); return; }
+      var ledit = t.getAttribute('data-ledgeredit');
+      if (ledit) { ledgerSheetEdit(packDay(), ledit); return; }
       var ed = t.getAttribute('data-caledit');
       if (ed) { calSheetOpen(ed, '', false); return; }
       var del = t.getAttribute('data-caldel');
@@ -17739,6 +17949,8 @@ function calcTrip(input) {
     }
     if (lgSaveBtn) { lgSaveBtn.addEventListener('click', function () { lgSaveEntry(false); }); }
     if (lgContBtn) { lgContBtn.addEventListener('click', function () { lgSaveEntry(true); }); }
+    var lgDelBtn = $('lgDel');
+    if (lgDelBtn) { lgDelBtn.addEventListener('click', function () { lgDeleteEditing(); }); }
     var lgUndoBtn = $('lgUndo'), lgInlineUndo = $('lgInlineUndo');
     if (lgUndoBtn) { lgUndoBtn.addEventListener('click', lgUndoLast); }
     if (lgInlineUndo) { lgInlineUndo.addEventListener('click', lgUndoLast); }
