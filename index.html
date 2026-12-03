@@ -12721,6 +12721,7 @@ function calcTrip(input) {
   /* 칸 값을 코드로 되돌려 넣은 직후 — 그때 따라오는 change로 장소가 바뀌지 않게 한다 */
   var GEO_SET_VAL = {};
   var GEO_ROW_PH = { from: '출발지를 고르세요', via: '경유지를 고르세요', to: '도착지를 고르세요' };
+  function phOf(k) { return (k === 'from') ? GEO_ROW_PH.from : ((k === 'to') ? GEO_ROW_PH.to : GEO_ROW_PH.via); }
   /* 경유지 여러 곳 — GEO_VIAS가 순서의 기준. GEO.via는 첫 경유지(예전 저장 구간·공유 코드 호환) */
   var GEO_VIAS = [];
   var VIA_MAX = 5;
@@ -12887,7 +12888,7 @@ function calcTrip(input) {
     var label = String(inp.value || '').replace(/^\s+|\s+$/g, '') || (g ? String(g.name || '') : (name || ''));
     GEO_EDIT[k] = true;
     inp.value = '';
-    inp.placeholder = label || GEO_ROW_PH[k] || '지역 이름이나 장소를 입력하세요';
+    inp.placeholder = label || phOf(k);
     try { if (typeof inp.setSelectionRange === 'function') { inp.setSelectionRange(0, 0); } } catch (e) {}
     var fd = fieldElOf(k);
     if (fd && fd.classList) { fd.classList.add('is-on'); }
@@ -12902,7 +12903,7 @@ function calcTrip(input) {
     var fd = fieldElOf(k);
     if (fd && fd.classList) { fd.classList.remove('is-on'); }
     if (!inp) { return; }
-    inp.placeholder = GEO_ROW_PH[k] || '';
+    inp.placeholder = phOf(k);
     var q = String(inp.value || '').replace(/^\s+|\s+$/g, '');
     var g = geoOf(k);
     if (!q || !g || String(g.name) !== q) { syncGeoInputs(); }
