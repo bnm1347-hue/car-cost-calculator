@@ -1137,8 +1137,25 @@ details .dbody{padding-top:10px}
 .mcard[hidden]{display:none}
 .mode-panel{padding-top:2px}
 .mode-panel[hidden]{display:none}
-.pd{display:grid;gap:0;border:1px solid var(--line);border-radius:13px;background:var(--surface3);padding:8px 11px;margin-bottom:10px}
-.pd-line{display:flex;align-items:baseline;gap:8px;font-size:calc(12px * var(--fs,1));padding:5px 0;border-bottom:1px dashed rgba(240,220,191,.9)}
+/* ---------- 수단 상세 화면 (목록 카드를 누르면 새 화면) ---------- */
+.md-hint{margin:2px 2px 0;font-size:calc(11.5px * var(--fs,1));font-weight:600;color:var(--ink3);text-align:center}
+#paneModeDetail{display:grid;gap:12px;align-content:start;padding-bottom:118px}
+#paneModeDetail[hidden]{display:none}
+.md-head{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:18px;background:var(--card);min-width:0}
+.md-head .md-ic{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:var(--press);flex:0 0 auto}
+.md-head .md-ic img{width:26px;height:26px}
+.md-tx{min-width:0;flex:1 1 auto}
+.md-tx h2{margin:0;font-size:calc(17px * var(--fs,1));font-weight:800;letter-spacing:-.02em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.md-tx p{margin:2px 0 0;font-size:calc(12px * var(--fs,1));font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md-head .md-price{font-size:calc(17px * var(--fs,1));font-weight:900;letter-spacing:-.4px;color:var(--ink);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.mode-detail-body{min-width:0}
+.mode-detail-body .mode-panel{padding-top:0}
+.md-foot{margin:0 2px;font-size:calc(11px * var(--fs,1));font-weight:600;color:var(--ink3);text-align:center;line-height:1.5}
+@keyframes mdSlideIn{from{opacity:.35;transform:translateX(26px)}to{opacity:1;transform:none}}
+#paneModeDetail.is-in{animation:mdSlideIn .26s cubic-bezier(.22,.61,.36,1) both}
+@media (prefers-reduced-motion:reduce){#paneModeDetail.is-in{animation:none}}
+.pd{display:grid;grid-template-columns:minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:13px;background:var(--surface3);padding:8px 11px;margin-bottom:10px;min-width:0;box-sizing:border-box}
+.pd-line{display:flex;min-width:0;align-items:baseline;gap:8px;font-size:calc(12px * var(--fs,1));padding:5px 0;border-bottom:1px dashed rgba(240,220,191,.9)}
 .pd-line:last-child{border-bottom:0}
 .pd-line > span{font-weight:800;color:var(--ink2);white-space:nowrap;flex:0 0 auto}
 .pd-line > em{font-style:normal;font-size:calc(10.5px * var(--fs,1));color:var(--ink3);font-weight:600;flex:1 1 auto;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1369,7 +1386,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .mc-state{font-size:calc(10.5px * var(--fs,1));font-weight:700;color:var(--ink2);background:var(--surface2);border-radius:6px;padding:1px 6px;white-space:nowrap;letter-spacing:-.01em}
 .mcard.is-on .mc-state{background:var(--accent-bg2);color:var(--accent-ink-2)}
 .mc-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:calc(12px * var(--fs,1));line-height:1.4;font-weight:600;color:var(--ink2);text-wrap:balance}
-.mc-toll{font-weight:800;color:var(--ink2b);white-space:nowrap}
+.mc-toll{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;font-weight:800;color:var(--ink2b);white-space:nowrap}
 .mc-right{display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right}
 .mc-price{display:block;font-size:calc(17px * var(--fs,1));font-weight:800;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mcard.is-on .mc-price{color:var(--accent-deep-ink)}
@@ -1569,9 +1586,9 @@ html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 .mc-badges{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
 .mc-badges:empty{display:none}
 .mc-desc{display:flex;align-items:center;gap:5px;min-width:0;font-size:calc(13px * var(--fs,1));line-height:1.35;font-weight:600;color:var(--ink2b);white-space:nowrap;overflow:hidden}
-.mc-desc b{font-size:calc(14px * var(--fs,1));font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.mc-desc b{font-size:calc(14px * var(--fs,1));font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;flex:0 0 auto}
 .mc-desc .dot{flex:0 0 auto;width:3px;height:3px;border-radius:50%;background:#CBD5E1;font-size:0}
-.mc-desc .mc-grade{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--ink2);font-weight:700;font-size:calc(12.5px * var(--fs,1))}
+.mc-desc .mc-grade{min-width:0;flex:0 0 auto;overflow:hidden;text-overflow:ellipsis;color:var(--ink2);font-weight:700;font-size:calc(12.5px * var(--fs,1))}
 .mc-note{font-size:calc(12.5px * var(--fs,1));font-weight:700;color:var(--accent-ink-2);white-space:normal;line-height:1.35}
 .mc-right{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:0;flex:0 0 auto;min-width:0;text-align:right}
 .mc-price{display:block;font-size:calc(19px * var(--fs,1));font-weight:800;line-height:1.2;color:var(--ink);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -3323,7 +3340,25 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
           </span>
         </button>
       </div>
+      <p class="md-hint">카드를 누르면 수단별 상세 계산이 열려요</p>
 
+    </section>
+    </div>
+
+    <!-- 수단 상세 — 목록에서 수단 카드를 누르면 이 화면이 새로 열린다 -->
+    <div class="tabpane" id="paneModeDetail" role="tabpanel" aria-labelledby="tabChoose" hidden>
+      <div class="subhead">
+        <button class="subback" id="modeDetailBack" type="button" aria-label="뭐타 목록으로 돌아가기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>뭐타</button>
+      </div>
+      <div class="md-head">
+        <span class="md-ic" id="mdIco" aria-hidden="true"></span>
+        <div class="md-tx">
+          <h2 id="mdName">내 차</h2>
+          <p id="mdSub">상세 계산</p>
+        </div>
+        <b class="md-price" id="mdPrice">-</b>
+      </div>
+      <div class="mode-detail-body" id="modeDetailBody">
       <div class="mode-panel" id="panel_car" role="tabpanel">
         <div class="pd">
           <div class="pd-line"><span>기름값</span><em id="pdCarFuelSub">왕복 800km ÷ 13.5km/L × 1,700원</em><b id="pdCarFuel">-</b></div>
@@ -3692,7 +3727,8 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
         <p class="tip" id="tipSub"><b>교통카드 · 성인 기준</b> 수도권 전철 1,550원(10km까지, 이후 5km마다 100원·50km 넘으면 8km마다 100원), 부산 도시철도 1,600원(10km까지)·1,800원(10km 초과), 대구 1,500원, 대전 1,550·1,650원, 광주 1,250원(전 구간 같은 값)이에요. 출발·도착이 도시철도 권역이 아니면 카드를 비활성으로 보여 드려요.</p>
         <p class="cau"><b>평균값 기준</b>이에요. 역까지 걷는 시간과 환승 도보는 빠져 있고, 요금은 교통카드 성인 기준이에요.</p>
       </div>
-    </section>
+      </div>
+      <p class="md-foot">금액을 고치면 뭐타 목록과 캘린더에 담기에도 바로 반영돼요.</p>
     </div>
 
     <div class="tabpane" id="paneCalendar" role="tabpanel" aria-labelledby="tabCalendar" hidden>
@@ -6079,7 +6115,7 @@ function calcTrip(input) {
   }
 
   /* ---------- 상단 탭 ---------- */
-  var PANES = ['paneRoute', 'paneChoose', 'paneCalendar', 'paneWeather', 'paneAccount', 'paneWish', 'paneBook', 'paneWishDetail', 'panePlan', 'panePlanDetail', 'paneBudget'];
+  var PANES = ['paneRoute', 'paneChoose', 'paneModeDetail', 'paneCalendar', 'paneWeather', 'paneAccount', 'paneWish', 'paneBook', 'paneWishDetail', 'panePlan', 'panePlanDetail', 'paneBudget'];
   var TAB_NOW = 'paneRoute';
 
   /* ---------- 하위 화면 히스토리 (앱 전체 공통) ----------
@@ -6093,6 +6129,7 @@ function calcTrip(input) {
   var NAV_IN = 0;      /* 다음 화면 전환이 '한 단계 아래로' 가는 이동임을 알리는 표시 */
   /* 하위 화면 → 바로 위 화면 (스와이프·브라우저 뒤로가기가 돌아갈 곳) */
   var NAV_PARENT = {
+    paneModeDetail: 'paneChoose',
     paneWish: 'paneAccount',
     paneWishDetail: 'paneWish',
     panePlan: 'paneAccount',
@@ -6301,7 +6338,7 @@ function calcTrip(input) {
     if (UI_RESTORING || !storageOk()) { return; }
     try {
       localStorage.setItem(UI_STATE_KEY, JSON.stringify({
-        tab: (TAB_NOW === 'paneBook' || TAB_NOW === 'paneWish' || TAB_NOW === 'paneWishDetail' || TAB_NOW === 'panePlan' || TAB_NOW === 'panePlanDetail' || TAB_NOW === 'paneBudget') ? 'paneAccount' : (TAB_NOW || 'paneRoute'),
+        tab: (TAB_NOW === 'paneModeDetail') ? 'paneChoose' : (TAB_NOW === 'paneBook' || TAB_NOW === 'paneWish' || TAB_NOW === 'paneWishDetail' || TAB_NOW === 'panePlan' || TAB_NOW === 'panePlanDetail' || TAB_NOW === 'paneBudget') ? 'paneAccount' : (TAB_NOW || 'paneRoute'),
         calY: (typeof CAL !== 'undefined' && CAL.y) ? CAL.y : 0,
         calM: (typeof CAL !== 'undefined' && CAL.m) ? CAL.m : 0,
         calSel: (typeof CAL !== 'undefined' && CAL.sel) ? CAL.sel : '',
@@ -6333,7 +6370,7 @@ function calcTrip(input) {
         if (PANES[i] !== t && p.classList) { p.classList.remove('is-in'); p.classList.remove('is-back'); }
       }
     }
-    var tabKey = (t === 'paneBook' || t === 'paneWish' || t === 'paneWishDetail' || t === 'panePlan' || t === 'panePlanDetail' || t === 'paneBudget') ? 'paneAccount' : t;
+    var tabKey = (t === 'paneBook' || t === 'paneWish' || t === 'paneWishDetail' || t === 'panePlan' || t === 'panePlanDetail' || t === 'paneBudget') ? 'paneAccount' : (t === 'paneModeDetail' ? 'paneChoose' : t);
     var tabs = document.querySelectorAll('.tabbar [data-tab]');
     for (i = 0; i < tabs.length; i++) {
       var on = tabs[i].getAttribute('data-tab') === tabKey;
@@ -8502,6 +8539,8 @@ function calcTrip(input) {
     if (wlb) { wlb.addEventListener('click', function () { acWishListBack(); }); }
     var wb = $('wishBack');
     if (wb) { wb.addEventListener('click', function () { acWishBackToList(); }); }
+    var mdb = $('modeDetailBack');
+    if (mdb) { mdb.addEventListener('click', function () { modeDetailBack(); }); }
     var wr = $('wishDRemove');
     if (wr) { wr.addEventListener('click', function () { acWishRemoveHere(); }); }
     if (typeof window !== 'undefined' && window.addEventListener) {
@@ -8523,6 +8562,7 @@ function calcTrip(input) {
         if (cur === 'panePlanDetail') { PLAN_SEL = ''; PLAN_DEST_PICK = null; }
         NAV_UP++;
         showTab(up);
+        if (cur === 'paneModeDetail') { mdRestoreScroll(); }
       });
     }
     if (document.addEventListener) {
@@ -8562,9 +8602,8 @@ function calcTrip(input) {
 
   /* ---------- 메뉴: 지도 선택 (카카오 / 네이버) ---------- */
   function goCarSettings() {
-    showTab('paneChoose');
     MODE.sel = 'car';
-    render();
+    openModeDetail('car');
     var el = $('segFuel') || $('panel_car');
     var run = function () {
       if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'center' }); } catch (e) {} }
@@ -8573,7 +8612,7 @@ function calcTrip(input) {
         setTimeout(function () { if (el.classList) { el.classList.remove('ui-flash'); } }, 1400);
       }
     };
-    setTimeout(run, 120);
+    setTimeout(run, 220);
   }
 
   function openBasis() {
@@ -10408,31 +10447,79 @@ function calcTrip(input) {
     return '';
   }
 
-  /* 그 수단 카드·상세를 연다 — 목록이 화면 위로 넘어가지 않게 카드를 보여 준다 */
-  function pickMode(k) {
+  /* 수단 상세 — 목록 카드를 누르면 상세 계산·설정 화면이 새 화면으로 열린다.
+     이미 골라져 있는 카드를 다시 눌러도 늘 새로 열린다. */
+  var MD_NAME = { car: '내 차', ev: '전기차', ktx: 'KTX', srt: 'SRT', bus: '고속버스', air: '국내선 항공', taxi: '택시', cbus: '시내버스', sub: '지하철' };
+  var MD_SCROLL = 0;     /* 상세를 열기 전 목록의 스크롤 위치 — 돌아올 때 그 자리로 */
+
+  function openModeDetail(k) {
     if (!k) { return; }
+    var already = (TAB_NOW === 'paneModeDetail');
     MODE.sel = k;
     render();
-    /* 비교 목록에서 눌러도 그 수단 상세가 보이게 — 「뭐 타고 갈까」 탭으로 넘기고 상세를 화면 가운데로 */
-    if (TAB_NOW !== 'paneChoose') { showTab('paneChoose'); }
-    var panel = $('panel_' + k);
-    if (panel && !panel.hidden) {
-      /* 고정 헤더에 가리지 않게 헤더 높이만큼 띄워서 상세 맨 위로 */
-      try {
-        var head = document.querySelector('.site-head');
-        var off = (head ? head.getBoundingClientRect().height : 56) + 12;
-        var y = panel.getBoundingClientRect().top + (window.pageYOffset || 0) - off;
-        window.scrollTo({ top: y < 0 ? 0 : y, behavior: 'smooth' });
-        return;
-      } catch (e) {}
-      if (panel.scrollIntoView) {
-        try { panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } catch (e2) {}
+    if (already) { return; }   /* 이미 이 화면 — 값만 다시 그려 준다 */
+    MD_SCROLL = (typeof window !== 'undefined' && window.pageYOffset) || 0;
+    /* 결과 팝업이 떠 있었으면 닫고, 그 히스토리 칸을 이 화면이 이어받는다
+       (뒤로가기 한 번에 목록으로 돌아오고, 사람이 뒤로가기를 두 번 하지 않게) */
+    var reused = false;
+    if (SHEET_STACK.length) {
+      for (var i = SHEET_STACK.length - 1; i >= 0; i--) {
+        var sid = SHEET_STACK[i], sel = sid ? $(sid) : null;
+        if (sel) { sel.hidden = true; }
       }
+      if (SHEET_STACK.length === 1) { reused = true; }
+      SHEET_STACK.length = 0;
+      SHEET_ON = '';
+      SHEET_QUIET = 0;
+      SHEET_REUSE = false;
     }
-    var card = $('mc_' + k);
-    if (card && card.scrollIntoView) {
-      try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e3) { card.scrollIntoView(); }
+    if (reused) {
+      try { if (typeof history !== 'undefined' && history.replaceState) { history.replaceState({ mwotaPane: 'paneChoose' }, ''); } } catch (e) {}
+    } else {
+      navPush();
     }
+    showTab('paneModeDetail');
+  }
+
+  /* 상세 화면 머리 — 지금 고른 수단 이름·기준·합계 */
+  function updateModeDetailHead(trip, map) {
+    var nameEl = $('mdName');
+    if (!nameEl) { return; }
+    var k = MODE.sel || 'car';
+    var o = map ? map[k] : null;
+    var ic = $('mdIco');
+    if (ic) { ic.innerHTML = MODE_IMG[k] ? modeIco(k) : (ICO[k] ? ico(k, 'ic') : ''); }
+    nameEl.textContent = MD_NAME[k] || ((o && o.name) ? o.name : '수단');
+    var sub = '';
+    if (trip) {
+      sub = trip.people + '명 ' + (trip.round ? '왕복' : '편도') + ' · ' + comma(trip.dist) + 'km';
+    }
+    setTxt('mdSub', sub || '상세 계산');
+    setTxt('mdPrice', o ? manText1(o.cost) : '-');
+  }
+
+  /* 상세 화면 ‹ 뭐타 — 목록으로 돌아온다 (앱 공통 히스토리) */
+  function modeDetailBack() {
+    if (TAB_NOW !== 'paneModeDetail') { return; }
+    if (NAV_DEPTH > 0) {
+      navPopQuiet();
+      showTab('paneChoose');
+      mdRestoreScroll();
+    } else {
+      /* 결과 팝업 칸을 이어받은 경우 — 그 칸을 되돌린다 */
+      try { if (typeof history !== 'undefined' && history.back) { history.back(); return; } } catch (e) {}
+      showTab('paneChoose');
+      mdRestoreScroll();
+    }
+  }
+  function mdRestoreScroll() {
+    try { if (typeof window !== 'undefined' && window.scrollTo) { window.scrollTo(0, MD_SCROLL || 0); } } catch (e) {}
+  }
+
+  /* 비교 결과 목록의 줄을 누를 때 — 그 수단 상세를 새 화면으로 연다 */
+  function pickMode(k) {
+    if (!k) { return; }
+    openModeDetail(k);
   }
 
   /* 택시·시내버스·지하철 요금 직접 수정 (0이면 거리로 자동 계산) */
@@ -11213,6 +11300,7 @@ function calcTrip(input) {
       }
     }
     renderChooseSummary(trip, map);
+    updateModeDetailHead(trip, map);
 
     var t = S.trip, trips = trip.round ? 2 : 1;
     var car = map.car;
@@ -14511,7 +14599,7 @@ function calcTrip(input) {
         while (t && t !== grid) {
           if (t.getAttribute) {
             var m = t.getAttribute('data-mode');
-            if (m) { MODE.sel = m; render(); return; }
+            if (m) { openModeDetail(m); return; }
           }
           t = t.parentNode;
         }
