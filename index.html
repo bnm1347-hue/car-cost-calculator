@@ -161,7 +161,7 @@ html{-webkit-tap-highlight-color:transparent}
   .msearch .bigsearch{font-size:calc(13.5px * var(--fs,1));padding:11px 11px;gap:7px}
   .msearch .ms-swap{width:34px;height:34px}
   .msearch .ms-swap svg{width:16px;height:16px}
-  .msearch .roundgo{width:44px;height:44px}
+  .msearch .roundgo{height:44px;min-width:52px;padding:0 10px;font-size:calc(12.5px * var(--fs,1))}
 }
 .bigsearch{
   flex:1 1 auto;display:flex;align-items:center;gap:9px;min-width:0;
@@ -181,10 +181,14 @@ html{-webkit-tap-highlight-color:transparent}
 .ms-swap:active{background:var(--press)}
 .ms-swap[hidden]{display:none}
 .roundgo{
-  flex:0 0 auto;width:48px;height:48px;border:0;border-radius:50%;
-  background:linear-gradient(140deg,var(--accent-2),var(--accent-deep));color:var(--ink);
+  /* 비교 결과 버튼: 테마와 상관없이 눈에 띄도록 고정 골드 + 둥근 네모 */
+  flex:0 0 auto;width:auto;min-width:58px;height:48px;padding:0 13px;
+  border:0;border-radius:14px;
+  background:linear-gradient(150deg,#FFDA5A,#FFC93C 46%,#F5B300);color:#231A00;
   display:flex;align-items:center;justify-content:center;cursor:pointer;
-  box-shadow:0 12px 22px -12px rgba(var(--accent-deep-rgb), .9);
+  font-family:inherit;font-size:calc(13.5px * var(--fs,1));font-weight:800;letter-spacing:-.02em;
+  line-height:1;white-space:nowrap;
+  box-shadow:0 10px 20px -10px rgba(245,179,0,.85),inset 0 0 0 .5px rgba(180,120,0,.18);
 }
 .roundgo:active{transform:scale(.96)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
@@ -1287,7 +1291,7 @@ button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.svbtn:active,
 .tab.is-on svg{color:var(--accent-deep-ink)}
 .goldbanner:active,.roundgo:active,.ap-save:active,.maplink:active{filter:brightness(.95);background:initial}
 .goldbanner:active{background:linear-gradient(120deg,var(--accent-3) 0%,var(--accent-deep) 55%,var(--accent-deep) 100%) !important}
-.roundgo:active{background:linear-gradient(140deg,var(--accent-3),var(--accent-3)) !important}
+.roundgo:active{background:linear-gradient(150deg,#F7CE3A,#F5B300 60%,#E0A000) !important}
 .ap-save:active{background:linear-gradient(120deg,var(--accent-3),var(--accent-3)) !important}
 .maplink:active{background:linear-gradient(120deg,var(--accent-3),var(--accent-3)) !important}
 
@@ -2328,8 +2332,8 @@ html[data-theme="dark"] .calsheet-acts .is-save{background:var(--accent);color:v
 .calsheet-acts .is-cancel{background:var(--surface2);color:var(--ink2b)}
 .maplink,.goldbanner,.ap-save{background:var(--card);color:var(--ink2b);border:.5px solid var(--ios-sep);box-shadow:none}
 .maplink:active,.goldbanner:active,.ap-save:active{background:var(--press) !important}
-.roundgo{background:var(--accent);color:var(--on-accent);box-shadow:0 8px 20px -10px rgba(var(--accent-rgb),.6)}
-.roundgo:active{background:var(--accent) !important}
+.roundgo{background:linear-gradient(150deg,#FFDA5A,#FFC93C 46%,#F5B300);color:#231A00;box-shadow:0 8px 20px -10px rgba(245,179,0,.8)}
+.roundgo:active{background:linear-gradient(150deg,#F7CE3A,#F5B300 60%,#E0A000) !important}
 .mbtn{background:rgba(255,255,255,.88);border:.5px solid var(--ios-sep);border-radius:12px;color:var(--ink2b);box-shadow:0 2px 10px rgba(0,0,0,.10)}
 html[data-theme="dark"] .mbtn{background:rgba(44,44,46,.9);border-color:rgba(255,255,255,.14);color:#FFFFFF}
 .mbtn.is-on{background:rgba(var(--accent-rgb),.14);border-color:transparent;color:var(--accent-deep-ink)}
@@ -2810,9 +2814,7 @@ html[data-theme="dark"] .msp-icon,html[data-theme="black"] .msp-icon{
               <span class="bigsearch-chev" id="bigSearchChev" aria-hidden="true"></span>
             </button>
             <button class="ms-swap" id="btnSwap" type="button" aria-label="출발지와 도착지 바꾸기" title="출발지 ↔ 도착지"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.5 8.5h10l-2.8-2.8M16.5 15.5h-10l2.8 2.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <button class="roundgo" id="btnBigCalc" type="button" aria-label="비교 결과 보기" title="비교 결과 보기">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
+            <button class="roundgo" id="btnBigCalc" type="button" aria-label="비교 결과 검색" title="비교 결과 검색"><span aria-hidden="true">검색</span></button>
           </div>
           <div class="mroute" id="mRoute" hidden>
             <div class="mroute-in">
