@@ -20,9 +20,9 @@
     --line:#EEF0F3;
     --line2:#F7F8FA;
     --tint:#F2F2F7;
-    --blue:#0684FD;
-    --teal:#05AFBC;
-    --green:#04BD78;
+    --blue:#0F6B7A;
+    --teal:#0E7484;
+    --green:#12876B;
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
@@ -84,20 +84,17 @@
 
   <header class="top">
     <svg class="mark" viewBox="12 11.5 40.5 40.5" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="pa" x1="16.46" y1="18.94" x2="44" y2="31.14" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stop-color="#0684FD"/><stop offset="1" stop-color="#05AFBC"/>
-        </linearGradient>
-        <linearGradient id="pb" x1="16.46" y1="44.6" x2="44" y2="31.14" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stop-color="#04BD78"/><stop offset="1" stop-color="#05B0B4"/>
-        </linearGradient>
-      </defs>
-      <path fill="none" d="M16.46 18.94h10.04c8 0 9 12.2 16.5 12.2" stroke="url(#pa)" stroke-width="3.68" stroke-linecap="round"/>
-      <path fill="none" d="M16.46 44.6h10.04c8 0 9-12.2 16.5-12.2" stroke="url(#pb)" stroke-width="3.68" stroke-linecap="round"/>
-      <circle cx="16.46" cy="18.94" r="3.85" fill="#0684FD"/>
-      <circle cx="16.46" cy="44.6" r="3.85" fill="#04BD78"/>
-      <circle cx="47.37" cy="31.14" r="4.85" fill="#04BD78"/>
-    </svg>
+  <defs>
+    <linearGradient id="pmk" x1="13" y1="18" x2="51.5" y2="45" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4A8DF6"/><stop offset="1" stop-color="#21C79C"/>
+    </linearGradient>
+  </defs>
+  <path fill="none" d="M16.46 18.94h10.04c8 0 9 12.2 16.5 12.2" stroke="url(#pmk)" stroke-width="3.68" stroke-linecap="round"/>
+  <path fill="none" d="M16.46 44.6h10.04c8 0 9-12.2 16.5-12.2" stroke="url(#pmk)" stroke-width="3.68" stroke-linecap="round"/>
+  <circle cx="16.46" cy="18.94" r="3.85" fill="url(#pmk)"/>
+  <circle cx="16.46" cy="44.6" r="3.85" fill="url(#pmk)"/>
+  <circle cx="47.37" cy="31.14" r="4.85" fill="url(#pmk)"/>
+</svg>
     <div class="name">뭐타<span>이동 비용·시간 비교</span></div>
   </header>
 

@@ -57,16 +57,14 @@
   var BRAND_MARK =
     '<svg viewBox="12 11.5 40.5 40.5" fill="none" aria-hidden="true">' +
     '<defs>' +
-    '<linearGradient id="ygA" x1="16.46" y1="18.94" x2="44" y2="31.14" gradientUnits="userSpaceOnUse">' +
-    '<stop offset="0" stop-color="#0684FD"/><stop offset="1" stop-color="#05AFBC"/></linearGradient>' +
-    '<linearGradient id="ygB" x1="16.46" y1="44.6" x2="44" y2="31.14" gradientUnits="userSpaceOnUse">' +
-    '<stop offset="0" stop-color="#04BD78"/><stop offset="1" stop-color="#05B0B4"/></linearGradient>' +
+    '<linearGradient id="ygA" x1="13" y1="18" x2="51.5" y2="45" gradientUnits="userSpaceOnUse">' +
+    '<stop offset="0" stop-color="#4A8DF6"/><stop offset="1" stop-color="#21C79C"/></linearGradient>' +
     '</defs>' +
     '<path fill="none" d="M16.46 18.94h10.04c8 0 9 12.2 16.5 12.2" stroke="url(#ygA)" stroke-width="3.68" stroke-linecap="round"/>' +
-    '<path fill="none" d="M16.46 44.6h10.04c8 0 9-12.2 16.5-12.2" stroke="url(#ygB)" stroke-width="3.68" stroke-linecap="round"/>' +
-    '<circle cx="16.46" cy="18.94" r="3.85" fill="#0684FD"/>' +
-    '<circle cx="16.46" cy="44.6" r="3.85" fill="#04BD78"/>' +
-    '<circle cx="47.37" cy="31.14" r="4.85" fill="#04BD78"/>' +
+    '<path fill="none" d="M16.46 44.6h10.04c8 0 9-12.2 16.5-12.2" stroke="url(#ygA)" stroke-width="3.68" stroke-linecap="round"/>' +
+    '<circle cx="16.46" cy="18.94" r="3.85" fill="url(#ygA)"/>' +
+    '<circle cx="16.46" cy="44.6" r="3.85" fill="url(#ygA)"/>' +
+    '<circle cx="47.37" cy="31.14" r="4.85" fill="url(#ygA)"/>' +
     '</svg>';
   var ICON_CLOSE =
     '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
