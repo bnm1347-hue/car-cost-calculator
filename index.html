@@ -9730,29 +9730,39 @@ function calcTrip(input) {
       }
       st.ai = (j.ai === 'gemini');
     };
-    timer = setTimeout(function () { try { if (ctrl) { ctrl.abort(); } } catch (e) {} finish(false); }, 22000);
-    /* Worker는 한 번에 24곳까지 — 후보 45곳은 두 번으로 나눠 보낸다 */
+    var ctls = [];
+    timer = setTimeout(function () {
+      var q;
+      for (q = 0; q < ctls.length; q++) { try { ctls[q].abort(); } catch (e) {} }
+      finish(false);
+    }, 22000);
+    /* Worker는 한 번에 20곳까지 — 후보 45곳은 나눠서 동시에 보낸다(도착하는 대로 채운다) */
     var chunks = [], c0;
-    for (c0 = 0; c0 < todo.length; c0 += 24) { chunks.push(todo.slice(c0, c0 + 24)); }
-    var ci = 0;
-    var step = function () {
+    for (c0 = 0; c0 < todo.length; c0 += 18) { chunks.push(todo.slice(c0, c0 + 18)); }
+    var pending = chunks.length;
+    var settle = function () {
       if (done) { return; }
-      if (ci >= chunks.length) { finish(applied > 0); return; }
-      var chunk = chunks[ci++];
-      try {
-        ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-        fetch(ENRICH_API, {
-          method: 'POST',
-          signal: ctrl ? ctrl.signal : undefined,
-          cache: 'no-store',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ area: area, kind: FOOD.kind, places: chunk })
-        }).then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (j) { apply(j); blogRenderSoon(); step(); })
-          .catch(function () { step(); });
-      } catch (e) { step(); }
+      pending--;
+      if (pending > 0) { return; }
+      finish(applied > 0);
     };
-    step();
+    for (c0 = 0; c0 < chunks.length; c0++) {
+      (function (chunk) {
+        try {
+          var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+          if (ctl) { ctls.push(ctl); }
+          fetch(ENRICH_API, {
+            method: 'POST',
+            signal: ctl ? ctl.signal : undefined,
+            cache: 'no-store',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ area: area, kind: FOOD.kind, places: chunk })
+          }).then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) { apply(j); blogRenderSoon(); settle(); })
+            .catch(function () { settle(); });
+        } catch (e) { settle(); }
+      })(chunks[c0]);
+    }
     return true;
   }
 

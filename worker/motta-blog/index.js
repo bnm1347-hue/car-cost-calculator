@@ -28,7 +28,7 @@ const CACHE_TTL = 12 * 60 * 60;      // /blogcount 캐시(초)
 const ENRICH_TTL = 24 * 60 * 60;     // /places-enrich 캐시(초)
 const MIN_GAP_MS = 120;              // 네이버 50 RPS·당일 25,000회 한도에 여유를 두고 초당 약 8회
 const MAX_Q_LEN = 60;
-const MAX_PLACES = 24;
+const MAX_PLACES = 20;
 const ENRICH_VER = 2;                // 요약 규칙을 바꾸면 올린다(캐시 키에 들어감)
 const GEMINI_MODELS = ['gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.0-flash-lite'];
 const SNIPPETS = 5;                  // 가게마다 받는 블로그 결과 수
@@ -72,6 +72,21 @@ async function sleepGap() {
   const wait = lastCall + MIN_GAP_MS - now;
   lastCall = Math.max(now, lastCall + MIN_GAP_MS);
   if (wait > 0) await new Promise(r => setTimeout(r, wait));
+}
+
+/* 지점 이름을 걷어낸 핵심 상호 — '킹콩부대찌개 하단아트몰링점' → '킹콩부대찌개'.
+ * 지점까지 붙여 검색하면 글이 거의 없어서, 결과가 적을 때 한 번 더 넓게 찾는다. */
+function coreName(n) {
+  const t = String(n || '').replace(/\([^)]*\)/g, ' ').trim();
+  const keep = [];
+  for (const p of t.split(/\s+/)) {
+    if (!p) continue;
+    if (/아트몰링|백화점|프라자|타워|스퀘어|직영|가맹|본점|지점|호점|역점/.test(p)) continue;
+    if (/(점|몰)$/.test(p)) continue;
+    keep.push(p);
+  }
+  const c = keep.join(' ').trim();
+  return (c && c !== t) ? c : '';
 }
 
 /* ---------- 네이버 블로그 검색 한 번 ---------- */
@@ -396,10 +411,17 @@ export default {
       const rows = [];
       let fails = 0;
       for (const p of places) {
-        const q = (area ? area + ' ' : '') + p.name;
-        const r = await naverBlog(env, q.slice(0, MAX_Q_LEN));
+        const head = area ? area + ' ' : '';
+        const r = await naverBlog(env, (head + p.name).slice(0, MAX_Q_LEN));
         if (!r.ok) { fails++; rows.push({ id: p.id, name: p.name, cat: p.cat, total: null, items: [] }); continue; }
-        rows.push({ id: p.id, name: p.name, cat: p.cat, total: r.total, items: r.items });
+        let got = r;
+        /* 지점 이름 때문에 글이 거의 없으면 핵심 상호로 한 번 더(서브리케스트는 24곳×2 보다 적게 유지) */
+        const core = coreName(p.name);
+        if (r.total < 3 && core) {
+          const r2 = await naverBlog(env, (head + core).slice(0, MAX_Q_LEN));
+          if (r2.ok && r2.total > r.total) got = r2;
+        }
+        rows.push({ id: p.id, name: p.name, cat: p.cat, total: got.total, items: got.items });
       }
       if (fails === rows.length) return json({ error: 'upstream_failed' }, 502, origin, allow);
 
