@@ -9685,10 +9685,35 @@ function calcTrip(input) {
    * Worker가 가게 15곳의 블로그 검색을 대신 돌려 {id,total,summary,tags,local,ad}를 한 번에 준다.
    * AI 키가 없어도 블로그 제목·요약에서 뽑은 키워드를 주므로 카드가 비지 않는다.
    * 이 통로가 막히면(옛 Worker·오프라인) 조용히 예전 방식(건수만, blogStart)으로 돌아간다. */
+  /* 서버에 AI 키가 들어갔는지 — 한 시간에 한 번만 확인하고 기억한다.
+     키를 방금 넣었다면, 스니펫으로 받아 둔 요약을 한 번 새로 받아 AI 요약으로 바꾼다. */
+  var AI_ST = { at: 0, on: false };
+  function blogAiKnown(cb) {
+    var now = Date.now();
+    if (AI_ST.at && (now - AI_ST.at) < 3600000) { cb(AI_ST.on); return; }
+    try {
+      fetch(ENRICH_API.replace('/places-enrich', '/health'), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { AI_ST.on = !!(j && j.ai); AI_ST.at = Date.now(); cb(AI_ST.on); })
+        .catch(function () { AI_ST.at = Date.now(); cb(false); });
+    } catch (e) { cb(false); }
+  }
+
   function blogEnrich(p, items, st, force) {
     if (!st || st.loading || !ENRICH_API) { return false; }
     var now = Date.now();
     if (st.dead && (now - st.dead) < 300000) { return false; }
+    if (!force && st.ai === false && blogHasAny(st.s) && !st.aiChk) {
+      st.aiChk = 1;
+      blogAiKnown(function (on) {
+        if (!on) { return; }
+        var again = function () {
+          if (st.loading) { setTimeout(again, 1500); return; }
+          try { blogEnrich(p, items, st, true); } catch (e) {}
+        };
+        again();
+      });
+    }
     var area = blogArea(p), todo = [], seen = {}, i;
     for (i = 0; i < items.length; i++) {
       var it = items[i];

@@ -400,7 +400,9 @@ export default {
 
       /* 같은 가게 묶음은 24시간 캐시 */
       const cache = caches.default;
-      const ck = 'https://motta-blog.internal/enrich?v=' + ENRICH_VER + '&area=' + encodeURIComponent(area) + '&k=' + kind +
+      /* 키 유무를 캐시 키에 넣는다 — AI 키를 넣는 순간 이미 본 동네도 바로 AI 요약으로 다시 만든다 */
+      const ck = 'https://motta-blog.internal/enrich?v=' + ENRICH_VER + (env.GEMINI_API_KEY ? 'a' : 'n') +
+        '&area=' + encodeURIComponent(area) + '&k=' + kind +
         '&p=' + encodeURIComponent(places.map(p => p.id).join(','));
       const cacheKey = new Request(ck, { method: 'GET' });
       const hit = await cache.match(cacheKey);
