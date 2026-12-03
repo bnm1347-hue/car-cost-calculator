@@ -1729,6 +1729,38 @@ html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 .food-opts{margin-bottom:9px}
 .food-opts .chip{padding:6px 11px;font-size:calc(12px * var(--fs,1));color:var(--ink2b)}
 .food-opts .chip.is-on{color:var(--accent-ink-2)}
+/* 종류·옵션·정렬 세 줄을 한 줄 접이식으로 — 기본은 접혀 목록이 위로 올라온다 */
+.foodfbox{margin:0 0 11px;min-width:0}
+.foodfb{display:flex;align-items:center;gap:7px;width:100%;min-width:0;min-height:44px;margin:0;padding:0 12px;box-sizing:border-box;
+  border:.5px solid var(--ios-sep);border-radius:12px;background:var(--card);color:var(--ink);
+  font-family:inherit;text-align:left;cursor:pointer}
+.foodfb:active{background:var(--press)}
+.foodfb[aria-expanded="true"]{border-color:transparent;background:rgba(var(--accent-rgb),.10)}
+.foodfb-k{flex:0 0 auto;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--ink3);white-space:nowrap}
+.foodfb-k::after{content:'';display:inline-block;width:1px;height:10px;margin-left:7px;background:var(--ios-sep);vertical-align:-1px}
+.foodfb[aria-expanded="true"] .foodfb-k::after{background:rgba(var(--accent-rgb),.45)}
+.foodfb-sum{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:calc(12.5px * var(--fs,1));font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.foodfb[aria-expanded="true"] .foodfb-k{color:var(--accent-ink-2)}
+.foodfb-chev{flex:0 0 auto;width:6px;height:6px;margin:-3px 2px 0 0;border-right:1.7px solid var(--ink3);border-bottom:1.7px solid var(--ink3);
+  transform:rotate(45deg);transition:transform .2s var(--mo-ease),margin .2s var(--mo-ease)}
+.foodfb[aria-expanded="true"] .foodfb-chev{transform:rotate(-135deg);margin-top:3px;border-color:var(--accent-deep-ink)}
+/* 펼침·접힘 — 0fr↔1fr 높이 애니메이션, 닫힌 동안은 hidden으로 완전히 뺀다 */
+.foodfb-body{display:grid;grid-template-rows:0fr;opacity:0;
+  transition:grid-template-rows .26s var(--mo-ease),opacity .2s ease,display .26s allow-discrete}
+.foodfb-body[hidden]{display:none}
+.foodfb-body:not([hidden]){grid-template-rows:1fr;opacity:1}
+@starting-style{.foodfb-body:not([hidden]){grid-template-rows:0fr;opacity:0}}
+.foodfb-in{min-width:0;min-height:0;overflow:hidden}
+.foodfb-grp{display:block;padding:10px 0}
+.foodfb-grp:first-child{padding-top:12px}
+.foodfb-grp:last-child{padding-bottom:3px}
+.foodfb-grp + .foodfb-grp{border-top:.5px dashed var(--line2)}
+.foodfb-lb{display:block;margin:0 0 7px;font-size:calc(11px * var(--fs,1));font-weight:800;color:var(--ink3);letter-spacing:-.01em}
+.foodfb-grp .food-sorts{margin:0}
+/* 패널 안에서는 종류 칩이 375px 한 줄에 들어가게 좌우를 조금만 좁힌다 */
+.foodfb-grp .food-types .chip{padding:6px 10px}
+.foodfb-grp .food-types.is-cafe .chip{padding:5px 9px}
 /* 카드의 한 줄 평(AI 또는 블로그 키워드) + 대표 태그 */
 .food-sum{display:flex;align-items:center;gap:5px;margin-top:5px;min-width:0;font-size:calc(12px * var(--fs,1));font-weight:700;color:var(--ink2b);line-height:1.4}
 .food-sum > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3900,21 +3932,41 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
           <button type="button" data-foodkind="food" class="is-on" aria-pressed="true">맛집</button>
           <button type="button" data-foodkind="cafe" aria-pressed="false">카페</button>
         </div>
-        <div class="food-sorts food-types" id="foodTypes" role="group" aria-label="맛집 종류">
-          <button type="button" class="chip is-on" data-foodtype="all" aria-pressed="true">전체</button>
-          <button type="button" class="chip" data-foodtype="한식" aria-pressed="false">한식</button>
-          <button type="button" class="chip" data-foodtype="일식" aria-pressed="false">일식</button>
-          <button type="button" class="chip" data-foodtype="중식" aria-pressed="false">중식</button>
-          <button type="button" class="chip" data-foodtype="양식" aria-pressed="false">양식</button>
-          <button type="button" class="chip" data-foodtype="기타" aria-pressed="false">기타</button>
-        </div>
-        <div class="food-sorts food-opts" id="foodOpts" role="group" aria-label="목록 조건">
-          <button type="button" class="chip is-on" id="foodNoChain" data-foodnochain="1" aria-pressed="true">프랜차이즈 제외</button>
-        </div>
-        <div class="food-sorts" id="foodSorts" role="group" aria-label="맛집 정렬">
-          <button type="button" class="chip is-on" data-foodsort="blog" aria-pressed="true">블로그 많은 순</button>
-          <button type="button" class="chip" data-foodsort="dist" aria-pressed="false">가까운 순</button>
-          <button type="button" class="chip" data-foodsort="name" aria-pressed="false">이름순</button>
+        <div class="foodfbox">
+          <button type="button" class="foodfb" id="foodFilterBtn" data-foodflt="1" aria-expanded="false" aria-controls="foodFilterPanel">
+            <span class="foodfb-k">필터 · 정렬</span>
+            <span class="foodfb-sum" id="foodFilterSum">전체 · 프랜차이즈 제외 · 블로그 순</span>
+            <span class="foodfb-chev" aria-hidden="true"></span>
+          </button>
+          <div class="foodfb-body" id="foodFilterPanel" hidden>
+            <div class="foodfb-in">
+              <div class="foodfb-grp">
+                <span class="foodfb-lb">종류</span>
+                <div class="food-sorts food-types" id="foodTypes" role="group" aria-label="맛집 종류">
+                  <button type="button" class="chip is-on" data-foodtype="all" aria-pressed="true">전체</button>
+                  <button type="button" class="chip" data-foodtype="한식" aria-pressed="false">한식</button>
+                  <button type="button" class="chip" data-foodtype="일식" aria-pressed="false">일식</button>
+                  <button type="button" class="chip" data-foodtype="중식" aria-pressed="false">중식</button>
+                  <button type="button" class="chip" data-foodtype="양식" aria-pressed="false">양식</button>
+                  <button type="button" class="chip" data-foodtype="기타" aria-pressed="false">기타</button>
+                </div>
+              </div>
+              <div class="foodfb-grp">
+                <span class="foodfb-lb">옵션</span>
+                <div class="food-sorts food-opts" id="foodOpts" role="group" aria-label="목록 조건">
+                  <button type="button" class="chip is-on" id="foodNoChain" data-foodnochain="1" aria-pressed="true">프랜차이즈 제외</button>
+                </div>
+              </div>
+              <div class="foodfb-grp">
+                <span class="foodfb-lb">정렬</span>
+                <div class="food-sorts" id="foodSorts" role="group" aria-label="맛집 정렬">
+                  <button type="button" class="chip is-on" data-foodsort="blog" aria-pressed="true">블로그 많은 순</button>
+                  <button type="button" class="chip" data-foodsort="dist" aria-pressed="false">가까운 순</button>
+                  <button type="button" class="chip" data-foodsort="name" aria-pressed="false">이름순</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="food-list" id="foodList"></div>
         <p class="wx-skel food-empty" id="foodEmpty">도착지를 정하면 주변 맛집을 찾아 드려요.</p>
@@ -9358,7 +9410,7 @@ function calcTrip(input) {
   }
 
   /* ================= 도착지 반경 맛집·카페 (카카오 FD6·CE7 · 반경 5km · 블로그 언급 수 순) ================= */
-  var FOOD = { key:'', res:null, loading:false, bad:false, sort:'blog', byId:{}, favs:null, kind:'food', cache:{}, shown:[], type:'all', noChain:true };
+  var FOOD = { key:'', res:null, loading:false, bad:false, sort:'blog', byId:{}, favs:null, kind:'food', cache:{}, shown:[], type:'all', noChain:true, fopen:false };
   var FOOD_FAV_KEY = 'trip.foodFavs.v1';
   var FOOD_FAV_MAX = 120;
   var FOOD_RADIUS = 5000;   /* 도착지 반경 5km */
@@ -9970,7 +10022,35 @@ function calcTrip(input) {
       nc.className = 'chip' + (FOOD.noChain ? ' is-on' : '');
       nc.setAttribute('aria-pressed', FOOD.noChain ? 'true' : 'false');
     }
+    /* 접혀 있는 필터 줄에 지금 고른 상태를 한 줄로 적는다 */
+    var fs = $('foodFilterSum');
+    if (fs) { fs.textContent = foodFilterSummary(); }
   }
+
+  /* 접힌 버튼 한 줄의 요약 — '한식 · 프랜차이즈 제외 · 블로그 순' */
+  function foodFilterSummary() {
+    var list = FOOD_TYPES[FOOD.kind] || FOOD_TYPES.food, tl = '전체', i;
+    for (i = 0; i < list.length; i++) { if (list[i][0] === FOOD.type) { tl = list[i][1]; break; } }
+    var sl = '블로그 순';
+    if (FOOD.sort === 'dist') { sl = '가까운 순'; }
+    else if (FOOD.sort === 'name') { sl = '이름순'; }
+    else if (FOOD.sort === 'acc') { sl = '추천순'; }
+    var parts = [tl];
+    if (FOOD.noChain) { parts.push('프랜차이즈 제외'); }
+    parts.push(sl);
+    return parts.join(' · ');
+  }
+
+  /* 필터·정렬 펼침·접힘 — 기본은 접힌 채로 두어 가게 카드가 바로 보이게 한다 */
+  function foodSetFilterOpen(on) {
+    FOOD.fopen = !!on;
+    var btn = $('foodFilterBtn'), box = $('foodFilterPanel');
+    if (btn) { btn.setAttribute('aria-expanded', FOOD.fopen ? 'true' : 'false'); }
+    if (box) { box.hidden = !FOOD.fopen; }
+    var fs = $('foodFilterSum');
+    if (fs) { fs.textContent = foodFilterSummary(); }
+  }
+  function foodToggleFilter() { foodSetFilterOpen(!FOOD.fopen); }
 
   /* 여행 탭 '저장한 곳' 카드는 삭제됨 — 찜 목록은 내 계정 > 찜에서 본다.
      저장값(foodFavLoad/foodFavSave)과 별표 토글은 그대로 살아 있다. */
@@ -10241,6 +10321,7 @@ function calcTrip(input) {
         while (t && t !== card && t.getAttribute) {
           var kd = t.getAttribute('data-foodkind');
           if (kd) { foodSetKind(kd); return; }
+          if (t.getAttribute('data-foodflt')) { foodToggleFilter(); return; }
           var tp = t.getAttribute('data-foodtype');
           if (tp) { foodSetType(tp); return; }
           if (t.getAttribute('data-foodnochain')) { foodToggleChain(); return; }
