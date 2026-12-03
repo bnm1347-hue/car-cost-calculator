@@ -5058,7 +5058,7 @@ function tripFareEstimate(km) {
 var NEAR_KM = 40;
 var NEAR_MIN = 60;
 /* 시내 평균 속도 km/h — 택시·시내버스·지하철(표정속도) 근사 */
-var LOCAL_SPEED = { taxi: 28, taxiFar: 80, bus: 19, subway: 34 };
+var LOCAL_SPEED = { taxi: 28, taxiOut: 45, taxiFar: 80, bus: 19, subway: 34 };
 /* 택시 한 대 정원 */
 var TAXI_SEATS = 4;
 
@@ -5422,7 +5422,8 @@ function calcTrip(input) {
   var tTollOne = (tOutOn && !i.tollFree) ? Math.max(0, toNum(i.toll, 0)) : 0;
   var tOne = tFix > 0 ? tFix : (tq.fare + tTollOne);
   var tCost = tOne * taxis * trips;
-  var tSpeed = (range === 'near') ? LOCAL_SPEED.taxi : LOCAL_SPEED.taxiFar;
+  /* 시외로 나가면 일부를 고속도로로 달리므로 시내 평균과 고속 평균 사이(45km/h)로 잡는다 */
+  var tSpeed = (range === 'near') ? (tOutOn ? LOCAL_SPEED.taxiOut : LOCAL_SPEED.taxi) : LOCAL_SPEED.taxiFar;
   options.push({
     key: 'taxi', name: '택시', good: '중형택시',
     cost: tCost, perPerson: tCost / people,
@@ -12493,7 +12494,8 @@ function calcTrip(input) {
       }
       setTxt('pdTaxiCarsSub', '정원 ' + TAXI_SEATS + '명');
       setTxt('pdTaxiCars', tx.taxis + '대');
-      setTxt('pdTaxiTimeSub', tx.speed >= 60 ? '시외 평균 ' + tx.speed + 'km/h' : '시내 평균 ' + tx.speed + 'km/h');
+      setTxt('pdTaxiTimeSub', tx.speed >= 80 ? '시외 평균 ' + tx.speed + 'km/h'
+        : (tx.speed > LOCAL_SPEED.taxi ? '시내외 평균 ' + tx.speed + 'km/h' : '시내 평균 ' + tx.speed + 'km/h'));
       setTxt('pdTaxiTime', timeText(tx.time));
       setTxt('pdTaxiPer', '1인 ' + manText1(tx.perPerson));
       setTxt('pdTaxiTotal', manText1(tx.cost));
