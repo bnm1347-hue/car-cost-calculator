@@ -3347,86 +3347,14 @@ html[data-mode="dark"] .calpop-today{background:var(--accent-fill,var(--accent))
             <button class="rt-cta" id="btnBigCalc" type="button" aria-label="이동수단 비교하기">이동수단 비교하기 <span class="rt-cta-ar" aria-hidden="true">→</span></button>
           </div>
 
-          <div class="chips" role="group" aria-label="이동 조건">
-            <button class="chip" id="chipRound" type="button" aria-pressed="false">→ 편도</button>
-            <div class="sortwrap peoplewrap" id="segPeopleWrap">
-              <button class="chip" id="chipPeople" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="peopleList">인원 2명</button>
-              <div class="sortlist picklist people3x3" id="peopleList" role="listbox" aria-label="인원" hidden>
-                <button class="sortopt is-on" type="button" role="option" data-people="1" aria-selected="true">1명</button>
-                <button class="sortopt" type="button" role="option" data-people="2" aria-selected="false">2명</button>
-                <button class="sortopt" type="button" role="option" data-people="3" aria-selected="false">3명</button>
-                <button class="sortopt" type="button" role="option" data-people="4" aria-selected="false">4명</button>
-                <button class="sortopt" type="button" role="option" data-people="5" aria-selected="false">5명</button>
-                <button class="sortopt" type="button" role="option" data-people="6" aria-selected="false">6명</button>
-                <button class="sortopt" type="button" role="option" data-people="7" aria-selected="false">7명</button>
-                <button class="sortopt" type="button" role="option" data-people="8" aria-selected="false">8명</button>
-                <button class="sortopt" type="button" role="option" data-people="9" aria-selected="false">9명</button>
-              </div>
-            </div>
-            <button class="chip" id="btnFavQuick" type="button">+ 자주 가는 길</button>
-            <span class="chip-stage" id="geoStep" hidden></span>
-          </div>
-        </section>
-
-        <section class="reco" id="recoBox" aria-labelledby="recoTitle">
-          <div class="reco-h">
-            <h2 id="recoTitle">추천 이동 방법</h2>
-            <span class="reco-basis" id="recoBasis"></span>
-          </div>
-          <button class="reco-card" id="recoCheap" type="button">
-            <span class="reco-badge" id="recoCheapBadge">최저가</span>
-            <span class="reco-k">가장 저렴한 방법 <span class="srcb" id="recoCheapSrc"></span></span>
-            <span class="reco-big is-money" id="recoCheapBig">-</span>
-            <span class="reco-sub" id="recoCheapSub"></span>
-          </button>
-          <button class="reco-card" id="recoFast" type="button">
-            <span class="reco-k">가장 빠른 방법 <span class="srcb" id="recoFastSrc"></span></span>
-            <span class="reco-big" id="recoFastBig">-</span>
-            <span class="reco-sub" id="recoFastSub"></span>
-          </button>
-          <button class="reco-card" id="recoCarCard" type="button">
-            <span class="reco-k">내 차로 이동 <span class="srcb" id="recoCarSrc"></span></span>
-            <span class="reco-big" id="recoCarBig">-</span>
-            <span class="reco-sub" id="recoCarSub"></span>
-          </button>
-        </section>
-
-        <div class="rangebar" id="rangeChip" hidden></div>
-
-        <div class="rt-foot">
-          <p class="mapstat" id="mapStat">출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
-          <span class="dbadge" id="distBadge" hidden></span>
-          <span class="dbadge rt-dbadge">요금 2026-12-02 기준</span>
-        </div>
-
-          <div class="calsaverow" id="whereShareRow" hidden>
-            <button class="calsave" id="calAddWhere" type="button">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.6v3M16 3.6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.2 13.4h7.6M8.2 16.4h4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-              <span>캘린더에 담기</span>
-            </button>
-            <button class="calsave is-share" id="shareWhere" type="button">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.5V3.6M8.2 7.4 12 3.6l3.8 3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 13.2v5.4a1.8 1.8 0 0 0 1.8 1.8h10.4a1.8 1.8 0 0 0 1.8-1.8v-5.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-              <span>친구에게 공유</span>
-            </button>
-          </div>
-
-        <button class="wx-mini" id="wxBadge" type="button" hidden>
-          <span class="wx-mini-ic" id="wxBadgeIc" aria-hidden="true"></span>
-          <span class="wx-mini-tx" id="wxBadgeTx">도착지 날씨</span>
-          <span class="wx-mini-go">여행 ›</span>
-        </button>
-
         <section class="appcard savedblock" aria-labelledby="savedTitle">
-          <div class="appcard-h">
+          <div class="saved-h">
             <h3 id="savedTitle">자주 가는 길</h3>
-            <span class="appcard-sub">최대 9개</span>
+            <span class="saved-cap">최대 9개</span>
+            <button class="saved-quick" id="btnFavQuick" type="button" aria-label="지금 구간을 자주 가는 길에 담기" title="지금 구간을 자주 가는 길에 담기">+ 자주 가는 길</button>
           </div>
-          <div class="empty" id="savedEmpty">
-            <span class="empty-ic" aria-hidden="true">
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="3 2.4"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.5"/></svg>
-            </span>
-            <p>저장된 길이 없습니다.</p>
-            <p>자주 가는 길을 추가해 보세요.</p>
+          <div class="saved-empty" id="savedEmpty">
+            <p>자주 가는 길을 저장하면 여기서 바로 비교할 수 있어요</p>
           </div>
           <ul class="savelist" id="tripPresets"></ul>
           <button class="addroute" id="btnAddRoute" type="button" aria-expanded="false" aria-controls="addRoutePanel">+ 자주 가는 길 추가</button>
@@ -3506,6 +3434,74 @@ html[data-mode="dark"] .calpop-today{background:var(--accent-fill,var(--accent))
                 </div>
               </div>
         </section>
+
+          <div class="chips" role="group" aria-label="이동 조건">
+            <button class="chip" id="chipRound" type="button" aria-pressed="false">→ 편도</button>
+            <div class="sortwrap peoplewrap" id="segPeopleWrap">
+              <button class="chip" id="chipPeople" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="peopleList">인원 2명</button>
+              <div class="sortlist picklist people3x3" id="peopleList" role="listbox" aria-label="인원" hidden>
+                <button class="sortopt is-on" type="button" role="option" data-people="1" aria-selected="true">1명</button>
+                <button class="sortopt" type="button" role="option" data-people="2" aria-selected="false">2명</button>
+                <button class="sortopt" type="button" role="option" data-people="3" aria-selected="false">3명</button>
+                <button class="sortopt" type="button" role="option" data-people="4" aria-selected="false">4명</button>
+                <button class="sortopt" type="button" role="option" data-people="5" aria-selected="false">5명</button>
+                <button class="sortopt" type="button" role="option" data-people="6" aria-selected="false">6명</button>
+                <button class="sortopt" type="button" role="option" data-people="7" aria-selected="false">7명</button>
+                <button class="sortopt" type="button" role="option" data-people="8" aria-selected="false">8명</button>
+                <button class="sortopt" type="button" role="option" data-people="9" aria-selected="false">9명</button>
+              </div>
+            </div>
+            <span class="chip-stage" id="geoStep" hidden></span>
+          </div>
+        </section>
+
+        <section class="reco" id="recoBox" aria-labelledby="recoTitle">
+          <div class="reco-h">
+            <h2 id="recoTitle">추천 이동 방법</h2>
+            <span class="reco-basis" id="recoBasis"></span>
+          </div>
+          <button class="reco-card" id="recoCheap" type="button">
+            <span class="reco-badge" id="recoCheapBadge">최저가</span>
+            <span class="reco-k">가장 저렴한 방법 <span class="srcb" id="recoCheapSrc"></span></span>
+            <span class="reco-big is-money" id="recoCheapBig">-</span>
+            <span class="reco-sub" id="recoCheapSub"></span>
+          </button>
+          <button class="reco-card" id="recoFast" type="button">
+            <span class="reco-k">가장 빠른 방법 <span class="srcb" id="recoFastSrc"></span></span>
+            <span class="reco-big" id="recoFastBig">-</span>
+            <span class="reco-sub" id="recoFastSub"></span>
+          </button>
+          <button class="reco-card" id="recoCarCard" type="button">
+            <span class="reco-k">내 차로 이동 <span class="srcb" id="recoCarSrc"></span></span>
+            <span class="reco-big" id="recoCarBig">-</span>
+            <span class="reco-sub" id="recoCarSub"></span>
+          </button>
+        </section>
+
+        <div class="rangebar" id="rangeChip" hidden></div>
+
+        <div class="rt-foot">
+          <p class="mapstat" id="mapStat">출발지·도착지를 검색하면 거리와 요금이 자동으로 채워져요.</p>
+          <span class="dbadge" id="distBadge" hidden></span>
+          <span class="dbadge rt-dbadge">요금 2026-12-02 기준</span>
+        </div>
+
+          <div class="calsaverow" id="whereShareRow" hidden>
+            <button class="calsave" id="calAddWhere" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.6v3M16 3.6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.2 13.4h7.6M8.2 16.4h4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span>캘린더에 담기</span>
+            </button>
+            <button class="calsave is-share" id="shareWhere" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.5V3.6M8.2 7.4 12 3.6l3.8 3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 13.2v5.4a1.8 1.8 0 0 0 1.8 1.8h10.4a1.8 1.8 0 0 0 1.8-1.8v-5.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span>친구에게 공유</span>
+            </button>
+          </div>
+
+        <button class="wx-mini" id="wxBadge" type="button" hidden>
+          <span class="wx-mini-ic" id="wxBadgeIc" aria-hidden="true"></span>
+          <span class="wx-mini-tx" id="wxBadgeTx">도착지 날씨</span>
+          <span class="wx-mini-go">여행 ›</span>
+        </button>
 
         <div class="rt-off" hidden aria-hidden="true">
           <label for="tKm" id="tKmLabel">편도 거리</label>
@@ -5417,6 +5413,40 @@ html[data-mode="dark"] .savestat{border-color:rgba(255,255,255,.12)}
 .saveband-tx b{display:block;font-size:calc(13px * var(--fs,1));font-weight:800;color:var(--accent-ink-2);letter-spacing:-.02em;line-height:1.35}
 .saveband-tx em{display:block;font-style:normal;font-size:calc(11px * var(--fs,1));font-weight:600;color:var(--ink3);line-height:1.4;margin-top:1px}
 .saveband-coin{width:20px;height:20px;flex:0 0 auto;opacity:.9;object-fit:contain}
+</style>
+
+<style>
+/* ================= 자주 가는 길 — 출발·도착 카드 바로 아래, 추천 이동 방법 위 =================
+   · 방금 쓴 구간을 바로 눌러 쓰는 자리라 카드에 붙는 얇은 블록으로 두고, 빈 상태는 한 줄만 쓴다
+   · 작은 글씨는 --ink3(작은 캡션 · AA 4.5:1 이상)과 --ink2만 쓴다
+   · 목록은 기존 2열 카드 그리드 그대로 — 저장 키·상한(9개)·정렬·이름 바꾸기·삭제 동작은 바꾸지 않았다 */
+.savedblock{margin-top:10px;padding:12px 13px 13px;border-radius:18px}
+.savedblock .saved-h{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 8px;margin:0 2px 8px}
+.savedblock .saved-h h3{margin:0;font-size:calc(16.5px * var(--fs,1));font-weight:800;letter-spacing:-.02em;line-height:1.25;color:var(--ink)}
+/* 저장된 길이 있든 없든 항상 있는 '지금 구간 담기' — 제목 옆에 둔다 */
+.saved-quick{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 11px;
+  border-radius:999px;border:.5px solid var(--accent-line);background:var(--chip-bg);color:var(--accent-ink-2);
+  font-family:inherit;font-size:calc(11.5px * var(--fs,1));font-weight:800;letter-spacing:-.01em;white-space:nowrap;
+  cursor:pointer;-webkit-tap-highlight-color:transparent
+}
+.saved-quick:hover{background:var(--chip-bg2)}
+.saved-quick:active{transform:scale(.97)}
+.saved-quick[hidden]{display:none}
+.saved-cap{font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink3);white-space:nowrap;letter-spacing:-.01em;margin-left:auto}
+.savedblock .saved-empty{padding:1px 2px 2px}
+.savedblock .saved-empty[hidden]{display:none}
+.savedblock .saved-empty p{margin:0;font-size:calc(12.5px * var(--fs,1));font-weight:600;line-height:1.45;letter-spacing:-.01em;color:var(--ink2);word-break:keep-all}
+/* 추가 버튼 — 카드 위에 얹힌 얇은 점선 버튼 */
+.savedblock .addroute{margin-top:9px;background:transparent;border-color:var(--accent-line);color:var(--accent-ink-2)}
+.savedblock .addroute:hover{background:var(--accent-bg);color:var(--accent-ink-2);border-color:var(--accent-line)}
+.savedblock .addroute[disabled]{background:transparent;border-color:var(--line2);color:var(--ink2)}
+html[data-mode="dark"] .savedblock .addroute:hover{background:rgba(255,255,255,.06)}
+/* 추가 패널 머리 — 좁은 폭에서 제목과 설명이 한 줄에 물리지 않게 세로로 두고,
+   아래 .ap-hint 와 같은 문장이 두 번 나오므로 힌트는 이 블록에서만 감춘다(동작 변화 없음) */
+.savedblock .ap-head{display:block}
+.savedblock .ap-sub{display:block;margin-top:3px;line-height:1.4}
+.savedblock .ap-hint{display:none}
 </style>
 
 <div class="calsheet" id="shareCardSheet" hidden>
