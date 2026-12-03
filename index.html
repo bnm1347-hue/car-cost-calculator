@@ -2694,7 +2694,8 @@ html[data-fs="xl"]{--fs:1.25}
 html{background:var(--ios-bg)}
 html:not([data-mode="dark"]){
   --bg:#F2F2F7;--card:#FFFFFF;--surface2:#ECECF0;--surface3:#F7F7FA;
-  --ink:#1C1C1E;--ink2:#636366;--ink2b:#48484A;--ink3:#8E8E93;
+  /* --ink3 은 작은 캡션·자리표시 글자 — 흰 카드 5.4:1 · 회색 바탕(#F2F2F7) 4.9:1 · 눌림 판(#ECECF0) 4.6:1 로 AA(4.5:1)를 넘긴다 */
+  --ink:#1C1C1E;--ink2:#636366;--ink2b:#48484A;--ink3:#666A71;
   --line:rgba(60,60,67,.10);--line2:rgba(60,60,67,.06);
   --press:rgba(0,0,0,.05);--press-line:rgba(0,0,0,.08);
   --head:rgba(255,255,255,.78);--bar:rgba(255,255,255,.78);
@@ -2704,7 +2705,8 @@ html[data-mode="dark"]{
   --ios-shadow:0 2px 12px rgba(0,0,0,.55);
   --glass:rgba(28,28,30,.78);--glass-line:rgba(255,255,255,.14);--sheet:rgba(28,28,30,.86);
   --bg:#000000;--card:#1C1C1E;--surface2:#2C2C2E;--surface3:#242426;
-  --ink:#FFFFFF;--ink2:#AEAEB2;--ink2b:#C7C7CC;--ink3:#8E8E93;
+  /* 어두운 화면의 --ink3 — 카드(#1C1C1E) 6.1:1 · 눌림 판(#2C2C2E) 5.0:1 */
+  --ink:#FFFFFF;--ink2:#AEAEB2;--ink2b:#C7C7CC;--ink3:#9A9AA0;
   --line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.08);
   --press:rgba(255,255,255,.08);--press-line:rgba(255,255,255,.12);
   --head:rgba(28,28,30,.78);--bar:rgba(28,28,30,.78);
