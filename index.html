@@ -165,6 +165,13 @@ html[data-theme="white"] .rt-cta:active,html[data-theme="white"] .panel-book:act
 .rt-hero .chips{margin-top:10px}
 .rt-peoplewrap{position:relative;height:0}
 .rt-peoplewrap .sortlist{right:0;top:6px}
+/* 어디로 인원 칩 — 한 번 누르면 1~9명이 3×3으로 바로 내려온다 */
+.peoplewrap{position:relative;flex:0 0 auto}
+.peoplewrap .sortlist{left:0;right:auto;top:calc(100% + 7px);min-width:0;max-height:none;overflow:visible}
+.sortlist.people3x3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:190px;padding:6px}
+.people3x3 .sortopt{justify-content:center;padding:9px 0;border-radius:9px;font-size:calc(13px * var(--fs,1));text-align:center}
+.people3x3 .sortopt::after{display:none}
+@media (max-width:340px){.sortlist.people3x3{width:172px}.people3x3 .sortopt{padding:8px 0;font-size:calc(12.5px * var(--fs,1))}}
 
 /* 추천 이동 방법 */
 .reco{display:block;margin-top:2px}
@@ -1325,6 +1332,9 @@ details .dbody{padding-top:10px}
 .md-tx h2{margin:0;font-size:calc(17px * var(--fs,1));font-weight:800;letter-spacing:-.02em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .md-tx p{margin:2px 0 0;font-size:calc(12px * var(--fs,1));font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .md-head .md-price{font-size:calc(17px * var(--fs,1));font-weight:900;letter-spacing:-.4px;color:var(--ink);font-variant-numeric:tabular-nums;flex:0 0 auto}
+/* 금액 바로 아래에 소요 시간 — 어느 수단 상세에서나 같은 자리 */
+.md-head .md-end{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;flex:0 0 auto;min-width:0}
+.md-head .md-time{font-size:calc(12px * var(--fs,1));line-height:1.25;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .mode-detail-body{min-width:0}
 .mode-detail-body .mode-panel{padding-top:0}
 .md-foot{margin:0 2px;font-size:calc(11px * var(--fs,1));font-weight:600;color:var(--ink3);text-align:center;line-height:1.5}
@@ -1905,6 +1915,12 @@ html[data-theme="dark"] .rangebar.is-far b{color:#A8C0EE}
 .tr-per{font-size:calc(12.5px * var(--fs,1));font-weight:700;color:var(--ink2);white-space:nowrap}
 .trow.is-best .tr-cost{color:var(--accent-ink)}
 .tr-badges{margin:0;gap:4px}
+/* 수단 카드 배지 — 개수가 늘어도(실시간 조회·최단 시간·시외할증) 왼쪽 칸 안에서만 줄바꿈하고
+   오른쪽 금액 칸은 절대 침범하지 않는다. 왼쪽 칸 자체를 잘라 두어 마지막 안전장치로 둔다. */
+.tr-body{overflow:hidden}
+.tr-name{flex-wrap:wrap;white-space:normal;min-width:0}
+.tr-badges{flex:0 1 auto;min-width:0;max-width:100%;flex-wrap:wrap;justify-content:flex-start;row-gap:3px}
+.tr-badges>*{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .tr-bar{height:4px;margin-top:10px;background:#EEF1F4}
 .trow .tr-bar i{background:var(--mode,#94A3B8)}
 
@@ -3243,22 +3259,22 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
 
           <div class="chips" role="group" aria-label="이동 조건">
             <button class="chip" id="chipRound" type="button" aria-pressed="false">→ 편도</button>
-            <button class="chip" id="chipPeople" type="button" aria-pressed="false">인원 2명</button>
+            <div class="sortwrap peoplewrap" id="segPeopleWrap">
+              <button class="chip" id="chipPeople" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="peopleList">인원 2명</button>
+              <div class="sortlist picklist people3x3" id="peopleList" role="listbox" aria-label="인원" hidden>
+                <button class="sortopt is-on" type="button" role="option" data-people="1" aria-selected="true">1명</button>
+                <button class="sortopt" type="button" role="option" data-people="2" aria-selected="false">2명</button>
+                <button class="sortopt" type="button" role="option" data-people="3" aria-selected="false">3명</button>
+                <button class="sortopt" type="button" role="option" data-people="4" aria-selected="false">4명</button>
+                <button class="sortopt" type="button" role="option" data-people="5" aria-selected="false">5명</button>
+                <button class="sortopt" type="button" role="option" data-people="6" aria-selected="false">6명</button>
+                <button class="sortopt" type="button" role="option" data-people="7" aria-selected="false">7명</button>
+                <button class="sortopt" type="button" role="option" data-people="8" aria-selected="false">8명</button>
+                <button class="sortopt" type="button" role="option" data-people="9" aria-selected="false">9명</button>
+              </div>
+            </div>
             <button class="chip" id="btnFavQuick" type="button">+ 자주 가는 길</button>
             <span class="chip-stage" id="geoStep" hidden></span>
-          </div>
-          <div class="sortwrap rt-peoplewrap" id="segPeopleWrap">
-            <div class="sortlist picklist" id="peopleList" role="listbox" aria-label="인원" hidden>
-              <button class="sortopt is-on" type="button" role="option" data-people="1" aria-selected="true">1명</button>
-              <button class="sortopt" type="button" role="option" data-people="2" aria-selected="false">2명</button>
-              <button class="sortopt" type="button" role="option" data-people="3" aria-selected="false">3명</button>
-              <button class="sortopt" type="button" role="option" data-people="4" aria-selected="false">4명</button>
-              <button class="sortopt" type="button" role="option" data-people="5" aria-selected="false">5명</button>
-              <button class="sortopt" type="button" role="option" data-people="6" aria-selected="false">6명</button>
-              <button class="sortopt" type="button" role="option" data-people="7" aria-selected="false">7명</button>
-              <button class="sortopt" type="button" role="option" data-people="8" aria-selected="false">8명</button>
-              <button class="sortopt" type="button" role="option" data-people="9" aria-selected="false">9명</button>
-            </div>
           </div>
         </section>
 
@@ -3644,7 +3660,10 @@ html[data-theme="dark"] .calpop-today{background:var(--accent);color:var(--on-ac
           <h2 id="mdName">내 차</h2>
           <p id="mdSub">상세 계산</p>
         </div>
-        <b class="md-price" id="mdPrice">-</b>
+        <span class="md-end">
+          <b class="md-price" id="mdPrice">-</b>
+          <span class="md-time" id="mdTime" title="예상 소요 시간">-</span>
+        </span>
       </div>
       <div class="md-src" id="mdSrc" hidden></div>
       <div class="mode-detail-body" id="modeDetailBody">
@@ -6247,8 +6266,8 @@ function calcTrip(input) {
     }
     if (document.addEventListener) {
       document.addEventListener('click', function (ev) {
-        var w1 = $('peopleList'), b1 = $('btnPeople'), w2 = $('peopleList2'), b2 = $('btnPeople2');
-        var in1 = ev.target && ((w1 && w1.contains && w1.contains(ev.target)) || (b1 && b1.contains && b1.contains(ev.target)));
+        var w1 = $('peopleList'), b1 = $('btnPeople'), b2 = $('btnPeople2'), w2 = $('peopleList2'), cp = $('chipPeople');
+        var in1 = ev.target && ((w1 && w1.contains && w1.contains(ev.target)) || (b1 && b1.contains && b1.contains(ev.target)) || (cp && cp.contains && cp.contains(ev.target)));
         var in2 = ev.target && ((w2 && w2.contains && w2.contains(ev.target)) || (b2 && b2.contains && b2.contains(ev.target)));
         if (in1 || in2) { return; }
         if (w1) { w1.hidden = true; }
@@ -11938,6 +11957,12 @@ function calcTrip(input) {
     }
     setTxt('mdSub', sub || '상세 계산');
     setTxt('mdPrice', o ? manText1(o.cost) : '-');
+    /* 소요 시간 — 금액 바로 아래. 수단·설정(왕복·인원)에 따라 calcTrip이 낸 값을 그대로 쓴다 */
+    var tEl = $('mdTime');
+    if (tEl) {
+      tEl.textContent = (o && isFinite(o.time)) ? timeText(o.time) : '-';
+      tEl.setAttribute('aria-label', '예상 소요 시간 ' + ((o && isFinite(o.time)) ? timeText(o.time) : '모름'));
+    }
     /* 요금 출처 — 같은 배지 + 이 금액이 무엇을 기준으로 나온 값인지 한 줄 */
     var srcEl = $('mdSrc');
     if (srcEl) {
@@ -12380,10 +12405,10 @@ function calcTrip(input) {
     if (cp) {
       cp.textContent = '인원 ' + S.trip.people + '명';
       cp.className = 'chip' + (S.trip.people > 1 ? ' is-on' : '');
-      cp.setAttribute('aria-pressed', S.trip.people > 1 ? 'true' : 'false');
-      var nextN = (Math.round(toNum(S.trip.people, 1)) >= 5) ? 1 : (Math.round(toNum(S.trip.people, 1)) + 1);
-      cp.setAttribute('aria-label', '인원 ' + S.trip.people + '명, 누르면 ' + nextN + '명');
-      cp.title = '누르면 ' + nextN + '명 · 길게 누르면 직접 고르기';
+      var pl = $('peopleList');
+      cp.setAttribute('aria-expanded', (pl && !pl.hidden) ? 'true' : 'false');
+      cp.setAttribute('aria-label', '인원 ' + S.trip.people + '명, 누르면 1~9명 목록');
+      cp.title = '누르면 1~9명에서 고르기';
     }
     var cv = $('chipVia');
     if (cv) {
@@ -12443,34 +12468,26 @@ function calcTrip(input) {
     }
     var p = $('chipPeople');
     if (p) {
-      /* 한 번 누를 때마다 1→2→3→4→5명 → 1명 순환. 6명 이상은 길게 눌러 목록에서 고른다. */
-      var peopleTimer = null;
-      var longPressed = false;
-      var stepPeople = function () {
-        var n = Math.round(toNum(S.trip.people, 1));
-        n = (n >= 5) ? 1 : (n + 1);
-        setPeople(n);
-        pushUrl();
-      };
-      p.addEventListener('click', function () {
-        if (longPressed) { longPressed = false; return; }
-        stepPeople();
+      /* 한 번 누르면 1~9명 목록이 바로 내려온다. 고르면 setPeople이 목록을 닫고 계산을 다시 그린다. */
+      p.addEventListener('click', function (ev) {
+        if (ev && ev.preventDefault) { ev.preventDefault(); }
+        peopleOpen('peopleList');
+        syncRouteUI();
       });
-      p.addEventListener('pointerdown', function () {
-        longPressed = false;
-        if (peopleTimer) { clearTimeout(peopleTimer); }
-        peopleTimer = setTimeout(function () {
-          peopleTimer = null;
-          longPressed = true;
-          peopleOpen('peopleList', true);
-          var box = $('peopleList');
-          if (box && box.scrollIntoView) { try { box.scrollIntoView({ block: 'center' }); } catch (e) {} }
-        }, 480);
+      /* 목록 밖을 누르면 접는다 */
+      document.addEventListener('click', function (ev) {
+        var list = $('peopleList');
+        if (!list || list.hidden) { return; }
+        var t = ev.target;
+        while (t && t !== document) {
+          if (t === list || t === p || (t.getAttribute && t.getAttribute('data-people'))) { return; }
+          t = t.parentNode;
+        }
+        peopleOpen('peopleList', false);
+        syncRouteUI();
       });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (evName) {
-        p.addEventListener(evName, function () {
-          if (peopleTimer) { clearTimeout(peopleTimer); peopleTimer = null; }
-        });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') { peopleOpen('peopleList', false); syncRouteUI(); }
       });
     }
     var v = $('chipVia');
