@@ -4,7 +4,7 @@
  * 캐시를 갱신합니다(다음 실행부터 최신). 캐시가 없을 때만 네트워크를 기다립니다.
  * 배포하면 아래 VERSION을 올리면 이전 캐시가 지워지고 새 셸이 설치됩니다.
  */
-const VERSION = '2026-12-03-167';
+const VERSION = '2026-12-03-168';
 const CACHE = 'yeoga-shell-' + VERSION;
 const SHELL = [
   './',
@@ -88,7 +88,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (req.mode === 'navigate') {
-    event.respondWith(navigationShell(req, event));
+    /* 앱 화면(index.html·루트)만 캐시에서 바로 내보낸다. 개인정보 처리방침 같은 다른 문서는 그대로 네트워크 */
+    const shellNav = /\/(index\.html)?$/.test(url.pathname);
+    event.respondWith(navigationShell(req, event, shellNav));
     return;
   }
   event.respondWith(cacheFirst(req));
@@ -122,7 +124,7 @@ function withTimeout(promise, ms) {
 
 /* 화면(index.html)은 캐시에서 곧바로 내보내 스플래시가 네트워크를 기다리지 않게 하고,
    새 HTML은 뒤에서 받아 다음 실행을 위해 캐시를 갱신합니다. 캐시가 없을 때만 네트워크를 기다립니다. */
-function navigationShell(req, event) {
+function navigationShell(req, event, shellNav) {
   let release;
   const cacheRead = new Promise((resolve) => { release = resolve; });
 
@@ -132,7 +134,7 @@ function navigationShell(req, event) {
       NAV_TIMEOUT
     );
     await cacheRead;   /* 이 화면에 캐시를 먼저 쓴 뒤에 갱신한다 */
-    if (res && res.ok) {
+    if (shellNav && res && res.ok) {
       const cache = await caches.open(CACHE);
       cache.put('./index.html', res.clone()).catch(() => {});
     }
@@ -145,13 +147,14 @@ function navigationShell(req, event) {
     let cached = null;
     try {
       const cache = await caches.open(CACHE);
-      cached = (await cache.match(req, { ignoreSearch: true })) || (await cache.match('./index.html'));
+      cached = await cache.match(req, { ignoreSearch: true });
+      if (!cached && shellNav) cached = await cache.match('./index.html');
     } catch (err) {}
     release();
     if (cached) return cached;
     const res = await fresh;
     if (res && res.ok) return res;
-    return offlinePage();
+    return shellNav ? offlinePage() : new Response('', { status: 504, statusText: 'offline' });
   })();
 }
 
