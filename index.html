@@ -3609,6 +3609,7 @@ html[data-mode="dark"] .calpop-today{background:var(--accent-fill,var(--accent))
       <div class="saveband" id="chooseSaveBand" hidden>
         <img class="saveband-pig" src="img/ui/piggy.png" alt="" width="40" height="40" loading="lazy" decoding="async">
         <div class="saveband-tx"><b id="chooseSaveAmt">—</b><em id="chooseSaveSub">가장 비싼 대안과 비교한 금액</em></div>
+        <img class="saveband-coin" src="img/ui/coin.png" alt="" width="20" height="20" loading="lazy" decoding="async">
       </div>
       <p class="cs-basis" id="chooseBasis">1명 편도 기준 · 평균 요금</p>
       <div class="calsaverow">
@@ -5390,6 +5391,7 @@ html[data-mode="dark"] .savestat{border-color:rgba(255,255,255,.12)}
 .saveband-tx{min-width:0;flex:1 1 auto}
 .saveband-tx b{display:block;font-size:calc(13px * var(--fs,1));font-weight:800;color:var(--accent-ink-2);letter-spacing:-.02em;line-height:1.35}
 .saveband-tx em{display:block;font-style:normal;font-size:calc(11px * var(--fs,1));font-weight:600;color:var(--ink3);line-height:1.4;margin-top:1px}
+.saveband-coin{width:20px;height:20px;flex:0 0 auto;opacity:.9;object-fit:contain}
 </style>
 
 <div class="calsheet" id="shareCardSheet" hidden>
@@ -19762,7 +19764,7 @@ function calcTrip(input) {
       var cost = o ? Math.round(Number(o.cost) || 0) : 0;
       if (!o || cost <= 0 || !mx || mx.cost <= cost) { box.hidden = true; return; }
       setTxt('chooseSaveAmt', comma(mx.cost - cost) + '원 아껴요');
-      setTxt('chooseSaveSub', o.name + ' 선택 · 가장 비싼 대안 ' + mx.name + ' ' + comma(mx.cost) + '원 대비');
+      setTxt('chooseSaveSub', '가장 비싼 대안 ' + mx.name + ' ' + comma(mx.cost) + '원 대비');
       box.hidden = false;
     } catch (e) { box.hidden = true; }
   }
