@@ -21468,7 +21468,7 @@ function calcTrip(input) {
     line('준비물', s0.packs, s1.packs, '개');
     line('찜한 곳', s0.favs, s1.favs, '곳');
     if (s0.car || s1.car) {
-      rows.push('<li><span>내 차 설정</span><b>' + (s1.car ? '복원' : '없음') + '</b></li>');
+      rows.push('<li><span>내 차 설정</span><b>' + (s1.car ? '포함' : '없음') + '</b></li>');
     }
     rows.push('<li class="is-empty"><span>백업에 담긴 항목</span><b>' + BK_PARSED.count + '개</b></li>');
     if (BK_PARSED.bad) {
