@@ -9970,8 +9970,9 @@ function calcTrip(input) {
 
   /* 거른 결과가 비었을 때 이유를 짚어 준다 */
   function foodEmptyText(cfg) {
+    var ga = (FOOD.kind === 'cafe') ? '가' : '이';
     if (FOOD.type !== 'all' && FOOD.noChain) {
-      return '이 종류에 남는 ' + cfg.word + '이 없어요 · 다른 종류를 눌러 보세요';
+      return '이 종류에 남는 ' + cfg.word + ga + ' 없어요 · 다른 종류를 눌러 보세요';
     }
     if (FOOD.type !== 'all') { return '이 종류로는 찾지 못했어요 · 다른 종류를 눌러 보세요'; }
     if (FOOD.noChain) { return '프랜차이즈를 빼면 남는 곳이 없어요 · 위 칩을 끄면 보여 드려요'; }
@@ -10019,25 +10020,32 @@ function calcTrip(input) {
       all.push(it);
       FOOD.byId[it.id] = it;
     }
+    /* 블로그 언급 수·한 줄 평 — 받아 둔 게 있으면 붙이고, 없거나 하루 지났으면 뒤에서 조회를 시작한다 */
+    var bs = blogSetOf(wxKeyOf(p), FOOD.kind), known = 0, sumCount = 0, bi;
+    for (i = 0; i < all.length; i++) {
+      all[i].blogs = (typeof bs.n[all[i].id] === 'number' && bs.n[all[i].id] >= 0) ? bs.n[all[i].id] : null;
+      if (all[i].blogs !== null) { known++; }
+      bi = (bs.s && bs.s[all[i].id]) || null;
+      all[i].sum = (bi && bi.sum) ? bi.sum : '';
+      all[i].tags = (bi && bi.tags && bi.tags.length) ? bi.tags : [];
+      all[i].local = (bi && typeof bi.local === 'number') ? bi.local : null;
+      all[i].ad = (bi && typeof bi.ad === 'number') ? bi.ad : null;
+      all[i].src = (bi && bi.src) ? bi.src : '';
+      if (bi && bi.sum) { sumCount++; }
+      /* 카페는 동네 상호가 '카페'뿐이라 카테고리로는 디저트·브런치를 가를 수 없다.
+         블로그 키워드에 디저트·브런치 낱말이 있으면 그쪽으로 옮겨 준다(카카오 분류가 '카페'뿐일 때만). */
+      if (FOOD.kind === 'cafe' && all[i].type === '커피') {
+        var kw = String(all[i].sum || '') + ' ' + (all[i].tags || []).join(' ');
+        if (/브런치|팬케이크|프렌치토스트|오믈렛|샌드위치|토스트/.test(kw)) { all[i].type = '브런치'; }
+        else if (/디저트|케이크|마카롱|도넛|와플|베이커리|빵집|스콘|쿠키|타르트|빙수|아이스크림|젤라또/.test(kw)) { all[i].type = '디저트'; }
+      }
+    }
     /* 종류 칩 + 프랜차이즈 제외 — 카카오가 준 목록에서 바로 거른다. 지도 마커도 이 목록을 쓴다 */
     items = [];
     for (i = 0; i < all.length; i++) {
       if (FOOD.type !== 'all' && all[i].type !== FOOD.type) { continue; }
       if (FOOD.noChain && all[i].chain) { continue; }
       items.push(all[i]);
-    }
-    /* 블로그 언급 수·한 줄 평 — 받아 둔 게 있으면 붙이고, 없거나 하루 지났으면 뒤에서 조회를 시작한다 */
-    var bs = blogSetOf(wxKeyOf(p), FOOD.kind), known = 0, sumCount = 0;
-    for (i = 0; i < items.length; i++) {
-      items[i].blogs = (typeof bs.n[items[i].id] === 'number' && bs.n[items[i].id] >= 0) ? bs.n[items[i].id] : null;
-      if (items[i].blogs !== null) { known++; }
-      var bi = (bs.s && bs.s[items[i].id]) || null;
-      items[i].sum = (bi && bi.sum) ? bi.sum : '';
-      items[i].tags = (bi && bi.tags && bi.tags.length) ? bi.tags : [];
-      items[i].local = (bi && typeof bi.local === 'number') ? bi.local : null;
-      items[i].ad = (bi && typeof bi.ad === 'number') ? bi.ad : null;
-      items[i].src = (bi && bi.src) ? bi.src : '';
-      if (bi && bi.sum) { sumCount++; }
     }
     /* '추천순'(카페)은 카카오가 준 순서를 그대로 둔다 */
     if (FOOD.sort === 'name') {
