@@ -10155,9 +10155,15 @@ function calcTrip(input) {
   function foodNoteText(cfg, known, hasSum, ai) {
     var s;
     if (FOOD.sort === 'blog') {
-      s = known
-        ? '네이버 블로그 언급 수로 매긴 참고 순위예요 · 도착지 반경 5km · 거리는 직선'
-        : '지금은 블로그 통계를 못 받아 가까운 순으로 보여 드려요 · 도착지 반경 5km';
+      var bst = null;
+      try { var dp0 = destPlace(); bst = dp0 ? blogSetOf(wxKeyOf(dp0), FOOD.kind) : null; } catch (e1) {}
+      if (known) {
+        s = '네이버 블로그 언급 수로 매긴 참고 순위예요 · 도착지 반경 5km · 거리는 직선';
+      } else if (bst && bst.loading) {
+        s = '블로그 언급 수를 받는 중이에요 · 그동안은 가까운 순 · 도착지 반경 5km';
+      } else {
+        s = '지금은 블로그 통계를 못 받아 가까운 순으로 보여 드려요 · 도착지 반경 5km';
+      }
     } else if (FOOD.sort === 'dist') {
       s = '도착지에서 가까운 순서예요 · 반경 5km · 거리는 직선으로 잰 값';
     } else if (FOOD.sort === 'acc') {
@@ -10278,8 +10284,11 @@ function calcTrip(input) {
       note.textContent = foodNoteText(cfg, known, sumCount, !!(bs && bs.ai));
       note.hidden = items.length === 0;
     }
-    /* 후보 45곳 전체의 건수를 받아 둬야 종류 칩으로 거를 때도 숫자·순위가 비지 않는다 */
-    if (!bs.loading && (!bs.at || (Date.now() - bs.at) > BLOG_TTL)) { blogGo(p, all, bs, false); }
+    /* 후보 45곳 전체의 건수를 받아 둬야 종류 칩으로 거를 때도 숫자·순위가 비지 않는다.
+       정렬을 바꾸면 후보가 달라지므로, 건수를 못 받은 후보가 있으면 그때도 채운다 */
+    var miss = 0;
+    for (i = 0; i < all.length; i++) { if (all[i].blogs === null) { miss++; } }
+    if (!bs.loading && (!bs.at || (Date.now() - bs.at) > BLOG_TTL || miss > 0)) { blogGo(p, all, bs, false); }
     foodSortBtns();
   }
 
