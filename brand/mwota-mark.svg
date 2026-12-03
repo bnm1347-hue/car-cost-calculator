@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="뭐타">
   <defs>
     <linearGradient id="mwota-mark" x1="13" y1="18" x2="51.5" y2="45" gradientUnits="userSpaceOnUse">
-      <!-- 블루는 왼쪽 윗점 포인트로만, 10%에서 32%로 빠르게 청량한 민트(#2DD4BF)로 넘어가 나머지 68%가 민트 -->
+      <!-- 블루 42 : 민트 58 — 왼쪽 두 점은 블루(#4A8DF6), 54% 스카이(#40C0D2)를 거쳐 66%부터 민트(#2DD4BF→#21C79C) -->
       <stop offset="0" stop-color="#4A8DF6"/>
-      <stop offset=".1" stop-color="#4A8DF6"/>
-      <stop offset=".32" stop-color="#2DD4BF"/>
+      <stop offset=".32" stop-color="#4A8DF6"/>
+      <stop offset=".54" stop-color="#40C0D2"/>
+      <stop offset=".66" stop-color="#2DD4BF"/>
       <stop offset="1" stop-color="#21C79C"/>
     </linearGradient>
   </defs>
