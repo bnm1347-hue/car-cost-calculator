@@ -11826,7 +11826,7 @@ function calcTrip(input) {
     var nUrl = naverTransitWebUrl(f, t), kUrl = kakaoRouteUrl(f, t);
     if (nv) { nv.href = nUrl || 'https://map.naver.com/'; }
     if (kk) { kk.href = kUrl || 'https://map.kakao.com/'; }
-    TD_ST.open = 0;
+    TD_ST.open = null;
     TD_ST.data = null;
     TD_ST.err = '';
     TD_ST.msg = '';
@@ -11981,6 +11981,11 @@ function calcTrip(input) {
       return;
     }
     var paths = data.paths, tags = tdTags(paths), out = '', i;
+    /* 처음 열면 '최단' 경로를 펼쳐 보여 준다 (사람이 접고 펼친 뒤에는 그대로) */
+    if (TD_ST.open === null || TD_ST.open === undefined) {
+      TD_ST.open = 0;
+      for (i = 0; i < paths.length; i++) { if (tags[i] === '최단') { TD_ST.open = i; break; } }
+    }
     for (i = 0; i < paths.length; i++) {
       (function (p, idx) {
         var open = (TD_ST.open === idx);
