@@ -913,7 +913,7 @@
           });
 
           notes.push('이동 시간은 낮 약속 기준 예상치(직선거리 → 환승·대기 포함 근사)예요. 정확한 시간은 아래 각자 길찾기로 확인하세요.');
-          if (main.kind === 'area') {
+          if (areaLike(main)) {
             notes.push('가까운 지하철역이 없어 ' + main.name + ' 동네 중심을 중간 지점으로 잡았어요. 근처 역으로 바꾸려면 「다른 후보」를 누르세요.');
           } else if (res.hadArea) {
             notes.push('가까운 지하철역이 적어 동네 중심도 후보로 함께 비교했어요.');
@@ -991,6 +991,10 @@
     return (m / 1000).toFixed(1) + 'km';
   }
 
+  function areaLike(c) {
+    return !!(c && (c.kind === 'area' || /상권|동네|일대/.test(String(c.lines || ''))));
+  }
+
   function notice(title, body) {
     var box = el('div', 'notice');
     box.textContent = title;
@@ -1005,8 +1009,9 @@
 
     var top = el('div', 'hero-top');
     var rankline = el('div', 'rankline');
-    rankline.appendChild(el('span', 'rank-badge', st.kind === 'area' ? '1위 · 동네 중심' : '1위 · 가장 공평'));
-    var tag = el('span', 'tag' + (d.sample ? ' sample' : '') + (st.kind === 'area' ? ' area' : ''), d.sample ? '계산 결과' : '방금 계산');
+    var isArea = areaLike(st);
+    rankline.appendChild(el('span', 'rank-badge', isArea ? '1위 · 동네 중심' : '1위 · 가장 공평'));
+    var tag = el('span', 'tag' + (d.sample ? ' sample' : '') + (isArea ? ' area' : ''), d.sample ? '계산 결과' : '방금 계산');
     rankline.appendChild(tag);
     top.appendChild(rankline);
 
@@ -1014,9 +1019,13 @@
     h.style.margin = '0';
     h.appendChild(document.createTextNode(st.name || '중간 지점'));
     var bits = [];
-    if (st.lines) bits.push(st.lines);
-    if (st.kind === 'area') bits.push('지하철역 없음');
-    if (st.city) bits.push(st.city);
+    if (isArea) {
+      if (st.city) bits.push(st.city);
+      bits.push('지하철역 없는 동네 상권');
+    } else {
+      if (st.lines) bits.push(st.lines);
+      if (st.city) bits.push(st.city);
+    }
     h.appendChild(el('small', null, bits.join(' · ')));
     top.appendChild(h);
 
@@ -1106,7 +1115,7 @@
       row.appendChild(el('span', 'rk', r.rank + '위'));
       var mid = el('span', 'mid');
       mid.appendChild(el('b', null, r.name));
-      var sub = r.kind === 'area' ? '동네 중심' : (r.lines || '역');
+      var sub = areaLike(r) ? '동네 중심' + (r.city ? ' · ' + r.city : '') : (r.lines || '역');
       mid.appendChild(el('span', null, sub + ' · 거리 편차 ' + r.estimate_spread + '분'));
       row.appendChild(mid);
       row.appendChild(el('span', 'go-s', '다시 →'));
@@ -1417,8 +1426,8 @@
     var st = d.station || {};
     var lines = [];
     lines.push('📍 어디서볼까 — ' + (d.category_label || '모임') + ' 약속 중간 지점');
-    lines.push('· ' + st.name + (st.lines ? ' (' + st.lines + ')' : '') +
-      (st.kind === 'area' ? ' 동네 중심' : '') + (st.city ? ' · ' + st.city : ''));
+    lines.push('· ' + st.name + (!areaLike(st) && st.lines ? ' (' + st.lines + ')' : '') +
+      (areaLike(st) ? ' 동네 중심' : '') + (st.city ? ' · ' + st.city : ''));
     (d.times || []).forEach(function (t) {
       lines.push('· ' + t.name + ' ' + (t.method === 'same' ? '여기' : '약 ' + t.minutes + '분'));
     });
