@@ -758,8 +758,11 @@
 
     function take(items) {
       (items || []).forEach(function (d) {
-        var nm = String(d.place_name || '').trim();
-        if (!nm) return;
+        var raw = String(d.place_name || '').trim();
+        if (!raw) return;
+        // 카카오 SW8 은 '다산역 8호선', '구리역 경의중앙선' 처럼 노선을 뒤에 붙여 준다 — 역 이름만 남긴다
+        var hit = raw.match(/^(.+?역)(?=\s|$)/) || raw.match(/^(.*station)\b/i);
+        var nm = hit ? hit[1] : raw;
         if (!/역$|station$/i.test(nm)) return;
         if (/화물|신호장|조차장|기지/.test(nm)) return;
         var plat = parseFloat(d.y), plng = parseFloat(d.x);
