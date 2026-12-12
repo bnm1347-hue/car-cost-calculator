@@ -714,7 +714,13 @@
 
       var areaStep = (nearestKm > 3.5) ? areaCandidate(c.lat, c.lng) : Promise.resolve(null);
       return areaStep.then(function (area) {
-        if (area) cands.push(area);
+        if (area) {
+          // 동네 중심 후보가 있으면, 너무 멀리 떨어진 역은 '다른 후보'로도 쓸모가 없다
+          cands = cands.filter(function (cd) {
+            return cd.kind === 'area' || haversine(c.lat, c.lng, cd.lat, cd.lng) <= 12;
+          });
+          cands.push(area);
+        }
         var scored = cands.map(function (cd) {
           var dists = origins.map(function (o) { return effKm(o, cd); });
           var worst = Math.max.apply(null, dists);
