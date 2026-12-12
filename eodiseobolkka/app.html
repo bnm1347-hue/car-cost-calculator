@@ -177,6 +177,18 @@
   .mins{font-family:var(--mono); font-size:13px; font-weight:700; min-width:52px; text-align:right}
   .mins em{font-style:normal; color:var(--muted); font-size:11.5px; font-weight:600}
   .line-note{font-size:12px; color:var(--muted); font-weight:600; margin:0 18px 12px}
+  .basis-note{font-size:11.5px; color:var(--muted); font-weight:600; margin:0 18px 9px}
+  .sec-sub{margin:-6px 0 12px; font-size:12px; color:var(--muted); font-weight:600; line-height:1.45}
+  .exhint{margin:2px 12px 9px; padding:8px 11px; border-radius:11px; background:var(--accent-soft);
+    border:1px dashed var(--accent-line-soft); color:var(--accent); font-size:12px; font-weight:700; line-height:1.45}
+  .exhint[hidden]{display:none}
+  .stale{display:flex; align-items:center; gap:9px; padding:11px 13px; border-radius:14px;
+    background:var(--accent-soft); border:1px solid var(--accent-line); color:var(--ink);
+    font-size:12.5px; font-weight:650; line-height:1.4}
+  .stale span{min-width:0}
+  .stale button{margin-left:auto; flex:0 0 auto; border:0; border-radius:99px; cursor:pointer;
+    background:var(--accent); color:#fff; font:inherit; font-size:12px; font-weight:800; padding:7px 12px}
+  @media (prefers-color-scheme: dark){ .stale button{color:#08131F} }
 
   .mapwrap{border-top:1px solid var(--line)}
   .mapbox{position:relative; width:100%; height:240px; background:var(--soft); overflow:hidden}
@@ -335,6 +347,7 @@
         <b>모임 티켓</b>
         <span class="count mono" id="count">3명</span>
       </div>
+      <div class="exhint" id="exhint">예시 출발지예요. 각자 출발역으로 바꿔 보세요</div>
       <div class="people" id="people"></div>
       <button class="add" id="add" type="button">＋ 사람 추가 (최대 6명)</button>
 
@@ -400,6 +413,7 @@
     pin: null,
     data: null,
     sample: true,
+    example: true,
     busy: false,
     selected: null,
     real: null,
@@ -1192,6 +1206,8 @@
     var d = S.data;
     if (!d || !d.ok) return;
     var st = d.station;
+    var stKey = stationKeyOf(st);
+    var reqId = REQ, sig = inputSig();
     var origins = d.origins || [];
     var btn = $('realbtn');
     if (btn) {
@@ -1215,6 +1231,17 @@
       });
     });
     chain.then(function () {
+      /* 조회 중에 새 계산이 시작됐거나 입력이 바뀌었으면 이 실측값은 남의 것 */
+      if (reqId !== REQ || sig !== inputSig() || !S.data || !S.data.ok || stationKeyOf(S.data.station) !== stKey) {
+        if (btn) {
+          btn.disabled = false;
+          btn.dataset.busy = '0';
+          var lb = btn.querySelector('.rlabel');
+          if (lb) lb.textContent = '실제 대중교통 시간 보기';
+        }
+        toast('입력이 바뀌었어요 — 실제 시간은 다시 조회해 주세요');
+        return;
+      }
       var okCount = items.filter(function (x) { return !x.error; }).length;
       if (!okCount) {
         toast('실제 대중교통 시간을 못 받았어요 — 예상 시간으로 보여드릴게요');
@@ -1286,9 +1313,20 @@
   }
 
   /* ══════════ 계산 ══════════ */
+  /* 계산마다 reqId 를 새로 발급한다. 비동기 응답(주소·SW8·장소)이 돌아왔을 때
+     그 사이 새 계산이 시작됐거나(reqId 불일치) 입력이 바뀌었으면 결과를 버린다. */
+  var REQ = 0, RUN = 0, runningSig = null;
+
+  function inputSig() {
+    return S.people.map(function (p) { return String(p.place || '').trim(); }).join('|')
+      + '@' + S.category
+      + '@' + (S.pin ? round5(S.pin.lat) + ',' + round5(S.pin.lng) : '');
+  }
+
   function compute(opts) {
     opts = opts || {};
-    if (S.busy) { toast('계산 중이에요'); return Promise.resolve(); }
+    var sig = inputSig();
+    if (S.busy && sig === runningSig) { toast('계산 중이에요'); return Promise.resolve(); }
     var people = S.people.map(function (p, i) {
       return { name: (p.name || '').trim() || ('친구' + (i + 1)), place: (p.place || '').trim() };
     }).filter(function (p) { return p.place; });
@@ -1298,6 +1336,12 @@
       return Promise.resolve();
     }
 
+    var reqId = ++REQ;
+    runningSig = sig;
+    RUN++;
+    var stale = function () { return reqId !== REQ || sig !== inputSig(); };
+
+    hideStale();
     setBusy(true);
     var sample = !!opts.sample;
     var notes = [];
@@ -1317,6 +1361,7 @@
       var usable = entries.filter(function (e) { return e.fixed || e.cands.length; });
 
       if (usable.length < 2) {
+        if (stale()) return;
         S.data = {
           ok: false,
           message: '출발지를 두 곳 이상 알아야 중간 지점을 찾을 수 있어요.',
@@ -1344,6 +1389,7 @@
         var picks = res.picks;
         if (pin) picks = withPin(picks, pin);
         if (!picks.length) {
+          if (stale()) return;
           S.data = { ok: false, message: '주변에서 중간 지점을 찾지 못했어요.' };
           renderResults();
           return;
@@ -1407,6 +1453,7 @@
             notes.push('출발지가 서로 ' + Math.round(maxPair) + 'km 떨어져 잡혔어요. 같은 이름의 다른 동네라면 「지역+동네」(예: 부산 하단)로 적으면 더 정확해요.');
           }
 
+          if (stale()) return;
           S.sample = sample;
           S.selected = null;
           S.real = null;   // 후보가 바뀌면 실측 대중교통 시간은 다시
@@ -1432,11 +1479,15 @@
         });
       });
     }).catch(function (err) {
+      if (stale()) return;
       S.data = { ok: false, message: '중간 지점을 계산하다 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.' };
       renderResults();
     }).then(function () {
-      setBusy(false);
+      RUN = Math.max(0, RUN - 1);
+      if (!RUN) setBusy(false);
       if (!kakaoReady()) KAKAO.pendingRefill = true;
+      /* 계산 도중 입력이 바뀌어 결과를 버린 경우 — 조용히 사라지지 않게 알린다 */
+      if (reqId === REQ && stale()) showStale();
     });
   }
 
@@ -1534,7 +1585,11 @@
     card.appendChild(top);
 
     var times = d.times || [];
+    var hasReal = !!(S.real && S.real.stationKey === stationKeyOf(st));
     if (times.length) {
+      card.appendChild(el('div', 'basis-note', hasReal
+        ? '실제 대중교통 시간을 반영해 고른 후보예요'
+        : '예상 이동시간 기준으로 고른 후보예요'));
       var bars = el('div', 'bars');
       var maxMin = Math.max.apply(null, times.map(function (t) { return t.minutes || 1; }));
       times.forEach(function (t) {
@@ -1567,7 +1622,6 @@
 
     /* 실제 대중교통 시간 — 누를 때만 1순위 후보로 조회(하루 30건 한도 아끼기) */
     var transit = el('div', 'transit');
-    var hasReal = !!(S.real && S.real.stationKey === stationKeyOf(st));
     var rb = el('button', 'realbtn');
     rb.type = 'button';
     rb.id = 'realbtn';
@@ -1696,8 +1750,14 @@
     var card = el('section', 'card');
     var h = el('h2');
     h.appendChild(document.createTextNode(d.category_label || '주변'));
-    h.appendChild(el('span', 'n', list.length ? d.station.name + ' 근처 ' + list.length + '곳 · 추천순' : ''));
+    h.appendChild(el('span', 'n', list.length ? d.station.name + ' 근처 ' + list.length + '곳' : ''));
     card.appendChild(h);
+    if (list.length) {
+      var anyBlog = list.some(function (p) { return (p.blog || 0) > 0; });
+      card.appendChild(el('p', 'sec-sub', anyBlog
+        ? '거리·정확도·블로그 언급을 함께 반영해 골랐어요'
+        : '거리와 검색 정확도를 함께 반영해 골랐어요'));
+    }
 
     if (!list.length) {
       if (!kakaoReady()) {
@@ -1758,6 +1818,7 @@
     var host = $('results');
     host.textContent = '';
     host.dataset.dim = S.busy ? '1' : '0';
+    updateExhint();
 
     var d = S.data;
     if (!d) {
@@ -2016,6 +2077,27 @@
     }
   }
 
+  /* stale 안내 — 결과 위에 한 줄, 눌러서 바로 다시 찾기 */
+  function showStale() {
+    var host = $('results');
+    if (!host) return;
+    hideStale();
+    var bar = el('div', 'stale');
+    bar.id = 'stalebar';
+    bar.appendChild(el('span', null, '입력이 바뀌었어요. 위 결과는 바뀌기 전 기준이에요.'));
+    var b = el('button', null, '다시 찾기');
+    b.type = 'button';
+    b.addEventListener('click', function () { compute(); });
+    bar.appendChild(b);
+    host.insertBefore(bar, host.firstChild);
+    toast('입력이 바뀌었어요 — 다시 찾아 보세요');
+  }
+
+  function hideStale() {
+    var bar = $('stalebar');
+    if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+  }
+
   var toastTimer = null;
   function toast(msg) {
     var t = $('toast');
@@ -2082,6 +2164,7 @@
       place.placeholder = '출발역 또는 동네 (예: 사당역, 부산 하단)';
       place.addEventListener('input', function () {
         S.people[i].place = place.value;
+        if (S.example) { S.example = false; updateExhint(); }
         dropPin();
         clearTimeout(place._t);
         place._t = setTimeout(save, 400);
@@ -2101,6 +2184,8 @@
       del.hidden = S.people.length <= 2;
       del.addEventListener('click', function () {
         S.people.splice(i, 1);
+        S.example = false;
+        updateExhint();
         dropPin();
         renderPeople();
         save();
@@ -2111,6 +2196,13 @@
     });
     $('count').textContent = S.people.length + '명';
     $('add').hidden = S.people.length >= MAX;
+  }
+
+  /* 첫 화면 예시 상태에서만 — 사용자가 출발지를 고치면 사라진다 */
+  function updateExhint() {
+    var box = $('exhint');
+    if (!box) return;
+    box.hidden = !(S.example && S.sample !== false);
   }
 
   function renderChips() {
@@ -2157,12 +2249,15 @@
     BOOTED = true;
     var restored = restore();
     renderPeople();
+    updateExhint();
     renderChips();
     updatePin();
 
     $('add').addEventListener('click', function () {
       if (S.people.length >= MAX) return;
       S.people.push({ name: '친구' + (S.people.length + 1), place: '' });
+      S.example = false;
+      updateExhint();
       dropPin();
       renderPeople();
       save();
@@ -2195,7 +2290,8 @@
   boot();                  // 화면 먼저 (카카오 기다리지 않음)
   initKakao();
 
-  window.__eodiseo = { S: S, compute: compute, lookup: lookup, sharedLines: sharedLines, stationKeyOf: stationKeyOf };
+  window.__eodiseo = { S: S, compute: compute, lookup: lookup, sharedLines: sharedLines, stationKeyOf: stationKeyOf,
+    req: function () { return { reqId: REQ, run: RUN, runningSig: runningSig }; }, inputSig: inputSig };
 })();
 </script>
 </body>
