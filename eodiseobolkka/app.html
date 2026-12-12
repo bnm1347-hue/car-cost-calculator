@@ -808,7 +808,7 @@
           distance: Math.round(dist),
           phone: String(d.phone || ''),
           lat: lat, lng: lng,
-          kakao_url: d.place_url || ('https://place.map.kakao.com/' + d.id),
+          kakao_url: String(d.place_url || ('https://place.map.kakao.com/' + d.id)).replace(/^http:/, 'https:'),
           naver_url: 'https://map.naver.com/p/search/' + encodeURIComponent(nm)
         });
       });
