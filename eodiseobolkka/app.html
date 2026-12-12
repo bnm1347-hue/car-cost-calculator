@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F4EFE5'/%3E%3Ccircle cx='20' cy='40' r='5' fill='%23E8482F'/%3E%3Ccircle cx='44' cy='24' r='5' fill='%23E8482F'/%3E%3Cpath d='M25 37 L39 27' stroke='%2315161A' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
   :root{
@@ -921,7 +921,8 @@
 
           notes.push('이동 시간은 낮 약속 기준 예상치(직선거리 → 환승·대기 포함 근사)예요. 정확한 시간은 아래 각자 길찾기로 확인하세요.');
           if (areaLike(main)) {
-            notes.push('가까운 지하철역이 없어 ' + main.name + ' 동네 중심을 중간 지점으로 잡았어요. 근처 역으로 바꾸려면 「다른 후보」를 누르세요.');
+            notes.push('가까운 지하철역이 없어 ' + main.name + ' 동네 중심을 중간 지점으로 잡았어요.' +
+              (picks.length > 1 ? ' 근처 역으로 바꾸려면 「다른 후보」를 누르세요.' : ''));
           } else if (res.hadArea) {
             notes.push('가까운 지하철역이 적어 동네 중심도 후보로 함께 비교했어요.');
           }
