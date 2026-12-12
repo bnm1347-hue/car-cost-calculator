@@ -991,6 +991,7 @@
         var near = Math.max(0, 1 - Math.min(p.distance, 1500) / 1500);
         var rel = Math.max(0, 1 - Math.min(p.rel, 20) / 20);
         p.score = pop * 0.50 + near * 0.34 + rel * 0.16;
+        p.blogKnown = true;   // 블로그 언급이 실제로 반영됐다는 표시(부제에 쓴다)
       });
       list.sort(function (a, b) { return b.score - a.score; });
       return list;
@@ -1753,10 +1754,10 @@
     h.appendChild(el('span', 'n', list.length ? d.station.name + ' 근처 ' + list.length + '곳' : ''));
     card.appendChild(h);
     if (list.length) {
-      var anyBlog = list.some(function (p) { return (p.blog || 0) > 0; });
+      var anyBlog = list.some(function (p) { return p.blogKnown; });
       card.appendChild(el('p', 'sec-sub', anyBlog
         ? '거리·정확도·블로그 언급을 함께 반영해 골랐어요'
-        : '거리와 검색 정확도를 함께 반영해 골랐어요'));
+        : '거리·정확도를 반영했어요 · 블로그 언급은 불러오지 못했어요'));
     }
 
     if (!list.length) {
