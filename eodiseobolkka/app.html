@@ -29,6 +29,7 @@
   :root{
     --paper:#F4F8FE; --card:#FFFFFF; --ink:#0F172A; --muted:#5C6B82;
     --line:#E3EBF6; --accent:#2563EB; --accent-ink:#FFFFFF; --accent-soft:#EFF6FF;
+    --accent-line:#CFE0FB; --accent-line-soft:#A9C8F5; --accent-2:#3B82F6;
     --soft:#F4F8FE; --good:#0E9F6E; --good-soft:#E6F7F0;
     --shadow:0 1px 2px rgba(15,23,42,.04), 0 14px 30px -22px rgba(15,23,42,.28);
     --shadow-lift:0 1px 2px rgba(15,23,42,.05), 0 20px 40px -26px rgba(37,99,235,.45);
@@ -40,6 +41,7 @@
     :root{
       --paper:#0B1220; --card:#121A2A; --ink:#EAF1FB; --muted:#9BABC2;
       --line:#22304A; --accent:#60A5FA; --accent-ink:#08131F; --accent-soft:#172A45;
+      --accent-line:#2C4A73; --accent-line-soft:#3A5F91; --accent-2:#3B82F6;
       --soft:#162033; --good:#4ADE9C; --good-soft:#12301F;
       --shadow:0 1px 2px rgba(0,0,0,.5), 0 18px 36px -24px rgba(0,0,0,.85);
       --shadow-lift:0 1px 2px rgba(0,0,0,.5), 0 22px 44px -26px rgba(0,0,0,.9);
@@ -65,7 +67,7 @@
 
   /* ── 머리 ── */
   header{display:grid; gap:8px; padding:6px 2px 2px}
-  .eyebrow{display:flex; align-items:center; gap:8px; font-size:11px; font-weight:800;
+  .eyebrow{display:flex; align-items:center; gap:8px; font-size:11.5px; font-weight:800;
     letter-spacing:.16em; color:var(--accent); text-transform:uppercase}
   .eyebrow i{display:block; width:26px; height:2px; background:var(--accent); border-radius:2px}
   h1{font-family:var(--display); font-weight:800; font-size:40px; line-height:1.02; margin:0; letter-spacing:-.04em}
@@ -78,7 +80,7 @@
   .ticket-head{display:flex; align-items:center; justify-content:space-between; gap:10px;
     padding:16px 18px 12px}
   .ticket-head b{font-family:var(--display); font-weight:800; font-size:17px; letter-spacing:-.01em}
-  .count{font-family:var(--mono); font-size:11.5px; color:var(--accent); border:1px solid #CFE0FB;
+  .count{font-family:var(--mono); font-size:12px; color:var(--accent); border:1px solid var(--accent-line);
     border-radius:99px; padding:4px 10px; background:var(--accent-soft); font-weight:700}
   .people{display:grid; gap:9px; padding:0 12px 4px}
   .person{display:grid; grid-template-columns:22px 62px minmax(0,1fr) 26px; align-items:center; gap:8px;
@@ -103,7 +105,7 @@
   .del:active{background:var(--accent-soft); color:var(--accent); border-color:var(--accent)}
   .del[hidden]{display:none}
   .add{display:flex; align-items:center; justify-content:center; gap:6px; margin:4px 12px 14px; padding:10px 12px;
-    border:1px dashed #C9D9EF; border-radius:14px;
+    border:1px dashed var(--accent-line); border-radius:14px;
     background:var(--accent-soft); color:var(--accent); font:inherit; font-size:13.5px; font-weight:700;
     cursor:pointer; width:calc(100% - 24px)}
   .add:active{border-color:var(--accent)}
@@ -124,7 +126,7 @@
     box-shadow:0 8px 18px -12px rgba(37,99,235,.9)}
   @media (prefers-color-scheme: dark){ .chip[aria-pressed="true"]{color:#08131F} }
   .cta{margin:8px 12px 16px; width:calc(100% - 24px); border:0; border-radius:15px; cursor:pointer;
-    background:linear-gradient(180deg, #3B82F6, #2563EB); color:#fff; font:inherit; font-weight:800; font-size:16px;
+    background:linear-gradient(180deg, var(--accent-2), var(--accent)); color:#fff; font:inherit; font-weight:800; font-size:16px;
     padding:16px 18px; display:flex; align-items:center; justify-content:center; gap:10px;
     box-shadow:0 12px 24px -14px rgba(37,99,235,.75)}
   .cta:active{transform:translateY(1px)}
@@ -147,7 +149,7 @@
     .hero-top{background:linear-gradient(180deg, #16253C 0%, rgba(22,37,60,0) 78%)}
   }
   .rankline{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
-  .rank-badge{font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.03em;
+  .rank-badge{font-family:var(--mono); font-size:11.5px; font-weight:700; letter-spacing:.03em;
     background:var(--accent); color:#fff; border-radius:8px; padding:4px 8px}
   @media (prefers-color-scheme: dark){ .rank-badge{color:#08131F} }
   .tag{font-size:12px; font-weight:700; color:var(--accent); background:var(--accent-soft);
@@ -161,8 +163,8 @@
   .fair{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:2px}
   .fair div{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 11px; min-width:0}
   .fair b{display:block; font-family:var(--mono); font-size:17px; font-weight:700; line-height:1.2}
-  .fair span{font-size:11.5px; color:var(--muted); font-weight:600}
-  .fair .hi{background:var(--accent-soft); border-color:#CFE0FB}
+  .fair span{font-size:12px; color:var(--muted); font-weight:600}
+  .fair .hi{background:var(--accent-soft); border-color:var(--accent-line)}
   .fair .hi b{color:var(--accent)}
 
   .bars{padding:4px 18px 14px; display:grid; gap:10px}
@@ -170,10 +172,10 @@
   .who{font-size:13px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .bar{height:10px; border-radius:99px; background:var(--soft); overflow:hidden; position:relative}
   .bar i{display:block; height:100%; border-radius:99px;
-    background:linear-gradient(90deg, #93C5FD, var(--accent))}
+    background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 45%, #fff), var(--accent))}}
   .bar-row:first-child .bar i{background:var(--accent)}
   .mins{font-family:var(--mono); font-size:13px; font-weight:700; min-width:52px; text-align:right}
-  .mins em{font-style:normal; color:var(--muted); font-size:11px; font-weight:600}
+  .mins em{font-style:normal; color:var(--muted); font-size:11.5px; font-weight:600}
   .line-note{font-size:12px; color:var(--muted); font-weight:600; margin:0 18px 12px}
 
   .mapwrap{border-top:1px solid var(--line)}
@@ -192,17 +194,17 @@
   @media (prefers-color-scheme: dark){ .btn2.primary{color:#08131F} }
 
   h2{font-family:var(--display); font-weight:800; font-size:17px; margin:0 0 12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
-  h2 .n{font-family:var(--mono); font-size:11.5px; color:var(--muted); font-weight:700}
+  h2 .n{font-family:var(--mono); font-size:12px; color:var(--muted); font-weight:700}
   .alt{display:grid; gap:8px}
   .alt-row{display:grid; grid-template-columns:26px minmax(0,1fr) auto; align-items:center; gap:10px;
     width:100%; text-align:left; padding:12px; border-radius:14px; border:1px solid var(--line);
     background:var(--card); color:var(--ink); font:inherit; cursor:pointer}
-  .alt-row:active{background:var(--accent-soft); border-color:#CFE0FB}
+  .alt-row:active{background:var(--accent-soft); border-color:var(--accent-line)}
   .alt-row .rk{font-family:var(--mono); font-size:12px; font-weight:700; color:var(--muted)}
   .alt-row .mid{display:block; min-width:0}
   .alt-row b{font-size:14.5px; font-weight:750; display:block; line-height:1.3}
   .alt-row span{font-size:12px; color:var(--muted); font-weight:600}
-  .alt-row .go-s{font-size:11.5px; font-weight:800; color:var(--accent)}
+  .alt-row .go-s{font-size:12px; font-weight:800; color:var(--accent)}
 
   .routes{display:grid; gap:8px}
   .route-row{display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px;
@@ -211,10 +213,10 @@
   .route-row .rp{font-size:12px; color:var(--muted); font-weight:600; display:block;
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .route-links{display:flex; gap:6px}
-  .route-links a{font-size:11px; font-weight:800; color:var(--accent); text-decoration:none;
-    border:1px solid #CFE0FB; background:var(--accent-soft); border-radius:99px;
+  .route-links a{font-size:12px; font-weight:800; color:var(--accent); text-decoration:none;
+    border:1px solid var(--accent-line); background:var(--accent-soft); border-radius:99px;
     padding:6px 10px; white-space:nowrap}
-  .route-links a:active{background:#DBEAFE}
+  .route-links a:active{background:color-mix(in srgb, var(--accent) 16%, var(--card))}
 
   .places{display:grid; gap:0; margin:-4px -4px 0}
   .place{display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:4px;
@@ -224,14 +226,14 @@
     padding:12px 6px 12px 8px; border-radius:12px; border:0; background:transparent; color:var(--ink);
     font:inherit; text-align:left; cursor:pointer; min-width:0; width:100%}
   .place-main:active{background:var(--soft)}
-  .place .pn{font-family:var(--mono); font-size:11.5px; color:var(--accent); font-weight:700; padding-top:3px}
+  .place .pn{font-family:var(--mono); font-size:12px; color:var(--accent); font-weight:700; padding-top:3px}
   .place .mid{display:block; min-width:0}
   .place .pname{display:block; font-size:14px; font-weight:750; line-height:1.3; overflow-wrap:anywhere}
   .place .meta{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:3px;
     font-size:12px; color:var(--muted); font-weight:600}
   .place .addr{display:block; font-size:12px; color:var(--muted); margin-top:2px; overflow-wrap:anywhere}
   .plinks{display:grid; gap:2px; align-self:center; padding-right:2px}
-  .plinks a{font-size:10.5px; font-weight:800; color:var(--accent); text-decoration:none;
+  .plinks a{font-size:11.5px; font-weight:800; color:var(--accent); text-decoration:none;
     white-space:nowrap; padding:5px 8px; border-radius:9px; text-align:center}
   .plinks a:active{background:var(--accent-soft)}
   .place[aria-current="true"]{background:var(--accent-soft)}
@@ -240,7 +242,7 @@
   .note{font-size:12.5px; color:var(--muted); line-height:1.6; padding:12px 14px; background:var(--soft);
     border:1px solid var(--line); border-radius:14px; display:grid; gap:4px}
   .note b{color:var(--ink)}
-  .notice{border:1px solid #C7DCFB; background:var(--accent-soft);
+  .notice{border:1px solid var(--accent-line); background:var(--accent-soft);
     color:var(--ink); border-radius:14px; padding:14px; font-size:13.5px; font-weight:650}
   .notice span{display:block; color:var(--muted); font-weight:600; font-size:12.5px; margin-top:4px}
 
@@ -251,7 +253,7 @@
 
   /* 고정 역 칩 */
   .pinchip{display:flex; align-items:center; gap:8px; margin:0 12px 4px; padding:8px 12px;
-    background:var(--accent-soft); border:1px solid #CFE0FB; border-radius:12px;
+    background:var(--accent-soft); border:1px solid var(--accent-line); border-radius:12px;
     font-size:12.5px; font-weight:700; color:var(--accent)}
   .pinchip[hidden]{display:none}
   .pinchip button{margin-left:auto; border:0; background:transparent; color:inherit; font:inherit;
@@ -259,7 +261,7 @@
 
   /* 지도 마커 라벨 */
   .mk{display:inline-block; background:#fff; border:1.5px solid var(--accent); color:var(--accent);
-    font-weight:800; font-size:11.5px; padding:3px 9px; border-radius:99px; white-space:nowrap;
+    font-weight:800; font-size:12px; padding:3px 9px; border-radius:99px; white-space:nowrap;
     box-shadow:0 6px 14px -8px rgba(15,23,42,.45); font-family:'Pretendard',sans-serif}
   .mk.dim{border-color:var(--line); color:var(--muted); font-weight:700}
 
@@ -289,23 +291,24 @@
   .transit{padding:0 16px 16px; display:grid; gap:8px}
   .realbtn{width:100%; display:flex; align-items:center; justify-content:center; gap:8px;
     padding:12px; border-radius:14px; cursor:pointer; font:inherit; font-size:13.5px; font-weight:800;
-    color:var(--accent); background:var(--accent-soft); border:1px dashed #A9C8F5}
-  .realbtn .spin{display:none; border-color:rgba(37,99,235,.25); border-top-color:var(--accent)}
+    color:var(--accent); background:var(--accent-soft); border:1px dashed var(--accent-line-soft)}
+  .realbtn .spin{display:none; border-color:color-mix(in srgb, var(--accent) 25%, transparent); border-top-color:var(--accent)}
   .realbtn[data-busy="1"] .spin{display:block}
   .realbtn:disabled{opacity:.8; cursor:progress}
   .real{display:grid; gap:8px; padding:13px 14px; border-radius:14px; background:var(--accent-soft);
-    border:1px solid #CFE0FB}
+    border:1px solid var(--accent-line)}
   .real-head{display:flex; align-items:center; justify-content:space-between; gap:8px;
-    font-size:11.5px; font-weight:700; color:var(--muted)}
-  .real-tag{font-size:11px; font-weight:800; color:#0B7A57; background:#DCF5EA;
+    font-size:12px; font-weight:700; color:var(--muted)}
+  .real-foot{font-size:11.5px; line-height:1.45; font-weight:600; color:var(--muted)}
+  .real-tag{font-size:11.5px; font-weight:800; color:#0B7A57; background:#DCF5EA;
     border-radius:99px; padding:3px 9px}
   .real-row{display:grid; grid-template-columns:minmax(36px,64px) minmax(0,1fr) auto;
     align-items:center; gap:8px; font-size:12.5px}
   .real-row .who2{font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .real-row .via{font-size:11.5px; color:var(--muted); font-weight:600;
+  .real-row .via{font-size:12px; color:var(--muted); font-weight:600;
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .real-row .rt{font-family:var(--mono); font-size:13.5px; font-weight:700; text-align:right}
-  .real-row .rt em{font-style:normal; color:var(--muted); font-size:11px; font-weight:600; margin-left:1px}
+  .real-row .rt em{font-style:normal; color:var(--muted); font-size:11.5px; font-weight:600; margin-left:1px}
 
   @media (min-width:900px){
     body{padding:36px 24px 72px}
@@ -353,7 +356,7 @@
 
   <footer>
     <p>이동 시간은 <b>낮 약속 기준 예상</b>(직선거리·환승 대기 근사)이고, 장소는 <b>카카오맵 장소 검색</b> 결과예요.<br>정확한 시간은 각자 카카오맵·네이버지도 길찾기로 확인하세요.</p>
-    <p>입력한 위치 정보는 카카오맵 검색에만 쓰여요.<br>「실제 대중교통 시간」을 누를 때만 출발·도착 좌표가 ODsay 경로 조회로, 역·가게 이름이 인기순 정렬로 넘어가요.</p>
+    <p>입력한 위치 정보는 카카오맵 검색에만 쓰여요.<br>장소 순서를 정할 때는 역·가게 이름만, 「실제 대중교통 시간」을 누를 때만 출발·도착 좌표가 ODsay 경로 조회로 넘어가요.</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -370,7 +373,7 @@
   </div>
 </div>
 
-<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=db26c28cf20e2d006fe6c569bdb31def&libraries=services&autoload=false"></script>
+<script id="kakaosdk" async src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=db26c28cf20e2d006fe6c569bdb31def&libraries=services&autoload=false"></script>
 <script>
 (function () {
   'use strict';
@@ -409,18 +412,7 @@
   function keyOf(text) {
     var s = String(text == null ? '' : text).replace(/\s+/g, '').toLowerCase();
     var sufs = ['지하철', '전철', '역'];
-    for (var i = 0; i < sufs.length; i++) {
-      var suf = sufs[i];
-      if (s.slice(-suf.length) === suf && s.length > suf.length) { s = s.slice(0, -suf.length); break; }
-    }
-    if (s.slice(-1) === '역' && s.length > 1) s = s.slice(0, -1);
-    return s;
-  }
-
-  function keyOf(text) {
-    var s = String(text == null ? '' : text).replace(/\s+/g, '').toLowerCase();
-    var sufs = ['지하철', '전철', '역'];
-    // '강남 지하철역' → '강남' 처럼 붙은 접미사를 여러 번 뗌다
+    // '강남 지하철역' → '강남' 처럼 붙은 접미사를 여러 번 뗀다
     for (var round = 0; round < 4; round++) {
       var cut = false;
       for (var i = 0; i < sufs.length; i++) {
@@ -530,7 +522,7 @@
   }
 
   /* ══════════ 카카오 SDK ══════════ */
-  var KAKAO = { ready: false, tried: false, pendingRefill: false };
+  var KAKAO = { ready: false, tried: false, pendingRefill: false, hooked: false };
 
   function sdk() {
     return (typeof window.kakao !== 'undefined' && window.kakao && window.kakao.maps) ? window.kakao : null;
@@ -542,18 +534,30 @@
   function kakaoReady() { return KAKAO.ready && !!services(); }
 
   var BOOTED = false;
+  var KAKAO_SLOW = null;
 
   /* 카카오 SDK 는 기다리지 않는다 — boot() 로 화면을 먼저 띄우고,
-     준비되는 대로 지도·장소만 뒤에서 붙인다(첫 화면 즉시 로딩). */
+     준비되는 대로 지도·장소만 뒤에서 붙인다(첫 화면 즉시 로딩).
+     <script async> 라서 아직 안 왔으면 load 이벤트를 기다렸다가 다시 시도. */
   function initKakao() {
     var k = sdk();
-    if (!k || !k.maps.load) { KAKAO.tried = true; return; }
-    var slow = setTimeout(function () {
-      if (!KAKAO.ready) toast('지도·장소 검색이 늦어지고 있어요 — 붙는 대로 자동으로 채울게요');
-    }, 7000);
+    if (!k || !k.maps.load) {
+      if (!KAKAO.hooked) {
+        KAKAO.hooked = true;
+        var tag = document.getElementById('kakaosdk');
+        if (tag) {
+          tag.addEventListener('load', initKakao);
+          tag.addEventListener('error', function () { KAKAO.tried = true; });
+        }
+        KAKAO_SLOW = setTimeout(function () {
+          if (!KAKAO.ready) toast('지도·장소 검색이 늦어지고 있어요 — 붙는 대로 자동으로 채울게요');
+        }, 7000);
+      }
+      return;
+    }
     try {
       k.maps.load(function () {
-        clearTimeout(slow);
+        clearTimeout(KAKAO_SLOW);
         KAKAO.ready = true;
         KAKAO.tried = true;
         onKakaoReady();
@@ -762,6 +766,25 @@
      내장 사전에 없는 역(수서·이태원·연신내·의정부·주안…)도 후보에 넣는다. */
   var STATION_RADIUS_MAX = 20000;
 
+  /* 카카오 SW8 은 '다산역 8호선', '구리역 경의중앙선' 처럼 노선을 붙여 주기도 한다 —
+     역 이름은 떼고, 뒤에 붙은 노선은 후보 점수·환승 판단에 쓴다. */
+  function lineTagToLines(tag) {
+    if (!tag) return '';
+    var out = [];
+    String(tag).split(/[\s,/·]+/).forEach(function (t) {
+      if (!t || t.length > 8) return;
+      if (!/(호선|선$|라인$|철도$|경전철$|^KTX$|^ITX$|^SRT$)/.test(t)) return;
+      if (out.indexOf(t) < 0) out.push(t);
+    });
+    return out.join('·');
+  }
+  function cityOfAddress(addr) {
+    var parts = String(addr || '').trim().split(/\s+/);
+    if (!parts.length || !parts[0]) return '';
+    if (/^(경기|경남|경북|전남|전북|충남|충북|강원|제주)$/.test(parts[0]) && parts[1]) return parts[0] + ' ' + parts[1];
+    return parts[0];
+  }
+
   function stationsNear(lat, lng, radius) {
     if (!kakaoReady()) return Promise.resolve([]);
     var k = sdk(), svc = services();
@@ -774,9 +797,9 @@
       (items || []).forEach(function (d) {
         var raw = String(d.place_name || '').trim();
         if (!raw) return;
-        // 카카오 SW8 은 '다산역 8호선', '구리역 경의중앙선' 처럼 노선을 뒤에 붙여 준다 — 역 이름만 남긴다
-        var hit = raw.match(/^(.+?역)(?=\s|$)/) || raw.match(/^(.*station)\b/i);
-        var nm = hit ? hit[1] : raw;
+        var hit = raw.match(/^(.+?역)\s+(.+)$/) || raw.match(/^(.*station)\b\s*(.*)$/i);
+        var nm = (hit ? hit[1] : raw).trim();
+        var lineTag = hit && hit[2] ? hit[2].trim() : '';
         if (!/역$|station$/i.test(nm)) return;
         if (/화물|신호장|조차장|기지/.test(nm)) return;
         var plat = parseFloat(d.y), plng = parseFloat(d.x);
@@ -789,8 +812,8 @@
         if (out.some(function (o) { return haversine(o.lat, o.lng, plat, plng) < 0.25; })) return;
         out.push({
           kind: 'station', name: nm,
-          lines: dict ? (dict.lines || '') : '',
-          city: dict ? (dict.city || '') : '',
+          lines: dict ? (dict.lines || '') : lineTagToLines(lineTag),
+          city: dict ? (dict.city || '') : cityOfAddress(d.address_name),
           lat: plat, lng: plng, weight: dict ? 0 : 2,
           maps_url: 'https://map.kakao.com/link/map/' + encodeURIComponent(nm) + ',' + plat.toFixed(6) + ',' + plng.toFixed(6)
         });
@@ -1257,16 +1280,15 @@
       row.appendChild(rt);
       box.appendChild(row);
     });
-    var note = el('div', 'real-head');
-    note.appendChild(el('span', null, '위 도보·환승 포함, 카드값은 교통비예요'));
-    box.appendChild(note);
+    box.appendChild(el('div', 'real-foot', '도보·환승 포함 시간이고, 요금은 교통비예요'));
+    box.appendChild(el('div', 'real-foot', '현재 시각 기준 조회 · 약속 시간대와 다를 수 있어요'));
     return box;
   }
 
   /* ══════════ 계산 ══════════ */
   function compute(opts) {
     opts = opts || {};
-    if (S.busy) return Promise.resolve();
+    if (S.busy) { toast('계산 중이에요'); return Promise.resolve(); }
     var people = S.people.map(function (p, i) {
       return { name: (p.name || '').trim() || ('친구' + (i + 1)), place: (p.place || '').trim() };
     }).filter(function (p) { return p.place; });
