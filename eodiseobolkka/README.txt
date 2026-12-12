@@ -4,6 +4,6 @@
 
 - 주소: https://bnm1347-hue.github.io/car-cost-calculator/eodiseobolkka/app.html
 - `app.html` 하나로 동작합니다. 역 사전(122곳)이 파일 안에 들어 있고, 그 밖의 동네·장소는 카카오맵 JavaScript SDK(장소·주소 검색, 지도)로 찾습니다.
-- **폴더 주소(`/eodiseobolkka/`)에는 index.html을 두지 않습니다.** 뭐타의 서비스 워커가 `/car-cost-calculator/` 아래에서 `/`로 끝나는 주소를 자기 앱 셸로 응답하고 그 응답을 뭐타 캐시(index.html)에 덮어쓰기 때문에, 폴더 진입 파일을 두면 뭐타 화면이 이 앱으로 바뀌어 버립니다. 그래서 공유 주소는 항상 `app.html`입니다.
+- 폴더 주소(`/eodiseobolkka/`)에는 index.html을 두지 않습니다.** 뭐타의 서비스 워커가 `/car-cost-calculator/` 아래에서 `/`로 끝나는 주소를 자기 앱 셸로 응답하고 그 응답을 뭐타 캐시(index.html)에 덮어쓰기 때문에, 폴더 진입 파일을 두면 뭐타 화면이 이 앱으로 바뀌어 버립니다. 그래서 공유 주소는 항상 `app.html`입니다.
 - 이동 시간은 낮 약속 기준 예상치(직선거리 → 환승·대기 근사)이고, 각자 카카오맵·네이버지도 길찾기 링크를 함께 보여 줍니다.
 - 소스는 `apps/eodiseobolkka-web/`(템플릿 + `build.py`)에서 만들어 이 폴더로 복사합니다.
