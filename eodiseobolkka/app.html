@@ -664,6 +664,7 @@
       (items || []).forEach(function (d) {
         var nm = String(d.place_name || '').trim();
         if (!/역$|station$/i.test(nm)) return;
+        if (/화물|신호장|조차장/.test(nm)) return;
         var plat = parseFloat(d.y), plng = parseFloat(d.x);
         if (!isFinite(plat) || !isFinite(plng) || !inKorea(plat, plng)) return;
         if (haversine(lat, lng, plat, plng) > radius / 1000 + 1) return;
@@ -1115,8 +1116,17 @@
       row.appendChild(el('span', 'rk', r.rank + '위'));
       var mid = el('span', 'mid');
       mid.appendChild(el('b', null, r.name));
-      var sub = areaLike(r) ? '동네 중심' + (r.city ? ' · ' + r.city : '') : (r.lines || '역');
-      mid.appendChild(el('span', null, sub + ' · 거리 편차 ' + r.estimate_spread + '분'));
+      var bits = [];
+      if (areaLike(r)) {
+        bits.push('동네 중심');
+        if (r.city) bits.push(r.city);
+      } else if (r.lines) {
+        bits.push(r.lines);
+      } else if (r.city) {
+        bits.push(r.city);
+      }
+      bits.push('거리 편차 ' + r.estimate_spread + '분');
+      mid.appendChild(el('span', null, bits.join(' · ')));
       row.appendChild(mid);
       row.appendChild(el('span', 'go-s', '다시 →'));
       row.addEventListener('click', function () {
