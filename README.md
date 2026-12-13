@@ -138,7 +138,7 @@
 - **중계(프록시)**: 네이버 검색 API는 브라우저에서 직접 부를 수 없습니다(CORS 헤더 없음, `OPTIONS` 404). 그래서 Cloudflare Worker가 키를 들고 대신 부릅니다.
   - 주소: `https://motta-blog.bnm1347-hue.workers.dev/blogcount?q=<검색어>` → `{ q, total, items[] }`
   - 계정: Cloudflare 무료 플랜 `bnm1347@naver.com` (계정 ID `d671b49c4122260520024c993918b46f`, workers.dev 서브도메인 `bnm1347-hue`)
-  - 네이버 키: NAVER API HUB Application `motta`의 `블로그(Search Blog)` API. 키는 Worker secret `NAVER_HUB_CLIENT_ID` / `NAVER_HUB_CLIENT_SECRET`에만 있고 저장소·사이트 코드에는 없습니다.
+  - 네이버 키: NAVER API HUB Application `motta`의 `블로그(Search Blog)`·`이미지(Search Image)` API. 키는 Worker secret `NAVER_HUB_CLIENT_ID` / `NAVER_HUB_CLIENT_SECRET`에만 있고 저장소·사이트 코드에는 없습니다.
   - CORS: `https://bnm1347-hue.github.io`(과 개발용 `http://localhost`)에서 온 요청에만 `Access-Control-Allow-Origin`을 붙입니다.
 - **캐시(쿼터 아끼기)**: Worker는 같은 검색어를 Cache API에 12시간, 앱은 `localStorage['trip.blogrank.v1']`에 도착지+종류 단위로 24시간 저장합니다. 그래서 같은 도착지를 다시 열거나 정렬을 바꿔도 다시 세지 않습니다(새로고침 뒤 재방문 재호출 0회 확인).
 - **쿼터**: 네이버 한도는 당일 25,000회 / 월 775,000회(API 키당 50 RPS). 한 도착지·종류를 처음 열 때 45회를 쓰므로 **하루 약 550회(맛집+카페) 조회 = 서로 다른 도착지 약 277곳**까지입니다. Worker는 isolate 안에서 초당 약 8회로 늦추고(50 RPS 한도에 여유), 앱은 3개씩 동시에 보냅니다.
@@ -171,7 +171,8 @@
 - **순위 보정**: 블로그 건수가 기본이고, 광고·체험단 글 비중(`ad`)이 높으면 최대 40%까지 내리고 내돈내산·재방문 후기가 많으면(`local`) 최대 20%까지 올립니다(±20% 안쪽, `blogScore`).
 - **한 번에 받기**: 예전에는 가게 15곳을 `/blogcount`로 15번 불렀는데, 지금은 `/places-enrich` **한 번**(POST, 가게 15곳)으로 건수·스니펫·한 줄 평을 함께 받습니다. 이 통로가 막히면 조용히 예전 `/blogcount` 방식(건수만)으로 돌아갑니다.
 - **Worker 엔드포인트**:
-  - `POST /places-enrich` body `{area, kind:'food'|'cafe', places:[{id,name,cat}]}` → `{area, kind, ai:'gemini'|'snippet', model, results:[{id,total,summary,tags,local,ad,src}]}`. 가게마다 네이버 블로그 `display=5`를 돌려 건수·스니펫을 모으고, `GEMINI_API_KEY`가 있으면 **15곳을 JSON 배열 1회 호출**로 요약·광고/로컬 점수까지 받습니다(무료 티어 RPM/RPD 절약). 24시간 Cache API 캐시(`ENRICH_VER`를 올리면 무효).
+  - `POST /places-enrich` body `{area, kind:'food'|'cafe', places:[{id,name,cat}], includeImage?:true}` → `{area, kind, ai:'gemini'|'snippet', model, imgs?, results:[{id,total,summary,tags,local,ad,src, img?}]}`. 가게마다 네이버 블로그 `display=5`를 돌려 건수·스니펫을 모으고, `GEMINI_API_KEY`가 있으면 **15곳을 JSON 배열 1회 호출**로 요약·광고/로컬 점수까지 받습니다(무료 티어 RPM/RPD 절약). 24시간 Cache API 캐시(`ENRICH_VER`·`IMG_VER`를 올리면 무효).
+  - **`includeImage:true`(2026-12-13 추가)**: 앞 10곳만 네이버 **이미지** 검색(`search/v1/image`, `display=20&filter=all`)으로 가게 사진 1장을 골라 `results[].img`(HTTPS 썸네일 URL)로 함께 줍니다. 상호 핵심 이름이 제목에 든 것만, 출처는 네이버 플레이스(`ldb-phinf`·`pup-post-phinf`)·네이버 블로그(`blogfiles`·`postfiles`)만 쓰고 뉴스·쇼핑몰·위키·여행사 사진은 버립니다. 배너 비율(2.2:1 초과)·너무 작은 이미지도 버립니다. 넣지 않은 호출은 **응답 모양이 예전 그대로**입니다(「뭐타」 무영향). 사진을 못 고르면 `img` 키가 없습니다.
   - `GET /health` → `{ok, ai:true|false, model}` — 키가 들어갔는지 확인용.
   - `GET /blogcount?q=` 는 그대로 남아 있습니다(하위 호환·폴백).
 - **AI 켜기(키만 넣으면 됨)**: `GEMINI_API_KEY` 시크릿을 넣으면 다음 요청부터 `/places-enrich`가 `ai:"gemini"`로 답합니다. 코드는 `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-2.5-flash-lite` → `gemini-2.0-flash` 순서로 시도하고, 한도·인증 오류면 조용히 스니펫 요약으로 남습니다. 모델을 고정하려면 `GEMINI_MODEL` 시크릿을 씁니다. Worker 캐시 키에 키 유무가 들어가므로, 키를 넣으면 이미 보던 동네도 다음 요청부터 AI 요약으로 다시 만들어집니다(앱이 `/health`로 한 번 확인해 스니펫 요약을 한 번 새로 받습니다).

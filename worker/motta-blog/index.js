@@ -7,6 +7,12 @@
  *                               places:[{ id, name, cat, dist }] }  (최대 24곳)
  *   → { area, kind, ai:"gemini"|"snippet", model?, results:[
  *         { id, total, summary, tags:[], local:0~1, ad:0~1, src:"ai"|"snippet" } ] }
+ *
+ *   선택 파라미터 includeImage:true 를 넣으면(앞 10곳만) 네이버 이미지 검색
+ *   (NAVER Search Image API)으로 가게 사진 썸네일 1장을 골라 results[].img 에
+ *   HTTPS URL 로 함께 준다. 넣지 않으면 응답 스키마·동작이 예전과 완전히 같다
+ *   (「뭐타」 호출은 includeImage 를 보내지 않으므로 영향 없음).
+ *   사진을 못 고르면 img 필드 자체가 없고, 앱은 카테고리 아이콘으로 떨어진다.
  *   한 요청으로 가게마다 네이버 블로그 검색(display=5)을 돌려
  *   ① 전체 건수 ② 제목·요약 스니펫 ③ 스니펫 기반 폴백 요약을 만들고,
  *   GEMINI_API_KEY가 있으면 15곳을 JSON 배열 1회 호출로 요약·광고/로컬 점수까지 받는다.
@@ -26,6 +32,7 @@
  */
 
 const NAVER_URL = 'https://naverapihub.apigw.ntruss.com/search/v1/blog';
+const NAVER_IMAGE_URL = 'https://naverapihub.apigw.ntruss.com/search/v1/image';
 const CACHE_TTL = 12 * 60 * 60;      // /blogcount 캐시(초)
 const ENRICH_TTL = 24 * 60 * 60;     // /places-enrich 캐시(초)
 const MIN_GAP_MS = 120;              // 네이버 50 RPS·당일 25,000회 한도에 여유를 두고 초당 약 8회
@@ -36,8 +43,13 @@ const ENRICH_VER = 2;                // 요약 규칙을 바꾸면 올린다(캐
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
 const GEMINI_MAX_TOK = 4096;
 const SNIPPETS = 5;                  // 가게마다 받는 블로그 결과 수
+const IMG_DISPLAY = 20;              // 가게 하나에 받는 이미지 후보 수
+const IMG_FILTER = 'all';            // medium 은 가게 사진(플레이스·블로그)을 대부분 걸러 버림 — all 로 받고 아래에서 추림
+const IMG_VER = 2;                   // 사진 고르는 규칙을 바꾸면 올린다(includeImage 응답 캐시 키에 들어감)
+const IMG_MAX_PLACES = 10;           // includeImage 일 때 이미지를 찾을 앞쪽 가게 수
 
 let lastCall = 0;
+let lastImg = 0;
 
 function corsHeaders(origin, allow) {
   const ok = origin && (
@@ -81,6 +93,15 @@ async function sleepGap() {
   const now = Date.now();
   const wait = lastCall + MIN_GAP_MS - now;
   lastCall = Math.max(now, lastCall + MIN_GAP_MS);
+  if (wait > 0) await new Promise(r => setTimeout(r, wait));
+}
+
+/* 이미지 검색도 같은 하루 한도를 쓰지만, 블로그 호출 줄과 따로 간격을 잡아
+ * 서로 기다리지 않게 한다(두 줄이 같이 흐르면 응답이 늦어지지 않는다). */
+async function sleepImgGap() {
+  const now = Date.now();
+  const wait = lastImg + MIN_GAP_MS - now;
+  lastImg = Math.max(now, lastImg + MIN_GAP_MS);
   if (wait > 0) await new Promise(r => setTimeout(r, wait));
 }
 
@@ -128,6 +149,85 @@ async function naverBlog(env, q) {
     postdate: String(it.postdate || '')
   }));
   return { ok: true, total: j.total, items: items };
+}
+
+/* ---------- 네이버 이미지 검색 한 번 ---------- */
+async function naverImage(env, q) {
+  const target = NAVER_IMAGE_URL
+    + '?query=' + encodeURIComponent(q)
+    + '&display=' + IMG_DISPLAY + '&start=1&sort=sim&filter=' + IMG_FILTER;
+  let res;
+  try {
+    await sleepImgGap();
+    res = await fetch(target, {
+      headers: {
+        'X-NCP-APIGW-API-KEY-ID': env.NAVER_HUB_CLIENT_ID,
+        'X-NCP-APIGW-API-KEY': env.NAVER_HUB_CLIENT_SECRET
+      }
+    });
+  } catch (e) {
+    return { ok: false, error: 'img_network' };
+  }
+  if (!res.ok) return { ok: false, error: 'img_status_' + res.status };
+  let j;
+  try { j = await res.json(); } catch (e) { return { ok: false, error: 'img_bad_json' }; }
+  return { ok: true, items: (Array.isArray(j && j.items) ? j.items : []) };
+}
+
+/* ---------- 이미지 후보에서 '가게 사진' 한 장 고르기 ----------
+ * 네이버 이미지 검색은 상호를 넣어도 뉴스·쇼핑·광고 이미지가 섞인다.
+ *   ① 기사·쇼핑·위키 같은 출처는 버리고
+ *   ② 상호 핵심 이름이 제목에 든 것만 남긴 뒤
+ *   ③ 네이버 플레이스 사진(ldb-phinf·pup-post-phinf)을 가장 높게,
+ *      블로그 사진을 그다음으로 쳐서 1장을 고른다. 못 고르면 null. */
+const IMG_BLOCK_HOST = /(^|\.)(imgnews\.naver\.net|namu\.wiki|dmitory\.com|coupangcdn\.com|tripadvisor\.[a-z.]+|agoda\.com|booking\.com|yanolja\.com|phinf\.naver\.net)$/i;
+const IMG_AD_TITLE = /분양|모집|채용|구인|출시|콜라보|협찬|광고|이벤트|보도|기사|계약|특가|할인|쿠폰|세일|판매|당첨|공지|리뉴얼|간판|전단/;
+
+function imgHost(u) {
+  try { return new URL(u).hostname.toLowerCase(); } catch (e) { return ''; }
+}
+
+function normForMatch(s) {
+  return String(s || '').toLowerCase().replace(/[\s()\[\]{}'".,·…~\/\\|:;+*=#@^&%$`_-]/g, '');
+}
+
+function pickImage(name, area, items) {
+  const fullName = normForMatch(name);
+  const core = normForMatch(coreName(name) || name);
+  if (!core || core.length < 2) return null;
+  const areaN = normForMatch(String(area || '').replace(/역$/, ''));
+  let best = null;
+  for (const it of items) {
+    const link = String((it && it.link) || '');
+    const thumb = String((it && it.thumbnail) || '');
+    if (!/^https:\/\//i.test(link) || !/^https:\/\//i.test(thumb)) continue;
+    const host = imgHost(link);
+    if (!host || IMG_BLOCK_HOST.test(host)) continue;
+    const title = clean(it.title);
+    if (IMG_AD_TITLE.test(title)) continue;
+    const tn = normForMatch(title);
+    if (tn.indexOf(core) < 0 && tn.indexOf(fullName) < 0) continue;
+    /* 네이버 플레이스 사진이나 네이버 블로그 사진만 쓴다 —
+     * 쇼핑몰·여행사·맛집목록 사이트 사진은 다른 가게 사진이 섞이기 쉬워 버린다. */
+    const isPlace = /(^|\.)(ldb-phinf|pup-post-phinf)\.pstatic\.net$/i.test(host);
+    const isBlog = /(^|\.)(blogfiles\.naver\.net|postfiles\.pstatic\.net)$/i.test(host);
+    if (!isPlace && !isBlog) continue;
+    const w = parseInt(it.sizewidth, 10) || 0;
+    const h = parseInt(it.sizeheight, 10) || 0;
+    if (w && h) {
+      if (w < 140 || h < 140) continue;                 /* 아이콘·로고 */
+      if (w / h > 2.2 || h / w > 2.2) continue;         /* 배너·전단 */
+    }
+    let score = 0;
+    if (/(^|\.)ldb-phinf\.pstatic\.net$/i.test(host)) score += 100;        /* 네이버 플레이스 매장·메뉴 사진 */
+    else if (/(^|\.)pup-post-phinf\.pstatic\.net$/i.test(host)) score += 80;  /* 플레이스에 올린 손님 사진 */
+    else score += 40;                                                      /* 블로그 후기 사진 */
+    if (areaN.length >= 2 && tn.indexOf(areaN) >= 0) score += 25;  /* 같은 동네 사진 우선 */
+    if (tn.indexOf(core) >= 0) score += 10;
+    if (fullName !== core && tn.indexOf(fullName) >= 0) score += 10;  /* 지점까지 같은 사진 */
+    if (!best || score > best.score) best = { score: score, url: thumb };
+  }
+  return best ? best.url : null;
 }
 
 /* ---------- 스니펫 폴백: 자주 나온 낱말로 대표 키워드 ---------- */
@@ -393,6 +493,8 @@ export default {
       try { body = await request.json(); } catch (e) { return json({ error: 'bad_body' }, 400, origin, allow); }
       const area = clean(body && body.area).slice(0, 24);
       const kind = (body && body.kind === 'cafe') ? 'cafe' : 'food';
+      /* includeImage:true 를 보낸 앱만 가게 사진을 함께 받는다(기본은 예전과 같음) */
+      const wantImg = !!(body && (body.includeImage === true || body.includeImage === 'true'));
       const rawPlaces = (body && Array.isArray(body.places)) ? body.places : [];
       const places = [];
       for (const p of rawPlaces) {
@@ -410,7 +512,7 @@ export default {
       const cache = caches.default;
       /* 키 유무를 캐시 키에 넣는다 — AI 키를 넣는 순간 이미 본 동네도 바로 AI 요약으로 다시 만든다 */
       const ck = 'https://motta-blog.internal/enrich?v=' + ENRICH_VER + (env.GEMINI_API_KEY ? 'a' : 'n') +
-        '&area=' + encodeURIComponent(area) + '&k=' + kind +
+        '&area=' + encodeURIComponent(area) + '&k=' + kind + '&i=' + (wantImg ? IMG_VER : 0) +
         '&p=' + encodeURIComponent(places.map(p => p.id).join(','));
       const cacheKey = new Request(ck, { method: 'GET' });
       const hit = await cache.match(cacheKey);
@@ -425,13 +527,27 @@ export default {
         });
       }
 
-      /* 1) 가게마다 네이버 블로그 — 건수 + 스니펫 */
-      const rows = [];
-      let fails = 0;
-      for (const p of places) {
-        const head = area ? area + ' ' : '';
+      /* 0) 가게 사진 — 블로그 호출과 따로, 앞쪽 10곳만 동시에 찾는다 */
+      const imgJobs = wantImg
+        ? Promise.all(places.slice(0, IMG_MAX_PLACES).map(async (p) => {
+            const q = ((area ? area + ' ' : '') + p.name).slice(0, MAX_Q_LEN);
+            const r = await naverImage(env, q);
+            return [p.id, r.ok ? pickImage(p.name, area, r.items) : null];
+          })).then((pairs) => {
+            const m = new Map();
+            for (const pr of pairs) { if (pr && pr[1]) m.set(pr[0], pr[1]); }
+            return m;
+          }).catch(() => new Map())
+        : Promise.resolve(new Map());
+
+      /* 1) 가게 묶음 네이버 블로그 — 건수 + 스니펫
+       *   가게 수만큼 동시에 띄우되 sleepGap 이 초당 약 8회로 간격을 잡아 준다.
+       *   (한 줄로 기다리면 10곳 8초까지 걸려 앱의 4.5초 시간 안에 응답이 못 가고,
+       *    그러면 사진도 인기순도 통째로 빠진다) */
+      const head = area ? area + ' ' : '';
+      const rows = await Promise.all(places.map(async (p) => {
         const r = await naverBlog(env, (head + p.name).slice(0, MAX_Q_LEN));
-        if (!r.ok) { fails++; rows.push({ id: p.id, name: p.name, cat: p.cat, total: null, items: [] }); continue; }
+        if (!r.ok) return { id: p.id, name: p.name, cat: p.cat, total: null, items: [] };
         let got = r;
         /* 지점 이름 때문에 글이 거의 없으면 핵심 상호로 한 번 더(서브리케스트는 24곳×2 보다 적게 유지) */
         const core = coreName(p.name);
@@ -439,8 +555,9 @@ export default {
           const r2 = await naverBlog(env, (head + core).slice(0, MAX_Q_LEN));
           if (r2.ok && r2.total > r.total) got = r2;
         }
-        rows.push({ id: p.id, name: p.name, cat: p.cat, total: got.total, items: got.items });
-      }
+        return { id: p.id, name: p.name, cat: p.cat, total: got.total, items: got.items };
+      }));
+      const fails = rows.filter((r) => r.total === null).length;
       if (fails === rows.length) return json({ error: 'upstream_failed' }, 502, origin, allow);
 
       /* 2) 스니펫 폴백 요약 먼저 만들고 */
@@ -474,12 +591,17 @@ export default {
         }
       }
 
+      const imgs = await imgJobs;
       const out = {
         area: area,
         kind: kind,
         ai: ai,
         model: model,
-        results: Array.from(result.values())
+        imgs: wantImg ? imgs.size : undefined,
+        results: Array.from(result.values()).map((r) => {
+          const u = imgs.get(r.id);
+          return u ? Object.assign({}, r, { img: u }) : r;
+        })
       };
       const text = JSON.stringify(out);
       const stored = new Response(text, {
