@@ -277,7 +277,9 @@
   .place-main:active{background:var(--fill)}
   .thumb{width:56px; height:56px; border-radius:10px; background:var(--fill);
     display:grid; place-items:center; font-size:24px; line-height:1; flex:0 0 auto; overflow:hidden}
-  .thumb img{width:100%; height:100%; object-fit:cover; display:block; background:var(--fill)}
+  .thumb img{width:100%; height:100%; object-fit:cover; display:block; background:var(--fill);
+    opacity:0; transition:opacity .32s ease}
+  .thumb img.on{opacity:1}
   .place .mid{display:grid; min-width:0; gap:1px}
   .place .pname{display:block; font-size:16px; font-weight:500; line-height:1.25; letter-spacing:-.02em;
     overflow-wrap:anywhere}
@@ -289,10 +291,11 @@
   .place .addr{display:block; font-size:12px; color:var(--muted); font-weight:400;
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .chev{color:var(--muted); font-size:15px; line-height:1; text-align:center; opacity:.7}
-  .plinks{display:grid; grid-template-columns:1fr 1fr; gap:8px}
-  .plinks a{display:flex; align-items:center; justify-content:center; gap:4px; min-height:44px;
+  /* 장소 카드 버튼 — 카카오맵 · 네이버지도 · 티맵 3개가 한 줄에 (320px에서도 잘리지 않게) */
+  .plinks{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px}
+  .plinks a{display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 2px;
     border-radius:11px; background:var(--fill); color:var(--accent); font-size:13px; font-weight:500;
-    text-decoration:none; letter-spacing:-.02em}
+    text-decoration:none; letter-spacing:-.02em; white-space:nowrap; min-width:0}
   .plinks a:active{background:var(--fill-strong)}
   .place[aria-current="true"] .place-main{background:var(--accent-soft)}
   /* 장소 더보기 — 5곳 뒤에 6~10곳을 펼치는 보조 버튼 */
@@ -460,6 +463,34 @@
     /* 후보 카드 3장이 320px 폭에서도 한 줄에 다 들어가게 */
     .cand{min-width:78px; padding:10px 6px; gap:6px}
     .cand .cname{font-size:13px}
+    /* 장소 카드 3버튼이 320px에서도 한 줄에 다 들어가게 */
+    .plinks{gap:5px}
+    .plinks a{font-size:12px; letter-spacing:-.03em}
+  }
+
+  /* ── 누르는 맛 — iOS처럼 부드러운 탭 피드백 ── */
+  button, a, .seg-i, .chip, .cand, .place-main, .row, .tab, .abtn, .morebtn, .dirchip, .plinks a, .btn2, .xbtn{
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+    transition:transform .15s cubic-bezier(.22, 1, .36, 1), opacity .15s ease, background-color .15s ease;
+  }
+  button:active, a:active, .seg-i:active, .chip:active, .cand:active, .place-main:active,
+  .row:active, .tab:active, .abtn:active, .morebtn:active, .dirchip:active, .plinks a:active, .btn2:active, .xbtn:active{
+    transform:scale(.97); opacity:.85;
+  }
+  /* 스크롤 영역 — 손가락을 따라 부드럽게, 시트는 뒤 화면으로 새지 않게 */
+  .cands, .sheet-card, #results{scroll-behavior:smooth; -webkit-overflow-scrolling:touch}
+  .sheet-card{overscroll-behavior:contain}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .thumb img{transition:none}
+    button, a, .seg-i, .chip, .cand, .place-main, .row, .tab, .abtn, .morebtn, .dirchip, .plinks a, .btn2, .xbtn{
+      transition:background-color .15s ease;
+    }
+    button:active, a:active, .seg-i:active, .chip:active, .cand:active, .place-main:active,
+    .row:active, .tab:active, .abtn:active, .morebtn:active, .dirchip:active, .plinks a:active, .btn2:active, .xbtn:active{
+      transform:none; opacity:1;
+    }
   }
 </style>
 </head>
@@ -1301,6 +1332,8 @@
   /* ══════════ 주변 장소 ══════════ */
   var PLACES_PAGE = 5;   // 처음에 보여 주는 곳
   var PLACES_MAX = 10;   // 「더보기」로 펼쳤을 때 최대
+  var PLACE_CACHE = {};  // '역좌표|카테고리' → { at, list } 이미 찾아 둔 주변 장소
+  var PLACE_TTL = 10 * 60 * 1000;
 
   /* 지도에 그릴 만큼만 — 접혀 있으면 5곳, 펼치면 10곳 */
   function shownPlaces(d) {
@@ -1384,7 +1417,14 @@
   /* 장소 검색 — 거리순(DISTANCE) 대신 정확도(ACCURACY)를 축으로 삼고 거리를 섞어
      역 앞 패스트푸드만 상위에 많은 문제를 줄인다. */
   function fetchPlaces(cand, cat) {
-    if (!kakaoReady()) return Promise.resolve([]);
+    if (!kakaoReady()) return Promise.resolve({ list: [], enrich: Promise.resolve([]) });
+    var ckey = stationKeyOf(cand) + '|' + cat.key;
+    var hit = PLACE_CACHE[ckey];
+    if (hit && (Date.now() - hit.at) < PLACE_TTL) {
+      /* 카테고리를 오갔을 때 이미 찾아 둔 목록은 지연 없이 — 썸네일까지 그대로 */
+      var cached = hit.list.slice(0, PLACES_MAX);
+      return Promise.resolve({ list: cached, enrich: Promise.resolve(cached) });
+    }
     var k = sdk(), svc = services();
     var loc = new k.maps.LatLng(cand.lat, cand.lng);
     var base = cat.label;
@@ -1466,11 +1506,18 @@
         p.score = rel * 0.58 + near * 0.42;
       });
       pool.sort(function (a, b) { return a.score - b.score; });
-      return enrichPopular(pool.slice(0, PLACES_MAX), cand, cat).then(function (out) {
-        // 인기순으로 다시 줄 세운 뒤에도 역에서 너무 멀리 떨어진 곳은 뺀다
-        var near = out.filter(function (p) { return p.distance <= radius * 1.3; });
-        return (near.length >= 3 ? near : out).slice(0, PLACES_MAX);
-      });
+      /* 역에서 너무 멀리 떨어진 곳은 뺀다 — 보강과 무관한 조건이라 먼저 적용 */
+      var out = pool.slice(0, PLACES_MAX);
+      var nearList = out.filter(function (p) { return p.distance <= radius * 1.3; });
+      var list = (nearList.length >= 3 ? nearList : out).slice(0, PLACES_MAX);
+      /* 인기순 보강(블로그 언급·가게 사진)은 기다리지 않는다 —
+         목록을 먼저 띄우고, 오면 열린 목록의 썸네일만 부드럽게 채운다. */
+      var enrich = enrichPopular(list.slice(), cand, cat).then(function (rows) {
+        var sorted = (rows && rows.length) ? rows : list;
+        PLACE_CACHE[ckey] = { at: Date.now(), list: sorted.slice(0, PLACES_MAX) };
+        return sorted;
+      }, function () { return list; });
+      return { list: list, enrich: enrich };
     });
   }
 
@@ -1484,6 +1531,9 @@
   /* 계산마다 reqId 를 새로 발급한다. 비동기 응답(주소·SW8·장소)이 돌아왔을 때
      그 사이 새 계산이 시작됐거나(reqId 불일치) 입력이 바뀌었으면 결과를 버린다. */
   var REQ = 0, RUN = 0, runningSig = null;
+  /* 이미 찾아 둔 출발지 풀·후보 — 칩만 바꿀 때 다시 조회하지 않도록 */
+  var OCACHE = { key: '', at: 0, entries: [], picks: null };
+  var ORIGIN_TTL = 5 * 60 * 1000;
 
   function inputSig() {
     return S.people.map(function (p) { return String(p.place || '').trim(); }).join('|')
@@ -1510,21 +1560,32 @@
     var stale = function () { return reqId !== REQ || sig !== inputSig(); };
 
     hideStale();
-    setBusy(true);
+    setBusy(true, opts.soft);
     var sample = !!opts.sample;
     var notes = [];
 
+    /* 카테고리 칩만 바뀌면 출발지 풀이·후보는 그대로 — 이미 찾아 둔 값을 다시 찾지 않는다 */
+    var okey = people.map(function (p) { return p.name + '=' + p.place; }).join('|');
+    var reuse = (OCACHE.key === okey && (Date.now() - OCACHE.at) < ORIGIN_TTL) ? OCACHE : null;
+
     var chain = Promise.resolve();
     var entries = [];
-    people.forEach(function (p) {
-      chain = chain.then(function () {
-        return resolveOrigin(p.place).then(function (r) {
-          entries.push({ person: p, fixed: r.fixed, cands: r.cands });
+    if (reuse) {
+      entries = reuse.entries.map(function (e) {
+        return { person: e.person, fixed: e.fixed, cands: e.cands };
+      });
+    } else {
+      people.forEach(function (p) {
+        chain = chain.then(function () {
+          return resolveOrigin(p.place).then(function (r) {
+            entries.push({ person: p, fixed: r.fixed, cands: r.cands });
+          });
         });
       });
-    });
+    }
 
     return chain.then(function () {
+      if (!reuse) OCACHE = { key: okey, at: Date.now(), entries: entries.slice(), picks: null };
       var unresolved = entries.filter(function (e) { return !e.fixed && !e.cands.length; });
       var usable = entries.filter(function (e) { return e.fixed || e.cands.length; });
 
@@ -1553,7 +1614,12 @@
 
       var pin = S.pin;
       // 핀이 걸려 있어도 후보를 함께 만들어 — 「다른 후보」 카드가 사라지지 않게
-      return buildCandidates(origins).then(function (res) {
+      var candStep = (reuse && reuse.picks) ? Promise.resolve(reuse.picks)
+        : buildCandidates(origins).then(function (res) {
+          if (OCACHE.key === okey) OCACHE.picks = res;   // 다음 칩 전환을 위해 기억
+          return res;
+        });
+      return candStep.then(function (res) {
         var picks = res.picks;
         if (pin) picks = withPin(picks, pin);
         if (!picks.length) {
@@ -1565,7 +1631,8 @@
         var main = picks[0];
         var cat = catMeta(S.category);
 
-        return fetchPlaces(main, cat).then(function (places) {
+        return fetchPlaces(main, cat).then(function (found) {
+          var places = found.list;
           var times = origins.map(function (o) {
             var tt = transitTime(o, main);
             if (tt.method === 'same') {
@@ -1645,6 +1712,8 @@
             notes: notes
           };
           renderResults();
+          /* 보강(썸네일·블로그 인기)은 뒤에서 — 이미 뜬 목록에만 조용히 얹는다 */
+          watchEnrich(found.enrich, PLACES_VIEW);
           if (opts.focusResults && window.innerWidth < 900) {
             var rh = $('results');
             if (rh && rh.scrollIntoView) {
@@ -1677,7 +1746,7 @@
     return out.slice(0, 3);
   }
 
-  function setBusy(v) {
+  function setBusy(v, soft) {
     S.busy = v;
     var btn = $('go');
     btn.dataset.busy = v ? '1' : '0';
@@ -1687,7 +1756,8 @@
     if (lab) lab.textContent = v ? '계산 중…' : '공평한 중간 지점 찾기';
     var host = $('results');
     if (!host) return;
-    if (v) showSkeleton();
+    /* soft — 칩만 바꿈 때는 기존 결과를 그대로 두고 새 목록만 갈아끼운다(화면이 비지 않게) */
+    if (v) { if (!soft && host.dataset.skel !== '1') showSkeleton(); }
     else if (host.dataset.skel === '1') renderResults();
     updateActionBar();
   }
@@ -1997,6 +2067,11 @@
       '&goalname=' + encodeURIComponent(st.name) +
       '&goalx=' + st.lng.toFixed(6) + '&goaly=' + st.lat.toFixed(6);
   }
+  /* 장소 카드 → 티맵: 목적지만 넘긴다(지금 있는 곳에서 출발로 열린다) */
+  function tmapPlaceUrl(p) {
+    return 'tmap://route?goalname=' + encodeURIComponent(p.name) +
+      '&goalx=' + Number(p.lng).toFixed(6) + '&goaly=' + Number(p.lat).toFixed(6);
+  }
 
   /* 앱 스킴을 먼저 열고, 화면이 앱으로 넘어가지 않았을 때만 웹으로 넘긴다 */
   function openAppFirst(appUrl, webUrl, failMsg) {
@@ -2049,7 +2124,7 @@
 
   /* 콘솔에서 길찾기 스킴을 확인할 수 있게 (사용자 데이터 없음) */
   if (typeof window !== 'undefined') {
-    window.EODI.links = { naver: naverAppUrl, kakao: kakaoAppUrl, tmap: tmapAppUrl };
+    window.EODI.links = { naver: naverAppUrl, kakao: kakaoAppUrl, tmap: tmapAppUrl, tmapPlace: tmapPlaceUrl };
   }
 
   function placeEmoji(p) {
@@ -2060,18 +2135,112 @@
     return '🍽️';
   }
 
+  /* 썸네일 — 사진이 준비되면 부드럽게 페이드인, 깨지면 카테고리 아이콘으로 되돌린다 */
+  function setThumbImg(th, src, p) {
+    if (!th || !src) return;
+    var im = th.querySelector('img');
+    if (!im) {
+      im = el('img');
+      im.alt = '';
+      im.loading = 'lazy';
+      im.decoding = 'async';
+      im.setAttribute('referrerpolicy', 'no-referrer');
+      im.addEventListener('load', function () { im.classList.add('on'); });
+      im.addEventListener('error', function () {
+        if (im.parentNode) im.parentNode.removeChild(im);
+        th.textContent = placeEmoji(p);
+      });
+      th.textContent = '';
+      th.appendChild(im);
+    }
+    im.src = src;
+    if (im.complete && im.naturalWidth) im.classList.add('on');
+  }
+
+  /* ── 먼저 띄운 목록에 인기순 보강(썸네일)만 뒤에서 얹기 ──
+     enrichPopular(블로그 언급·가게 사진)를 기다리는 동안 화면이 비어 있지 않도록,
+     장소 검색이 끝나면 바로 그린 뒤 도착한 보강은 썸네일·부제만 조용히 바꾼다. */
+  var PLACES_VIEW = null;   // { host, sub, shownAt }
+
+  function fillViewThumbs(view) {
+    if (!view || !view.host) return;
+    Array.prototype.forEach.call(view.host.children, function (row) {
+      var p = row.__place;
+      if (p && p.img) {
+        var th = row.querySelector('.thumb');
+        if (th) setThumbImg(th, p.img, p);
+      }
+    });
+  }
+
+  /* 새로 그리지 않고 DOM 순서만 바꾼다 — 행 높이가 같아 화면이 튀지 않는다 */
+  function reorderPlaceRows(view, d) {
+    var host = view.host;
+    var shown = Math.min(d.places.length, S.placesShown || PLACES_PAGE);
+    var byKey = {};
+    Array.prototype.forEach.call(host.children, function (row) {
+      if (row.__place) byKey[String(row.__place.id || row.__place.name)] = row;
+    });
+    for (var i = 0; i < shown; i++) {
+      var row = byKey[String(d.places[i].id || d.places[i].name)];
+      if (row) host.appendChild(row);
+    }
+  }
+
+  function watchEnrich(promise, view) {
+    if (!promise || !view) return;
+    var target = S.data;
+    var startY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var touched = false;
+    var mark = function () { touched = true; };
+    var evs = ['pointerdown', 'touchstart', 'keydown', 'wheel'];
+    evs.forEach(function (ev) { window.addEventListener(ev, mark, { passive: true }); });
+    var off = function () {
+      evs.forEach(function (ev) { window.removeEventListener(ev, mark); });
+    };
+    promise.then(function (rows) {
+      off();
+      if (!rows || !rows.length) return;
+      var d = S.data;
+      if (!d || !d.ok || d !== target) return;
+      fillViewThumbs(view);
+      if (PLACES_VIEW && PLACES_VIEW !== view) fillViewThumbs(PLACES_VIEW);
+      if (view !== PLACES_VIEW) return;
+      /* 사용자가 이미 스크롤·터치했으면 순서는 그대로 — 목록이 갑자기 바뀌어 오클릭 나지 않게 */
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var still = !touched && Math.abs(y - startY) <= 6 &&
+        (S.placesShown || 0) === view.shownAt;
+      if (view.sub) {
+        var anyBlog = rows.some(function (r) { return r.blogKnown; });
+        view.sub.textContent = still
+          ? '거리·정확도·블로그 언급을 함께 반영해 골랐어요'
+          : (anyBlog ? '거리·정확도 순이에요 · 블로그 언급은 참고만 했어요' : '거리·정확도 순으로 골랐어요');
+      }
+      if (!still) return;
+      var same = rows.length === d.places.length &&
+        rows.every(function (r, i) { return r === d.places[i]; });
+      if (same) return;
+      d.places = rows.slice(0, PLACES_MAX);
+      reorderPlaceRows(view, d);
+      refreshMapMarkers();
+    }, function () { off(); });
+  }
+
   function renderPlaces(d) {
+    PLACES_VIEW = null;
     var list = d.places || [];
     var card = el('section', 'card');
     var h = el('h2', 'sec');
     h.appendChild(document.createTextNode(d.category_label || '주변'));
     if (list.length) h.appendChild(el('span', 'n', d.station.name + ' 근처 ' + list.length + '곳'));
     card.appendChild(h);
+    var sub = null;
     if (list.length) {
       var anyBlog = list.some(function (p) { return p.blogKnown; });
-      card.appendChild(el('p', 'sec-sub', anyBlog
+      sub = el('p', 'sec-sub', anyBlog
         ? '거리·정확도·블로그 언급을 함께 반영해 골랐어요'
-        : '거리·정확도를 반영했어요 · 블로그 언급은 불러오지 못했어요'));
+        : '거리·정확도 순으로 골랐어요 · 사진은 곧 채워져요');
+      card.appendChild(sub);
     }
 
     if (!list.length) {
@@ -2094,6 +2263,7 @@
 
     function placeRow(p) {
       var row = el('div', 'place');
+      row.__place = p;
       row.setAttribute('aria-current', String(!!(S.selected && S.selected.name === p.name)));
 
       var main = el('button', 'place-main');
@@ -2102,21 +2272,10 @@
 
       var th = el('span', 'thumb');
       th.setAttribute('aria-hidden', 'true');
-      /* 가게 사진(네이버 이미지 검색)이 있으면 사진, 없거나 깨지면 카테고리 아이콘 */
-      if (p.img) {
-        var im = el('img');
-        im.alt = '';
-        im.loading = 'lazy';
-        im.decoding = 'async';
-        im.setAttribute('referrerpolicy', 'no-referrer');
-        im.addEventListener('error', function () {
-          th.textContent = placeEmoji(p);
-        });
-        im.src = p.img;
-        th.appendChild(im);
-      } else {
-        th.textContent = placeEmoji(p);
-      }
+      /* 가게 사진(네이버 이미지 검색)이 있으면 사진, 없거나 깨지면 카테고리 아이콘.
+         사진은 로드되는 대로 부드럽게 페이드인 — 목록 자체는 먼저 뜬다. */
+      if (p.img) setThumbImg(th, p.img, p);
+      else th.textContent = placeEmoji(p);
       main.appendChild(th);
 
       var mid = el('span', 'mid');
@@ -2149,7 +2308,21 @@
       k.href = p.kakao_url; k.target = '_blank'; k.rel = 'noopener';
       var n = el('a', null, '네이버지도');
       n.href = p.naver_url; n.target = '_blank'; n.rel = 'noopener';
-      links.append(k, n);
+      /* 티맵 — 휴대폰은 앱 스킴, PC·미설치(900ms 내 전환 없음)는 안내 토스트 */
+      var t = el('a', null, '티맵');
+      t.href = tmapPlaceUrl(p);
+      t.target = '_blank'; t.rel = 'noopener';
+      t.setAttribute('aria-label', p.name + ' 티맵으로 길찾기');
+      t.addEventListener('click', function (ev) {
+        if (!IS_MOBILE) {
+          ev.preventDefault();
+          toast('티맵 앱이 설치되어 있어야 열려요');
+          return;
+        }
+        ev.preventDefault();
+        openAppFirst(tmapPlaceUrl(p), null, '티맵 앱이 설치되어 있어야 열려요');
+      });
+      links.append(k, n, t);
       row.appendChild(links);
 
       return row;
@@ -2174,6 +2347,8 @@
       });
       card.appendChild(more);
     }
+    /* 보강 결과가 늦게 와도 이 목록에 썸네일만 채울 수 있게 기억해 둔다 */
+    PLACES_VIEW = { host: host, sub: sub, shownAt: S.placesShown || 0 };
     return card;
   }
 
@@ -2699,7 +2874,7 @@
         renderChips();
         save();
         // 이미 결과가 있으면 그 자리에서 주변 장소를 새로 찾는다
-        if (S.data && S.data.ok) compute({ sample: S.sample });
+        if (S.data && S.data.ok) compute({ sample: S.sample, soft: true });
         else syncChips();
       });
       host.appendChild(b);
