@@ -2202,9 +2202,10 @@
       th.appendChild(el('i', null, '위'));
       b.appendChild(th);
       b.appendChild(el('span', 'cname', r.name));
-      b.appendChild(el('span', 'cmeta', r.estimate_spread <= 3
-        ? '편차 ' + r.estimate_spread + '분 · 거의 같아요'
-        : '편차 ' + r.estimate_spread + '분 · 최대 ' + r.estimate_max + '분'));
+      var meta = el('span', 'cmeta');
+      meta.innerHTML = '편차 ' + r.estimate_spread + '분<br>' +
+        (r.estimate_spread <= 3 ? '거의 같아요' : '최대 ' + r.estimate_max + '분');
+      b.appendChild(meta);
 
       b.addEventListener('click', function () {
         if (cur) { focusMainMap(); return; }
