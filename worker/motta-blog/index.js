@@ -45,7 +45,7 @@ const GEMINI_MAX_TOK = 4096;
 const SNIPPETS = 5;                  // 가게마다 받는 블로그 결과 수
 const IMG_DISPLAY = 20;              // 가게 하나에 받는 이미지 후보 수
 const IMG_FILTER = 'all';            // medium 은 가게 사진(플레이스·블로그)을 대부분 걸러 버림 — all 로 받고 아래에서 추림
-const IMG_VER = 2;                   // 사진 고르는 규칙을 바꾸면 올린다(includeImage 응답 캐시 키에 들어감)
+const IMG_VER = 3;                   // 사진 고르는 규칙을 바꾸면 올린다(includeImage 응답 캐시 키에 들어감)
 const IMG_MAX_PLACES = 10;           // includeImage 일 때 이미지를 찾을 앞쪽 가게 수
 
 let lastCall = 0;
@@ -181,7 +181,7 @@ async function naverImage(env, q) {
  *   ③ 네이버 플레이스 사진(ldb-phinf·pup-post-phinf)을 가장 높게,
  *      블로그 사진을 그다음으로 쳐서 1장을 고른다. 못 고르면 null. */
 const IMG_BLOCK_HOST = /(^|\.)(imgnews\.naver\.net|namu\.wiki|dmitory\.com|coupangcdn\.com|tripadvisor\.[a-z.]+|agoda\.com|booking\.com|yanolja\.com|phinf\.naver\.net)$/i;
-const IMG_AD_TITLE = /분양|모집|채용|구인|출시|콜라보|협찬|광고|이벤트|보도|기사|계약|특가|할인|쿠폰|세일|판매|당첨|공지|리뉴얼|간판|전단/;
+const IMG_AD_TITLE = /분양|모집|채용|구인|출시|콜라보|협찬|광고|이벤트|보도|계약|특가|할인|쿠폰|세일|판매|당첨|공지|리뉴얼|전단/;
 
 function imgHost(u) {
   try { return new URL(u).hostname.toLowerCase(); } catch (e) { return ''; }
