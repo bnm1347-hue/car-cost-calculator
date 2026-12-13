@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>어디서볼까 — 약속 노선도 · 공평한 중간 지점</title>
 <meta name="description" content="사람마다 출발역이나 동네만 적으면, 다 같이 공평한 중간 역과 그 근처 맛집·카페를 찾아 드려요. 카카오맵 지도와 단톡방 공유 문구까지.">
-<meta name="theme-color" content="#F4F8FE">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="어디서볼까 — 공평한 중간 지점">
 <meta property="og:description" content="출발역·동네만 적으면 공평한 중간 역과 주변 맛집·카페 5곳을 찾아 드려요.">
 <meta property="og:image" content="https://bnm1347-hue.github.io/car-cost-calculator/eodiseobolkka/og-image.png">
@@ -20,7 +21,7 @@
 <meta name="twitter:image" content="https://bnm1347-hue.github.io/car-cost-calculator/eodiseobolkka/og-image.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bnm1347-hue.github.io/car-cost-calculator/eodiseobolkka/app.html">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F4F8FE'/%3E%3Ccircle cx='20' cy='40' r='5' fill='%232563EB'/%3E%3Ccircle cx='44' cy='24' r='5' fill='%232563EB'/%3E%3Cpath d='M25 37 L39 27' stroke='%2315161A' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F2F2F7'/%3E%3Ccircle cx='20' cy='40' r='5' fill='%23007AFF'/%3E%3Ccircle cx='44' cy='24' r='5' fill='%23007AFF'/%3E%3Cpath d='M25 37 L39 27' stroke='%231C1C1E' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -42,6 +43,13 @@
     --bar-glass:rgba(249,249,249,.8);
     --shadow-card:0 .5px 1px rgba(0,0,0,.02);
     --kakao:#FEE500; --kakao-ink:#191919;
+    --sheen:rgba(255,255,255,.5);
+    --shadow-seg:0 1px 3px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.05);
+    --shadow-mk:0 4px 12px -6px rgba(0,0,0,.45);
+    --shadow-toast:0 10px 30px -12px rgba(0,0,0,.5);
+    --shadow-sheet:0 -12px 44px rgba(0,0,0,.18);
+    --shadow-map:0 14px 34px -22px rgba(0,0,0,.45);
+    --shadow-appicon:0 6px 14px -8px rgba(0,122,255,.8);
     --mono:'SF Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     --font:-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', system-ui, sans-serif;
     --r:16px;
@@ -62,6 +70,10 @@
       --overlay:rgba(0,0,0,.5);
       --bar-glass:rgba(30,30,32,.78);
       --shadow-card:0 .5px 1px rgba(0,0,0,.4);
+      --sheen:rgba(255,255,255,.06);
+      --shadow-sheet:0 -12px 44px rgba(0,0,0,.6);
+      --shadow-map:0 14px 34px -20px rgba(0,0,0,.75);
+      --shadow-appicon:0 6px 14px -8px rgba(10,132,255,.9);
     }
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
@@ -138,7 +150,7 @@
   .seg-i span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .seg-n{font-family:var(--mono); font-size:10.5px; font-weight:600; color:var(--muted); flex:0 0 auto}
   .seg-i[aria-pressed="true"]{background:var(--card);
-    box-shadow:0 1px 3px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.05)}
+    box-shadow:var(--shadow-seg)}
   .seg-i[aria-pressed="true"] .seg-n{color:var(--accent)}
   .seg-n.zero{opacity:.45}
 
@@ -153,7 +165,8 @@
   .cta:active{opacity:.86}
   .cta:disabled{opacity:.7; cursor:progress}
   .spin{width:15px; height:15px; border-radius:50%; display:none;
-    border:2px solid rgba(255,255,255,.4); border-top-color:#fff; animation:sp .7s linear infinite}
+    border:2px solid color-mix(in srgb, var(--on-accent) 42%, transparent);
+    border-top-color:var(--on-accent); animation:sp .7s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
   .cta[data-busy="1"] .spin{display:block}
 
@@ -330,11 +343,8 @@
     border-radius:var(--r); padding:16px; display:grid; gap:11px}
   .sk-map{height:240px; padding:0}
   .sk::after{content:''; position:absolute; inset:0; pointer-events:none;
-    background:linear-gradient(100deg, transparent 25%, rgba(255,255,255,.5) 45%, transparent 65%);
+    background:linear-gradient(100deg, transparent 25%, var(--sheen) 45%, transparent 65%);
     background-size:220% 100%; animation:sh 1.2s linear infinite; opacity:.6}
-  @media (prefers-color-scheme: dark){
-    .sk::after{background:linear-gradient(100deg, transparent 25%, rgba(255,255,255,.06) 45%, transparent 65%)}
-  }
   .ln{height:12px; border-radius:8px; background:var(--skeleton)}
   .ln.big{height:26px; border-radius:10px}
   .w20{width:20%} .w25{width:25%} .w30{width:30%} .w55{width:55%}
@@ -357,10 +367,12 @@
   .abtn:active{opacity:.75}
   .abtn.primary{background:var(--accent); color:var(--on-accent)}
   .abtn:disabled{opacity:.45; cursor:default}
-  .abtn .spin{display:none; width:14px; height:14px; border-color:rgba(0,0,0,.15);
+  .abtn .spin{display:none; width:14px; height:14px;
+    border-color:color-mix(in srgb, var(--muted) 30%, transparent);
     border-top-color:var(--muted)}
   .abtn[data-busy="1"] .spin{display:block}
-  .abtn.primary .spin{border-color:rgba(255,255,255,.35); border-top-color:#fff}
+  .abtn.primary .spin{border-color:color-mix(in srgb, var(--on-accent) 35%, transparent);
+    border-top-color:var(--on-accent)}
 
   /* 푸터 */
   footer{display:grid; gap:8px; text-align:center; padding:4px 6px 0}
@@ -370,14 +382,14 @@
   /* 지도 마커 라벨 */
   .mk{display:inline-flex; align-items:center; gap:3px; background:var(--card); border:1.5px solid var(--accent);
     color:var(--accent); font-weight:700; font-size:11.5px; padding:3px 8px; border-radius:99px;
-    white-space:nowrap; box-shadow:0 4px 12px -6px rgba(0,0,0,.45); font-family:var(--font)}
-  .mk.main{background:var(--pin); border-color:var(--pin); color:#FFFFFF}
+    white-space:nowrap; box-shadow:var(--shadow-mk); font-family:var(--font)}
+  .mk.main{background:var(--pin); border-color:var(--pin); color:var(--on-accent)}
   .mk.dim{border-color:var(--sep); color:var(--muted); font-weight:500; background:var(--card)}
 
   /* 토스트 */
   .toast{position:fixed; left:50%; transform:translate(-50%, 20px); bottom:calc(22px + env(safe-area-inset-bottom));
     background:var(--toast-bg); color:var(--toast-ink); font-size:13px; font-weight:500; padding:11px 18px;
-    border-radius:99px; box-shadow:0 10px 30px -12px rgba(0,0,0,.5); opacity:0; pointer-events:none;
+    border-radius:99px; box-shadow:var(--shadow-toast); opacity:0; pointer-events:none;
     transition:opacity .18s, transform .18s; z-index:45; max-width:88vw; text-align:center;
     -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
   .toast[data-show="1"]{opacity:1; transform:translate(-50%,0)}
@@ -390,10 +402,10 @@
   .sheet-card{width:100%; max-width:520px; background:var(--card); color:var(--ink);
     border-radius:16px 16px 0 0; padding:16px 16px calc(16px + env(safe-area-inset-bottom));
     display:grid; gap:14px; max-height:88vh; overflow:auto;
-    box-shadow:0 -12px 44px rgba(0,0,0,.18)}
+    box-shadow:var(--shadow-sheet)}
   .sheet-head{display:grid; grid-template-columns:44px minmax(0,1fr) 30px; gap:10px; align-items:center}
-  .appicon{width:44px; height:44px; border-radius:10px; background:var(--accent); color:#FFFFFF;
-    display:grid; place-items:center; box-shadow:0 6px 14px -8px rgba(0,122,255,.8)}
+  .appicon{width:44px; height:44px; border-radius:10px; background:var(--accent); color:var(--on-accent);
+    display:grid; place-items:center; box-shadow:var(--shadow-appicon)}
   .sheet-titles{min-width:0}
   .sheet-titles b{display:block; font-size:17px; font-weight:600; line-height:1.25; letter-spacing:-.02em}
   .sheet-titles span{display:block; font-size:13px; color:var(--muted); font-weight:400;
@@ -426,7 +438,7 @@
     .left{position:sticky; top:24px}
     /* 오른쪽 칼럼 상단에 붙는 지도 — 위 24px 틈으로 내용이 비치지 않게 종이색으로 덮는다 */
     .mapstick{position:sticky; top:0; z-index:6; padding-top:24px; background:var(--paper)}
-    .mapcard{box-shadow:0 14px 34px -22px rgba(0,0,0,.45)}
+    .mapcard{box-shadow:var(--shadow-map)}
     .mapbox{height:264px}
     .station-name{font-size:30px}
     footer{grid-column:1 / -1; padding-top:14px}
