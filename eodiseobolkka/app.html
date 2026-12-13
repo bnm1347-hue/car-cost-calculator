@@ -275,9 +275,10 @@
   .cand .thumb b{font-size:23px; font-weight:600; line-height:1; font-variant-numeric:tabular-nums}
   .cand .thumb i{font-style:normal; font-size:12px; font-weight:600; padding-bottom:3px}
   .cand .cname{font-size:14px; font-weight:600; letter-spacing:-.02em; line-height:1.25; text-align:center;
-    max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+    max-width:100%; word-break:keep-all; overflow-wrap:anywhere;
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden}
   .cand .cmeta{font-size:12px; font-weight:400; color:var(--muted); line-height:1.35;
-    text-align:center; overflow-wrap:anywhere}
+    text-align:center; word-break:keep-all; overflow-wrap:anywhere}
   .cand[aria-current="true"]{border-color:var(--accent-line); background:var(--accent-soft)}
   .cand[aria-current="true"] .thumb{background:var(--accent); color:var(--on-accent)}
   .cand[aria-current="true"] .cname{color:var(--accent)}
