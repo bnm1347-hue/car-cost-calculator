@@ -260,21 +260,24 @@
   .real-row .rt em{font-style:normal; color:var(--muted); font-size:12px; font-weight:500; margin-left:1px}
   .real-foot{font-size:12px; line-height:1.45; font-weight:400; color:var(--muted)}
 
-  /* 후보 비교 — 가로 스와이프 */
-  .cands{display:flex; gap:9px; overflow-x:auto; scroll-snap-type:x mandatory;
-    margin:0 -14px; padding:1px 14px 4px; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+  /* 후보 비교 — 3개는 한 줄에 균등하게, 4개 이상은 가로 스와이프 */
+  .cands{display:flex; gap:7px; overflow-x:auto; scroll-snap-type:x mandatory;
+    margin:0; padding:2px 0 4px; scrollbar-width:none; -webkit-overflow-scrolling:touch}
   .cands::-webkit-scrollbar{display:none}
-  .cand{flex:0 0 auto; width:132px; scroll-snap-align:start; display:grid; gap:8px; align-content:start;
-    text-align:left; font:inherit; color:var(--ink); background:var(--card);
-    border:1px solid var(--sep); border-radius:14px; padding:9px; cursor:pointer; transition:background .15s}
+  .cand{flex:1 1 0; min-width:104px; scroll-snap-align:start;
+    display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start;
+    gap:7px; padding:10px 8px; text-align:center;
+    font:inherit; color:var(--ink); background:var(--card);
+    border:1px solid var(--sep); border-radius:14px; cursor:pointer; transition:background .15s}
   .cand:active{background:var(--fill)}
-  .cand .thumb{height:50px; border-radius:10px; display:flex; align-items:center; justify-content:center;
-    gap:3px; background:var(--fill); color:var(--accent)}
+  .cand .thumb{width:100%; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    gap:3px; background:var(--fill); color:var(--accent); flex:0 0 auto}
   .cand .thumb b{font-size:23px; font-weight:600; line-height:1; font-variant-numeric:tabular-nums}
   .cand .thumb i{font-style:normal; font-size:12px; font-weight:600; padding-bottom:3px}
-  .cand .cname{font-size:14px; font-weight:600; letter-spacing:-.02em; line-height:1.25;
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .cand .cmeta{font-size:12px; font-weight:400; color:var(--muted); line-height:1.35}
+  .cand .cname{font-size:14px; font-weight:600; letter-spacing:-.02em; line-height:1.25; text-align:center;
+    max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .cand .cmeta{font-size:12px; font-weight:400; color:var(--muted); line-height:1.35;
+    text-align:center; overflow-wrap:anywhere}
   .cand[aria-current="true"]{border-color:var(--accent-line); background:var(--accent-soft)}
   .cand[aria-current="true"] .thumb{background:var(--accent); color:var(--on-accent)}
   .cand[aria-current="true"] .cname{color:var(--accent)}
