@@ -1644,6 +1644,7 @@
     hideStale();
     setBusy(true, opts.soft);
     var sample = !!opts.sample;
+    S.sample = sample;   // 결과가 실패해도 「예시 결과」 딱지가 잘못 붙지 않게 먼저 기억
     var notes = [];
 
     /* 카테고리 칩만 바뀌면 출발지 풀이·후보는 그대로 — 이미 찾아 둔 값을 다시 찾지 않는다 */

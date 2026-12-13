@@ -5,6 +5,7 @@
 - 주소: https://bnm1347-hue.github.io/car-cost-calculator/eodiseobolkka/app.html
 - 안드로이드 앱(Trusted Web Activity) 매니페스트: `manifest.webmanifest` (start_url `app.html`, theme_color `#007AFF`, 아이콘 `icon-192.png`·`icon-512.png`·`icon-512-maskable.png`)
 - `app.html` 하나로 동작합니다. 역 사전(123곳)이 파일 안에 들어 있고, 그 밖의 동네·장소는 카카오맵 JavaScript SDK(지도·주소 검색·키워드 검색·SW8 역 검색)로 찾습니다.
+- 카카오 SDK 는 `async` 로 따로 받습니다. **버튼을 누른 순간 SDK 가 아직 로딩 중이면 바로 「못 찾은 곳」으로 끝내지 않고 최대 4.5초 기다렸다가 검색**합니다(`waitForKakao`, 첫 자동 계산은 1.2초). SDK 가 늦게 와도 `load`·`onload`·400ms 폴링 셋으로 잡아 `maps.load()` 를 걸고, 「못 찾은 곳」이 남아 있으면 **실패 캐시(`OCACHE`)를 버리고 자동으로 다시 계산**합니다. 14초 넘게 못 붙으면 「지도 서버에 연결하지 못해 동네·장소 검색을 하지 못했어요 — 역 이름(예: 하단역)으로 입력하면 지도 없이도 찾아요」로 정확히 안내하고, 그 뒤 붙으면 저절로 풀립니다.
 - 폴더 주소(`/eodiseobolkka/`)에는 index.html을 두지 않습니다.** 뭐타의 서비스 워커가 `/car-cost-calculator/` 아래에서 `/`로 끝나는 주소를 자기 앱 셸로 응답하고 그 응답을 뭐타 캐시(index.html)에 덮어쓰기 때문에, 폴더 진입 파일을 두면 뭐타 화면이 이 앱으로 바뀌어 버립니다. 그래서 공유 주소는 항상 `app.html`입니다.
 - 카톡·슬랙 미리보기: `og-image.png`(1200×630) + og/twitter 메타태그.
 - 이동 시간은 앱에 내장한 지하철 노선·환승(환승 5분) 그래프로 **기기 안에서 0원으로 계산**합니다. 외부 경로 조회(ODsay 등)를 부르지 않고, 실제 경로·시간 버튼도 없습니다. 정확한 시간은 화면의 네이버지도·카카오맵·티맵 길찾기로 확인합니다.
