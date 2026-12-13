@@ -163,6 +163,7 @@
   .results > *:last-child{margin-bottom:0}
 
   /* 지도 */
+  .mapstick{min-width:0}
   .mapcard{padding:0; overflow:hidden}
   .maphead{display:flex; align-items:center; justify-content:space-between; gap:10px;
     padding:11px 14px; font-size:13px; font-weight:600; color:var(--muted)}
@@ -423,11 +424,13 @@
     .pagehead{grid-column:1 / -1; padding:0 2px 2px}
     .pagehead h1{font-size:40px}
     .left{position:sticky; top:24px}
-    .mapcard{position:sticky; top:24px; z-index:6; box-shadow:0 14px 34px -22px rgba(0,0,0,.45)}
+    /* 오른쪽 칼럼 상단에 붙는 지도 — 위 24px 틈으로 내용이 비치지 않게 종이색으로 덮는다 */
+    .mapstick{position:sticky; top:0; z-index:6; padding-top:24px; background:var(--paper)}
+    .mapcard{box-shadow:0 14px 34px -22px rgba(0,0,0,.45)}
     .mapbox{height:264px}
     .station-name{font-size:30px}
     footer{grid-column:1 / -1; padding-top:14px}
-    .actionbar-in{max-width:1000px; grid-template-columns:1fr 1fr; gap:10px}
+    .actionbar-in{max-width:560px; grid-template-columns:1fr 1fr; gap:10px}
     body.has-bar{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
   }
   @media (max-width:360px){
@@ -1795,7 +1798,10 @@
     box.setAttribute('role', 'img');
     box.setAttribute('aria-label', (st.name || '') + ' 주변 지도');
     card.appendChild(box);
-    return card;
+
+    var stick = el('div', 'mapstick');
+    stick.appendChild(card);
+    return stick;
   }
 
   function renderHero(d) {
