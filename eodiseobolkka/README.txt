@@ -10,6 +10,7 @@
 - 이동 시간은 앱에 내장한 지하철 노선·환승(환승 5분) 그래프로 **기기 안에서 0원으로 계산**합니다. 외부 경로 조회(ODsay 등)를 부르지 않고, 실제 경로·시간 버튼도 없습니다. 정확한 시간은 화면의 네이버지도·카카오맵·티맵 길찾기로 확인합니다.
 - 사람별 길찾기 칩(네이버·카카오·티맵)은 휴대폰에서 각 지도 앱 스킴(nmap://, kakaomap://, tmap://)을 먼저 열고, 900ms 안에 앱으로 넘어가지 않으면 웹 길찾기로 폴백합니다. PC에서는 네이버·카카오는 웹으로 열리고 티맵은 안내 토스트만 띄웁니다.
 - 장소 순서는 카카오 정확도 + 거리에, 뭐타의 `motta-blog` Worker(`/places-enrich`)가 주는 네이버 블로그 언급 수를 더해 정합니다. Worker가 막히면 정확도·거리 순으로만 보여 줍니다. (좌표는 넘기지 않고 역·가게 이름만 넘깁니다)
+- 각 장소 줄 왼쪽 **56×56 썸네일**은 같은 Worker에 `includeImage:true`로 요청해 네이버 **이미지** 검색(같은 API HUB Application)에서 고른 가게 사진입니다. 네이버 플레이스·블로그 사진만 쓰고, 상호가 제목에 없는 사진·뉴스·쇼핑몰 사진·배너 비율은 버립니다. 사진을 못 고르거나 로드에 실패하면 카테고리 아이콘(🍽️·☕·🍺·🎯)으로 조용히 대체됩니다. (`motta-blog`의 다른 호출부는 `includeImage`를 안 보내므로 응답 모양이 그대로입니다)
 - 개인정보 처리방침: `privacy.html` (앱 푸터에서 링크)
 - 소스는 `apps/eodiseobolkka-web/`(템플릿 + `build.py`, 아이콘은 `make_icons.py`)에서 만들어 이 폴더로 복사합니다.
   - `python3 apps/eodiseobolkka-web/build.py && cp apps/eodiseobolkka-web/index.html repo-car-cost/eodiseobolkka/app.html`
