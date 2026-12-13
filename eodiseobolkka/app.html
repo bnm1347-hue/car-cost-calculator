@@ -1852,12 +1852,15 @@
       if (!kakaoReady()) {
         KAKAO.pendingRefill = true;
       } else if (KAKAO.pendingRefill && reqId === REQ && !stale()) {
-        /* 계산하는 도중에 SDK 가 붙었다 — 실패 캐시를 버리고 딱 한 번 다시 찾는다 */
+        /* 계산하는 도중에 SDK 가 붙었다 — 결과에 「못 찾은 곳」이 남았을 때만 한 번 더 찾는다 */
         KAKAO.pendingRefill = false;
-        dropOriginCache();
-        setTimeout(function () {
-          if (reqId === REQ && !stale()) compute({ sample: S.sample });
-        }, 0);
+        var needRetry = !S.data || !S.data.ok || !!(S.data.unresolved && S.data.unresolved.length);
+        if (needRetry) {
+          dropOriginCache();
+          setTimeout(function () {
+            if (reqId === REQ && !stale()) compute({ sample: S.sample });
+          }, 0);
+        }
       }
       /* 계산 도중 입력이 바뀌어 결과를 버린 경우 — 조용히 사라지지 않게 알린다 */
       if (reqId === REQ && stale()) showStale();
