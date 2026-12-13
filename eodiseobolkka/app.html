@@ -79,7 +79,7 @@
     }
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  html{margin:0; scroll-behavior:smooth; scroll-padding-top:16px; -webkit-text-size-adjust:100%}
+  html{margin:0; scroll-padding-top:16px; -webkit-text-size-adjust:100%}
   body{
     margin:0; background-color:var(--paper); color:var(--ink);
     font-family:var(--font);
@@ -468,27 +468,32 @@
     .plinks a{font-size:12px; letter-spacing:-.03em}
   }
 
-  /* ── 누르는 맛 — iOS처럼 부드러운 탭 피드백 ── */
-  button, a, .seg-i, .chip, .cand, .place-main, .row, .tab, .abtn, .morebtn, .dirchip, .plinks a, .btn2, .xbtn{
+  /* ── 누르는 맛 — iOS식 탭 피드백 ──
+     transform/opacity 전환은 「작은 버튼」에만 건다. 장소 카드처럼 큰 판(.place-main)·
+     목록 한 줄(.row)에 scale 을 걸면 레이어가 줄마다 생겨 모바일에서 스크롤이 버벅인다. */
+  button, a, .seg-i, .chip, .cand, .tab, .abtn, .morebtn, .dirchip, .plinks a, .btn2, .xbtn{
     touch-action:manipulation;
     -webkit-tap-highlight-color:transparent;
     transition:transform .15s cubic-bezier(.22, 1, .36, 1), opacity .15s ease, background-color .15s ease;
   }
-  button:active, a:active, .seg-i:active, .chip:active, .cand:active, .place-main:active,
-  .row:active, .tab:active, .abtn:active, .morebtn:active, .dirchip:active, .plinks a:active, .btn2:active, .xbtn:active{
+  button:active, a:active, .seg-i:active, .chip:active, .cand:active,
+  .tab:active, .abtn:active, .morebtn:active, .dirchip:active, .plinks a:active, .btn2:active, .xbtn:active{
     transform:scale(.97); opacity:.85;
   }
-  /* 스크롤 영역 — 손가락을 따라 부드럽게, 시트는 뒤 화면으로 새지 않게 */
-  .cands, .sheet-card, #results{scroll-behavior:smooth; -webkit-overflow-scrolling:touch}
+  /* 큰 판은 색만 살짝 — transform 없이 */
+  .place-main{transition:background-color .15s ease}
+  .place-main:active{background:var(--fill)}
+  /* 스크롤 영역 — 시트는 뒤 화면으로 새지 않게(부드러운 스크롤은 필요한 곳에서만 JS 로) */
+  .cands, .sheet-card, #results{-webkit-overflow-scrolling:touch}
   .sheet-card{overscroll-behavior:contain}
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     .thumb img{transition:none}
-    button, a, .seg-i, .chip, .cand, .place-main, .row, .tab, .abtn, .morebtn, .dirchip, .plinks a, .btn2, .xbtn{
+    button, a, .seg-i, .chip, .cand, .tab, .abtn, .morebtn, .dirchip, .plinks a, .btn2, .xbtn{
       transition:background-color .15s ease;
     }
-    button:active, a:active, .seg-i:active, .chip:active, .cand:active, .place-main:active,
-    .row:active, .tab:active, .abtn:active, .morebtn:active, .dirchip:active, .plinks a:active, .btn2:active, .xbtn:active{
+    button:active, a:active, .seg-i:active, .chip:active, .cand:active,
+    .tab:active, .abtn:active, .morebtn:active, .dirchip:active, .plinks a:active, .btn2:active, .xbtn:active{
       transform:none; opacity:1;
     }
   }
@@ -903,7 +908,7 @@
   /* ══════════ 카카오 SDK ══════════ */
   /* failed — SDK 가 막혔거나(광고 차단·오프라인) 너무 늦어 포기한 상태.
      이때는 「장소를 불러오는 중이에요」에서 멈추지 않고 못 불러왔다고 알린다. */
-  var KAKAO = { ready: false, tried: false, pendingRefill: false, hooked: false, failed: false };
+  var KAKAO = { ready: false, tried: false, pendingRefill: false, hooked: false, failed: false, loadStarted: false, popped: false };
 
   function sdk() {
     return (typeof window.kakao !== 'undefined' && window.kakao && window.kakao.maps) ? window.kakao : null;
@@ -917,66 +922,143 @@
   var BOOTED = false;
   var KAKAO_SLOW = null;
   var KAKAO_DEAD = null;
+  var KAKAO_POLL = null;
+  var KAKAO_WAITERS = [];
+
+  var KAKAO_WAIT_MS = 4500;    // 버튼을 누른 뒤 SDK 를 기다려 주는 시간
+  var KAKAO_SLOW_MS = 7000;    // 이만큼 늦으면 「늦어지고 있어요」 안내
+  var KAKAO_DEAD_MS = 14000;   // 이만큼 못 붙으면 실패로 확정(늦게 붙으면 풀린다)
+  var KAKAO_GIVEUP_MS = 60000; // 폴링을 그만 두는 시점
+
+  /* 출발지 캐시(OCACHE)는 아래에서 선언되지만 hoisting 으로 여기서도 다룰 수 있다.
+     카카오가 막혀 있을 때 찾은 「못 찾음」을 캐시에 남겨 두면, SDK 가 붙은 뒤에도
+     같은 실패를 재사용해 영영 못 찾는다 — 그래서 버릴 수 있게 따로 둔다. */
+  function dropOriginCache() {
+    OCACHE = { key: '', at: 0, entries: [], picks: null };
+  }
 
   /* 지도·장소 검색을 못 쓰는 상태로 확정 — 화면에 안내가 뜨게 다시 그린다 */
   function markKakaoFailed() {
     if (KAKAO.failed) return;
     KAKAO.failed = true;
+    flushKakaoWaiters(false);
     if (S.busy) { KAKAO.pendingRefill = true; return; }
-    if (S.data && S.data.ok) renderResults();
+    if (S.data) renderResults();   // 「못 찾은 곳」을 「지도 서버 연결 실패」로 정확히 바꿔 준다
   }
 
-  /* 카카오 SDK 는 기다리지 않는다 — boot() 로 화면을 먼저 띄우고,
-     준비되는 대로 지도·장소만 뒤에서 붙인다(첫 화면 즉시 로딩).
-     <script async> 라서 아직 안 왔으면 load 이벤트를 기다렸다가 다시 시도. */
+  /* SDK 가 붙거나 실패로 확정되는 순간을 기다리던 곳들을 깨운다 */
+  function flushKakaoWaiters(ok) {
+    var list = KAKAO_WAITERS;
+    KAKAO_WAITERS = [];
+    for (var i = 0; i < list.length; i++) {
+      try { list[i](!!ok); } catch (e) { /* 무해 */ }
+    }
+  }
+
+  /* 카카오가 준비될 때까지(최대 timeoutMs) 기다린다.
+     이미 준비됐으면 즉시 true, 실패로 확정됐으면 즉시 false,
+     아직 로딩 중이면 load·실패 신호나 시간 초과까지 기다린다.
+     → 버튼을 누른 순간 SDK 가 아직 안 왔다고 바로 「못 찾음」으로 끝내지 않는다. */
+  function waitForKakao(timeoutMs) {
+    var ms = (typeof timeoutMs === 'number') ? timeoutMs : KAKAO_WAIT_MS;
+    if (kakaoReady()) return Promise.resolve(true);
+    if (KAKAO.failed) return Promise.resolve(false);
+    initKakao();
+    return new Promise(function (resolve) {
+      var done = false;
+      var timer = null;
+      function finish(ok) {
+        if (done) return;
+        done = true;
+        if (timer) clearTimeout(timer);
+        resolve(!!ok);
+      }
+      timer = setTimeout(function () { finish(kakaoReady()); }, ms);
+      KAKAO_WAITERS.push(finish);
+    });
+  }
+
   /* ?kakao=off — 지도·장소 검색이 막힌 상황(광고 차단·오프라인)을 그대로 확인하는 시험용 스위치 */
   var KAKAO_OFF = /[?&]kakao=off(?:&|$)/.test(location.search);
 
-  function initKakao() {
-    if (KAKAO_OFF) { KAKAO.tried = true; markKakaoFailed(); return; }
+  /* <script async> 는 이미 끝났을 수도, 아직일 수도 있다.
+     load 리스너를 붙이는 시점에 이미 로드가 끝나 있으면 이벤트를 놓치므로
+     ① 태그 리스너 ② 태그 onload ③ 짧은 폴링 — 셋을 함께 걸어 어떤 순서에도 잡히게 한다. */
+  function hookKakaoTag() {
+    var tag = document.getElementById('kakaosdk');
+    if (!tag) return;
+    tag.addEventListener('load', function () { tryLoadKakao(); });
+    tag.addEventListener('error', function () {
+      KAKAO.tried = true;
+      markKakaoFailed();
+    });
+    try { tag.onload = function () { tryLoadKakao(); }; } catch (e) { /* 무해 */ }
+    KAKAO.hooked = true;
+  }
+
+  /* window.kakao 가 보이면 maps.load() 를 걸어 실제 사용 가능 상태로 만든다 */
+  function tryLoadKakao() {
     var k = sdk();
-    if (!k || !k.maps.load) {
-      if (!KAKAO.hooked) {
-        KAKAO.hooked = true;
-        var tag = document.getElementById('kakaosdk');
-        if (tag) {
-          tag.addEventListener('load', initKakao);
-          tag.addEventListener('error', function () {
-            KAKAO.tried = true;
-            markKakaoFailed();
-          });
-        }
-        KAKAO_SLOW = setTimeout(function () {
-          if (KAKAO.ready) return;
-          toast('지도·장소 검색이 늦어지고 있어요 — 붙는 대로 자동으로 채울게요');
-          /* 12초까지 못 붙으면 기다리게 두지 않고 실패로 알린다(나중에 붙으면 다시 채운다) */
-          KAKAO_DEAD = setTimeout(function () {
-            if (!KAKAO.ready) markKakaoFailed();
-          }, 5000);
-        }, 7000);
-      }
-      return;
-    }
+    if (!k || !k.maps || !k.maps.load) return false;
+    if (KAKAO.loadStarted) return true;
+    KAKAO.loadStarted = true;
     try {
       k.maps.load(function () {
         clearTimeout(KAKAO_SLOW);
         clearTimeout(KAKAO_DEAD);
+        stopKakaoPoll();
         KAKAO.ready = true;
         KAKAO.tried = true;
         onKakaoReady();
       });
     } catch (e) {
-      KAKAO.tried = true;
+      KAKAO.loadStarted = false;
+      return false;
     }
+    return true;
+  }
+
+  function stopKakaoPoll() {
+    if (KAKAO_POLL) { clearInterval(KAKAO_POLL); KAKAO_POLL = null; }
+  }
+
+  function startKakaoPoll() {
+    if (KAKAO_POLL || KAKAO.ready) return;
+    var started = Date.now();
+    KAKAO_POLL = setInterval(function () {
+      if (KAKAO.ready) { stopKakaoPoll(); return; }
+      if (!KAKAO.hooked) hookKakaoTag();
+      tryLoadKakao();
+      var age = Date.now() - started;
+      if (!KAKAO.popped && age > KAKAO_SLOW_MS) {
+        KAKAO.popped = true;
+        toast('지도·장소 검색이 늦어지고 있어요 — 붙는 대로 자동으로 채울게요');
+      }
+      if (!KAKAO.failed && age > KAKAO_DEAD_MS) markKakaoFailed();
+      if (age > KAKAO_GIVEUP_MS) stopKakaoPoll();
+    }, 400);
+  }
+
+  /* 카카오 SDK 는 기다리지 않는다 — boot() 로 화면을 먼저 띄우고,
+     준비되는 대로 지도·장소만 뒤에서 붙인다(첫 화면 즉시 로딩). */
+  function initKakao() {
+    if (KAKAO_OFF) { KAKAO.tried = true; markKakaoFailed(); return; }
+    KAKAO.tried = true;
+    if (!KAKAO.hooked) hookKakaoTag();
+    if (tryLoadKakao()) return;
+    startKakaoPoll();
   }
 
   function onKakaoReady() {
-    if (!BOOTED) return;
     KAKAO.failed = false;   // 늦게라도 붙었으면 실패 안내를 지운다
+    flushKakaoWaiters(true);
+    if (!BOOTED) return;
     if (S.busy) { KAKAO.pendingRefill = true; return; }
     if (!S.data) return;
-    if (KAKAO.pendingRefill || (S.data.ok && !(S.data.places || []).length)) {
+    var stuck = !!(S.data.unresolved && S.data.unresolved.length) || !S.data.ok;
+    if (KAKAO.pendingRefill || stuck || (S.data.ok && !(S.data.places || []).length)) {
       KAKAO.pendingRefill = false;
+      dropOriginCache();      // SDK 가 없을 때 찾은 실패를 재사용하지 않는다
       compute({ sample: S.sample });
       return;
     }
@@ -1567,6 +1649,11 @@
     /* 카테고리 칩만 바뀌면 출발지 풀이·후보는 그대로 — 이미 찾아 둔 값을 다시 찾지 않는다 */
     var okey = people.map(function (p) { return p.name + '=' + p.place; }).join('|');
     var reuse = (OCACHE.key === okey && (Date.now() - OCACHE.at) < ORIGIN_TTL) ? OCACHE : null;
+    /* 카카오가 막힌 동안 찾은 「못 찾음」 캐시는 재사용하지 않는다 —
+       지도가 이제 준비됐거나 준비되는 중이면 다시 찾아야 하고, 그대로 쓰면 영영 못 찾는다 */
+    if (reuse && (kakaoReady() || !KAKAO.failed) && reuse.entries.some(function (e) {
+      return !e.fixed && !((e.cands || []).length);
+    })) reuse = null;
 
     var chain = Promise.resolve();
     var entries = [];
@@ -1575,6 +1662,21 @@
         return { person: e.person, fixed: e.fixed, cands: e.cands };
       });
     } else {
+      /* 사전에 없는 동네·장소는 카카오 검색이 필요하다.
+         버튼을 누른 순간 SDK 가 아직 로딩 중이면 바로 포기하지 않고 최대 4.5초 기다린다. */
+      var needSearch = people.some(function (p) { return !lookup(p.place); });
+      if (needSearch && !kakaoReady() && !KAKAO.failed) {
+        /* 첫 자동 계산은 화면이 늦게 뜨지 않게 짧게만 기다린다(붙으면 onKakaoReady 가 다시 찾는다) */
+        var waitMs = opts.boot ? 1200 : KAKAO_WAIT_MS;
+        var waitHint = opts.boot ? null : setTimeout(function () {
+          if (!kakaoReady()) toast('지도 연결을 기다리는 중이에요 — 잠시만요');
+        }, 700);
+        chain = waitForKakao(waitMs).then(function (ok) {
+          if (waitHint) clearTimeout(waitHint);
+          if (!ok && !kakaoReady()) KAKAO.pendingRefill = true;   // 붙으면 다시 찾는다
+          return null;
+        });
+      }
       people.forEach(function (p) {
         chain = chain.then(function () {
           return resolveOrigin(p.place).then(function (r) {
@@ -1591,13 +1693,28 @@
 
       if (usable.length < 2) {
         if (stale()) return;
+        var missed = unresolved.map(function (e) { return e.person.place; });
+        var msg = '출발지를 두 곳 이상 알아야 중간 지점을 찾을 수 있어요.';
+        var sub = missed.length ? '못 찾은 곳: ' + missed.join(', ') : '';
+        /* 못 찾은 까닭이 「지도가 없어서」면 그렇게 말해 준다 — 입력이 틀린 것처럼 보이지 않게 */
+        if (missed.length && !kakaoReady()) {
+          if (KAKAO.failed) {
+            msg = '지도 서버에 연결하지 못해 동네·장소 검색을 하지 못했어요.';
+            sub = '못 찾은 곳: ' + missed.join(', ') + ' — 역 이름(예: 하단역)으로 입력하면 지도 없이도 찾아요.';
+          } else {
+            msg = '지도 연결을 기다리는 중이에요.';
+            sub = '못 찾은 곳: ' + missed.join(', ') + ' — 연결되면 자동으로 다시 찾아요.';
+            KAKAO.pendingRefill = true;   // SDK 가 붙는 순간 다시 계산
+          }
+        }
         S.data = {
           ok: false,
-          message: '출발지를 두 곳 이상 알아야 중간 지점을 찾을 수 있어요.',
-          unresolved: unresolved.map(function (e) { return e.person.place; })
+          message: msg,
+          sub: sub,
+          unresolved: missed
         };
         renderResults();
-        toast('출발지를 못 찾았어요');
+        toast(missed.length ? '출발지를 못 찾았어요' : '출발지를 두 곳 이상 적어 주세요');
         return;
       }
 
@@ -1731,7 +1848,16 @@
     }).then(function () {
       RUN = Math.max(0, RUN - 1);
       if (!RUN) setBusy(false);
-      if (!kakaoReady()) KAKAO.pendingRefill = true;
+      if (!kakaoReady()) {
+        KAKAO.pendingRefill = true;
+      } else if (KAKAO.pendingRefill && reqId === REQ && !stale()) {
+        /* 계산하는 도중에 SDK 가 붙었다 — 실패 캐시를 버리고 딱 한 번 다시 찾는다 */
+        KAKAO.pendingRefill = false;
+        dropOriginCache();
+        setTimeout(function () {
+          if (reqId === REQ && !stale()) compute({ sample: S.sample });
+        }, 0);
+      }
       /* 계산 도중 입력이 바뀌어 결과를 버린 경우 — 조용히 사라지지 않게 알린다 */
       if (reqId === REQ && stale()) showStale();
     });
@@ -2366,7 +2492,7 @@
     }
     if (!d.ok) {
       host.appendChild(notice(d.message || '중간 지점을 찾지 못했어요.',
-        d.unresolved && d.unresolved.length ? '못 찾은 곳: ' + d.unresolved.join(', ') : ''));
+        d.sub || (d.unresolved && d.unresolved.length ? '못 찾은 곳: ' + d.unresolved.join(', ') : '')));
       syncChips();
       updateActionBar();
       return;
@@ -2974,7 +3100,7 @@
       });
     });
 
-    compute({ sample: !restored });
+    compute({ sample: !restored, boot: true });
   }
 
   boot();                  // 화면 먼저 (카카오 기다리지 않음)
