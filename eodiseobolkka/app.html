@@ -423,8 +423,8 @@
     .pagehead{grid-column:1 / -1; padding:0 2px 2px}
     .pagehead h1{font-size:40px}
     .left{position:sticky; top:24px}
-    .mapcard{position:sticky; top:24px; z-index:6}
-    .mapbox{height:300px}
+    .mapcard{position:sticky; top:24px; z-index:6; box-shadow:0 14px 34px -22px rgba(0,0,0,.45)}
+    .mapbox{height:264px}
     .station-name{font-size:30px}
     footer{grid-column:1 / -1; padding-top:14px}
     .actionbar-in{max-width:1000px; grid-template-columns:1fr 1fr; gap:10px}
@@ -2201,13 +2201,13 @@
       MapView.markers.push(ov);
     });
 
-    /* 후보 1~3위 — 1위는 주황 고정 핀 */
+    /* 후보 1~3위 — 1위는 주황 고정 핀, 2·3위는 번호만(라벨 겹침 방지) */
     (d.ranks || []).forEach(function (r, i) {
       var pos = new k.maps.LatLng(r.lat, r.lng);
       var ov = new k.maps.CustomOverlay({
         position: pos, yAnchor: 1.05,
         content: '<div class="mk ' + (i === 0 ? 'main' : 'dim') + '">' +
-          (i === 0 ? '★ ' : (i + 1) + '위 ') + escapeHtml(r.name) + '</div>'
+          (i === 0 ? '★ ' + escapeHtml(r.name) : (i + 1) + '위') + '</div>'
       });
       ov.setMap(map);
       MapView.markers.push(ov);
@@ -2287,7 +2287,7 @@
         color: i === 0 ? cssVar('--pin', '#FF9500') : cssVar('--accent', '#007AFF'),
         fillColor: i === 0 ? cssVar('--pin', '#FF9500') : cssVar('--accent', '#007AFF'),
         fillOpacity: i === 0 ? .95 : .55, weight: 2
-      }).addTo(map).bindTooltip((i === 0 ? '★ ' : (i + 1) + '위 ') + r.name, { permanent: true, direction: 'top', offset: [0, -8] });
+      }).addTo(map).bindTooltip((i === 0 ? '★ ' + r.name : (i + 1) + '위'), { permanent: true, direction: 'top', offset: [0, -8] });
       MapView.leafletMarkers.push(m);
     });
     (d.origins || []).forEach(function (o) {
@@ -2664,6 +2664,7 @@
     $('actshare').addEventListener('click', function () {
       if (S.data && S.data.ok) showShare(buildShare(S.data), $('actshare'));
     });
+    $('realbtn').addEventListener('click', function () { loadRealTransit(); });
     $('pinclear').addEventListener('click', function () {
       S.pin = null;
       updatePin();
