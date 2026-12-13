@@ -210,8 +210,8 @@
   .mins{margin-left:auto; display:flex; align-items:center; gap:6px; flex:0 0 auto}
   .mins b{font-size:14.5px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
   .mins em{font-style:normal; font-size:10.5px; color:var(--muted); font-weight:500; margin-left:1px}
-  .mins.est b{color:var(--est); font-weight:600}
-  .mins.real b{color:var(--real)}
+  .mins.mins-est b{color:var(--est); font-weight:600}
+  .mins.mins-real b{color:var(--real)}
   .plus{font-size:11px; font-weight:600; color:var(--pin); background:var(--pin-soft);
     border-radius:7px; padding:2px 6px; font-variant-numeric:tabular-nums}
   .bar-line{position:relative; padding-right:1px}
@@ -1431,6 +1431,12 @@
         spread: Math.max.apply(null, mins) - Math.min.apply(null, mins),
         avg: Math.round(mins.reduce(function (a, b) { return a + b; }, 0) / mins.length)
       };
+      /* 1위 카드의 편차·최대도 실측으로 맞춘다 — 1순위 카드와 머리 숫자가 어긋나지 않게 */
+      if (S.data.ranks && S.data.ranks[0]) {
+        S.data.ranks[0].estimate_spread = S.data.fairness.spread;
+        S.data.ranks[0].estimate_max = S.data.fairness.max;
+        S.data.ranks[0].measured = true;
+      }
     }
   }
 
@@ -1861,7 +1867,7 @@
           head.appendChild(pl);
         }
 
-        var mins = el('span', 'mins' + (t.method === 'real' ? ' real' : (t.method === 'same' ? '' : ' est')));
+        var mins = el('span', 'mins' + (t.method === 'real' ? ' mins-real' : (t.method === 'same' ? '' : ' mins-est')));
         if (t.method === 'same') {
           mins.appendChild(el('b', null, '여기'));
         } else {
