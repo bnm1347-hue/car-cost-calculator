@@ -858,15 +858,16 @@
     return best;
   }
 
-  /* 한 사람 이동 시간 — 지하철 그래프가 닿으면 그 시간, 아니면 직선거리 근사로
-     (그래프가 실제보다 크게 돌아가는 경우도 직선거리 근사로). 전국 커버리지는 그대로. */
+  /* 한 사람 이동 시간 — 지하철 그래프가 닿으면 그 시간, 아니면 직선거리 근사로.
+     그래프 시간이 직선거리 근사보다 크게 돌아가는 경우(예: 창원→김해를 부산 경유로 도는 길)는
+     그 뱅 도는 길이 아니라 직선거리 근사를 쓴다 — 전국 커버리지와 상식적인 시간을 함께 지킨다. */
   function transitTime(o, cand) {
     var straight = haversine(o.lat, o.lng, cand.lat, cand.lng);
     var km = Math.round(straight * 10) / 10;
     if (straight < 0.4) return { minutes: 0, method: 'same', km: 0 };
     var est = estimateMinutes(effKm(o, cand));
     var g = subwayTrip(o.lat, o.lng, cand.lat, cand.lng);
-    if (g && g.minutes > 0 && g.minutes <= est * 2.4 + 15) {
+    if (g && g.minutes > 0 && g.minutes <= est * 1.6 + 10) {
       return {
         minutes: Math.max(1, Math.round(g.minutes)),
         method: g.metro ? 'graph' : 'access',
