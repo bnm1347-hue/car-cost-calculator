@@ -257,6 +257,13 @@
   .notice{border:1px solid var(--accent-line); background:var(--accent-soft);
     color:var(--ink); border-radius:14px; padding:14px; font-size:13.5px; font-weight:650}
   .notice span{display:block; color:var(--muted); font-weight:600; font-size:12.5px; margin-top:4px}
+  .warnbar{display:flex; align-items:flex-start; gap:7px; border:1px solid #F2C76E; background:#FFF6E3;
+    color:#7A4A00; border-radius:14px; padding:12px 14px; font-size:12.5px; font-weight:700; line-height:1.55}
+  .warnbar b{flex:0 0 auto; font-size:13px; line-height:1.45}
+  .warnbar span{min-width:0}
+  @media (prefers-color-scheme: dark){
+    .warnbar{border-color:#7A5A1E; background:#2B2314; color:#F3CE8A}
+  }
 
   footer{display:grid; gap:8px; text-align:center; padding-top:8px}
   footer p{margin:0; font-size:12px; color:var(--muted); line-height:1.6}
@@ -314,6 +321,11 @@
   .real-foot{font-size:11.5px; line-height:1.45; font-weight:600; color:var(--muted)}
   .real-tag{font-size:11.5px; font-weight:800; color:#0B7A57; background:#DCF5EA;
     border-radius:99px; padding:3px 9px}
+  .real-tag.cached{color:#1E4FA8; background:#E3EDFF}
+  @media (prefers-color-scheme: dark){
+    .real-tag{color:#7BE3B4; background:#12301F}
+    .real-tag.cached{color:#A9C8F5; background:#172A45}
+  }
   .real-row{display:grid; grid-template-columns:minmax(36px,64px) minmax(0,1fr) auto;
     align-items:center; gap:8px; font-size:12.5px}
   .real-row .who2{font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
@@ -369,7 +381,7 @@
 
   <footer>
     <p>이동 시간은 <b>낮 약속 기준 예상</b>(직선거리·환승 대기 근사)이고, 장소는 <b>카카오맵 장소 검색</b> 결과예요.<br>정확한 시간은 각자 카카오맵·네이버지도 길찾기로 확인하세요.</p>
-    <p>입력한 위치 정보는 카카오맵 검색에만 쓰여요.<br>장소 순서를 정할 때는 역·가게 이름만, 「실제 대중교통 시간」을 누를 때만 출발·도착 좌표가 ODsay 경로 조회로 넘어가요.</p>
+    <p>입력한 이름·출발지는 이 기기 브라우저에만 저장돼요.<br>입력한 위치 정보는 카카오맵 검색에만 쓰여요.<br>장소 순서를 정할 때는 역·가게 이름만, 「실제 대중교통 시간」을 누를 때만 출발·도착 좌표가 ODsay 경로 조회로 넘어가요.</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1093,9 +1105,10 @@
 
   /* ══════════ 실제 대중교통 시간 (뭐타 ODsay Worker) ══════════
      무료 키가 하루 30건뿐이라 — 버튼을 눌렀을 때만, 1순위 후보에 한해
-     사람별로 한 번씩(순서대로) 조회하고 결과는 localStorage에 24시간 캐시. */
+     사람별로 한 번씩(순서대로) 조회하고 결과는 localStorage에 6시간 캐시.
+     (하루 단위로 두면 조회 시각과 실제 시간대가 어긋나서 6시간으로 줄였다) */
   var TRANSIT_URL = 'https://motta-transit.bnm1347-hue.workers.dev/transit';
-  var TRANSIT_TTL = 24 * 60 * 60 * 1000;
+  var TRANSIT_TTL = 6 * 60 * 60 * 1000;
   var TRANSIT_CACHE_KEY = 'eodiseo.transit.v1';
 
   function round5(n) { return Math.round(n * 1e5) / 1e5; }
@@ -1107,11 +1120,12 @@
     return [round5(o.lng), round5(o.lat), round5(st.lng), round5(st.lat)].join(',');
   }
 
+  /* 캐시 적중이면 값과 함께 언제 조회한 결과인지(t)도 돌려준다 — 화면에 실제 조회 시각을 쓰려고 */
   function readTransitCache(key) {
     try {
       var box = JSON.parse(localStorage.getItem(TRANSIT_CACHE_KEY) || '{}') || {};
       var hit = box[key];
-      if (hit && hit.v && (Date.now() - hit.t) < TRANSIT_TTL) return hit.v;
+      if (hit && hit.v && (Date.now() - hit.t) < TRANSIT_TTL) return { v: hit.v, t: hit.t };
     } catch (e) { /* 무시 */ }
     return null;
   }
@@ -1176,8 +1190,11 @@
 
   function fetchTransit(o, st) {
     var key = transitKey(o, st);
-    var cached = readTransitCache(key);
-    if (cached) return Promise.resolve(Object.assign({}, cached, { cached: true }));
+    var hit = readTransitCache(key);
+    if (hit) {
+      /* at 은 저장된 조회 시각 — 지금 시각으로 덮어쓰면 안 된다 */
+      return Promise.resolve(Object.assign({}, hit.v, { cached: true, at: hit.v.at || hit.t }));
+    }
     var url = TRANSIT_URL +
       '?SX=' + round5(o.lng).toFixed(5) + '&SY=' + round5(o.lat).toFixed(5) +
       '&EX=' + round5(st.lng).toFixed(5) + '&EY=' + round5(st.lat).toFixed(5);
@@ -1201,6 +1218,16 @@
       writeTransitCache(key, out);
       return out;
     }).catch(function () { return { error: 'network' }; });
+  }
+
+  /* 버튼을 누르기 전 상태로 되돌린다 — 이미 실측값이 있으면 「다시 보기」 */
+  function setRealBtnIdle(btn, stKey) {
+    if (!btn) return;
+    btn.disabled = false;
+    btn.dataset.busy = '0';
+    var l = btn.querySelector('.rlabel');
+    if (l) l.textContent = (S.real && S.real.stationKey === stKey)
+      ? '실제 대중교통 시간 다시 보기' : '실제 대중교통 시간 보기';
   }
 
   function loadRealTransit() {
@@ -1234,22 +1261,24 @@
     chain.then(function () {
       /* 조회 중에 새 계산이 시작됐거나 입력이 바뀌었으면 이 실측값은 남의 것 */
       if (reqId !== REQ || sig !== inputSig() || !S.data || !S.data.ok || stationKeyOf(S.data.station) !== stKey) {
-        if (btn) {
-          btn.disabled = false;
-          btn.dataset.busy = '0';
-          var lb = btn.querySelector('.rlabel');
-          if (lb) lb.textContent = '실제 대중교통 시간 보기';
-        }
+        setRealBtnIdle(btn, stKey);
         toast('입력이 바뀌었어요 — 실제 시간은 다시 조회해 주세요');
         return;
       }
       var okCount = items.filter(function (x) { return !x.error; }).length;
       if (!okCount) {
         toast('실제 대중교통 시간을 못 받았어요 — 예상 시간으로 보여드릴게요');
-        if (btn) { btn.disabled = false; btn.dataset.busy = '0'; }
+        setRealBtnIdle(btn, stKey);
         return;
       }
-      S.real = { stationKey: stationKeyOf(st), at: Date.now(), items: items };
+      /* 보여 줄 조회 시각 — 지금이 아니라 실제로 조회한 시각 중 가장 이른 값(캐시 포함) */
+      var stamps = items.map(function (x) { return x.at; }).filter(function (t) { return t > 0; });
+      S.real = {
+        stationKey: stationKeyOf(st),
+        at: stamps.length ? Math.min.apply(null, stamps) : Date.now(),
+        cached: items.some(function (x) { return x.cached; }),
+        items: items
+      };
       applyReal();
       renderResults();
       var failed = items.filter(function (x) { return x.error; }).length;
@@ -1284,14 +1313,19 @@
   function renderReal(real) {
     var box = el('div', 'real');
     var head = el('div', 'real-head');
-    var when = new Date(real.at);
-    var hh = String(when.getHours()).padStart(2, '0') + ':' + String(when.getMinutes()).padStart(2, '0');
-    head.appendChild(el('span', null, 'ODsay 대중교통 경로 · ' + hh + ' 조회'));
-    head.appendChild(el('span', 'real-tag', '실측'));
+    var hhmm = function (ms) {
+      var w = new Date(ms);
+      return String(w.getHours()).padStart(2, '0') + ':' + String(w.getMinutes()).padStart(2, '0');
+    };
+    head.appendChild(el('span', null, 'ODsay 대중교통 경로 · ' + hhmm(real.at) + ' 조회'));
+    var rtag = el('span', 'real-tag' + (real.cached ? ' cached' : ''), real.cached ? '저장본' : '실측');
+    rtag.title = real.cached ? '6시간 이내에 조회해 둔 결과를 다시 썼어요' : '방금 조회한 결과예요';
+    head.appendChild(rtag);
     box.appendChild(head);
 
     real.items.forEach(function (it) {
       var row = el('div', 'real-row');
+      if (it.at) row.title = hhmm(it.at) + ' 조회';
       row.appendChild(el('span', 'who2', it.name));
       var via = el('span', 'via', it.same ? '이미 도착' : (it.error ? '경로를 못 찾았어요' : (it.via || '')));
       if (it.via) via.title = it.via;
@@ -1309,7 +1343,9 @@
       box.appendChild(row);
     });
     box.appendChild(el('div', 'real-foot', '도보·환승 포함 시간이고, 요금은 교통비예요'));
-    box.appendChild(el('div', 'real-foot', '현재 시각 기준 조회 · 약속 시간대와 다를 수 있어요'));
+    box.appendChild(el('div', 'real-foot', real.cached
+      ? '위 시각은 가장 이른 조회 시각이에요 · 6시간 이내 결과라 약속 시간대와 다를 수 있어요'
+      : '조회한 시각 기준 · 약속 시간대와 다를 수 있어요'));
     return box;
   }
 
@@ -1439,10 +1475,6 @@
           } else if (res.hadArea) {
             notes.push('가까운 지하철역이 적어 동네 중심도 후보로 함께 비교했어요.');
           }
-          if (unresolved.length) {
-            notes.push('못 찾은 출발지: ' + unresolved.map(function (e) { return e.person.place; }).join(', '));
-          }
-
           var maxPair = 0;
           for (var i = 0; i < origins.length; i++) {
             for (var j = i + 1; j < origins.length; j++) {
@@ -1470,6 +1502,7 @@
             ranks: ranks,
             times: times,
             origins: origins,
+            unresolved: unresolved.map(function (e) { return e.person.place; }),
             fairness: fairness,
             places: places,
             notes: notes
@@ -1589,7 +1622,7 @@
     var hasReal = !!(S.real && S.real.stationKey === stationKeyOf(st));
     if (times.length) {
       card.appendChild(el('div', 'basis-note', hasReal
-        ? '실제 대중교통 시간을 반영해 고른 후보예요'
+        ? '1순위 후보의 실제 대중교통 시간을 확인했어요'
         : '예상 이동시간 기준으로 고른 후보예요'));
       var bars = el('div', 'bars');
       var maxMin = Math.max.apply(null, times.map(function (t) { return t.minutes || 1; }));
@@ -1830,6 +1863,17 @@
       host.appendChild(notice(d.message || '중간 지점을 찾지 못했어요.',
         d.unresolved && d.unresolved.length ? '못 찾은 곳: ' + d.unresolved.join(', ') : ''));
       return;
+    }
+
+    /* 출발지를 못 찾은 사람이 있으면 결과 맨 위에서 알린다 — 몇 명 기준인지 오해하지 않게 */
+    if (d.unresolved && d.unresolved.length) {
+      var cnt = (d.origins || d.times || []).length;
+      var wb = el('div', 'warnbar');
+      wb.setAttribute('role', 'status');
+      wb.appendChild(el('b', null, '⚠️'));
+      wb.appendChild(el('span', null,
+        '못 찾은 출발지(' + d.unresolved.join(', ') + ')는 빼고 ' + cnt + '명 기준으로 계산했어요.'));
+      host.appendChild(wb);
     }
 
     host.appendChild(renderHero(d));
