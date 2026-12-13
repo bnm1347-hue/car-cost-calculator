@@ -2160,7 +2160,7 @@
   /* ── 먼저 띄운 목록에 인기순 보강(썸네일)만 뒤에서 얹기 ──
      enrichPopular(블로그 언급·가게 사진)를 기다리는 동안 화면이 비어 있지 않도록,
      장소 검색이 끝나면 바로 그린 뒤 도착한 보강은 썸네일·부제만 조용히 바꾼다. */
-  var PLACES_VIEW = null;   // { host, sub, shownAt }
+  var PLACES_VIEW = null;   // { host, sub, card, shownAt }
 
   function fillViewThumbs(view) {
     if (!view || !view.host) return;
@@ -2171,20 +2171,6 @@
         if (th) setThumbImg(th, p.img, p);
       }
     });
-  }
-
-  /* 새로 그리지 않고 DOM 순서만 바꾼다 — 행 높이가 같아 화면이 튀지 않는다 */
-  function reorderPlaceRows(view, d) {
-    var host = view.host;
-    var shown = Math.min(d.places.length, S.placesShown || PLACES_PAGE);
-    var byKey = {};
-    Array.prototype.forEach.call(host.children, function (row) {
-      if (row.__place) byKey[String(row.__place.id || row.__place.name)] = row;
-    });
-    for (var i = 0; i < shown; i++) {
-      var row = byKey[String(d.places[i].id || d.places[i].name)];
-      if (row) host.appendChild(row);
-    }
   }
 
   function watchEnrich(promise, view) {
@@ -2220,8 +2206,10 @@
       var same = rows.length === d.places.length &&
         rows.every(function (r, i) { return r === d.places[i]; });
       if (same) return;
+      /* 아직 아무도 건드리지 않은 목록 — 인기순으로 새로 그리고, 지도 번호만 다시 맞춘다 */
       d.places = rows.slice(0, PLACES_MAX);
-      reorderPlaceRows(view, d);
+      if (!view.card || !view.card.parentNode) return;
+      view.card.parentNode.replaceChild(renderPlaces(d), view.card);
       refreshMapMarkers();
     }, function () { off(); });
   }
@@ -2348,7 +2336,7 @@
       card.appendChild(more);
     }
     /* 보강 결과가 늦게 와도 이 목록에 썸네일만 채울 수 있게 기억해 둔다 */
-    PLACES_VIEW = { host: host, sub: sub, shownAt: S.placesShown || 0 };
+    PLACES_VIEW = { host: host, sub: sub, card: card, shownAt: S.placesShown || 0 };
     return card;
   }
 
