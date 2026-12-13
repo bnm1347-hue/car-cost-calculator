@@ -514,7 +514,7 @@
   <div class="results" id="results" aria-live="polite"></div>
 
   <footer>
-    <p>이동 시간은 <b>낮 약속 기준 예상</b>(직선거리·환승 대기 근사)이고, 장소는 <b>카카오맵 장소 검색</b> 결과예요.<br>정확한 시간은 각자 카카오맵·네이버지도 길찾기로 확인하세요.</p>
+    <p>이동 시간은 <b>낮 약속 기준 예상</b>이고, 앱에 내장한 지하철 노선·환승(환승 5분)으로 계산해요 — 외부 조회 없이 기기 안에서 끝나요. 장소는 <b>카카오맵 장소 검색</b> 결과예요.<br>정확한 시간은 각자 카카오맵·네이버지도 길찾기로 확인하세요.</p>
     <p>입력한 이름·출발지는 이 기기 브라우저에만 저장돼요.<br>기본 위치 검색은 카카오맵에서만 이뤄져요.<br>장소 순서를 정할 때는 역·가게 이름만, 「실제 경로 시간 확인」을 누를 때만 출발·도착 좌표가 ODsay 경로 조회로 넘어가요.<br>무료 경로 조회 한도(하루 30건)가 있어 버튼을 누를 때만 1순위 경로를 확인해요.</p>
     <p>지도 화면을 그릴 때는 카카오맵·오픈스트리트맵 서버를 불러와요.<br>글꼴도 구글 폰트·jsDelivr에서 받아 오고, 그때 각 서버에 접속 기록이 남을 수 있어요.</p>
   </footer>
@@ -699,6 +699,177 @@
     var m = 2.6 * km + 6;
     if (km > 12) m = 2.6 * 12 + 6 + 1.7 * (km - 12);
     return Math.max(1, Math.round(m));
+  }
+
+  /* ══════════ 0원 지하철 시간 계산 — 내장 노선 그래프 다익스트라 ══════════
+     123개 주요 역을 노선 순서대로 이은 인접 리스트(표정속도로 역 사이 분). 노선이 바뀔 때는
+     환승 5분. 출발·도착이 역이 아니면 가장 가까운 역까지 도보·버스 접근 시간을 더한다.
+     외부 API 호출 0건 — 0.01초·0원으로 끝난다. */
+  var SUBWAY = {"l":["수도권|2호선","수도권|3호선","수도권|4호선","수도권|5호선","수도권|6호선","수도권|7호선","수도권|8호선","수도권|9호선","수도권|신분당선","수도권|분당선","수도권|경의중앙선","수도권|1호선","수도권|공항철도","부산권|1호선","부산권|2호선","부산권|3호선","부산권|부산김해경전철","부산권|경전선","부산권|진해선","대구권|1호선","대구권|2호선","대전권|1호선","광주권|1호선","KTX","호남선","전라선","부산권|경부선"],"e":[[31,34,1,0],[34,43,4,0],[43,63,2,0],[63,38,3,0],[38,36,4,0],[36,37,2,0],[37,61,7,0],[61,16,2,0],[16,17,4,0],[17,3,2,0],[3,2,2,0],[2,1,2,0],[1,0,2,0],[0,4,2,0],[4,5,1,0],[5,13,3,0],[13,12,3,0],[12,14,3,0],[14,15,2,0],[15,50,4,0],[50,28,5,0],[28,29,2,0],[29,27,3,0],[27,51,5,0],[51,19,3,0],[19,18,2,0],[18,20,2,0],[20,21,1,0],[21,31,5,0],[55,56,9,1],[56,64,4,1],[64,65,2,1],[65,66,2,1],[66,49,3,1],[49,48,3,1],[48,9,3,1],[9,4,3,1],[4,6,4,1],[58,57,3,2],[57,41,13,2],[41,42,3,2],[42,44,3,2],[44,43,1,2],[43,35,3,2],[35,30,3,2],[30,67,4,2],[67,68,3,2],[68,12,9,2],[12,88,17,2],[88,89,2,2],[89,86,29,2],[53,52,12,3],[52,25,9,3],[25,24,5,3],[24,22,1,3],[22,23,2,3],[23,32,5,3],[32,56,2,3],[56,43,3,3],[43,38,5,3],[38,73,6,3],[73,59,8,3],[59,60,1,3],[54,19,6,4],[19,22,6,4],[22,67,4,4],[67,64,7,4],[64,63,3,4],[63,72,13,4],[58,73,20,5],[73,62,2,5],[62,37,2,5],[37,40,5,5],[40,8,5,5],[8,10,2,5],[10,9,1,5],[9,11,5,5],[11,29,14,5],[59,16,7,6],[53,51,16,7],[51,25,4,7],[25,47,3,7],[47,9,9,7],[9,7,3,7],[7,17,7,7],[48,8,1,8],[8,7,1,8],[7,0,1,8],[0,6,2,8],[6,74,12,8],[74,75,3,8],[75,81,10,8],[38,39,6,9],[39,2,4,9],[2,78,19,9],[78,77,4,9],[77,75,4,9],[75,76,3,9],[76,79,12,9],[79,80,16,9],[80,86,30,9],[86,84,34,9],[87,54,22,10],[54,18,4,10],[18,22,4,10],[22,46,3,10],[46,69,5,10],[45,71,2,11],[71,70,1,11],[70,72,3,11],[45,44,5,11],[44,56,2,11],[56,33,1,11],[33,31,1,11],[31,30,2,11],[30,46,4,11],[46,47,4,11],[47,26,4,11],[26,27,2,11],[27,80,41,11],[27,85,18,11],[85,82,4,11],[82,84,14,11],[30,22,3,12],[22,18,3,12],[18,54,3,12],[54,53,10,12],[104,103,11,13],[103,96,5,13],[96,95,4,13],[95,90,7,13],[90,91,9,13],[91,98,4,13],[98,99,11,13],[97,94,10,14],[94,90,12,14],[90,101,9,14],[101,93,2,14],[93,102,5,14],[102,92,3,14],[97,95,15,15],[95,101,7,15],[94,109,17,16],[105,106,9,17],[106,107,4,17],[107,110,47,17],[106,108,19,18],[112,113,1,19],[113,114,1,19],[114,111,5,19],[112,115,2,20],[116,117,15,21],[119,121,10,22],[121,120,11,22],[30,116,58,23],[116,111,48,23],[111,91,43,23],[116,118,6,24],[122,119,55,25],[91,106,36,26]]};
+  var BOARD_MIN = 3;      // 승차 대기
+  var TRANSFER_MIN = 5;   // 환승 1회 패널티
+  var SUB = null, GCACHE = {};
+
+  function buildSubGraph() {
+    var raw = (SUBWAY && SUBWAY.e) ? SUBWAY : { l: [], e: [] };
+    var LN = (raw.l || []).length, N = STATIONS.length, TOT = N * LN;
+    var adj = [], nodeLines = [], nodes = [], i, x, y;
+    for (i = 0; i < TOT; i++) adj.push([]);
+    for (i = 0; i < N; i++) nodeLines.push([]);
+    (raw.e || []).forEach(function (e) {
+      var a = e[0], b = e[1], m = e[2], li = e[3];
+      if (!(li >= 0 && li < LN)) return;
+      adj[a * LN + li].push([b * LN + li, m, 0]);
+      adj[b * LN + li].push([a * LN + li, m, 0]);
+      if (nodeLines[a].indexOf(li) < 0) nodeLines[a].push(li);
+      if (nodeLines[b].indexOf(li) < 0) nodeLines[b].push(li);
+    });
+    for (i = 0; i < N; i++) {
+      var ls = nodeLines[i];
+      if (!ls.length) continue;
+      nodes.push(i);
+      for (x = 0; x < ls.length; x++) {
+        for (y = x + 1; y < ls.length; y++) {
+          var sa = i * LN + ls[x], sb = i * LN + ls[y];
+          adj[sa].push([sb, TRANSFER_MIN, 1]);
+          adj[sb].push([sa, TRANSFER_MIN, 1]);
+        }
+      }
+    }
+    return { lines: LN, total: TOT, adj: adj, nodeLines: nodeLines, nodes: nodes };
+  }
+
+  /* 한 출발역에서 모든 역까지 — (시간, 환승) 이진 힙 다익스트라. 계산 한 번을 캐시한다. */
+  function subTree(srcIdx) {
+    if (!SUB) SUB = buildSubGraph();
+    if (GCACHE[srcIdx]) return GCACHE[srcIdx];
+    var TOT = SUB.total, adj = SUB.adj, LN = SUB.lines, i;
+    var dist = new Float64Array(TOT), tr = new Int16Array(TOT);
+    for (i = 0; i < TOT; i++) dist[i] = Infinity;
+    var hT = [], hR = [], hS = [];
+    function push(t, r, s) {
+      var k = hT.length;
+      hT.push(t); hR.push(r); hS.push(s);
+      while (k > 0) {
+        var p = (k - 1) >> 1;
+        if (hT[p] < t || (hT[p] === t && hR[p] <= r)) break;
+        hT[k] = hT[p]; hR[k] = hR[p]; hS[k] = hS[p];
+        k = p;
+      }
+      hT[k] = t; hR[k] = r; hS[k] = s;
+    }
+    function pop() {
+      var t0 = hT[0], r0 = hR[0], s0 = hS[0];
+      var lT = hT.pop(), lR = hR.pop(), lS = hS.pop(), n2 = hT.length;
+      if (n2) {
+        var k = 0;
+        while (true) {
+          var l = k * 2 + 1, rr = l + 1, m = k;
+          if (l < n2 && (hT[l] < hT[m] || (hT[l] === hT[m] && hR[l] < hR[m]))) m = l;
+          if (rr < n2 && (hT[rr] < hT[m] || (hT[rr] === hT[m] && hR[rr] < hR[m]))) m = rr;
+          if (m === k) break;
+          hT[k] = hT[m]; hR[k] = hR[m]; hS[k] = hS[m];
+          k = m;
+        }
+        hT[k] = lT; hR[k] = lR; hS[k] = lS;
+      }
+      return [t0, r0, s0];
+    }
+    SUB.nodeLines[srcIdx].forEach(function (li) {
+      var s = srcIdx * LN + li;
+      dist[s] = BOARD_MIN; tr[s] = 0;
+      push(BOARD_MIN, 0, s);
+    });
+    while (hT.length) {
+      var cur = pop(), cs = cur[2];
+      if (cur[0] > dist[cs] || (cur[0] === dist[cs] && cur[1] > tr[cs])) continue;
+      var es = adj[cs];
+      for (var e2 = 0; e2 < es.length; e2++) {
+        var nx = es[e2][0], nt = cur[0] + es[e2][1], nr = cur[1] + es[e2][2];
+        if (nt < dist[nx] || (nt === dist[nx] && nr < tr[nx])) {
+          dist[nx] = nt; tr[nx] = nr; push(nt, nr, nx);
+        }
+      }
+    }
+    var tree = { dist: dist, tr: tr };
+    GCACHE[srcIdx] = tree;
+    return tree;
+  }
+
+  function subStop(tree, idx) {
+    var LN = SUB.lines, best = null;
+    for (var li = 0; li < LN; li++) {
+      var s = idx * LN + li, d = tree.dist[s];
+      if (!isFinite(d)) continue;
+      if (!best || d < best.minutes || (d === best.minutes && tree.tr[s] < best.transfers)) {
+        best = { minutes: d, transfers: tree.tr[s] };
+      }
+    }
+    return best;
+  }
+
+  /* 좌표 주변의 그래프 역 — 그래프에 붙은 역만 고른다 */
+  function subNear(lat, lng, k, maxKm) {
+    if (!SUB) SUB = buildSubGraph();
+    var out = [];
+    for (var i = 0; i < SUB.nodes.length; i++) {
+      var st = STATIONS[SUB.nodes[i]];
+      var km = haversine(lat, lng, st.lat, st.lng);
+      if (km <= maxKm) out.push({ idx: SUB.nodes[i], km: km, st: st });
+    }
+    out.sort(function (a, b) { return a.km - b.km; });
+    return out.slice(0, k);
+  }
+
+  /* 역까지 접근 — 1.3km 까지는 도보(4.5km/h), 그 밖은 버스·택시 근사(18km/h + 대기 5분) */
+  function accessMin(km) {
+    if (km <= 0.12) return 0;
+    if (km <= 1.3) return Math.max(1, Math.round(km * 13.3));
+    return Math.round(5 + km * 3.3);
+  }
+
+  /* 출발 좌표 → 도착 좌표 대중교통 예상 — (가까운 역 접근) + (그래프 시간) + (도착 역 접근) */
+  function subwayTrip(oLat, oLng, cLat, cLng) {
+    var from = subNear(oLat, oLng, 3, 3.0);
+    if (!from.length) return null;
+    var to = subNear(cLat, cLng, 2, 2.5);
+    if (!to.length) return null;
+    var best = null;
+    for (var i = 0; i < from.length; i++) {
+      var f = from[i], tree = subTree(f.idx);
+      for (var j = 0; j < to.length; j++) {
+        var t = to[j], total, tr = 0, metro = true, r;
+        if (f.idx === t.idx) {
+          total = accessMin(f.km) + accessMin(t.km);
+          metro = false;
+        } else {
+          r = subStop(tree, t.idx);
+          if (!r) continue;
+          total = accessMin(f.km) + r.minutes + accessMin(t.km);
+          tr = r.transfers;
+        }
+        if (!best || total < best.minutes) best = { minutes: total, transfers: tr, metro: metro };
+      }
+    }
+    return best;
+  }
+
+  /* 한 사람 이동 시간 — 지하철 그래프가 닿으면 그 시간, 아니면 직선거리 근사로
+     (그래프가 실제보다 크게 돌아가는 경우도 직선거리 근사로). 전국 커버리지는 그대로. */
+  function transitTime(o, cand) {
+    var straight = haversine(o.lat, o.lng, cand.lat, cand.lng);
+    var km = Math.round(straight * 10) / 10;
+    if (straight < 0.4) return { minutes: 0, method: 'same', km: 0 };
+    var est = estimateMinutes(effKm(o, cand));
+    var g = subwayTrip(o.lat, o.lng, cand.lat, cand.lng);
+    if (g && g.minutes > 0 && g.minutes <= est * 2.4 + 15) {
+      return {
+        minutes: Math.max(1, Math.round(g.minutes)),
+        method: g.metro ? 'graph' : 'access',
+        transfers: g.transfers || 0, km: km
+      };
+    }
+    return { minutes: est, method: 'estimate', km: km };
   }
 
   var KR_BOX = [33.0, 39.0, 124.0, 132.0];
@@ -1085,13 +1256,14 @@
           cands.push(area);
         }
         var scored = cands.map(function (cd) {
-          var dists = origins.map(function (o) { return effKm(o, cd); });
-          var worst = Math.max.apply(null, dists);
-          var mean = dists.reduce(function (a, b) { return a + b; }, 0) / dists.length;
+          /* 후보 점수도 지하철 그래프 시간으로 — 직선거리만 보던 1위 왜곡을 줄인다 */
+          var mins = origins.map(function (o) { return transitTime(o, cd).minutes; });
+          var worst = Math.max.apply(null, mins);
+          var mean = mins.reduce(function (a, b) { return a + b; }, 0) / mins.length;
           var lines = linesOf(cd.lines).length;
           return {
             c: cd, worst: worst, mean: mean,
-            score: worst + 0.12 * mean - 0.08 * Math.min(lines, 4)
+            score: worst + 0.12 * mean - 0.4 * Math.min(lines, 4)
           };
         });
         scored.sort(function (a, b) {
@@ -1638,14 +1810,13 @@
 
         return fetchPlaces(main, cat).then(function (places) {
           var times = origins.map(function (o) {
-            var km = haversine(o.lat, o.lng, main.lat, main.lng);
-            if (km < 0.4) {
+            var tt = transitTime(o, main);
+            if (tt.method === 'same') {
               return { name: o.name, place: o.place, minutes: 0, method: 'same', km: 0, line: '', lat: o.lat, lng: o.lng };
             }
             return {
-              name: o.name, place: o.place,
-              minutes: estimateMinutes(effKm(o, main)),
-              method: 'estimate', km: Math.round(km * 10) / 10, line: '',
+              name: o.name, place: o.place, minutes: tt.minutes,
+              method: tt.method, transfers: tt.transfers || 0, km: tt.km, line: '',
               lat: o.lat, lng: o.lng
             };
           });
@@ -1660,7 +1831,7 @@
 
           var c0 = centroid(origins);
           var ranks = picks.map(function (p, i) {
-            var est = origins.map(function (o) { return estimateMinutes(effKm(o, p)); });
+            var est = origins.map(function (o) { return transitTime(o, p).minutes; });
             return {
               rank: i + 1, name: p.name, lines: p.lines || '', city: p.city || '',
               kind: p.kind, lat: p.lat, lng: p.lng, maps_url: p.maps_url,
@@ -1670,7 +1841,10 @@
             };
           });
 
-          notes.push('이동 시간은 낮 약속 기준 예상치(직선거리 → 환승·대기 포함 근사)예요. 정확한 시간은 아래 각자 길찾기로 확인하세요.');
+          var graphUsed = times.some(function (t) { return t.method === 'graph'; });
+          notes.push(graphUsed
+            ? '이동 시간은 내장 지하철 노선·환승을 반영한 예상치예요(도보·대기 포함). 정확한 시간은 아래 각자 길찾기로 확인하세요.'
+            : '이동 시간은 낮 약속 기준 예상치(직선거리 → 환승·대기 포함 근사)예요. 정확한 시간은 아래 각자 길찾기로 확인하세요.');
           if (areaLike(main)) {
             notes.push('가까운 지하철역이 없어 ' + main.name + ' 동네 중심을 중간 지점으로 잡았어요.' +
               (picks.length > 1 ? ' 근처 역으로 바꾸려면 「다른 후보」를 누르세요.' : ''));
@@ -1706,6 +1880,7 @@
             },
             ranks: ranks,
             times: times,
+            graphUsed: graphUsed,
             origins: origins,
             unresolved: unresolved.map(function (e) { return e.person.place; }),
             fairness: fairness,
@@ -1922,7 +2097,7 @@
     var realPartial = !!(hasReal && S.real.partial);
     if (times.length) {
       card.appendChild(el('p', 'basis-note' + (realPartial ? ' partial' : ''), !hasReal
-        ? '예상 이동시간 기준으로 고른 후보예요'
+        ? (d.graphUsed ? '노선·환승을 반영해 고른 예상 후보예요' : '예상 이동시간 기준으로 고른 후보예요')
         : (realPartial
           ? '일부 경로를 못 찾아 예상 시간과 함께 보여드려요'
           : '1순위 후보의 대중교통 경로 시간을 확인했어요')));
@@ -1953,7 +2128,11 @@
           mins.appendChild(el('em', null, '분'));
           mins.title = t.method === 'real'
             ? 'ODsay 실제 대중교통 시간(도보·환승 포함)'
-            : '예상 시간 — 직선거리·환승 대기 근사';
+            : (t.method === 'graph'
+              ? '예상 시간 — 지하철 노선·환승 ' + (t.transfers ? t.transfers + '회' : '0회') + ' 반영(도보·대기 포함)'
+              : (t.method === 'access'
+                ? '예상 시간 — 역까지 도보 접근 포함'
+                : '예상 시간 — 직선거리·환승 대기 근사'));
           if (!nearEqual && times.length > 1 && t.minutes > minMin) {
             mins.appendChild(el('span', 'plus', '+' + (t.minutes - minMin) + '분'));
           }
