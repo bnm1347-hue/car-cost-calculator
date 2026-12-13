@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>어디서볼까 — 약속 노선도 · 공평한 중간 지점</title>
 <meta name="description" content="사람마다 출발역이나 동네만 적으면, 다 같이 공평한 중간 역과 그 근처 맛집·카페를 찾아 드려요. 카카오맵 지도와 단톡방 공유 문구까지.">
-<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#007AFF">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <meta property="og:title" content="어디서볼까 — 공평한 중간 지점">
 <meta property="og:description" content="출발역·동네만 적으면 공평한 중간 역과 주변 맛집·카페 5곳(더보기로 10곳까지)을 찾아 드려요.">
 <meta property="og:image" content="https://bnm1347-hue.github.io/car-cost-calculator/eodiseobolkka/og-image.png">
@@ -21,7 +23,7 @@
 <meta name="twitter:image" content="https://bnm1347-hue.github.io/car-cost-calculator/eodiseobolkka/og-image.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bnm1347-hue.github.io/car-cost-calculator/eodiseobolkka/app.html">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F2F2F7'/%3E%3Ccircle cx='20' cy='40' r='5' fill='%23007AFF'/%3E%3Ccircle cx='44' cy='24' r='5' fill='%23007AFF'/%3E%3Cpath d='M25 37 L39 27' stroke='%231C1C1E' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23007AFF'/%3E%3Cpath fill='%23FFFFFF' fill-rule='evenodd' d='M32 13.5c-6.4 0-11.6 5.2-11.6 11.6 0 8.5 11.6 20.4 11.6 20.4s11.6-11.9 11.6-20.4c0-6.4-5.2-11.6-11.6-11.6zm0 7.3a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -88,7 +90,7 @@
   .mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
 
   /* ── 뼈대 ── */
-  .wrap{max-width:1000px; margin:0 auto; padding:6px 16px calc(26px + env(safe-area-inset-bottom));
+  .wrap{max-width:1000px; margin:0 auto; padding:calc(6px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));
     display:grid; gap:16px; min-width:0}
   .pagehead{padding:8px 2px 0}
   .pagehead h1{margin:0; font-size:34px; line-height:1.12; font-weight:700; letter-spacing:-.03em}
@@ -126,7 +128,9 @@
   input:focus-visible{outline:none}
   button:focus-visible, a:focus-visible{outline:2.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
     outline-offset:2px}
-  .name-in{font-size:12px; font-weight:600; color:var(--muted); letter-spacing:0}
+  /* 16px — iOS 가 입력 칸을 눌렀을 때 화면을 확대하지 않는 최소 크기.
+     별명은 회색·가는 글씨로 두어 출발지(검정 16px)와 위계를 유지한다. */
+  .name-in{font-size:16px; font-weight:500; color:var(--muted); letter-spacing:0; line-height:1.15}
   .place-in{font-size:16px; font-weight:400; color:var(--ink); padding-bottom:3px}
   .del{width:44px; height:44px; border:0; background:transparent; padding:0; cursor:pointer;
     display:grid; place-items:center; color:var(--muted)}
@@ -228,7 +232,6 @@
   .mins b{font-size:14.5px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
   .mins em{font-style:normal; font-size:12px; color:var(--muted); font-weight:500; margin-left:1px}
   .mins.mins-est b{color:var(--est); font-weight:600}
-  .mins.mins-real b{color:var(--real)}
   .plus{font-size:12px; font-weight:600; color:var(--pin); background:var(--pin-soft);
     border-radius:7px; padding:2px 6px; font-variant-numeric:tabular-nums}
   .bar-line{position:relative; padding-right:1px}
@@ -237,29 +240,6 @@
   .bar-track{height:8px; border-radius:99px; background:var(--fill); overflow:hidden}
   .bar-track i{display:block; height:100%; border-radius:99px; background:var(--accent)}
   .bar-row.lead .bar-track i{background:var(--accent)}
-  .line-note{font-size:12px; color:var(--muted); font-weight:400; margin:0; padding:0 16px 13px;
-    line-height:1.5}
-  .line-note b{color:var(--real); font-weight:600}
-
-  .real{margin:0 16px 16px; display:grid; gap:8px; padding:12px 13px; border-radius:12px;
-    background:var(--real-soft)}
-  .real-head{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
-    font-size:12px; font-weight:500; color:var(--muted)}
-  .real-tags{display:flex; align-items:center; justify-content:flex-end; gap:5px; flex-wrap:wrap; margin-left:auto}
-  .real-tag{font-size:12px; font-weight:700; color:var(--real); background:var(--card);
-    border-radius:99px; padding:2px 8px; white-space:nowrap}
-  .real-tag.partial{color:var(--warn-ink); background:var(--warn-bg)}
-  .real-row{display:grid; grid-template-columns:minmax(36px,72px) minmax(0,1fr) auto;
-    align-items:center; gap:8px; font-size:13px}
-  .real-row .who2{font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .real-row .via{font-size:12px; color:var(--muted); font-weight:400;
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .real-row .rt{font-size:14px; font-weight:700; text-align:right; color:var(--real);
-    font-variant-numeric:tabular-nums}
-  .real-row .rt.est{color:var(--est); font-weight:600}
-  .real-row .rt em{font-style:normal; color:var(--muted); font-size:12px; font-weight:500; margin-left:1px}
-  .real-foot{font-size:12px; line-height:1.45; font-weight:400; color:var(--muted)}
-
   /* 후보 비교 — 3개는 한 줄에 균등하게, 4개 이상은 가로 스와이프 */
   .cands{display:flex; gap:7px; overflow-x:auto; scroll-snap-type:x mandatory;
     margin:0; padding:2px 0 4px; scrollbar-width:none; -webkit-overflow-scrolling:touch}
@@ -323,17 +303,12 @@
   .morebtn b{font-weight:600; font-size:13.5px; color:var(--muted); font-variant-numeric:tabular-nums}
 
   /* 각자 가는 길 */
-  .routes{display:grid; gap:0}
-  .route-row{display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px;
-    padding:11px 0; border-top:1px solid var(--sep); min-width:0}
-  .route-row:first-child{border-top:0; padding-top:4px}
-  .route-row b{font-size:15px; font-weight:500; display:block; letter-spacing:-.02em}
-  .route-row .rp{font-size:12px; color:var(--muted); font-weight:400; display:block;
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .route-links{display:flex; gap:6px}
-  .route-links a{display:flex; align-items:center; justify-content:center; min-height:44px;
-    padding:0 11px; font-size:12.5px; font-weight:500; color:var(--accent); text-decoration:none;
-    background:var(--fill); border-radius:11px; white-space:nowrap}
+  /* 사람별 길찾기 칩 — 막대 아래에 붙는 작은 iOS 풀 버튼 */
+  .dirlinks{display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap; margin-top:-1px}
+  .dirchip{display:inline-flex; align-items:center; justify-content:center; min-height:32px;
+    padding:0 12px; border-radius:999px; background:var(--fill); color:var(--ink);
+    font-size:12px; font-weight:600; letter-spacing:0; text-decoration:none; white-space:nowrap}
+  .dirchip:active{background:var(--fill-strong)}
 
   /* 안내 · 경고 */
   .note{font-size:12px; color:var(--muted); line-height:1.55; padding:12px 14px; background:var(--card);
@@ -377,7 +352,7 @@
     -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%);
     border-top:1px solid var(--sep); padding:9px 16px calc(9px + env(safe-area-inset-bottom))}
   .actionbar[hidden]{display:none}
-  .actionbar-in{max-width:520px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px}
+  .actionbar-in{max-width:520px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1fr); gap:8px}
   .abtn{min-height:48px; border-radius:12px; border:0; background:var(--fill);
     color:var(--ink); font:inherit; font-size:16px; font-weight:600; letter-spacing:-.02em;
     display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; padding:0 10px;
@@ -396,6 +371,8 @@
   footer{display:grid; gap:8px; text-align:center; padding:4px 6px 0}
   footer p{margin:0; font-size:12px; color:var(--muted); line-height:1.55}
   footer b{color:var(--ink); font-weight:600}
+  footer a{color:var(--accent); font-weight:600; text-decoration:none}
+  footer a:active{opacity:.7}
 
   /* 지도 마커 라벨 */
   .mk{display:inline-flex; align-items:center; gap:3px; background:var(--card); border:1.5px solid var(--accent);
@@ -461,7 +438,8 @@
 
   @media (min-width:900px){
     html{scroll-padding-top:20px}
-    .wrap{grid-template-columns:372px minmax(0,1fr); align-items:start; gap:32px; padding:30px 24px 44px}
+    .wrap{grid-template-columns:372px minmax(0,1fr); align-items:start; gap:32px;
+      padding:calc(30px + env(safe-area-inset-top)) 24px calc(44px + env(safe-area-inset-bottom))}
     .pagehead{grid-column:1 / -1; padding:0 2px 2px}
     .pagehead h1{font-size:40px}
     .left{position:sticky; top:24px}
@@ -471,13 +449,12 @@
     .mapbox{height:264px}
     .station-name{font-size:30px}
     footer{grid-column:1 / -1; padding-top:14px}
-    .actionbar-in{max-width:560px; grid-template-columns:1fr 1fr; gap:10px}
+    .actionbar-in{max-width:560px; grid-template-columns:minmax(0,1fr); gap:10px}
     body.has-bar{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
   }
   @media (max-width:360px){
     .seg-i{font-size:12px}
     .seg-n{font-size:12px}
-    /* 「실제 경로 시간 확인」이 320px 폭에서도 한 줄에 들어가게 */
     .abtn{font-size:15px; padding:0 8px}
     /* 후보 카드 3장이 320px 폭에서도 한 줄에 다 들어가게 */
     .cand{min-width:78px; padding:10px 6px; gap:6px}
@@ -525,18 +502,16 @@
   <div class="results" id="results" aria-live="polite"></div>
 
   <footer>
-    <p>이동 시간은 <b>낮 약속 기준 예상</b>이고, 앱에 내장한 지하철 노선·환승(환승 5분)으로 계산해요 — 외부 조회 없이 기기 안에서 끝나요. 장소는 <b>카카오맵 장소 검색</b> 결과예요.<br>정확한 시간은 각자 카카오맵·네이버지도 길찾기로 확인하세요.</p>
-    <p>입력한 이름·출발지는 이 기기 브라우저에만 저장돼요.<br>기본 위치 검색은 카카오맵에서만 이뤄져요.<br>장소 순서를 정할 때는 역·가게 이름만, 「실제 경로 시간 확인」을 누를 때만 출발·도착 좌표가 ODsay 경로 조회로 넘어가요.<br>무료 경로 조회 한도(하루 30건)가 있어 버튼을 누를 때만 1순위 경로를 확인해요.</p>
+    <p>이동 시간은 <b>낮 약속 기준 예상</b>이고, 앱에 내장한 지하철 노선·환승(환승 5분)으로 계산해요 — 외부 조회 없이 기기 안에서 끝나요. 장소는 <b>카카오맵 장소 검색</b> 결과예요.<br>정확한 시간은 각자 네이버·카카오·티맵 길찾기로 확인하세요.</p>
+    <p>입력한 이름·출발지는 이 기기 브라우저에만 저장돼요.<br>기본 위치 검색은 카카오맵에서만 이뤄져요.<br>장소 순서를 정할 때는 역·가게 이름만 카카오맵 장소 검색·블로그 언급 조회로 넘어가고, 좌표는 넘어가지 않아요.</p>
     <p>지도 화면을 그릴 때는 카카오맵·오픈스트리트맵 서버를 불러와요.<br>글꼴도 구글 폰트·jsDelivr에서 받아 오고, 그때 각 서버에 접속 기록이 남을 수 있어요.</p>
+    <p><a href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
   </footer>
 </div>
 
 <div class="actionbar" id="actionbar" hidden>
   <div class="actionbar-in">
     <button class="abtn primary" id="actshare" type="button">단톡방에 공유</button>
-    <button class="abtn" id="realbtn" type="button" data-busy="0" disabled>
-      <span class="spin" aria-hidden="true"></span><span class="rlabel">실제 경로 시간 확인</span>
-    </button>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -596,7 +571,6 @@
     example: true,
     busy: false,
     selected: null,
-    real: null,
     counts: {},
     countsKey: '',
     placesShown: 0,   // 주변 장소를 몇 곳까지 펼쳐 보이는지(0이면 기본 5곳)
@@ -895,7 +869,9 @@
   }
 
   /* ══════════ 카카오 SDK ══════════ */
-  var KAKAO = { ready: false, tried: false, pendingRefill: false, hooked: false };
+  /* failed — SDK 가 막혔거나(광고 차단·오프라인) 너무 늦어 포기한 상태.
+     이때는 「장소를 불러오는 중이에요」에서 멈추지 않고 못 불러왔다고 알린다. */
+  var KAKAO = { ready: false, tried: false, pendingRefill: false, hooked: false, failed: false };
 
   function sdk() {
     return (typeof window.kakao !== 'undefined' && window.kakao && window.kakao.maps) ? window.kakao : null;
@@ -908,6 +884,15 @@
 
   var BOOTED = false;
   var KAKAO_SLOW = null;
+  var KAKAO_DEAD = null;
+
+  /* 지도·장소 검색을 못 쓰는 상태로 확정 — 화면에 안내가 뜨게 다시 그린다 */
+  function markKakaoFailed() {
+    if (KAKAO.failed) return;
+    KAKAO.failed = true;
+    if (S.busy) { KAKAO.pendingRefill = true; return; }
+    if (S.data && S.data.ok) renderResults();
+  }
 
   /* 카카오 SDK 는 기다리지 않는다 — boot() 로 화면을 먼저 띄우고,
      준비되는 대로 지도·장소만 뒤에서 붙인다(첫 화면 즉시 로딩).
@@ -920,10 +905,18 @@
         var tag = document.getElementById('kakaosdk');
         if (tag) {
           tag.addEventListener('load', initKakao);
-          tag.addEventListener('error', function () { KAKAO.tried = true; });
+          tag.addEventListener('error', function () {
+            KAKAO.tried = true;
+            markKakaoFailed();
+          });
         }
         KAKAO_SLOW = setTimeout(function () {
-          if (!KAKAO.ready) toast('지도·장소 검색이 늦어지고 있어요 — 붙는 대로 자동으로 채울게요');
+          if (KAKAO.ready) return;
+          toast('지도·장소 검색이 늦어지고 있어요 — 붙는 대로 자동으로 채울게요');
+          /* 12초까지 못 붙으면 기다리게 두지 않고 실패로 알린다(나중에 붙으면 다시 채운다) */
+          KAKAO_DEAD = setTimeout(function () {
+            if (!KAKAO.ready) markKakaoFailed();
+          }, 5000);
         }, 7000);
       }
       return;
@@ -931,6 +924,7 @@
     try {
       k.maps.load(function () {
         clearTimeout(KAKAO_SLOW);
+        clearTimeout(KAKAO_DEAD);
         KAKAO.ready = true;
         KAKAO.tried = true;
         onKakaoReady();
@@ -942,6 +936,7 @@
 
   function onKakaoReady() {
     if (!BOOTED) return;
+    KAKAO.failed = false;   // 늦게라도 붙었으면 실패 안내를 지운다
     if (S.busy) { KAKAO.pendingRefill = true; return; }
     if (!S.data) return;
     if (KAKAO.pendingRefill || (S.data.ok && !(S.data.places || []).length)) {
@@ -1472,293 +1467,10 @@
     });
   }
 
-  /* ══════════ 실제 대중교통 시간 (뭐타 ODsay Worker) ══════════
-     무료 키가 하루 30건뿐이라 — 버튼을 눌렀을 때만, 1순위 후보에 한해
-     사람별로 한 번씩(순서대로) 조회하고 결과는 localStorage에 6시간 캐시.
-     (하루 단위로 두면 조회 시각과 실제 시간대가 어긋나서 6시간으로 줄였다) */
-  var TRANSIT_URL = 'https://motta-transit.bnm1347-hue.workers.dev/transit';
-  var TRANSIT_TTL = 6 * 60 * 60 * 1000;
-  var TRANSIT_CACHE_KEY = 'eodiseo.transit.v1';
-
   function round5(n) { return Math.round(n * 1e5) / 1e5; }
   function stationKeyOf(st) {
     if (!st) return '';
     return round5(st.lng) + ',' + round5(st.lat);
-  }
-  function transitKey(o, st) {
-    return [round5(o.lng), round5(o.lat), round5(st.lng), round5(st.lat)].join(',');
-  }
-
-  /* 캐시 적중이면 값과 함께 언제 조회한 결과인지(t)도 돌려준다 — 화면에 실제 조회 시각을 쓰려고 */
-  function readTransitCache(key) {
-    try {
-      var box = JSON.parse(localStorage.getItem(TRANSIT_CACHE_KEY) || '{}') || {};
-      var hit = box[key];
-      if (hit && hit.v && (Date.now() - hit.t) < TRANSIT_TTL) return { v: hit.v, t: hit.t };
-    } catch (e) { /* 무시 */ }
-    return null;
-  }
-
-  function writeTransitCache(key, value) {
-    try {
-      var box = JSON.parse(localStorage.getItem(TRANSIT_CACHE_KEY) || '{}') || {};
-      var now = Date.now();
-      Object.keys(box).forEach(function (k) {
-        if (!box[k] || !(now - box[k].t < TRANSIT_TTL)) delete box[k];
-      });
-      box[key] = { t: now, v: value };
-      var keys = Object.keys(box);
-      if (keys.length > 60) {
-        keys.sort(function (a, b) { return box[a].t - box[b].t; });
-        for (var i = 0; i < keys.length - 60; i++) delete box[keys[i]];
-      }
-      localStorage.setItem(TRANSIT_CACHE_KEY, JSON.stringify(box));
-    } catch (e) { /* 저장 못 해도 무해 */ }
-  }
-
-  function getJson(url, timeoutMs) {
-    return new Promise(function (resolve) {
-      var done = false;
-      var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      var timer = setTimeout(function () {
-        if (done) return;
-        done = true;
-        try { if (ctl) ctl.abort(); } catch (e) {}
-        resolve(null);
-      }, timeoutMs || 8000);
-      fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) {
-        return r.ok ? r.json() : null;
-      }).then(function (j) {
-        if (done) return;
-        done = true; clearTimeout(timer); resolve(j);
-      }).catch(function () {
-        if (done) return;
-        done = true; clearTimeout(timer); resolve(null);
-      });
-    });
-  }
-
-  function shortLine(name) {
-    return String(name || '').replace(/^수도권\s*/, '').trim();
-  }
-
-  function pathLabel(p) {
-    var parts = [];
-    (p.steps || []).forEach(function (s) {
-      if (s.k === 'sub') { var n = shortLine(s.name); if (n) parts.push(n); }
-      else if (s.k === 'bus') parts.push((s.no || '버스') + '번');
-    });
-    var uniq = [];
-    parts.forEach(function (x) { if (uniq[uniq.length - 1] !== x) uniq.push(x); });
-    var bits = [];
-    if (uniq.length) bits.push(uniq.join(' → '));
-    bits.push('환승 ' + Math.max(0, (p.subway || 0) + (p.bus || 0) - 1) + '회');
-    if (p.payment) bits.push(fmt(p.payment) + '원');
-    return bits.join(' · ');
-  }
-
-  function fetchTransit(o, st) {
-    var key = transitKey(o, st);
-    var hit = readTransitCache(key);
-    if (hit) {
-      /* at 은 저장된 조회 시각 — 지금 시각으로 덮어쓰면 안 된다 */
-      return Promise.resolve(Object.assign({}, hit.v, { cached: true, at: hit.v.at || hit.t }));
-    }
-    var url = TRANSIT_URL +
-      '?SX=' + round5(o.lng).toFixed(5) + '&SY=' + round5(o.lat).toFixed(5) +
-      '&EX=' + round5(st.lng).toFixed(5) + '&EY=' + round5(st.lat).toFixed(5);
-    return getJson(url, 9000).then(function (res) {
-      if (!res || !res.ok || !(res.paths || []).length) {
-        return { error: (res && (res.message || res.error)) || 'no_path' };
-      }
-      var best = null;
-      res.paths.forEach(function (p) {
-        if (!best || p.totalTime < best.totalTime) best = p;
-      });
-      var out = {
-        minutes: Math.round(best.totalTime),
-        payment: best.payment,
-        transfers: Math.max(0, (best.subway || 0) + (best.bus || 0) - 1),
-        walkMin: best.walkMin,
-        via: pathLabel(best),
-        steps: (best.steps || []).slice(0, 6),
-        at: Date.now()
-      };
-      writeTransitCache(key, out);
-      return out;
-    }).catch(function () { return { error: 'network' }; });
-  }
-
-  /* 버튼을 누르기 전 상태로 되돌린다 — 이미 실측값이 있으면 「다시 보기」 */
-  function setRealBtnIdle(btn, stKey) {
-    if (!btn) return;
-    btn.disabled = false;
-    btn.dataset.busy = '0';
-    var l = btn.querySelector('.rlabel');
-    if (l) l.textContent = (S.real && S.real.stationKey === stKey)
-      ? '경로 시간 다시 확인' : '실제 경로 시간 확인';
-  }
-
-  /* 실측 결과 요약 — 일부만 받았으면(partial) 예상과 섞여 있다는 걸 화면 여러 곳에서 같이 알린다 */
-  function realStats(real) {
-    var items = (real && real.items) || [];
-    var failed = items.filter(function (x) { return !!x.error; }).length;
-    var okCount = items.filter(function (x) { return !x.error; }).length;
-    return { total: items.length, failed: failed, okCount: okCount, partial: failed > 0 && okCount > 0 };
-  }
-
-  function loadRealTransit() {
-    var d = S.data;
-    if (!d || !d.ok) return;
-    var st = d.station;
-    var stKey = stationKeyOf(st);
-    var reqId = REQ, sig = inputSig();
-    var origins = d.origins || [];
-    var btn = $('realbtn');
-    if (btn) {
-      btn.disabled = true;
-      btn.dataset.busy = '1';
-      var lab = btn.querySelector('.rlabel');
-      if (lab) lab.textContent = '확인 중…';
-    }
-    var items = [];
-    var chain = Promise.resolve();
-    origins.forEach(function (o) {
-      chain = chain.then(function () {
-        if (haversine(o.lat, o.lng, st.lat, st.lng) < 0.35) {
-          items.push({ name: o.name, same: true });
-          return;
-        }
-        return fetchTransit(o, st).then(function (r) {
-          r.name = o.name;
-          items.push(r);
-        });
-      });
-    });
-    chain.then(function () {
-      /* 조회 중에 새 계산이 시작됐거나 입력이 바뀌었으면 이 실측값은 남의 것 */
-      if (reqId !== REQ || sig !== inputSig() || !S.data || !S.data.ok || stationKeyOf(S.data.station) !== stKey) {
-        setRealBtnIdle(btn, stKey);
-        toast('입력이 바뀌었어요 — 경로 시간은 다시 확인해 주세요');
-        return;
-      }
-      var okCount = items.filter(function (x) { return !x.error; }).length;
-      if (!okCount) {
-        toast('경로 시간을 못 받았어요 — 예상 시간으로 보여드릴게요');
-        setRealBtnIdle(btn, stKey);
-        return;
-      }
-      /* 보여 줄 조회 시각 — 지금이 아니라 실제로 조회한 시각 중 가장 이른 값(캐시 포함) */
-      var stamps = items.map(function (x) { return x.at; }).filter(function (t) { return t > 0; });
-      S.real = {
-        stationKey: stationKeyOf(st),
-        at: stamps.length ? Math.min.apply(null, stamps) : Date.now(),
-        cached: items.some(function (x) { return x.cached; }),
-        failed: items.length - okCount,
-        partial: okCount > 0 && okCount < items.length,
-        items: items
-      };
-      applyReal();
-      renderResults();
-      var rbox = $('realbox');
-      if (rbox && rbox.scrollIntoView) {
-        try { rbox.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
-      }
-      var failed = items.filter(function (x) { return x.error; }).length;
-      if (failed) toast(failed + '명은 경로를 못 찾아 예상 시간으로 보여드려요');
-    });
-  }
-
-  /* 실측 시간을 1순위 결과에 입힌다 — 예상(≈)과 섞이지 않게 method='real' */
-  function applyReal() {
-    var real = S.real;
-    if (!real || !S.data || !S.data.ok) return;
-    if (real.stationKey !== stationKeyOf(S.data.station)) return;
-    S.data.times = (S.data.times || []).map(function (t, i) {
-      var it = real.items[i];
-      if (!it || it.error || it.same) return t;
-      return Object.assign({}, t, {
-        minutes: it.minutes, method: 'real', real: true,
-        payment: it.payment, transfers: it.transfers
-      });
-    });
-    var mins = S.data.times.map(function (t) { return t.minutes; });
-    if (mins.length) {
-      S.data.fairness = {
-        max: Math.max.apply(null, mins),
-        min: Math.min.apply(null, mins),
-        spread: Math.max.apply(null, mins) - Math.min.apply(null, mins),
-        avg: Math.round(mins.reduce(function (a, b) { return a + b; }, 0) / mins.length)
-      };
-      /* 1위 카드의 편차·최대도 실측으로 맞춘다 — 1순위 카드와 머리 숫자가 어긋나지 않게 */
-      if (S.data.ranks && S.data.ranks[0]) {
-        S.data.ranks[0].estimate_spread = S.data.fairness.spread;
-        S.data.ranks[0].estimate_max = S.data.fairness.max;
-        S.data.ranks[0].measured = true;
-      }
-    }
-  }
-
-  function renderReal(real, d) {
-    var box = el('div', 'real');
-    var stats = realStats(real);
-    var head = el('div', 'real-head');
-    var hhmm = function (ms) {
-      var w = new Date(ms);
-      return String(w.getHours()).padStart(2, '0') + ':' + String(w.getMinutes()).padStart(2, '0');
-    };
-    head.appendChild(el('span', null, 'ODsay 대중교통 경로 · ' + hhmm(real.at) + ' 조회'));
-    var rtag = el('span', 'real-tag' + (real.cached ? ' cached' : ''), real.cached ? '저장본' : '실측');
-    rtag.title = real.cached ? '6시간 이내에 조회해 둔 결과를 다시 썼어요' : '방금 조회한 결과예요';
-    var tags = el('span', 'real-tags');
-    if (stats.partial) {
-      var ptag = el('span', 'real-tag partial', '일부 예상 포함');
-      ptag.title = stats.failed + '명은 경로를 못 찾아 예상 시간(≈)으로 보여드려요';
-      tags.appendChild(ptag);
-    }
-    tags.appendChild(rtag);
-    head.appendChild(tags);
-    box.appendChild(head);
-
-    var times = (d && d.times) || [];
-    real.items.forEach(function (it, i) {
-      var row = el('div', 'real-row');
-      if (it.at) row.title = hhmm(it.at) + ' 조회';
-      row.appendChild(el('span', 'who2', it.name));
-      var via = el('span', 'via', it.same ? '이미 도착'
-        : (it.error ? '경로를 못 찾아 예상' : (it.via || '')));
-      if (it.via) via.title = it.via;
-      row.appendChild(via);
-      var rt = el('span', 'rt');
-      if (it.same) {
-        rt.textContent = '여기';
-      } else if (it.error) {
-        /* 못 찾은 사람은 1순위 카드 막대와 같은 예상값(≈)을 회색으로 남긴다 — 실제와 섞어 보이지 않게 */
-        var est = times[i];
-        if (est && est.method !== 'same' && est.minutes) {
-          rt.className = 'rt est';
-          rt.appendChild(el('b', null, '≈' + est.minutes));
-          rt.appendChild(el('em', null, '분'));
-          rt.title = 'ODsay 경로를 못 찾아 예상 시간으로 표시했어요';
-        } else {
-          rt.textContent = '–';
-        }
-      } else {
-        rt.appendChild(el('b', null, String(it.minutes)));
-        rt.appendChild(el('em', null, '분'));
-      }
-      row.appendChild(rt);
-      box.appendChild(row);
-    });
-    box.appendChild(el('div', 'real-foot', '도보·환승 포함 시간이고, 요금은 교통비예요'));
-    if (stats.partial) {
-      box.appendChild(el('div', 'real-foot', stats.failed +
-        '명은 경로를 못 찾아 예상 시간(≈)으로 남겼어요'));
-    }
-    box.appendChild(el('div', 'real-foot', real.cached
-      ? '위 시각은 가장 이른 조회 시각이에요 · 6시간 이내 결과라 약속 시간대와 다를 수 있어요'
-      : '조회한 시각 기준 · 약속 시간대와 다를 수 있어요'));
-    return box;
   }
 
   /* ══════════ 계산 ══════════ */
@@ -1903,7 +1615,6 @@
           if (stale()) return;
           S.sample = sample;
           S.selected = null;
-          S.real = null;   // 후보가 바뀌면 실제 대중교통 시간은 다시
           S.placesShown = 0;   // 주변 장소는 다시 5곳부터
           var ckey = stationKeyOf(main);
           if (S.countsKey !== ckey) { S.counts = {}; S.countsKey = ckey; }
@@ -2011,10 +1722,6 @@
     var ok = !!(S.data && S.data.ok);
     if (bar) bar.hidden = !ok;
     document.body.classList.toggle('has-bar', ok);
-    var rb = $('realbtn');
-    if (!rb) return;
-    if (!ok || S.busy || !S.data.station) { rb.disabled = true; return; }
-    setRealBtnIdle(rb, stationKeyOf(S.data.station));
   }
 
   /* ══════════ 그리기 ══════════ */
@@ -2132,14 +1839,10 @@
     card.appendChild(top);
 
     var times = d.times || [];
-    var hasReal = !!(S.real && S.real.stationKey === stationKeyOf(st));
-    var realPartial = !!(hasReal && S.real.partial);
     if (times.length) {
-      card.appendChild(el('p', 'basis-note' + (realPartial ? ' partial' : ''), !hasReal
-        ? (d.graphUsed ? '노선·환승을 반영해 고른 예상 후보예요' : '예상 이동시간 기준으로 고른 후보예요')
-        : (realPartial
-          ? '일부 경로를 못 찾아 예상 시간과 함께 보여드려요'
-          : '1순위 후보의 대중교통 경로 시간을 확인했어요')));
+      card.appendChild(el('p', 'basis-note', d.graphUsed
+        ? '노선·환승을 반영해 고른 예상 후보예요'
+        : '예상 이동시간 기준으로 고른 후보예요'));
 
       var bars = el('div', 'bars');
       var vals = times.map(function (t) { return t.minutes || 0; });
@@ -2159,19 +1862,17 @@
           head.appendChild(pl);
         }
 
-        var mins = el('span', 'mins' + (t.method === 'real' ? ' mins-real' : (t.method === 'same' ? '' : ' mins-est')));
+        var mins = el('span', 'mins' + (t.method === 'same' ? '' : ' mins-est'));
         if (t.method === 'same') {
           mins.appendChild(el('b', null, '여기'));
         } else {
-          mins.appendChild(el('b', null, (t.method === 'real' ? '' : '≈') + t.minutes));
+          mins.appendChild(el('b', null, '≈' + t.minutes));
           mins.appendChild(el('em', null, '분'));
-          mins.title = t.method === 'real'
-            ? 'ODsay 실제 대중교통 시간(도보·환승 포함)'
-            : (t.method === 'graph'
-              ? '예상 시간 — 지하철 노선·환승 ' + (t.transfers ? t.transfers + '회' : '0회') + ' 반영(도보·대기 포함)'
-              : (t.method === 'access'
-                ? '예상 시간 — 역까지 도보 접근 포함'
-                : '예상 시간 — 직선거리·환승 대기 근사'));
+          mins.title = (t.method === 'graph'
+            ? '예상 시간 — 지하철 노선·환승 ' + (t.transfers ? t.transfers + '회' : '0회') + ' 반영(도보·대기 포함)'
+            : (t.method === 'access'
+              ? '예상 시간 — 역까지 도보 접근 포함'
+              : '예상 시간 — 직선거리·환승 대기 근사'));
           if (!nearEqual && times.length > 1 && t.minutes > minMin) {
             mins.appendChild(el('span', 'plus', '+' + (t.minutes - minMin) + '분'));
           }
@@ -2187,23 +1888,15 @@
         line.appendChild(track);
         row.appendChild(line);
 
+        /* 이 사람 → 중간 지점 길찾기 — 이미 그 자리에 있으면 띄우지 않는다 */
+        if (t.method !== 'same') {
+          row.appendChild(dirLinks({ name: t.name, place: t.place, lat: t.lat, lng: t.lng }, st));
+        }
+
         bars.appendChild(row);
       });
       if (nearEqual) bars.appendChild(el('span', 'equal', '✓ 거의 같아요'));
       card.appendChild(bars);
-
-      if (times.some(function (t) { return t.method === 'real'; })) {
-        var ln = el('p', 'line-note');
-        ln.innerHTML = '<b>초록 숫자</b>는 실제 대중교통 시간(도보·환승 포함), 회색 숫자는 예상치예요.' +
-          (realPartial ? ' 경로를 못 찾은 사람은 예상(≈)으로 남겼어요.' : '');
-        card.appendChild(ln);
-      }
-    }
-
-    if (hasReal) {
-      var rbox = renderReal(S.real, d);
-      rbox.id = 'realbox';
-      card.appendChild(rbox);
     }
 
     return card;
@@ -2263,43 +1956,88 @@
       try { host.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
     }
   }
+  /* ══════════ 길찾기 — 네이버지도 · 카카오맵 · 티맵 ══════════
+     휴대폰에서는 설치된 지도 앱을 먼저 깨우고, 900ms 안에 앱으로 넘어가지
+     않았으면(미설치·PC·인앱 브라우저 차단) 웹 길찾기로 폴백한다.
+     PC에서는 네이버·카카오가 웹 길찾기를 새 창으로 열고, 티맵은 안내만 한다. */
+  var IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+  var NMAP_APP = 'bnm1347.eodiseobolkka';
 
-  function renderRoutes(d) {
-    if (!d.origins || !d.origins.length) return null;
-    var card = el('section', 'card');
-    var h = el('h2', 'sec');
-    h.appendChild(document.createTextNode('각자 가는 길'));
-    h.appendChild(el('span', 'n', '실제 경로·시간 확인'));
-    card.appendChild(h);
-    var wrap = el('div', 'routes');
-    d.origins.forEach(function (o) {
-      var row = el('div', 'route-row');
-      var left = el('div');
-      left.appendChild(el('b', null, o.name));
-      left.appendChild(el('span', 'rp', o.place + ' → ' + d.station.name));
-      row.appendChild(left);
-      var links = el('div', 'route-links');
-      var k = el('a', null, '카카오맵');
-      k.href = 'https://map.kakao.com/link/from/' + encodeURIComponent(o.place) + ',' +
-        o.lat.toFixed(6) + ',' + o.lng.toFixed(6) + '/to/' +
-        encodeURIComponent(d.station.name) + ',' + d.station.lat.toFixed(6) + ',' + d.station.lng.toFixed(6);
-      k.target = '_blank'; k.rel = 'noopener';
-      var n = el('a', null, '네이버지도');
-      n.href = 'https://map.naver.com/p/directions/' +
-        o.lng.toFixed(6) + ',' + o.lat.toFixed(6) + ',' + encodeURIComponent(o.place) + ',,' +
-        '/' + d.station.lng.toFixed(6) + ',' + d.station.lat.toFixed(6) + ',' + encodeURIComponent(d.station.name) + ',,' +
-        '/-/transit';
-      n.target = '_blank'; n.rel = 'noopener';
-      links.append(k, n);
-      row.appendChild(links);
-      wrap.appendChild(row);
-    });
-    card.appendChild(wrap);
-    var note = el('div', 'note');
-    note.style.marginTop = '10px';
-    note.appendChild(el('div', null, '카카오맵은 자동차 경로가 먼저 열려요. 대중교통은 열린 화면에서 「대중교통」을 누르세요.'));
-    card.appendChild(note);
-    return card;
+  function naverWebUrl(o, st) {
+    return 'https://map.naver.com/p/directions/' +
+      o.lng.toFixed(6) + ',' + o.lat.toFixed(6) + ',' + encodeURIComponent(o.place) + ',,' +
+      '/' + st.lng.toFixed(6) + ',' + st.lat.toFixed(6) + ',' + encodeURIComponent(st.name) + ',,' +
+      '/-/transit';
+  }
+  function naverAppUrl(o, st) {
+    return 'nmap://route/public?slat=' + o.lat.toFixed(6) + '&slng=' + o.lng.toFixed(6) +
+      '&sname=' + encodeURIComponent(o.place) +
+      '&dlat=' + st.lat.toFixed(6) + '&dlng=' + st.lng.toFixed(6) +
+      '&dname=' + encodeURIComponent(st.name) + '&appname=' + NMAP_APP;
+  }
+  function kakaoWebUrl(o, st) {
+    return 'https://map.kakao.com/link/from/' + encodeURIComponent(o.place) + ',' +
+      o.lat.toFixed(6) + ',' + o.lng.toFixed(6) + '/to/' +
+      encodeURIComponent(st.name) + ',' + st.lat.toFixed(6) + ',' + st.lng.toFixed(6);
+  }
+  function kakaoAppUrl(o, st) {
+    return 'kakaomap://route?sp=' + o.lat.toFixed(6) + ',' + o.lng.toFixed(6) +
+      '&ep=' + st.lat.toFixed(6) + ',' + st.lng.toFixed(6) + '&by=PUBLICTRANSIT';
+  }
+  function tmapAppUrl(o, st) {
+    return 'tmap://route?startname=' + encodeURIComponent(o.place) +
+      '&startx=' + o.lng.toFixed(6) + '&starty=' + o.lat.toFixed(6) +
+      '&goalname=' + encodeURIComponent(st.name) +
+      '&goalx=' + st.lng.toFixed(6) + '&goaly=' + st.lat.toFixed(6);
+  }
+
+  /* 앱 스킴을 먼저 열고, 화면이 앱으로 넘어가지 않았을 때만 웹으로 넘긴다 */
+  function openAppFirst(appUrl, webUrl, failMsg) {
+    var left = false;
+    var mark = function () { left = true; };
+    var off = function () {
+      document.removeEventListener('visibilitychange', mark);
+      window.removeEventListener('pagehide', mark);
+      window.removeEventListener('blur', mark);
+    };
+    document.addEventListener('visibilitychange', mark);
+    window.addEventListener('pagehide', mark);
+    window.addEventListener('blur', mark);
+    try { window.location.href = appUrl; } catch (e) { /* 미설치 */ }
+    setTimeout(function () {
+      off();
+      if (left || document.hidden) return;   // 앱이 열렸다 — 웹으로 넘기지 않는다
+      if (webUrl) { window.location.href = webUrl; return; }
+      if (failMsg) toast(failMsg);
+    }, 900);
+  }
+
+  /* 한 사람 → 중간 지점 길찾기 칩 3개 */
+  function dirLinks(o, st) {
+    var box = el('div', 'dirlinks');
+
+    function chip(label, appUrl, webUrl, failMsg, mapName) {
+      var a = el('a', 'dirchip', label);
+      a.href = webUrl || appUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.setAttribute('aria-label', (o.name || o.place) + ' → ' + st.name + ' ' + mapName + ' 길찾기');
+      a.addEventListener('click', function (ev) {
+        if (!IS_MOBILE) {
+          /* PC — 웹 길찾기는 새 창으로, 티맵만 안내 */
+          if (!webUrl) { ev.preventDefault(); if (failMsg) toast(failMsg); }
+          return;
+        }
+        ev.preventDefault();
+        openAppFirst(appUrl, webUrl, failMsg);
+      });
+      box.appendChild(a);
+    }
+
+    chip('네이버', naverAppUrl(o, st), naverWebUrl(o, st), null, '네이버지도');
+    chip('카카오', kakaoAppUrl(o, st), kakaoWebUrl(o, st), null, '카카오맵');
+    chip('티맵', tmapAppUrl(o, st), null, '티맵 앱이 설치되어 있어야 열려요', '티맵');
+    return box;
   }
 
   function placeEmoji(p) {
@@ -2326,7 +2064,12 @@
 
     if (!list.length) {
       if (!kakaoReady()) {
-        card.appendChild(notice('장소를 불러오는 중이에요.', '지도·장소 검색이 준비되면 자동으로 채워집니다.'));
+        if (KAKAO.failed) {
+          card.appendChild(notice('지도를 불러오지 못해 주변 장소를 찾지 못했어요.',
+            '카카오맵이 막혔거나(광고 차단·오프라인) 연결이 느려요. 장소는 카카오맵·네이버지도에서 직접 찾아보세요.'));
+        } else {
+          card.appendChild(notice('장소를 불러오는 중이에요.', '지도·장소 검색이 준비되면 자동으로 채워집니다.'));
+        }
       } else {
         card.appendChild(notice('주변 장소를 불러오지 못했어요.', '카카오맵 검색이 막혔거나 이 근처에 결과가 없어요. 지도에서 직접 찾아보세요.'));
       }
@@ -2456,8 +2199,6 @@
     var cands = renderCandidates(d);
     if (cands) host.appendChild(cands);
     host.appendChild(renderPlaces(d));
-    var routes = renderRoutes(d);
-    if (routes) host.appendChild(routes);
     var notes = renderNotes(d);
     if (notes) host.appendChild(notes);
 
@@ -2673,7 +2414,6 @@
       (areaLike(st) ? ' 동네 중심' : '') + (st.city ? ' · ' + st.city : ''));
     (d.times || []).forEach(function (t) {
       if (t.method === 'same') { lines.push('· ' + t.name + ' 여기'); return; }
-      if (t.method === 'real') { lines.push('· ' + t.name + ' ' + t.minutes + '분 (실제 대중교통)'); return; }
       lines.push('· ' + t.name + ' 약 ' + t.minutes + '분 (예상)');
     });
     if (d.fairness) lines.push('· 편차 ' + d.fairness.spread + '분 · 평균 ' + d.fairness.avg + '분');
@@ -2899,7 +2639,6 @@
     S.example = false;
     S.sample = false;
     S.pin = null;
-    S.real = null;
     S.data = null;
     S.counts = {};
     S.countsKey = '';
@@ -3008,7 +2747,6 @@
     $('actshare').addEventListener('click', function () {
       if (S.data && S.data.ok) showShare(buildShare(S.data), $('actshare'));
     });
-    $('realbtn').addEventListener('click', function () { loadRealTransit(); });
     $('pinclear').addEventListener('click', function () {
       S.pin = null;
       updatePin();

@@ -3,10 +3,14 @@
 출발역이나 동네만 적으면, 다 같이 공평한 중간 역(역이 없는 동네는 동네 중심)과 그 근처 맛집·카페를 찾아 주는 정적 웹앱입니다.
 
 - 주소: https://bnm1347-hue.github.io/car-cost-calculator/eodiseobolkka/app.html
+- 안드로이드 앱(Trusted Web Activity) 매니페스트: `manifest.webmanifest` (start_url `app.html`, theme_color `#007AFF`, 아이콘 `icon-192.png`·`icon-512.png`·`icon-512-maskable.png`)
 - `app.html` 하나로 동작합니다. 역 사전(123곳)이 파일 안에 들어 있고, 그 밖의 동네·장소는 카카오맵 JavaScript SDK(지도·주소 검색·키워드 검색·SW8 역 검색)로 찾습니다.
 - 폴더 주소(`/eodiseobolkka/`)에는 index.html을 두지 않습니다.** 뭐타의 서비스 워커가 `/car-cost-calculator/` 아래에서 `/`로 끝나는 주소를 자기 앱 셸로 응답하고 그 응답을 뭐타 캐시(index.html)에 덮어쓰기 때문에, 폴더 진입 파일을 두면 뭐타 화면이 이 앱으로 바뀌어 버립니다. 그래서 공유 주소는 항상 `app.html`입니다.
 - 카톡·슬랙 미리보기: `og-image.png`(1200×630) + og/twitter 메타태그.
-- 이동 시간은 낮 약속 기준 예상치(직선거리 → 환승·대기 근사)이고, 각자 카카오맵·네이버지도 길찾기 링크를 함께 보여 줍니다.
-- 「실제 경로 시간 확인」을 누를 때만 1순위 후보로 사람별 1회씩, 뭐타의 `motta-transit` Worker(ODsay, 하루 30건 공유)를 부릅니다. 브라우저에 6시간 캐시해서 한도를 아낍니다.
-- 장소 순서는 카카오 정확도 + 거리에, 뭐타의 `motta-blog` Worker(`/places-enrich`)가 주는 네이버 블로그 언급 수를 더해 정합니다. Worker가 막히면 정확도·거리 순으로만 보여 줍니다.
-- 소스는 `apps/eodiseobolkka-web/`(템플릿 + `build.py`)에서 만들어 이 폴더로 복사합니다.
+- 이동 시간은 앱에 내장한 지하철 노선·환승(환승 5분) 그래프로 **기기 안에서 0원으로 계산**합니다. 외부 경로 조회(ODsay 등)를 부르지 않고, 실제 경로·시간 버튼도 없습니다. 정확한 시간은 화면의 네이버지도·카카오맵·티맵 길찾기로 확인합니다.
+- 사람별 길찾기 칩(네이버·카카오·티맵)은 휴대폰에서 각 지도 앱 스킴(nmap://, kakaomap://, tmap://)을 먼저 열고, 900ms 안에 앱으로 넘어가지 않으면 웹 길찾기로 폴백합니다. PC에서는 네이버·카카오는 웹으로 열리고 티맵은 안내 토스트만 띄웁니다.
+- 장소 순서는 카카오 정확도 + 거리에, 뭐타의 `motta-blog` Worker(`/places-enrich`)가 주는 네이버 블로그 언급 수를 더해 정합니다. Worker가 막히면 정확도·거리 순으로만 보여 줍니다. (좌표는 넘기지 않고 역·가게 이름만 넘깁니다)
+- 개인정보 처리방침: `privacy.html` (앱 푸터에서 링크)
+- 소스는 `apps/eodiseobolkka-web/`(템플릿 + `build.py`, 아이콘은 `make_icons.py`)에서 만들어 이 폴더로 복사합니다.
+  - `python3 apps/eodiseobolkka-web/build.py && cp apps/eodiseobolkka-web/index.html repo-car-cost/eodiseobolkka/app.html`
+  - `python3 apps/eodiseobolkka-web/make_icons.py`
