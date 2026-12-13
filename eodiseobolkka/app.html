@@ -381,7 +381,7 @@
 
   <footer>
     <p>이동 시간은 <b>낮 약속 기준 예상</b>(직선거리·환승 대기 근사)이고, 장소는 <b>카카오맵 장소 검색</b> 결과예요.<br>정확한 시간은 각자 카카오맵·네이버지도 길찾기로 확인하세요.</p>
-    <p>입력한 이름·출발지는 이 기기 브라우저에만 저장돼요.<br>입력한 위치 정보는 카카오맵 검색에만 쓰여요.<br>장소 순서를 정할 때는 역·가게 이름만, 「실제 대중교통 시간」을 누를 때만 출발·도착 좌표가 ODsay 경로 조회로 넘어가요.</p>
+    <p>입력한 이름·출발지는 이 기기 브라우저에만 저장돼요.<br>기본 위치 검색은 카카오맵에서만 이뤄져요.<br>장소 순서를 정할 때는 역·가게 이름만, 「실제 대중교통 시간」을 누를 때만 출발·도착 좌표가 ODsay 경로 조회로 넘어가요.</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -891,7 +891,7 @@
     var near = nearest(c.lat, c.lng, 12);
     var nearestKm = near[0].km;
     var pool = near.map(function (x) { return x.st; });
-    // 출발지가 해어질수록 무게중심 반경을 넓게 — 사전에 없는 역도 동승하게
+    // 출발지가 헤어질수록 무게중심 반경을 넓게 — 사전에 없는 역도 동등하게 후보로 넣는다
     var radius = Math.min(STATION_RADIUS_MAX, Math.max(4000, spread * 2.2 + 2500));
 
     return stationsNear(c.lat, c.lng, radius).then(function (found) {
@@ -1011,7 +1011,7 @@
   }
 
   /* 장소 검색 — 거리순(DISTANCE) 대신 정확도(ACCURACY)를 축으로 삼고 거리를 섞어
-     역 앞 패스트푸드만 상위에 믾는 문제를 줄인다. */
+     역 앞 패스트푸드만 상위에 많은 문제를 줄인다. */
   function fetchPlaces(cand, cat) {
     if (!kakaoReady()) return Promise.resolve([]);
     var k = sdk(), svc = services();
@@ -1096,7 +1096,7 @@
       });
       pool.sort(function (a, b) { return a.score - b.score; });
       return enrichPopular(pool.slice(0, 10), cand, cat).then(function (out) {
-        // 인기순으로 다시 줄 세운 뒤에도 역에서 너무 멀리 떨어진 곳은 뺸다
+        // 인기순으로 다시 줄 세운 뒤에도 역에서 너무 멀리 떨어진 곳은 뺀다
         var near = out.filter(function (p) { return p.distance <= radius * 1.3; });
         return (near.length >= 3 ? near : out).slice(0, 5);
       });
@@ -2321,7 +2321,26 @@
       if (ev.target === $('sheet')) closeSheet();
     });
     document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' || ev.key === 'Esc') closeSheet();
+      if (ev.key === 'Escape' || ev.key === 'Esc') { closeSheet(); return; }
+      if (ev.key !== 'Tab') return;
+      var sheet = $('sheet');
+      if (!sheet || sheet.hidden) return;
+      // 공유 시트가 열려 있으면 Tab 포커스를 시트 안에 가둔다 — 뒤 화면으로 새지 않게
+      var nodes = sheet.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])');
+      var list = [];
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        if (n.offsetWidth || n.offsetHeight || n.getClientRects().length) list.push(n);
+      }
+      if (!list.length) { ev.preventDefault(); return; }
+      var first = list[0], last = list[list.length - 1];
+      var active = document.activeElement;
+      var inside = sheet.contains(active);
+      if (ev.shiftKey) {
+        if (!inside || active === first) { ev.preventDefault(); last.focus(); }
+      } else if (!inside || active === last) {
+        ev.preventDefault(); first.focus();
+      }
     });
     $('sheetcopy').addEventListener('click', function () {
       copyText($('sharetext').textContent, function (ok) {
