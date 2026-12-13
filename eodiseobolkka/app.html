@@ -897,7 +897,11 @@
   /* 카카오 SDK 는 기다리지 않는다 — boot() 로 화면을 먼저 띄우고,
      준비되는 대로 지도·장소만 뒤에서 붙인다(첫 화면 즉시 로딩).
      <script async> 라서 아직 안 왔으면 load 이벤트를 기다렸다가 다시 시도. */
+  /* ?kakao=off — 지도·장소 검색이 막힌 상황(광고 차단·오프라인)을 그대로 확인하는 시험용 스위치 */
+  var KAKAO_OFF = /[?&]kakao=off(?:&|$)/.test(location.search);
+
   function initKakao() {
+    if (KAKAO_OFF) { KAKAO.tried = true; markKakaoFailed(); return; }
     var k = sdk();
     if (!k || !k.maps.load) {
       if (!KAKAO.hooked) {
@@ -1593,8 +1597,8 @@
 
           var graphUsed = times.some(function (t) { return t.method === 'graph'; });
           notes.push(graphUsed
-            ? '이동 시간은 내장 지하철 노선·환승을 반영한 예상치예요(도보·대기 포함). 정확한 시간은 아래 각자 길찾기로 확인하세요.'
-            : '이동 시간은 낮 약속 기준 예상치(직선거리 → 환승·대기 포함 근사)예요. 정확한 시간은 아래 각자 길찾기로 확인하세요.');
+            ? '이동 시간은 내장 지하철 노선·환승을 반영한 예상치예요(도보·대기 포함). 정확한 시간은 각자 이름 옆 「네이버 · 카카오 · 티맵」으로 확인하세요.'
+            : '이동 시간은 낮 약속 기준 예상치(직선거리 → 환승·대기 포함 근사)예요. 정확한 시간은 각자 이름 옆 「네이버 · 카카오 · 티맵」으로 확인하세요.');
           if (areaLike(main)) {
             notes.push('가까운 지하철역이 없어 ' + main.name + ' 동네 중심을 중간 지점으로 잡았어요.' +
               (picks.length > 1 ? ' 근처 역으로 바꾸려면 「다른 후보」를 누르세요.' : ''));
