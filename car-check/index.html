@@ -3952,12 +3952,14 @@
   window.addEventListener('popstate', function(){
     var top = NAV.pop();
     if (!top){                       /* 우리가 쌓은 기록이 아닌 곳으로 갔을 때 */
+      if (regionSheetOpen()){ closeRegionSheet(true); return; }
       if (closeSheetEl()) return;
       if (closeResult()) return;
       if (curTab !== 'check') showTab('check', { push:false });
       return;
     }
-    if (top.kind === 'result') closeResult();
+    if (top.kind === 'region') closeRegionSheet(true);
+    else if (top.kind === 'result') closeResult();
     else if (top.kind === 'sheet') closeSheetEl();
     else if (top.kind === 'tab' && top.data && PANE_ID[top.data.pane]) showTab(top.data.pane, { push:false, keepScroll:true });
   });
