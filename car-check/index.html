@@ -99,6 +99,10 @@
     -webkit-text-size-adjust:100%;
     padding:0 0 calc(28px + env(safe-area-inset-bottom));
   }
+  /* 홈 화면에서 앱처럼 열었을 때(standalone): 상태바 높이만큼 띄운다 */
+  @media (display-mode: standalone), (display-mode: fullscreen){
+    body{padding-top:env(safe-area-inset-top, 0px)}
+  }
   .wrap{max-width:540px; margin:0 auto; padding:0 14px; display:grid; gap:14px; min-width:0}
   @media (min-width:820px){
     .wrap{max-width:760px; padding:0 22px}
