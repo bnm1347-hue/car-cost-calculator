@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="정비체크">
+  <rect width="64" height="64" rx="14" fill="#F0C020"/>
+  <g fill="#17140A">
+    <text x="32" y="41" font-family="'Black Han Sans','Apple SD Gothic Neo','Noto Sans KR',sans-serif"
+          font-size="34" font-weight="900" text-anchor="middle">정</text>
+  </g>
+  <path d="M0 54h64v10H0z" fill="#F0C020"/>
+  <g fill="#17140A">
+    <path d="M-4 64 10 54h6L2 64z"/>
+    <path d="M10 64 24 54h6L16 64z"/>
+    <path d="M24 64 38 54h6L30 64z"/>
+    <path d="M38 64 52 54h6L44 64z"/>
+    <path d="M52 64 66 54h6L58 64z"/>
+  </g>
+</svg>

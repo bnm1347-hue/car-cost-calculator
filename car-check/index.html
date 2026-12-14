@@ -1,0 +1,3327 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>정비체크 - 카센터 견적서 바가지 판별기</title>
+<meta name="description" content="카센터 견적서 6줄만 넣으면 3초 만에 적정·확인 필요·과다 의심을 알려 드려요. 내 차 다음 정비 시기와 지역별 실제 결제 금액 비교, 정비 예약 문의 문구까지 무료로.">
+<meta name="keywords" content="카센터 견적, 바가지, 정비비, 엔진오일 가격, 브레이크 패드 가격, 공임, 정비 예약">
+<meta name="author" content="정비체크">
+<meta name="theme-color" content="#F0C020">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="정비체크">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<link rel="canonical" href="https://bnm1347-hue.github.io/car-cost-calculator/car-check/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="정비체크">
+<meta property="og:title" content="정비체크 - 카센터 견적서 바가지 판별기">
+<meta property="og:description" content="견적서 6줄만 넣으면 3초 만에 적정·확인 필요·과다 의심을 알려 드려요. 내 차 다음 정비 시기와 지역별 실제 결제 금액 비교까지 한 화면에서.">
+<meta property="og:image" content="https://bnm1347-hue.github.io/car-cost-calculator/car-check/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="정비체크 - 카센터 견적서 3초 바가지 판별기">
+<meta property="og:url" content="https://bnm1347-hue.github.io/car-cost-calculator/car-check/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="정비체크 - 카센터 견적서 바가지 판별기">
+<meta name="twitter:description" content="견적서 6줄만 넣으면 3초 만에 적정·확인 필요·과다 의심 판정. 내 차 소모품 주기와 지역별 실제 정비비도 함께.">
+<meta name="twitter:image" content="https://bnm1347-hue.github.io/car-cost-calculator/car-check/og.png">
+<style>
+  :root{
+    color-scheme: light;
+    --paper:#EFEAE0;          /* 작업지시서 종이 */
+    --paper-2:#E7E1D4;
+    --card:#FFFDF6;
+    --ink:#191713;
+    --ink-2:#3B372F;
+    --muted:#6F675A;
+    --line:#D5CDBB;
+    --line-2:#BDB3A0;
+    --brand:#F0C020;          /* 안전 노랑 */
+    --brand-ink:#201C10;
+    --green:#0E7D55;
+    --green-soft:#DDF0E5;
+    --amber:#B67407;
+    --amber-soft:#FBEBCB;
+    --red:#BE2B24;
+    --red-soft:#F9DEDA;
+    --grey:#6C6A66;
+    --grey-soft:#E8E5DD;
+    --shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 14px 28px -20px rgba(35,30,20,.45);
+    --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans:'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif;
+    --sign:'Black Han Sans', 'Pretendard', sans-serif;
+    --r:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      color-scheme: dark;
+      --paper:#15161A;
+      --paper-2:#1B1D22;
+      --card:#202329;
+      --ink:#F3EFE4;
+      --ink-2:#DCD6C8;
+      --muted:#A29A8B;
+      --line:#34383F;
+      --line-2:#4A4F58;
+      --brand:#F2C62E;
+      --brand-ink:#17140A;
+      --green:#4BD2A0;
+      --green-soft:#153A2D;
+      --amber:#F0B34B;
+      --amber-soft:#3A2C13;
+      --red:#FF7B6C;
+      --red-soft:#3B1B18;
+      --grey:#A5A29B;
+      --grey-soft:#2C2F35;
+      --shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 16px 30px -22px rgba(0,0,0,.9);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(circle at 50% -10%, rgba(240,192,32,.16), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.012) 0 1px, transparent 1px 3px),
+      var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px; line-height:1.55; letter-spacing:-.012em;
+    -webkit-text-size-adjust:100%;
+    padding:0 0 calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:540px; margin:0 auto; padding:0 14px; display:grid; gap:14px; min-width:0}
+  @media (min-width:820px){
+    .wrap{max-width:760px; padding:0 22px}
+  }
+  .mono{font-family:var(--mono); font-variant-numeric:tabular-nums; letter-spacing:-.03em}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ── 상단 위험 스트라이프 ── */
+  .hazard{height:7px; background:repeating-linear-gradient(-45deg, var(--brand) 0 10px, var(--brand-ink) 10px 20px); opacity:.92}
+
+  /* ── 머리 ── */
+  header{padding:16px 2px 2px; display:grid; gap:8px}
+  .eyebrow{display:flex; align-items:center; gap:7px; font-family:var(--mono); font-size:11px;
+    letter-spacing:.22em; color:var(--muted); text-transform:uppercase}
+  .eyebrow b{color:var(--ink); font-weight:700}
+  h1{font-family:var(--sign); font-size:38px; line-height:1; margin:0; letter-spacing:-.02em; display:flex; align-items:center; gap:9px}
+  h1 .wrench{font-size:30px; transform:translateY(1px)}
+  .hl{display:inline-block; background:var(--brand); color:var(--brand-ink); padding:0 5px 2px; border-radius:3px; box-shadow:2px 2px 0 var(--ink)}
+  .sub{margin:2px 0 0; color:var(--muted); font-size:14.5px; word-break:keep-all}
+
+  /* ── 탭 ── */
+  .tabs{display:grid; grid-template-columns:repeat(4,1fr); gap:5px; position:sticky; top:0; z-index:45;
+    background:var(--paper); padding:8px 0 10px; box-shadow:0 10px 14px -14px rgba(0,0,0,.6)}
+  .tab{appearance:none; font:inherit; font-weight:800; font-size:14px; min-height:48px; cursor:pointer;
+    color:var(--muted); background:var(--card); border:1.5px solid var(--line-2); border-radius:10px 10px 5px 5px;
+    padding:8px 3px; display:flex; align-items:center; justify-content:center; gap:4px; letter-spacing:-.03em; white-space:nowrap}
+  @media (max-width:390px){ .tab{font-size:13px; padding:8px 1px} }
+  .tab[aria-selected="true"]{background:var(--brand); border-color:var(--ink); color:var(--brand-ink); box-shadow:2px 2px 0 var(--ink)}
+  @media (prefers-color-scheme: dark){
+    .tab[aria-selected="true"]{border-color:var(--brand); box-shadow:2px 2px 0 rgba(0,0,0,.65)}
+  }
+  .pane[hidden]{display:none !important}
+
+  /* ── 종이 카드 ── */
+  .slip{
+    position:relative; background:var(--card); border:1.5px solid var(--ink);
+    border-radius:var(--r); box-shadow:var(--shadow); min-width:0; overflow:hidden;
+  }
+  @media (prefers-color-scheme: dark){ .slip{border-color:var(--line-2)} }
+  .slip-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:10px 14px 9px; background:var(--paper-2); border-bottom:1.5px dashed var(--line-2);
+  }
+  .slip-head h2{margin:0; font-family:var(--sign); font-size:17px; letter-spacing:0; display:flex; align-items:center; gap:7px}
+  .slip-no{font-family:var(--mono); font-size:11px; color:var(--muted); letter-spacing:.04em; text-align:right; line-height:1.35}
+  .pad{padding:14px}
+  .hint{color:var(--muted); font-size:15px; margin:0 0 10px; word-break:keep-all; line-height:1.55}
+
+  /* ── 입력 칸 ── */
+  .fld{display:grid; gap:5px; min-width:0}
+  .fld > span{font-size:14px; font-weight:800; color:var(--muted); letter-spacing:0}
+  .fld input, .fld select, .fld textarea{
+    font:inherit; font-size:16px; color:var(--ink); background:var(--card);
+    border:1.5px solid var(--line-2); border-radius:9px; padding:10px 11px;
+    min-height:48px; width:100%; min-width:0;
+  }
+  .fld textarea{resize:vertical; line-height:1.5; padding-top:11px}
+  .fld input::placeholder, .fld textarea::placeholder{color:var(--muted); opacity:.75}
+  .f2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  @media (max-width:430px){ .f2{grid-template-columns:1fr} }
+
+  /* ── 차종 선택 ── */
+  .cars{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .car{
+    appearance:none; text-align:left; font:inherit; cursor:pointer; color:var(--ink);
+    background:var(--card); border:1.5px solid var(--line-2); border-radius:11px; padding:11px 11px 12px;
+    display:grid; gap:1px; transition:transform .12s, border-color .12s, background .12s; min-height:56px;
+  }
+  .car span{font-weight:800; font-size:16px}
+  .car small{font-size:12.5px; color:var(--muted); letter-spacing:0}
+  .car[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:var(--card)}
+  .car[aria-pressed="true"] small{color:rgba(255,255,255,.62)}
+  @media (prefers-color-scheme: dark){
+    .car[aria-pressed="true"]{background:var(--brand); border-color:var(--brand); color:var(--brand-ink)}
+    .car[aria-pressed="true"] small{color:rgba(23,20,10,.62)}
+  }
+  .car:active{transform:scale(.985)}
+
+  /* ── 샘플 견적서 ── */
+  .samples{display:grid; gap:9px}
+  @media (min-width:820px){ .samples{grid-template-columns:1fr 1fr 1fr} }
+  .sample{
+    appearance:none; font:inherit; cursor:pointer; color:var(--ink); text-align:left;
+    background:
+      linear-gradient(90deg, var(--red) 0 4px, transparent 4px),
+      var(--card);
+    border:1.5px solid var(--line-2); border-left:0; border-radius:10px; padding:10px 12px 11px 14px;
+    display:grid; grid-template-columns:22px 1fr auto; gap:3px 8px; align-items:baseline;
+    transition:transform .12s, border-color .12s;
+  }
+  .sample:active{transform:scale(.99)}
+  .sample:hover{border-color:var(--ink)}
+  .sample .no{grid-column:1; grid-row:1 / span 2; font-family:var(--mono); font-size:12px; font-weight:700; color:var(--red); align-self:start; padding-top:2px}
+  .sample .nm{grid-column:2; font-weight:800; font-size:15.5px; line-height:1.3}
+  .sample .am{grid-column:3; font-family:var(--mono); font-size:15.5px; font-weight:700; white-space:nowrap; text-align:right}
+  .sample .dd{grid-column:2; font-size:13px; color:var(--muted); letter-spacing:0; line-height:1.4; word-break:keep-all}
+
+  /* ── 항목 칩 ── */
+  .chips{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+  @media (min-width:820px){ .chips{grid-template-columns:1fr 1fr 1fr} }
+  .chip{
+    appearance:none; font:inherit; cursor:pointer; color:var(--ink); background:var(--paper-2);
+    border:1.5px solid transparent; border-radius:9px; padding:11px 10px; text-align:left;
+    font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:space-between; gap:6px;
+    transition:background .12s, border-color .12s; min-width:0; min-height:48px;
+  }
+  .chip .cn{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0}
+  .chip .pl{font-family:var(--mono); font-weight:700; font-size:13px; color:var(--muted); white-space:nowrap; flex:0 0 auto}
+  .chip:active{transform:scale(.985)}
+  .chip[disabled]{opacity:.75}
+  .chip.on{background:var(--green-soft); border-color:var(--green)}
+  .chip.on .cn{color:var(--green)}
+  .chip.on .pl{color:var(--green)}
+  .chip.sales{background:var(--red-soft); border-color:rgba(190,43,36,.28)}
+  .chip.sales .pl{color:var(--red)}
+  .chip.pick{background:var(--paper-2); border-color:var(--line-2); justify-content:center; font-size:14.5px; padding:10px 8px}
+  .chip.pick.on{background:var(--brand); border-color:var(--ink); color:var(--brand-ink)}
+  .chip.pick.on .cn{color:var(--brand-ink)}
+  .grp{font-size:14px; font-weight:800; color:var(--muted); letter-spacing:0; margin:12px 0 6px; display:flex; align-items:center; gap:6px}
+  .grp:first-child{margin-top:0}
+  .grp em{font-style:normal; color:var(--red)}
+
+  /* ── 추가된 항목 ── */
+  .lines{display:grid; gap:8px}
+  .line{
+    display:grid; grid-template-columns:1fr auto; gap:6px 10px; align-items:center;
+    background:var(--paper-2); border-radius:10px; padding:8px 8px 8px 11px; border:1.5px solid transparent;
+  }
+  .line .nm{font-weight:800; font-size:15px; line-height:1.25; min-width:0; overflow-wrap:anywhere}
+  .line .nm small{display:block; font-weight:600; font-size:13px; color:var(--muted); letter-spacing:0; line-height:1.45}
+  .line .pr{display:flex; align-items:center; gap:2px; justify-self:end}
+  .line input.money{
+    font-family:var(--mono); font-size:16px; font-weight:700; color:var(--ink); text-align:right;
+    width:110px; padding:8px; border:1.5px solid var(--line-2); border-radius:8px; background:var(--card); min-height:44px;
+  }
+  .line input.money::placeholder{color:var(--line-2); font-weight:600}
+  .line .won{font-size:13px; color:var(--muted); padding-right:2px}
+  .line .del{
+    appearance:none; border:1.5px solid var(--line-2); background:transparent; color:var(--muted);
+    width:44px; height:44px; border-radius:8px; font-size:18px; line-height:1; cursor:pointer; font-family:var(--sans);
+  }
+  .empty{color:var(--muted); font-size:15px; text-align:center; padding:16px 6px; border:1.5px dashed var(--line-2); border-radius:10px; line-height:1.5}
+
+  @media (max-width:380px){
+    .line{grid-template-columns:1fr auto !important}
+    .line .nm{grid-column:1 / -1}
+    .line .pr{grid-column:1; justify-self:end}
+    .line .del{grid-column:2}
+    .chip{font-size:13.5px; padding:9px 8px; gap:4px}
+    .chip .pl{font-size:12px}
+    .car span{font-size:15px}
+    .irow .top{flex-wrap:wrap; gap:2px}
+    .irow .amt{font-size:16px}
+    .custom{grid-template-columns:1fr auto}
+    .custom #cName{grid-column:1 / -1}
+    .custom #cAmt{width:100%; min-width:0}
+  }
+  /* ── 직접 추가 ── */
+  .custom{display:grid; grid-template-columns:1fr 118px auto; gap:6px; margin-top:10px}
+  .custom input{font:inherit; font-size:15px; padding:10px; border:1.5px solid var(--line-2); border-radius:9px; background:var(--card); color:var(--ink); min-width:0; min-height:46px}
+  .custom input::placeholder{color:var(--muted); opacity:.8}
+  .custom button{appearance:none; font:inherit; font-weight:800; font-size:15px; padding:0 14px; border-radius:9px; min-height:46px;
+    border:1.5px solid var(--ink); background:var(--card); color:var(--ink); cursor:pointer}
+  @media (prefers-color-scheme: dark){ .custom button{border-color:var(--brand); color:var(--brand)} }
+  .sug{margin-top:8px; display:none}
+  .sug.on{display:block}
+  .sug button{appearance:none; font:inherit; width:100%; text-align:left; cursor:pointer; color:var(--ink);
+    background:var(--green-soft); border:1.5px solid var(--green); border-radius:10px; padding:11px 12px; min-height:48px;
+    display:grid; gap:2px}
+  .sug b{font-size:14.5px; color:var(--green)}
+  .sug small{font-size:13px; color:var(--ink-2); line-height:1.45}
+  .terms{font-size:14px; color:var(--muted); line-height:1.55; margin:6px 0 0; word-break:keep-all}
+  .terms b{color:var(--ink-2); font-weight:700}
+
+  /* ── 사진 ── */
+  .photo{border:1.5px dashed var(--line-2); border-radius:11px; padding:11px 12px; display:grid; gap:9px; background:var(--paper-2)}
+  .photo .row{display:flex; align-items:center; gap:9px; flex-wrap:wrap}
+  .photo label.btn-mini{appearance:none; font:inherit; font-size:14px; font-weight:800; cursor:pointer;
+    border:1.5px solid var(--ink); border-radius:8px; padding:10px 13px; background:var(--card); color:var(--ink);
+    display:inline-flex; align-items:center; gap:6px; min-height:46px}
+  .photo p{margin:0; font-size:14px; color:var(--muted); line-height:1.55; letter-spacing:0; word-break:keep-all}
+  .thumb{width:100%; max-height:300px; object-fit:contain; background:var(--paper-2); border-radius:8px; border:1.5px solid var(--line-2); display:none}
+  .thumb.on{display:block}
+  .photo .clr{appearance:none; border:0; background:transparent; color:var(--red); font:inherit; font-size:13.5px; font-weight:800; cursor:pointer; padding:10px 8px; display:none; min-height:44px}
+  .photo .clr.on{display:inline}
+
+  .ocr{display:flex; align-items:center; gap:8px; border:1.5px dashed var(--line-2); border-radius:9px;
+    padding:10px 11px; background:var(--card); opacity:.85}
+  .ocr b{font-size:13.5px; line-height:1.3}
+  .ocr span{font-size:12px; color:var(--muted); margin-left:auto; text-align:right; line-height:1.35; flex:0 0 auto}
+  /* ── 큰 버튼 ── */
+  .go{
+    appearance:none; font-family:var(--sign); font-size:20px; letter-spacing:0; cursor:pointer;
+    width:100%; padding:16px; border-radius:12px; border:2px solid var(--ink); min-height:60px;
+    background:var(--brand); color:var(--brand-ink); box-shadow:3px 3px 0 var(--ink);
+    display:flex; align-items:center; justify-content:center; gap:9px; transition:transform .1s, box-shadow .1s;
+  }
+  .go:active{transform:translate(3px,3px); box-shadow:0 0 0 var(--ink)}
+  .go small{font-family:var(--mono); font-size:11px; opacity:.7; letter-spacing:.06em}
+  .go2{
+    appearance:none; font:inherit; font-weight:800; font-size:16px; min-height:52px; cursor:pointer;
+    border:1.5px solid var(--ink); background:var(--card); color:var(--ink); border-radius:11px; padding:0 14px;
+    display:flex; align-items:center; justify-content:center; gap:8px; width:100%; text-align:center;
+  }
+  .go2.primary{background:var(--brand); color:var(--brand-ink); border-width:2px; box-shadow:2px 2px 0 var(--ink)}
+  @media (prefers-color-scheme: dark){ .go2{border-color:var(--line-2)} .go2.primary{border-color:var(--brand); box-shadow:2px 2px 0 rgba(0,0,0,.65)} }
+  .foot-note{font-size:14px; color:var(--muted); text-align:center; line-height:1.55; letter-spacing:0; word-break:keep-all}
+
+  /* ── 결과 ── */
+  #viewResult{display:none}
+  #viewResult.on{display:grid; gap:14px}
+  .back{appearance:none; font:inherit; font-size:15px; font-weight:800; color:var(--ink); background:transparent;
+    border:0; padding:12px 2px 0; cursor:pointer; display:inline-flex; align-items:center; gap:6px; min-height:44px}
+  .verdict{padding:14px; display:grid; gap:12px}
+  .stamp-row{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+  .stamp{
+    font-family:var(--sign); font-size:22px; line-height:1; padding:7px 13px 8px; border-radius:7px;
+    border:3px solid currentColor; transform:rotate(-4.5deg); letter-spacing:.02em; white-space:nowrap;
+  }
+  .stamp.g{color:var(--green)} .stamp.y{color:var(--amber)} .stamp.r{color:var(--red)}
+  .stamp-sub{font-size:14px; color:var(--muted); max-width:200px; line-height:1.45; letter-spacing:0}
+  .big-save{display:grid; gap:2px; padding:12px 14px; border-radius:11px; background:var(--red-soft); border:1.5px solid rgba(190,43,36,.3)}
+  .big-save .lb{font-size:14px; font-weight:800; color:var(--red); letter-spacing:0}
+  .big-save .v{font-family:var(--mono); font-size:34px; font-weight:700; color:var(--red); line-height:1.1; letter-spacing:-.05em}
+  .big-save .v u{text-decoration:none; font-size:19px; margin-left:2px}
+  .big-save .d{font-size:14px; color:var(--ink-2); letter-spacing:0; line-height:1.5}
+  .big-save.warn{background:var(--amber-soft); border-color:rgba(182,116,7,.35)}
+  .big-save.warn .lb, .big-save.warn .v{color:var(--amber)}
+  .big-save.ok{background:var(--green-soft); border-color:rgba(14,125,85,.35)}
+  .big-save.ok .lb, .big-save.ok .v{color:var(--green)}
+  .cmp{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .cmp div{background:var(--paper-2); border-radius:10px; padding:9px 11px; display:grid; gap:1px; min-width:0}
+  .cmp b{font-size:13px; color:var(--muted); font-weight:800; letter-spacing:.02em}
+  .cmp span{font-family:var(--mono); font-size:19px; font-weight:700; letter-spacing:-.04em; overflow-wrap:anywhere}
+  .bar{height:11px; border-radius:6px; background:var(--paper-2); overflow:hidden; border:1.5px solid var(--line); position:relative; display:flex}
+  .bar i{display:block; height:100%}
+  .bar .std{background:var(--green); opacity:.85}
+  .bar .over{background:repeating-linear-gradient(-45deg, var(--red) 0 6px, var(--red-soft) 6px 12px)}
+  .legend{font-size:13.5px; color:var(--muted); display:flex; gap:14px; flex-wrap:wrap; letter-spacing:0; line-height:1.5}
+  .legend i{display:inline-block; width:11px; height:11px; border-radius:2px; margin-right:5px; vertical-align:-1px}
+  .legend i.a{background:var(--green); opacity:.85}
+  .legend i.b{background:repeating-linear-gradient(-45deg, var(--red) 0 4px, var(--red-soft) 4px 8px); border:1px solid rgba(190,43,36,.4)}
+
+  .rows{display:grid; gap:9px}
+  .irow{
+    background:var(--card); border:1.5px solid var(--line); border-left:5px solid var(--grey);
+    border-radius:10px; padding:11px 12px; display:grid; gap:7px; min-width:0;
+  }
+  .irow.g{border-left-color:var(--green)}
+  .irow.y{border-left-color:var(--amber)}
+  .irow.r{border-left-color:var(--red)}
+  .irow .top{display:flex; align-items:baseline; gap:8px; justify-content:space-between}
+  .irow .nm{font-weight:800; font-size:16px; line-height:1.3; min-width:0; word-break:keep-all; overflow-wrap:anywhere}
+  .irow .nm em{font-style:normal; font-family:var(--mono); font-size:11px; font-weight:700; margin-right:4px}
+  .irow .amt{font-family:var(--mono); font-size:17px; font-weight:700; white-space:nowrap}
+  .irow .meta{font-size:14px; color:var(--ink-2); display:flex; gap:4px 10px; flex-wrap:wrap; letter-spacing:0; line-height:1.5}
+  .irow .meta .std{color:var(--muted)}
+  .irow .tag{display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:800; padding:3px 8px; border-radius:5px; letter-spacing:0}
+  .tag.g{background:var(--green-soft); color:var(--green)}
+  .tag.y{background:var(--amber-soft); color:var(--amber)}
+  .tag.r{background:var(--red-soft); color:var(--red)}
+  .tag.n{background:var(--grey-soft); color:var(--grey)}
+  .irow .why{font-size:15px; color:var(--ink-2); line-height:1.55; letter-spacing:0; word-break:keep-all}
+  .irow .why b{color:var(--ink)}
+  .irow .bottom{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:2px}
+  .irow .cyc{font-size:14px; color:var(--muted); letter-spacing:0; display:block; width:100%; line-height:1.5}
+  .irow .need{font-size:14px; font-weight:700; letter-spacing:0; display:block; width:100%; margin-top:2px; color:var(--ink-2); line-height:1.5}
+  .askbtn{
+    margin-left:auto; appearance:none; font:inherit; font-size:14px; font-weight:800; cursor:pointer;
+    border:1.5px solid var(--line-2); background:var(--paper-2); color:var(--ink); border-radius:8px; padding:0 13px; min-height:44px;
+  }
+  .askbtn:active{background:var(--brand); border-color:var(--ink); color:var(--brand-ink)}
+
+  .asklist{display:grid; gap:8px; margin:0; padding:0; list-style:none}
+  .asklist li{display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; background:var(--paper-2); border-radius:9px; padding:9px 10px}
+  .asklist p{margin:0; font-size:15px; line-height:1.55; letter-spacing:0; min-width:0; word-break:keep-all}
+  .asklist p b{display:block; font-size:12.5px; color:var(--muted); letter-spacing:.02em; margin-bottom:2px}
+  .cp{appearance:none; font:inherit; font-size:13.5px; font-weight:800; cursor:pointer; white-space:nowrap;
+    border:1.5px solid var(--ink); background:var(--card); color:var(--ink); border-radius:8px; padding:0 12px; min-height:44px}
+  .cp:active{background:var(--ink); color:var(--card)}
+
+  .src{display:grid; gap:6px; font-size:14px; color:var(--muted); letter-spacing:0; line-height:1.6}
+  .src a{color:var(--ink-2); text-decoration:underline; text-underline-offset:2px; overflow-wrap:anywhere}
+  .pay{display:grid; gap:8px}
+  .pay .tier{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 11px; border:1.5px solid var(--line); border-radius:9px; background:var(--paper-2)}
+  .pay .tier b{font-size:15px}
+  .pay .tier span{font-family:var(--mono); font-size:14px; color:var(--ink-2)}
+  .pay .tier.hot{border-color:var(--brand); background:linear-gradient(90deg, rgba(240,192,32,.22), transparent 80%)}
+
+  .asklist p, .irow .why, .sheet-txt, .msgbox, .rev .cm{-webkit-user-select:text; user-select:text}
+  /* ── 복사 대체 시트 ── */
+  .sheet{position:fixed; inset:0; background:rgba(20,18,14,.55); display:none; align-items:flex-end; z-index:70; padding:0}
+  .sheet.on{display:flex}
+  .sheet-in{background:var(--card); width:100%; max-width:540px; margin:0 auto; border-radius:16px 16px 0 0;
+    padding:16px 16px calc(18px + env(safe-area-inset-bottom)); display:grid; gap:10px; border-top:3px solid var(--brand)}
+  .sheet-in h3{margin:0; font-family:var(--sign); font-size:17px; letter-spacing:0}
+  .sheet-txt{background:var(--paper-2); border:1.5px solid var(--line-2); border-radius:10px; padding:12px;
+    font-size:15px; line-height:1.6; max-height:42vh; overflow:auto; word-break:keep-all; white-space:pre-wrap}
+  .sheet-in p{margin:0; font-size:13.5px; color:var(--muted); letter-spacing:0; line-height:1.5}
+  .sheet-in button{appearance:none; font:inherit; font-weight:800; font-size:16px; padding:13px; border-radius:10px; min-height:50px;
+    border:1.5px solid var(--ink); background:var(--card); color:var(--ink); cursor:pointer}
+  /* ── 토스트 ── */
+  #toast{
+    position:fixed; left:50%; bottom:calc(26px + env(safe-area-inset-bottom)); transform:translate(-50%, 20px);
+    background:var(--ink); color:var(--card); font-size:14px; font-weight:700; padding:12px 17px; border-radius:999px;
+    opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; z-index:80; max-width:calc(100% - 32px); text-align:center;
+    box-shadow:0 10px 24px -10px rgba(0,0,0,.6); line-height:1.4;
+  }
+  #toast.on{opacity:1; transform:translate(-50%,0)}
+  .err{color:var(--red); font-size:14px; font-weight:700; margin:6px 0 0; letter-spacing:0; display:none}
+  .err.on{display:block}
+  .hist{display:grid; gap:6px}
+  .hist button{appearance:none; font:inherit; text-align:left; cursor:pointer; background:transparent; color:var(--ink);
+    border:0; border-bottom:1px dashed var(--line-2); padding:9px 2px; display:flex; justify-content:space-between; gap:8px; align-items:baseline; min-height:44px}
+  .hist button:last-child{border-bottom:0}
+  .hist .l{font-size:14.5px; font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .hist .r{font-family:var(--mono); font-size:13px; color:var(--muted); white-space:nowrap}
+  .hist .histclr{justify-content:center; font-size:13.5px; font-weight:800; color:var(--muted); border-top:1.5px dashed var(--line-2); border-bottom:0; margin-top:4px; padding:12px 2px 4px}
+
+  /* ══════════ 후기·비교 ══════════ */
+  .stat{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:2px 0 4px}
+  .stat div{background:var(--paper-2); border-radius:9px; padding:9px 10px; display:grid; gap:1px; min-width:0}
+  .stat b{font-size:12.5px; color:var(--muted); font-weight:800; letter-spacing:0}
+  .stat span{font-family:var(--mono); font-size:15.5px; font-weight:700; letter-spacing:-.03em; overflow-wrap:anywhere; line-height:1.3}
+  .revs{display:grid; gap:9px; margin-top:10px}
+  .rev{background:var(--card); border:1.5px solid var(--line); border-radius:11px; padding:11px 12px 9px;
+    display:grid; gap:5px; position:relative; min-width:0; overflow:hidden}
+  .rev::before{content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--brand)}
+  .rev .top{display:flex; align-items:baseline; justify-content:space-between; gap:8px 10px; flex-wrap:wrap}
+  .rev .rg{font-size:14px; font-weight:800; color:var(--muted)}
+  .rev .amt{font-family:var(--mono); font-size:19px; font-weight:700; letter-spacing:-.04em; white-space:nowrap}
+  .rev .who{font-size:14px; color:var(--ink-2); line-height:1.45}
+  .rev .it{font-size:15.5px; font-weight:800; line-height:1.35; word-break:keep-all}
+  .rev .cm{font-size:15px; color:var(--ink-2); line-height:1.55; margin:0; word-break:keep-all}
+  .rev .ft{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:3px}
+  .rev .st{font-size:15px; letter-spacing:.08em; color:var(--brand); line-height:1}
+  .rev .st i{font-style:normal; color:var(--line-2)}
+  .rev .ago{font-family:var(--mono); font-size:12.5px; color:var(--muted)}
+  .helpb{appearance:none; font:inherit; font-size:13.5px; font-weight:800; min-height:44px; padding:0 13px;
+    border:1.5px solid var(--line-2); background:var(--paper-2); color:var(--ink); border-radius:9px; cursor:pointer; white-space:nowrap}
+  .helpb.on{background:var(--green-soft); border-color:var(--green); color:var(--green)}
+  .stars{display:flex; gap:5px}
+  .stars button{appearance:none; border:1.5px solid var(--line-2); background:var(--card); color:var(--line-2);
+    width:48px; height:48px; border-radius:9px; font-size:22px; line-height:1; cursor:pointer; font-family:var(--sans)}
+  .stars button.on{color:var(--brand); border-color:var(--brand); background:rgba(240,192,32,.16)}
+  .btnrow{display:grid; grid-template-columns:1.4fr 1fr; gap:8px}
+  .note{font-size:14px; color:var(--muted); line-height:1.55; margin:0; word-break:keep-all}
+  .note b{color:var(--ink-2)}
+
+  /* ══════════ 정비 예약 ══════════ */
+  .msgbox{background:var(--paper-2); border:1.5px dashed var(--line-2); border-radius:10px; padding:13px;
+    font-size:15px; line-height:1.65; white-space:pre-wrap; word-break:keep-all; color:var(--ink)}
+  .ext{display:grid; gap:8px}
+  .ext a{display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:56px;
+    text-decoration:none; color:var(--ink); background:var(--card); border:1.5px solid var(--line-2);
+    border-radius:10px; padding:10px 13px; font-weight:800; font-size:15.5px; line-height:1.35}
+  .ext a small{display:block; font-weight:600; font-size:13px; color:var(--muted); margin-top:1px}
+  .ext a .ar{color:var(--muted); font-weight:800; flex:0 0 auto}
+  .bks{display:grid; gap:9px}
+  .bk{display:grid; gap:7px; background:var(--paper-2); border-radius:10px; padding:11px; min-width:0}
+  .bk .h{display:flex; justify-content:space-between; gap:8px; align-items:baseline; flex-wrap:wrap}
+  .bk .d{font-family:var(--mono); font-size:14.5px; font-weight:700}
+  .bk .when{font-size:13.5px; color:var(--muted)}
+  .bk .it{font-size:14.5px; font-weight:700; line-height:1.4; word-break:keep-all}
+  .bk .rw{display:flex; gap:6px; flex-wrap:wrap}
+  .bk .rw button{appearance:none; font:inherit; font-size:13.5px; font-weight:800; cursor:pointer; min-height:44px; padding:0 13px;
+    border:1.5px solid var(--line-2); background:var(--card); color:var(--ink); border-radius:9px}
+  .bk .rw button.on{background:var(--green-soft); border-color:var(--green); color:var(--green)}
+  .bk .rw button.del{color:var(--red); border-color:rgba(190,43,36,.35)}
+  .bk input{font:inherit; font-size:15px; padding:9px 10px; border:1.5px solid var(--line-2); border-radius:9px; background:var(--card); color:var(--ink); min-height:44px; width:100%}
+  .dday{font-family:var(--mono); font-size:15px; font-weight:700; color:var(--amber)}
+
+  /* ══════════ 탭 0 · 내 차 홈 ══════════ */
+  .carname{display:grid; gap:2px}
+  .carname .lb{font-family:var(--mono); font-size:11px; letter-spacing:.22em; color:var(--muted)}
+  .carname b{font-family:var(--sign); font-size:27px; line-height:1.12; letter-spacing:-.02em; word-break:keep-all}
+  .carname small{font-size:14.5px; color:var(--muted); line-height:1.5; word-break:keep-all}
+  .kgrid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .kgrid > div{background:var(--paper-2); border-radius:10px; padding:9px 11px; display:grid; gap:1px; min-width:0}
+  .kgrid b{font-size:12.5px; color:var(--muted); font-weight:800; letter-spacing:0}
+  .kgrid span{font-family:var(--mono); font-size:17px; font-weight:700; letter-spacing:-.03em; overflow-wrap:anywhere; line-height:1.3}
+
+  .recs{display:grid; gap:9px}
+  .rec{background:var(--card); border:1.5px solid var(--line); border-left:5px solid var(--grey);
+    border-radius:10px; padding:11px 12px; display:grid; gap:8px; min-width:0}
+  .rec.u{border-left-color:var(--red)}
+  .rec.s{border-left-color:var(--amber)}
+  .rec.n{border-left-color:var(--line-2)}
+  .rec.g{border-left-color:var(--green)}
+  .rec .t{display:flex; align-items:baseline; justify-content:space-between; gap:6px 9px; flex-wrap:wrap}
+  .rec .nm{font-weight:800; font-size:16px; line-height:1.3; word-break:keep-all; min-width:0}
+  .rec .badge{font-family:var(--mono); font-size:12.5px; font-weight:700; padding:3px 8px; border-radius:5px;
+    white-space:nowrap; background:var(--grey-soft); color:var(--grey)}
+  .rec .badge.r{background:var(--red-soft); color:var(--red)}
+  .rec .badge.y{background:var(--amber-soft); color:var(--amber)}
+  .rec .badge.g{background:var(--green-soft); color:var(--green)}
+  .rec .sub{font-size:14.5px; color:var(--ink-2); line-height:1.5; letter-spacing:0; word-break:keep-all}
+  .rec .ev{font-size:13px; color:var(--muted); line-height:1.45; letter-spacing:0}
+  .rec .bar{height:9px; border-width:1px}
+  .rec .acts{display:flex; gap:6px; flex-wrap:wrap}
+  .rec .acts button{appearance:none; font:inherit; font-size:13.5px; font-weight:800; cursor:pointer;
+    min-height:44px; padding:0 12px; border:1.5px solid var(--line-2); background:var(--paper-2);
+    color:var(--ink); border-radius:9px; white-space:nowrap}
+  .rec .acts button.pri{background:var(--brand); border-color:var(--ink); color:var(--brand-ink)}
+  .rec .acts button:active{transform:scale(.98)}
+  @media (max-width:360px){
+    .rec .acts{gap:5px}
+    .rec .acts button{padding:0 9px; font-size:13px; letter-spacing:-.04em}
+  }
+  .rform{background:var(--paper-2); border:1.5px dashed var(--line-2); border-radius:9px; padding:10px; display:grid; gap:8px}
+  .rform .two{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+  @media (max-width:400px){ .rform .two{grid-template-columns:1fr} }
+  .rform label{display:grid; gap:3px; font-size:13.5px; font-weight:800; color:var(--muted); letter-spacing:0}
+  .rform input{font:inherit; font-size:15.5px; padding:9px 10px; border:1.5px solid var(--line-2);
+    border-radius:8px; background:var(--card); color:var(--ink); min-height:44px; width:100%; min-width:0}
+  .rform .row{display:flex; gap:6px}
+  .rform .row button{appearance:none; font:inherit; font-size:14px; font-weight:800; cursor:pointer; min-height:46px;
+    padding:0 14px; border-radius:9px; border:1.5px solid var(--ink); background:var(--card); color:var(--ink); flex:1}
+  .rform .row button.pri{background:var(--brand); border-color:var(--ink); color:var(--brand-ink)}
+  .rform .row button.del{flex:0 0 auto; color:var(--red); border-color:rgba(190,43,36,.4)}
+
+  .sum{display:grid; gap:9px}
+  .sum .big{display:grid; gap:1px; background:var(--paper-2); border-radius:10px; padding:11px 12px}
+  .sum .big b{font-size:12.5px; color:var(--muted); font-weight:800; letter-spacing:0}
+  .sum .big span{font-family:var(--mono); font-size:30px; font-weight:700; letter-spacing:-.05em; line-height:1.1; overflow-wrap:anywhere}
+  .sum .big small{font-size:14px; color:var(--ink-2); line-height:1.5; letter-spacing:0; word-break:keep-all}
+  .issue{display:grid; gap:7px}
+  .issue .nm{font-weight:800; font-size:18px; line-height:1.3; word-break:keep-all}
+  .issue .amt{font-family:var(--mono); font-size:26px; font-weight:700; letter-spacing:-.05em; line-height:1.15}
+  .issue .amt u{text-decoration:none; font-size:16px; margin-left:2px}
+  .issue .meta{font-size:14px; color:var(--ink-2); line-height:1.5; letter-spacing:0; word-break:keep-all}
+  .issue .mine{font-size:14px; color:var(--green); font-weight:800; letter-spacing:0; line-height:1.5; word-break:keep-all}
+  .issue .acts{display:flex; gap:6px; flex-wrap:wrap; margin-top:2px}
+  .issue .acts button{appearance:none; font:inherit; font-size:13.5px; font-weight:800; cursor:pointer; min-height:44px;
+    padding:0 13px; border-radius:9px; border:1.5px solid var(--line-2); background:var(--paper-2); color:var(--ink)}
+  .issue .acts button.pri{background:var(--brand); border-color:var(--ink); color:var(--brand-ink)}
+</style>
+</head>
+<body>
+<div class="hazard"></div>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow"><b>WORK ORDER</b><span>·</span><span id="eyebrowTab">내 차</span></div>
+    <h1><span class="wrench">🔧</span> 정비<span class="hl">체크</span></h1>
+    <p class="sub">내 차 정비 때를 챙기고, 견적서가 바가지인지 확인하고, 남들은 얼마 냈는지 보고, 예약까지</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="정비체크 화면">
+    <button class="tab" type="button" role="tab" data-pane="car" aria-selected="true">내 차</button>
+    <button class="tab" type="button" role="tab" data-pane="check" aria-selected="false">견적 판독</button>
+    <button class="tab" type="button" role="tab" data-pane="reviews" aria-selected="false">후기·비교</button>
+    <button class="tab" type="button" role="tab" data-pane="book" aria-selected="false">정비 예약</button>
+  </nav>
+
+  <!-- ══════════════════ 탭 0 · 내 차 ══════════════════ -->
+  <div class="pane" id="paneCar" style="display:grid; gap:14px">
+
+    <!-- 내 차 -->
+    <section class="slip">
+      <div class="slip-head">
+        <h2>내 차</h2>
+        <div class="slip-no" id="carStamp">등록하면<br>정비 때가 나와요</div>
+      </div>
+      <div class="pad" style="display:grid; gap:12px">
+        <div id="carView" style="display:grid; gap:11px">
+          <div class="carname">
+            <span class="lb">MY CAR</span>
+            <b id="carName">아직 등록 안 했어요</b>
+            <small id="carSub">차종과 주행거리만 넣으면 다음 정비 시기를 계산해 드려요</small>
+          </div>
+          <div class="kgrid" id="carStats" hidden>
+            <div><b>주행거리</b><span id="carOdo">—</span></div>
+            <div><b>차급</b><span id="carCls">—</span></div>
+          </div>
+          <button class="go2 primary" id="carEdit" type="button">내 차 등록하기</button>
+        </div>
+        <div id="carForm" style="display:none; gap:10px">
+          <label class="fld"><span>차종 (모델명)</span><input id="mcName" list="carList" maxlength="30" placeholder="예: 아반떼" autocomplete="off"></label>
+          <div class="f2">
+            <label class="fld"><span>지금 주행거리 (km)</span><input id="mcOdo" class="mono" inputmode="numeric" placeholder="예: 123,456" autocomplete="off"></label>
+            <label class="fld"><span>연식 (선택)</span><input id="mcYear" class="mono" inputmode="numeric" maxlength="4" placeholder="예: 2019" autocomplete="off"></label>
+          </div>
+          <div class="btnrow">
+            <button class="go2 primary" id="carSave" type="button">저장</button>
+            <button class="go2" id="carCancel" type="button">닫기</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 다음에 할 정비 추천 -->
+    <section class="slip">
+      <div class="slip-head">
+        <h2>지금 할 정비</h2>
+        <div class="slip-no" id="recMeta">우선순위<br>3개</div>
+      </div>
+      <div class="pad" style="display:grid; gap:10px">
+        <div class="recs" id="recs"></div>
+        <p class="note" id="recHint" style="display:none; margin:0"></p>
+        <button class="go2" id="allOpen" type="button">소모품 전체 보기</button>
+        <p class="note">교체 주기는 <b>제조사 설명서 정기점검표의 통상 범위</b>로 계산해요. 차·연식에 따라 다르니 정비소에서 한 번 더 확인하세요.</p>
+      </div>
+    </section>
+
+    <!-- 소모품 전체 -->
+    <section class="slip" id="allCard" hidden>
+      <div class="slip-head"><h2>소모품 전체</h2><div class="slip-no">기록을 넣으면<br>남은 시기 계산</div></div>
+      <div class="pad"><div class="recs" id="allRecs"></div></div>
+    </section>
+
+    <!-- 이번 달 정비비 -->
+    <section class="slip">
+      <div class="slip-head"><h2>이번 달 정비비</h2><div class="slip-no" id="monStamp">후기 기준</div></div>
+      <div class="pad" style="display:grid; gap:10px">
+        <div class="sum">
+          <div class="big">
+            <b>이번 달 올라온 후기 · 평균 결제</b>
+            <span id="monAvg">—</span>
+            <small id="monSub">이번 달 후기가 쌓이면 여기에 나와요</small>
+          </div>
+          <div class="kgrid">
+            <div><b>건수</b><span id="monCount">—</span></div>
+            <div><b>합계</b><span id="monTotal">—</span></div>
+          </div>
+        </div>
+        <p class="note" id="myMonth" style="display:none; margin:0"></p>
+        <button class="go2" id="homeToReviews" type="button">다른 사람 금액 보기</button>
+      </div>
+    </section>
+
+    <!-- 뜨거운 이슈 -->
+    <section class="slip">
+      <div class="slip-head"><h2>뜨거운 이슈</h2><div class="slip-no" id="issueStamp">후기 집계</div></div>
+      <div class="pad" id="issueBox" style="display:grid; gap:10px"></div>
+    </section>
+
+    <!-- 우리 차별점 -->
+    <section class="slip">
+      <div class="slip-head"><h2>정비소 말 믿기 전에</h2><div class="slip-no">이 앱이<br>하는 일</div></div>
+      <div class="pad" style="display:grid; gap:9px">
+        <p class="note">견적서 금액만 넣으면 <b>표준 시세</b>와 비교해 과다 청구를 짚어 드려요. 정비소 이름은 필요 없고, 부품값·공임을 나눠 적어 달라고 할 말까지 만들어 드립니다.</p>
+        <button class="go2 primary" id="homeToCheck" type="button">견적서 확인하러 가기</button>
+        <button class="go2" id="homeToBook" type="button">정비 예약 문구 만들기</button>
+      </div>
+    </section>
+
+    <p class="foot-note">소모품 주기는 국산차 설명서의 통상 권장 범위이고, 항목마다 화면에 근거를 적어 뒀어요.<br>정비소가 권하는 시기와 다르면 설명서 기준으로 한 번 더 물어보세요.</p>
+  </div><!-- /paneCar -->
+
+  <!-- ══════════════════ 탭 1 · 견적 판독 ══════════════════ -->
+  <div class="pane" id="paneCheck" hidden style="display:grid; gap:14px">
+
+  <!-- ══════════ 입력 화면 ══════════ -->
+  <div id="viewInput" style="display:grid; gap:14px; min-width:0">
+
+    <!-- 차종 -->
+    <section class="slip">
+      <div class="slip-head">
+        <h2>① 내 차</h2>
+        <div class="slip-no">차종에 따라<br>부품값이 달라요</div>
+      </div>
+      <div class="pad">
+        <div class="cars" id="cars"></div>
+      </div>
+    </section>
+
+    <!-- 샘플 -->
+    <section class="slip">
+      <div class="slip-head">
+        <h2>② 샘플 견적서로 체험</h2>
+        <div class="slip-no">1탭이면<br>바로 판독</div>
+      </div>
+      <div class="pad">
+        <p class="hint">흔한 바가지 패턴 3가지를 그대로 넣어 봤어요. 눌러서 결과부터 보세요.</p>
+        <div class="samples" id="samples"></div>
+      </div>
+    </section>
+
+    <!-- 직접 입력 -->
+    <section class="slip">
+      <div class="slip-head">
+        <h2>③ 직접 넣기</h2>
+        <div class="slip-no">받은 견적서<br>금액만 옮겨 적기</div>
+      </div>
+      <div class="pad" style="display:grid; gap:12px">
+        <div>
+          <p class="grp">정비 항목</p>
+          <div class="chips" id="chips"></div>
+          <p class="grp">정비소가 덤으로 권하는 항목 <em>영업성</em></p>
+          <div class="chips" id="chipsSales"></div>
+        </div>
+
+        <div>
+          <p class="hint" style="margin-bottom:7px">견적서에 적힌 항목</p>
+          <div class="lines" id="lines"></div>
+          <div class="custom">
+            <input id="cName" placeholder="항목 이름 (예: 활대링크)" aria-label="항목 이름" autocomplete="off">
+            <input id="cAmt" class="mono" inputmode="numeric" placeholder="금액" aria-label="금액">
+            <button id="cAdd" type="button">추가</button>
+          </div>
+          <div class="sug" id="sug"></div>
+          <p class="terms">현장에서 쓰는 말도 찾아요 — <b>활대링크(스테빌라이저 링크)</b> · <b>속때·엔진 내부 세척(엔진 플러싱)</b> · <b>캐빈 필터(에어컨 필터)</b> · <b>밧데리(배터리)</b> · <b>미션 순환식</b></p>
+        </div>
+
+        <div class="photo">
+          <div class="row">
+            <label class="btn-mini" for="photoIn">📷 견적서 사진</label>
+            <button class="clr" id="photoClr" type="button">지우기</button>
+            <span style="font-family:var(--mono); font-size:12px; color:var(--muted)" id="photoName"></span>
+          </div>
+          <img class="thumb" id="thumb" alt="첨부한 견적서 미리보기">
+          <p>사진은 폰 안에서 미리보기로만 열려요. 지금은 금액을 위 칸에 직접 넣어 주세요.</p>
+          <div class="ocr"><b>🔎 사진에서 항목·금액 자동 읽기</b><span>배포판에서<br>연결</span></div>
+          <input type="file" id="photoIn" accept="image/*" class="sr">
+        </div>
+
+        <button class="go" id="analyze" type="button">판독하기 <small>3초</small></button>
+        <p class="err" id="err">금액이 들어간 항목이 하나는 있어야 해요.</p>
+      </div>
+    </section>
+
+    <section class="slip" id="histCard" style="display:none">
+      <div class="slip-head"><h2>최근 판독</h2><div class="slip-no">이 폰에만<br>저장</div></div>
+      <div class="pad"><div class="hist" id="hist"></div></div>
+    </section>
+
+    <p class="foot-note">표준 시세 = 국내 정비소 공개 표준 공임 및 순정부품 시세 종합 참고(2025~26년 공개 자료) 범위.<br>차종·연식·지역·부품 등급에 따라 실제 견적은 달라질 수 있어요.</p>
+  </div>
+
+  <!-- ══════════ 결과 화면 ══════════ -->
+  <div id="viewResult">
+    <button class="back" id="back" type="button">← 다시 입력</button>
+
+    <section class="slip">
+      <div class="slip-head">
+        <h2>판독 결과</h2>
+        <div class="slip-no" id="rMeta">—</div>
+      </div>
+      <div class="verdict">
+        <div class="stamp-row">
+          <div class="stamp" id="stamp">—</div>
+          <div class="stamp-sub" id="stampSub">—</div>
+        </div>
+        <div class="big-save" id="saveBox">
+          <div class="lb" id="saveLabel">예상 과다 청구 — 이만큼 아낄 수 있어요</div>
+          <div class="v" id="save">0<u>원</u></div>
+          <div class="d" id="saveDesc">—</div>
+        </div>
+        <div class="cmp">
+          <div><b>제시 총액</b><span id="sumAsk">—</span></div>
+          <div><b>표준 시세</b><span id="sumStd">—</span></div>
+        </div>
+        <div class="bar" id="bar"><i class="std"></i><i class="over"></i></div>
+        <div class="legend" id="cmpNote" style="display:none"></div>
+        <div class="legend" id="barLegend"><span><i class="a"></i>표준 시세 상한</span><span><i class="b"></i>초과분(아낄 수 있는 돈)</span></div>
+      </div>
+    </section>
+
+    <!-- 다음 할 일: 후기 · 예약 -->
+    <section class="slip">
+      <div class="slip-head"><h2>이 견적, 다음엔 이렇게</h2><div class="slip-no">후기 남기고<br>예약 문의까지</div></div>
+      <div class="pad" style="display:grid; gap:9px">
+        <button class="go2 primary" id="toReview" type="button">✍️ 내 판독 결과, 후기로 남기기</button>
+        <button class="go2" id="toBook" type="button">📞 이 항목으로 정비 예약 문의</button>
+        <p class="note">후기는 <b>지역·차종·금액</b>만 올라가요. 정비소 이름은 올리지 않습니다.</p>
+      </div>
+    </section>
+
+    <section class="slip">
+      <div class="slip-head"><h2>항목 하나씩</h2><div class="slip-no">🟢 적정 · 🟡 확인 · 🔴 과다</div></div>
+      <div class="pad" style="display:grid; gap:10px">
+        <div class="rows" id="rows"></div>
+        <p class="foot-note" id="rowsFoot" style="text-align:left"></p>
+      </div>
+    </section>
+
+    <section class="slip">
+      <div class="slip-head"><h2>이렇게 물어보세요</h2><div class="slip-no">싸우지 않고<br>정중하게</div></div>
+      <div class="pad" style="display:grid; gap:10px">
+        <p class="hint" style="margin:0">복사해서 정비사에게 그대로 보여 주거나, 카톡으로 보내면 돼요. 복사가 안 되면 글이 그대로 나오니 길게 눌러 복사하세요.</p>
+        <ul class="asklist" id="asks"></ul>
+        <button class="askbtn" id="copyAll" type="button" style="margin:0; padding:12px; font-size:15px">📋 질문 전체 복사</button>
+      </div>
+    </section>
+
+    <section class="slip">
+      <div class="slip-head"><h2>더 판독하려면</h2><div class="slip-no">프로토타입</div></div>
+      <div class="pad pay">
+        <div class="tier"><b>무료 판독</b><span>1회 제공</span></div>
+        <div class="tier hot"><b>추가 3회</b><span>2,900원</span></div>
+        <div class="tier"><b>1년 무제한</b><span>19,000원</span></div>
+        <p class="foot-note" style="text-align:left" id="usedNote">결제는 아직 연결 전이라 여기선 다 무료로 보실 수 있어요.</p>
+      </div>
+    </section>
+
+    <section class="slip">
+      <div class="slip-head"><h2>시세는 이렇게 만들었어요</h2><div class="slip-no">2025~26<br>공개 자료</div></div>
+      <div class="pad src">
+        <p style="margin:0">· 국내 정비소 공개 표준 공임 및 순정부품 시세를 종합해 <b>자체 범위</b>로 정리했습니다. 특정 업체의 표를 그대로 옮겨 오지 않았어요.</p>
+        <p style="margin:0">· 금액은 부가세 포함, 부품값+공임 합계의 통상 범위예요. 공식 서비스센터(제조사 직영·협력 정비망)는 이 범위의 위쪽을 넘기도 합니다.</p>
+        <p style="margin:0">· 차종·연식·지역·부품 등급에 따라 실제 결제 금액은 달라질 수 있습니다.</p>
+      </div>
+    </section>
+
+    <button class="go" id="again" type="button">다른 견적도 판독하기</button>
+  </div>
+  </div><!-- /paneCheck -->
+
+  <!-- ══════════════════ 탭 2 · 후기·비교 ══════════════════ -->
+  <div class="pane" id="paneReviews" hidden style="display:grid; gap:14px">
+
+    <section class="slip">
+      <div class="slip-head">
+        <h2>사람들이 낸 실제 금액</h2>
+        <div class="slip-no">같은 차 · 같은 항목<br>내 돈과 비교</div>
+      </div>
+      <div class="pad" style="display:grid; gap:10px">
+        <div class="f2">
+          <label class="fld"><span>차종</span>
+            <select id="fCar">
+              <option value="">전체 차종</option>
+              <option value="A">경차</option>
+              <option value="B">준중형·중형</option>
+              <option value="C">대형·SUV</option>
+              <option value="D">수입차</option>
+              <option value="X">기타</option>
+            </select>
+          </label>
+          <label class="fld"><span>정비 항목</span>
+            <select id="fItem"><option value="">전체 항목</option></select>
+          </label>
+        </div>
+        <div class="stat">
+          <div><b>표본</b><span id="stCount">—</span></div>
+          <div><b>평균 결제</b><span id="stAvg">—</span></div>
+          <div><b>최저~최고</b><span id="stRange">—</span></div>
+        </div>
+        <button class="go2 primary" id="openWrite" type="button">✍️ 내가 낸 금액 남기기</button>
+        <p class="note" id="localNote" style="display:none; margin:0">여기는 서버 없이 돌아가는 웹판이라, 새로 쓴 후기·도움돼요·예약 기록은 <b>이 기기(브라우저)에만</b> 저장돼요. 처음에 보이는 8건은 예시 후기예요.</p>
+      </div>
+    </section>
+
+    <!-- 후기 쓰기 -->
+    <section class="slip" id="writeCard" style="display:none">
+      <div class="slip-head"><h2>후기 남기기</h2><div class="slip-no">상호명 없이<br>지역·금액만</div></div>
+      <div class="pad" style="display:grid; gap:10px">
+        <p class="note">정비소 <b>이름은 쓰지 않아요.</b> 지역·차종·정비소 유형·금액이면 비교에 충분해요. 실제로 낸 금액만 적어 주세요.</p>
+        <div class="f2">
+          <label class="fld"><span>지역</span><input id="wRegion" placeholder="예: 창원 진해구" maxlength="40" autocomplete="off"></label>
+          <label class="fld"><span>차종</span><input id="wCar" list="carList" placeholder="예: 아반떼" maxlength="30" autocomplete="off"></label>
+        </div>
+        <p class="note" id="wCarNote" style="display:none; margin:0">차 이름으로 바꿔 주시면 같은 차끼리 비교돼요. (예: 아반떼)</p>
+        <label class="fld"><span>정비소 유형</span>
+          <select id="wShop">
+            <option>일반 카센터</option>
+            <option>공임전문점</option>
+            <option>공식센터</option>
+          </select>
+        </label>
+        <label class="fld"><span>정비 항목</span><input id="wItem" list="itemList" placeholder="예: 엔진오일 + 오일필터" maxlength="60" autocomplete="off"></label>
+        <label class="fld"><span>실제 결제 금액</span><input id="wAmount" class="mono" inputmode="numeric" placeholder="예: 89,000" autocomplete="off"></label>
+        <div class="fld"><span>별점</span>
+          <div class="stars" id="wStars" role="group" aria-label="별점">
+            <button type="button" data-v="1" aria-label="1점">★</button>
+            <button type="button" data-v="2" aria-label="2점">★</button>
+            <button type="button" data-v="3" aria-label="3점">★</button>
+            <button type="button" data-v="4" aria-label="4점">★</button>
+            <button type="button" data-v="5" aria-label="5점">★</button>
+          </div>
+        </div>
+        <label class="fld"><span>한줄평</span><textarea id="wComment" rows="2" maxlength="140" placeholder="어땠는지 한 줄만 (예: 부품값·공임 나눠서 알려 주셨어요)"></textarea></label>
+        <div class="btnrow">
+          <button class="go2 primary" id="wSubmit" type="button">후기 올리기</button>
+          <button class="go2" id="wCancel" type="button">닫기</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="slip">
+      <div class="slip-head"><h2>후기 목록</h2><div class="slip-no" id="revCountNote">—</div></div>
+      <div class="pad">
+        <div class="revs" id="revs"></div>
+      </div>
+    </section>
+
+    <p class="foot-note">후기는 사람들이 직접 남긴 결제 금액이에요. 같은 항목이라도 차종·연식·지역·부품 등급에 따라 달라요.<br>돈을 받고 올린 후기는 없습니다.</p>
+  </div><!-- /paneReviews -->
+
+  <!-- ══════════════════ 탭 3 · 정비 예약 ══════════════════ -->
+  <div class="pane" id="paneBook" hidden style="display:grid; gap:14px">
+
+    <section class="slip">
+      <div class="slip-head"><h2>예약 문의 문구</h2><div class="slip-no">전화·문자로<br>그대로 보내기</div></div>
+      <div class="pad" style="display:grid; gap:10px">
+        <div class="f2">
+          <label class="fld"><span>차종</span><input id="bCar" list="carList" placeholder="예: 아반떼" maxlength="30" autocomplete="off"></label>
+          <label class="fld"><span>지역</span><input id="bRegion" placeholder="예: 창원 진해구" maxlength="40" autocomplete="off"></label>
+        </div>
+        <div>
+          <p class="grp" style="margin-top:2px">정비 항목 <em style="color:var(--muted)">여러 개 골라도 돼요</em></p>
+          <div class="chips" id="bItems"></div>
+        </div>
+        <div class="f2">
+          <label class="fld"><span>희망 날짜</span><input id="bDate" type="date"></label>
+          <label class="fld"><span>시간대</span>
+            <select id="bSlot">
+              <option>오전 9시~12시</option>
+              <option>낮 12시~3시</option>
+              <option>오후 3시~6시</option>
+              <option>아무 때나 괜찮아요</option>
+            </select>
+          </label>
+        </div>
+        <label class="fld"><span>그 밖에 할 일 (선택)</span><input id="bEtc" placeholder="예: 타이어 공기압도 봐 주세요" maxlength="60" autocomplete="off"></label>
+        <div class="msgbox" id="bMsg">항목을 고르면 보낼 문구가 여기에 나와요.</div>
+        <button class="go2 primary" id="bCopy" type="button">📋 문의 문구 복사</button>
+        <button class="go2" id="bSave" type="button">내 예약 메모로 저장</button>
+      </div>
+    </section>
+
+    <section class="slip">
+      <div class="slip-head"><h2>공식 예약 페이지</h2><div class="slip-no">각 사 공식<br>사이트로 이동</div></div>
+      <div class="pad ext">
+        <a href="https://www.gongim.com" target="_blank" rel="noopener">
+          <span>공임나라 지점찾기·예약<small>내 지역 지점 골라 날짜·시간 예약</small></span><span class="ar">↗</span>
+        </a>
+        <a href="https://www.hyundai.com/kr/ko/service-membership/service-network/service-reservation-search" target="_blank" rel="noopener">
+          <span>현대 블루핸즈 정비 예약<small>하이테크센터·블루핸즈 검색 후 예약</small></span><span class="ar">↗</span>
+        </a>
+        <a href="https://members.kia.com/kr/view/qnet/asn_prct/qnet_asn_prct_index.do" target="_blank" rel="noopener">
+          <span>기아 오토큐 검색·예약<small>직영센터·협력사 검색 후 예약</small></span><span class="ar">↗</span>
+        </a>
+        <p class="note">각 사 공식 페이지에서 로그인하고 차량을 등록해야 예약됩니다. 이 앱은 예약을 대신 넣지 않고, 보낼 문구만 만들어 드려요.</p>
+      </div>
+    </section>
+
+    <section class="slip">
+      <div class="slip-head"><h2>내 예약 기록</h2><div class="slip-no">완료 체크 · 메모<br>저장돼요</div></div>
+      <div class="pad" style="display:grid; gap:10px">
+        <div class="bks" id="bks"></div>
+        <div id="bkEmpty" class="empty">아직 저장한 예약이 없어요. 위에서 문구를 만든 뒤 ‘내 예약 메모로 저장’을 눌러 주세요.</div>
+      </div>
+    </section>
+
+    <section class="slip">
+      <div class="slip-head"><h2>다음 정비 알람</h2><div class="slip-no">미리 적어 두면<br>D-day 표시</div></div>
+      <div class="pad" style="display:grid; gap:10px">
+        <div class="f2">
+          <label class="fld"><span>다음 정비 날짜</span><input id="rDate" type="date"></label>
+          <label class="fld"><span>D-day</span><div class="dday" id="rDday" style="padding:11px 2px">—</div></label>
+        </div>
+        <label class="fld"><span>무엇을 하나요</span><input id="rMemo" placeholder="예: 엔진오일 교환 (1만km)" maxlength="120" autocomplete="off"></label>
+        <button class="go2" id="rSave" type="button">알람 기록 저장</button>
+      </div>
+    </section>
+  </div><!-- /paneBook -->
+
+</div>
+
+<datalist id="carList">
+  <option value="아반떼"></option><option value="K5"></option><option value="쏘나타"></option>
+  <option value="그랜저"></option><option value="쏘렌토"></option><option value="카니발"></option>
+  <option value="스포티지"></option><option value="투싼"></option><option value="K3"></option>
+  <option value="모닝"></option><option value="레이"></option><option value="캐스퍼"></option>
+  <option value="수입차"></option>
+</datalist>
+<datalist id="itemList"></datalist>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet-in">
+    <h3 id="sheetTitle">복사할 말</h3>
+    <div class="sheet-txt" id="sheetText"></div>
+    <p>글자를 길게 누르면 ‘복사’ 메뉴가 나와요. 복사한 뒤 카톡이나 문자에 붙여 넣으세요.</p>
+    <button type="button" id="sheetClose">닫기</button>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>window.CHECK_STATIC = true;</script>
+<script>
+(function(){
+  'use strict';
+
+  /* ═══════════ 1. 시세 DB ═══════════
+     단위: 원(VAT 포함). parts=부품값 범위, labor=공임 범위, total=합계 한 덩어리로만 있는 항목.
+     차종: A 경차 / B 준중형·중형 / C 대형·SUV / D 수입차
+     금액은 국내 정비소 공개 표준 공임·부품가 자료를 범위로 종합한 자체 시세입니다.
+     (특정 업체의 표를 그대로 옮기지 않았습니다.)
+  */
+  var CLS = [
+    {id:'A', label:'경차',      sub:'모닝·레이·캐스퍼'},
+    {id:'B', label:'준중형·중형', sub:'아반떼·K5·쏘나타'},
+    {id:'C', label:'대형·SUV',   sub:'그랜저·쏘렌토·카니발'},
+    {id:'D', label:'수입차',     sub:'BMW·벤츠·아우디'}
+  ];
+
+  /* need: safety(안전) / consumable(소모품) / prevent(예방·버텨도 됨) / sales(영업성·안 해도 됨) */
+  var DB = [
+    { id:'engine_oil', name:'엔진오일 + 오일필터', chip:'엔진오일', need:'consumable',
+      parts:{A:[40000,55000],B:[48000,70000],C:[60000,95000],D:[90000,150000]},
+      labor:{A:[17000,26000],B:[19000,40000],C:[21000,45000],D:[29000,50000]},
+      cycle:'1만~1.5만km 또는 1년',
+      why:'순정 합성유를 넣는 공식센터는 10~15만 원까지 갑니다. 부품값(오일·필터)과 공임을 나눠 적어 달라고 하세요.',
+      ask:'엔진오일 규격(점도·API)과 오일필터 품번을 명세서에 적어 주세요. 오일은 몇 리터 들어갔나요?' },
+
+    { id:'air_filter', name:'에어크리너(흡기 필터)', chip:'에어크리너', need:'prevent',
+      parts:{A:[7000,12000],B:[8000,14000],C:[10000,20000],D:[15000,40000]},
+      labor:{A:[0,10000],B:[0,10000],C:[0,10000],D:[0,15000]},
+      cycle:'2만~4만km (오일 2회당 1회)',
+      why:'오일 교환 때 같이 하면 공임이 거의 안 붙어요. 설명서 기준 4만km면 충분합니다.',
+      ask:'에어크리너는 청소로 될 상태인가요, 교체가 필요한가요? 상태 사진 보여 주세요.' },
+
+    { id:'cabin_filter', name:'에어컨(캐빈) 필터', alias:'캐빈 필터 · 히터 필터', chip:'에어컨 필터', need:'prevent',
+      parts:{A:[10000,18000],B:[15000,25000],C:[20000,33000],D:[30000,60000]},
+      labor:{A:[6000,12000],B:[6000,16000],C:[6000,16000],D:[10000,25000]},
+      cycle:'6개월~1년',
+      why:'대개 글로브박스 뒤라 5분이면 셀프 교체돼요. 일반형과 활성탄형은 부품값이 3배 차이납니다.',
+      ask:'일반 필터인지 활성탄 필터인지 알려 주세요. 부품값이 얼마인가요?' },
+
+    { id:'brake_pad_f', name:'앞 브레이크 패드 (좌우 1세트)', alias:'앞패드', chip:'앞 패드', need:'safety',
+      parts:{A:[30000,45000],B:[45000,65000],C:[60000,90000],D:[100000,180000]},
+      labor:{A:[30000,40000],B:[30000,45000],C:[30000,45000],D:[50000,70000]},
+      cycle:'3만~5만km (패드 두께 3mm 이하 교체)',
+      why:'공식센터는 부품 8만+공임 6만=14만 원 선까지 갑니다. 일반 카센터와 비교해 보세요.',
+      ask:'패드 두께가 몇 mm 남았는지 사진으로 보여 주세요. 디스크는 연마로 되는지 교체인지도 알려 주세요.' },
+
+    { id:'brake_pad_r', name:'뒤 브레이크 패드 (좌우 1세트)', alias:'뒤패드', chip:'뒤 패드', need:'safety',
+      parts:{A:[25000,40000],B:[40000,60000],C:[55000,80000],D:[90000,160000]},
+      labor:{A:[30000,45000],B:[30000,45000],C:[30000,45000],D:[50000,70000]},
+      cycle:'4만~6만km',
+      why:'전자 파킹(EPB) 차종은 공임 1~2만 원이 더 붙는 게 정상이에요.',
+      ask:'전자파킹(EPB) 차종이라 추가 공임이 붙은 건가요? 패드 두께 사진 보여 주세요.' },
+
+    { id:'brake_disc', name:'브레이크 디스크 (좌우 1세트)', chip:'디스크', need:'safety',
+      parts:{A:[80000,110000],B:[100000,140000],C:[130000,200000],D:[250000,450000]},
+      labor:{A:[40000,80000],B:[40800,80000],C:[50000,80000],D:[100000,130000]},
+      cycle:'패드 2회 교체마다, 또는 디스크 두께 한계 이하',
+      why:'아반떼 기준 부품 14만+공임 4만=약 18만 원. 흔들림·소리 없이 패드만 닳았다면 디스크는 아직입니다.',
+      ask:'디스크 두께를 측정한 값과 한계치를 보여 주세요. 연마(연삭)로 가능한 상태인가요?' },
+
+    { id:'brake_fluid', name:'브레이크 오일', chip:'브레이크 오일', need:'consumable',
+      parts:{A:[8000,20000],B:[8000,20000],C:[10000,20000],D:[15000,30000]},
+      labor:{A:[38000,45000],B:[38000,50000],C:[38000,50000],D:[50000,70000]},
+      cycle:'2년 또는 4만~5만km',
+      why:'수분 함량 측정값으로 판단하는 게 정확합니다. 공임은 4만 원 안팎이 통상이에요.',
+      ask:'브레이크 오일 수분 함량(%) 측정값을 보여 주세요. 3% 미만이면 이번엔 빼도 되나요?' },
+
+    { id:'mission_drain', name:'미션오일 (드레인 1회)', chip:'미션 드레인', need:'consumable',
+      parts:{A:[25000,45000],B:[35000,60000],C:[45000,80000],D:[80000,150000]},
+      labor:{A:[30000,40000],B:[30000,40000],C:[30000,40000],D:[40000,60000]},
+      cycle:'6만~10만km',
+      why:'드레인은 전체 오일의 40~60%만 바뀌는 방식이에요. 순환식과 값을 따로 비교하세요.',
+      ask:'드레인인가요, 순환식인가요? 규격(예: SP-IV)에 맞는 오일을 넣었는지 명세서에 적어 주세요.' },
+
+    { id:'mission_cycle', name:'미션오일 (순환식)', alias:'미션 플러싱', chip:'미션 순환식', need:'consumable',
+      parts:{A:[50000,90000],B:[70000,120000],C:[80000,140000],D:[140000,280000]},
+      labor:{A:[55000,65000],B:[55000,70000],C:[55000,70000],D:[70000,100000]},
+      cycle:'8만~10만km (가혹 조건 6만km)',
+      why:'오일값 포함 총 13~22만 원이 국산차 통상. 20리터까지 쓰는 작업인지 확인하세요.',
+      ask:'순환식으로 20리터까지 쓰는 작업인가요? 사용한 오일 규격과 수량을 알려 주세요.' },
+
+    { id:'coolant', name:'부동액(냉각수) 교환', chip:'부동액', need:'prevent',
+      parts:{A:[20000,30000],B:[25000,40000],C:[30000,50000],D:[50000,90000]},
+      labor:{A:[40000,60000],B:[40000,60000],C:[40000,60000],D:[80000,120000]},
+      cycle:'신차 최초 10년/20만km, 그 뒤 2년/4만km',
+      why:'설명서상 새 차는 10년입니다. 보충만 하면 되는 차에 "2년마다 교체"를 권하면 과잉이에요.',
+      ask:'제 차 설명서 기준 최초 교체가 10년인데, 지금 교체가 필요한 이유를 설명해 주세요. 보충으로 되는 건가요?' },
+
+    { id:'battery', name:'배터리 교체', alias:'밧데리', chip:'배터리', need:'consumable',
+      parts:{A:[70000,100000],B:[80000,130000],C:[130000,200000],D:[180000,330000]},
+      labor:{A:[10000,15000],B:[10000,20000],C:[10000,20000],D:[20000,35000]},
+      cycle:'3~5년 (시동성 저하·경고등)',
+      why:'아반떼 순정 AGM 60Ah은 부품 약 17만 원, 일반 배터리는 8~13만 원. 공임은 1만 원 안팎이에요.',
+      ask:'배터리 SOH(%)와 CCA 측정값을 보여 주세요. AGM인지 DIN인지, 용량이 기존과 같은가요?' },
+
+    { id:'spark_plug', name:'점화플러그 (한 세트)', chip:'플러그', need:'consumable',
+      parts:{A:[20000,40000],B:[25000,50000],C:[40000,100000],D:[60000,180000]},
+      labor:{A:[27000,42000],B:[27000,50000],C:[50000,120000],D:[55000,90000]},
+      cycle:'일반 4만km / 백금·이리듐 8만~16만km',
+      why:'4기통은 플러그만 2.7만·코일 연동 4.2만 원 선. 6기통은 서지탱크 탈착 때문에 9~16만 원까지 갑니다.',
+      ask:'제 엔진은 몇 기통이고 플러그가 이리듐인가요? 교체 주기가 얼마나 남았는지 알려 주세요.' },
+
+    { id:'ignition_coil', name:'점화코일 (1개)', chip:'점화코일', need:'consumable',
+      parts:{A:[40000,80000],B:[50000,100000],C:[60000,120000],D:[90000,200000]},
+      labor:{A:[0,30000],B:[0,30000],C:[0,30000],D:[0,40000]},
+      cycle:'고장 코드(실화) 발생 시',
+      why:'플러그 갈 때 같이 권하는 경우가 많은데, 실화 코드가 없으면 아직은 아닙니다.',
+      ask:'실화(misfire) 진단 코드가 잡혔나요? 어느 실린더인지 알려 주세요.' },
+
+    { id:'tire_rot', name:'타이어 위치교환', chip:'위치교환', need:'prevent',
+      total:{A:[15000,18000],B:[15000,18000],C:[18000,21000],D:[18000,25000]},
+      cycle:'1만km마다',
+      why:'앞뒤 교환 1.5만 원 안팎(18인치 이상 조금 더). 오일 갈 때 같이 하면 좋아요.',
+      ask:'위치교환은 4짝 전부인가요? 휠밸런스가 포함인가요?' },
+
+    { id:'align', name:'휠 얼라인먼트(차륜정렬)', alias:'쏠림·편마모', chip:'얼라인먼트', need:'prevent',
+      total:{A:[40000,50000],B:[45000,55000],C:[55000,60000],D:[75000,88000]},
+      cycle:'편마모·쏠림 있을 때 (정기 항목 아님)',
+      why:'승용 5만·SUV 6만·수입 7.5만 원 선. 타이어 갈 때 덤으로 권하는 경우가 많아요.',
+      ask:'정렬 측정값(토·캠버)이 규격을 벗어난 수치로 나왔나요? 그 화면을 보여 주세요.' },
+
+    { id:'tire_1', name:'타이어 교체 (1본)', chip:'타이어 1본', need:'safety',
+      parts:{A:[60000,90000],B:[75000,110000],C:[100000,180000],D:[150000,300000]},
+      labor:{A:[12000,15000],B:[12000,17000],C:[15000,20000],D:[17000,25000]},
+      cycle:'마모 한계 1.6mm, 또는 제조 후 5년',
+      why:'탈착·장착·밸런스 개당 1.2만~2만 원. 타이어값은 브랜드·규격에 따라 7~18만 원.',
+      ask:'타이어 제조일자(DOT 4자리)와 마모 깊이(mm)를 알려 주세요. 브랜드·모델명도 명세서에 적어 주세요.' },
+
+    { id:'tire_4', name:'타이어 4본 교체', chip:'타이어 4본', need:'safety',
+      parts:{A:[240000,360000],B:[300000,440000],C:[400000,720000],D:[600000,1200000]},
+      labor:{A:[48000,60000],B:[48000,68000],C:[60000,80000],D:[68000,100000]},
+      cycle:'마모 한계 1.6mm, 또는 제조 후 5년',
+      why:'1본 기준(타이어 7~18만 + 공임·밸런스 1.2~2만)의 4배. 4본이면 휠밸런스·폐타이어 처리까지 포함인지 확인하세요.',
+      ask:'4본 가격에 휠밸런스와 폐타이어 처리비가 포함인가요? 타이어 브랜드·모델·제조일자를 명세서에 적어 주세요.' },
+
+    { id:'ac_gas', name:'에어컨 가스 충전 (R134a)', chip:'에어컨 가스', need:'consumable',
+      total:{A:[60000,80000],B:[60000,86000],C:[70000,86000],D:[80000,101000]},
+      cycle:'바람이 시원하지 않을 때 (정기 교체 아님)',
+      why:'냉매 포함 6만~7.5만 원 선. 설명서는 "12개월 점검"만 말합니다.',
+      ask:'누설 점검 결과와 충전량(g)을 알려 주세요. 새는 곳이 없는데도 충전이 필요한가요?' },
+
+    { id:'ac_gas_new', name:'에어컨 가스 (신냉매 R-1234yf)', chip:'신냉매 가스', need:'consumable',
+      total:{A:[200000,230000],B:[210000,240000],C:[230000,270000],D:[280000,380000]},
+      cycle:'바람이 시원하지 않을 때',
+      why:'2018년 이후 차는 신냉매(R-1234yf)라 충전값이 21~24만 원까지 정상입니다. 비싸 보여도 과다가 아닐 수 있어요.',
+      ask:'냉매 종류가 R-1234yf가 맞나요? 충전량과 누설 점검 결과를 알려 주세요.' },
+
+    { id:'fuel_filter', name:'연료필터 (디젤)', chip:'연료필터', need:'consumable',
+      parts:{A:[20000,35000],B:[25000,45000],C:[30000,55000],D:[40000,80000]},
+      labor:{A:[30000,35000],B:[30000,40000],C:[30000,45000],D:[40000,60000]},
+      cycle:'4만km 또는 2년',
+      why:'디젤 카트리지 기준 공임 3만~3.5만 원. 수분 경고등이 떴다면 즉시가 맞아요.',
+      ask:'수분 센서 경고가 있었나요? 카트리지만 바꾸는 건가요, 어셈블리인가요?' },
+
+    { id:'wiper', name:'와이퍼 블레이드 (앞 1쌍)', chip:'와이퍼', need:'prevent',
+      parts:{A:[15000,30000],B:[18000,35000],C:[20000,40000],D:[30000,60000]},
+      labor:{A:[0,10000],B:[0,10000],C:[0,10000],D:[0,15000]},
+      cycle:'1년',
+      why:'부품만 사서 5분이면 셀프 교체돼요. 공임 붙이면 아깝습니다.',
+      ask:'와이퍼는 부품값만 계산해 주세요. 제가 직접 끼우겠습니다.' },
+
+    { id:'stab_link', name:'활대링크(스테빌라이저 링크)', chip:'활대링크', need:'safety',
+      parts:{A:[20000,40000],B:[30000,60000],C:[40000,80000],D:[80000,150000]},
+      labor:{A:[20000,40000],B:[20000,40000],C:[25000,45000],D:[40000,70000]},
+      cycle:'10만km 전후, 요철 소리·유격 있을 때',
+      why:'앞 좌우 한 쌍 부품 3~6만 + 공임 2~4만(합계 5~10만)이 국산차 통상. 공식센터는 16만 원까지 나온 사례도 있어요.',
+      ask:'앞인지 뒤인지, 좌우 한 쌍인지 알려 주세요. 부싱만 닳은 건지 링크 관절에 유격이 있는지도 봐 주세요.' },
+
+    /* ── 영업성·설명서 권장 아님 ── */
+    { id:'engine_flush', name:'엔진 플러싱(내부·속때 세척)', alias:'엔진 내부세척 · 슬러지 세척', chip:'엔진 플러싱', sales:true, need:'sales',
+      typical:[50000,250000],
+      cycle:'설명서에 없는 항목',
+      why:'현대·기아 설명서는 "엔진오일 첨가제 사용하지 마십시오"라고 적습니다. 슬러지가 심한 중고차가 아니면 필요 없어요. 첨가형 5천·교환형 1만·장비형 3.5만 원(+약품) 선입니다.',
+      ask:'이 작업이 제 차 설명서 정기점검표에 있는 항목인가요? 없으면 오늘은 빼 주세요.' },
+
+    { id:'fuel_add', name:'연료첨가제', chip:'연료첨가제', sales:true, need:'sales',
+      typical:[10000,40000],
+      cycle:'설명서에 없는 항목',
+      why:'제조사는 대체로 권장하지 않습니다. 직분사 엔진이면 인증 제품을 따로 고르는 게 낫지, 정비소에서 즉석으로 넣을 항목은 아니에요.',
+      ask:'이 첨가제가 제조사 인증 제품인가요? 영수증에 제품명과 용량을 적어 주세요.' },
+
+    { id:'engine_coat', name:'엔진 코팅', chip:'엔진 코팅', sales:true, need:'sales',
+      typical:[50000,150000],
+      cycle:'설명서에 없는 항목',
+      why:'오일 교환 직후 "엔진 보호" 명목으로 붙는 대표 항목. 효과를 수치로 보여 주기 어렵습니다.',
+      ask:'엔진 코팅은 오늘 빼겠습니다. 오일 교환만 다시 계산해 주세요.' },
+
+    { id:'undercoat', name:'하체 코팅 / 방청', chip:'하체 코팅', sales:true, need:'sales',
+      typical:[100000,300000],
+      cycle:'설명서에 없는 항목',
+      why:'신차용 방청은 이미 되어 있습니다. 겨울 염화칼슘 지역 노후차가 아니라면 급하지 않아요.',
+      ask:'하체 부식 상태를 사진으로 먼저 보여 주세요. 그 상태에서 꼭 필요한 작업인지 설명해 주세요.' },
+
+    { id:'ac_clean', name:'에어컨 증발기 세척', chip:'증발기 세척', sales:true, need:'sales',
+      typical:[50000,150000],
+      cycle:'냄새 날 때만',
+      why:'필터 교체로 해결되는 냄새가 대부분입니다. 세척은 필터를 먼저 바꿔 보고 결정해도 늦지 않아요.',
+      ask:'필터를 먼저 교체하고 냄새를 봐도 될까요? 세척은 그 뒤에 결정하겠습니다.' }
+  ];
+
+  var BYID = {};
+  DB.forEach(function(it){ BYID[it.id] = it; });
+
+  /* 현장에서 쓰는 말 → 시세표 항목 */
+  var ALIAS = {
+    '엔진오일':'engine_oil','오일교환':'engine_oil','오일필터':'engine_oil','오일':'engine_oil',
+    '에어크리너':'air_filter','흡기필터':'air_filter','에어필터':'air_filter',
+    '캐빈필터':'cabin_filter','에어컨필터':'cabin_filter','히터필터':'cabin_filter','실내필터':'cabin_filter',
+    '브레이크패드':'brake_pad_f','앞패드':'brake_pad_f','패드':'brake_pad_f','브레이크':'brake_pad_f',
+    '디스크':'brake_disc','브레이크디스크':'brake_disc','브레이크오일':'brake_fluid',
+    '미션오일':'mission_drain','미션':'mission_drain','순환식':'mission_cycle','미션플러싱':'mission_cycle',
+    '부동액':'coolant','냉각수':'coolant','라디에이터':'coolant',
+    '밧데리':'battery','배터리':'battery',
+    '플러그':'spark_plug','점화플러그':'spark_plug','점화코일':'ignition_coil',
+    '타이어':'tire_4','타이어교체':'tire_4','타이어4본':'tire_4','타이어1본':'tire_1',
+    '위치교환':'tire_rot','로테이션':'tire_rot','타이어위치교환':'tire_rot',
+    '얼라인먼트':'align','차륜정렬':'align','쏠림':'align','편마모':'align',
+    '에어컨가스':'ac_gas','냉매':'ac_gas','가스충전':'ac_gas',
+    '연료필터':'fuel_filter','디젤필터':'fuel_filter',
+    '와이퍼':'wiper','와이퍼블레이드':'wiper',
+    '엔진플러싱':'engine_flush','플러싱':'engine_flush','내부세척':'engine_flush','엔진내부세척':'engine_flush',
+    '속때':'engine_flush','속때세척':'engine_flush','슬러지세척':'engine_flush','엔진세척':'engine_flush',
+    '활대링크':'stab_link','스테빌라이저':'stab_link','스테빌':'stab_link','스테빌라이저링크':'stab_link',
+    '연료첨가제':'fuel_add','첨가제':'fuel_add','엔진코팅':'engine_coat','하체코팅':'undercoat',
+    '방청':'undercoat','증발기세척':'ac_clean','에어컨세척':'ac_clean'
+  };
+  function normTerm(s){
+    return String(s||'').toLowerCase().replace(/\s+/g,'').replace(/[()\[\]·,\/\-+]/g,'');
+  }
+  function matchItem(raw){
+    var s = normTerm(raw);
+    if (!s) return null;
+    if (ALIAS[s]) return BYID[ALIAS[s]];
+    var keys = Object.keys(ALIAS).sort(function(a,b){ return b.length - a.length; });
+    for (var i = 0; i < keys.length; i++) if (s.indexOf(keys[i]) >= 0) return BYID[ALIAS[keys[i]]];
+    return null;
+  }
+  /* 차종 이름 → 시세 차급 */
+  function guessCls(s){
+    s = String(s || '');
+    if (/경차|모닝|레이|캐스퍼|스파크/.test(s)) return 'A';
+    if (/수입|BMW|벤츠|아우디|폭스바겐|볼보|렉서스|테슬라|미니|푸조/.test(s)) return 'D';
+    if (/아반떼|K5|쏘나타|K3|준중형|중형|SM6|말리부|그랜저|K7|G80|제네시스|쏘렌토|카니발|스포티지|투싼|싼타페|셀토스|트랙스|SUV|대형/.test(s)){
+      return /그랜저|K7|G80|제네시스|쏘렌토|카니발|스포티지|투싼|싼타페|셀토스|트랙스|SUV|대형/.test(s) ? 'C' : 'B';
+    }
+    return 'X';
+  }
+
+  /* ═══════════ 2. 샘플 견적서 ═══════════ */
+  var SAMPLES = [
+    { no:'①', cls:'B', title:'공식센터 브레이크+오일', desc:'공식센터 6개 항목',
+      items:[ ['engine_oil',154000], ['brake_pad_f',140000], ['brake_disc',200000],
+              ['brake_fluid',60000], ['cabin_filter',40000], ['engine_flush',90000] ] },
+    { no:'②', cls:'B', title:'카센터 미션오일+플러싱', desc:'순환식에 세척·첨가제를 덧붙임',
+      items:[ ['mission_cycle',240000], ['engine_flush',80000], ['fuel_add',30000],
+              ['engine_coat',60000], ['brake_fluid',40000] ] },
+    { no:'③', cls:'C', title:'타이어+얼라인먼트', desc:'SUV 4본 + 정렬 · 사실 적정한 견적',
+      items:[ ['tire_4',440000], ['align',60000], ['tire_rot',20000] ] }
+  ];
+
+  /* ═══════════ 3. 상태 ═══════════ */
+  var state = { cls:'B', lines:[] }; // lines: {dbId, name, price}
+  var lastResult = null;
+  var negWarned = false;
+
+  var K_CAR = 'mcheck.car', K_HIST = 'mcheck.history', K_USED = 'mcheck.used';
+
+  function $(s, r){ return (r||document).querySelector(s); }
+  function won(n){ return Number(n).toLocaleString('ko-KR'); }
+  function man(n){
+    var r = Math.round((Number(n) || 0) / 1000) / 10;
+    return String(r).replace(/\.0$/, '');
+  }
+  /* 요약 박스용 금액 표기: 1억 이상은 "1억 3,000만 원", 그 아래는 "68.4만 원" */
+  function money(n){
+    n = Math.round(Number(n) || 0);
+    if (n >= 100000000){
+      var eok = Math.floor(n / 100000000), rest = Math.round((n % 100000000) / 10000);
+      return eok + '억' + (rest ? ' ' + rest.toLocaleString('ko-KR') + '만' : '') + ' 원';
+    }
+    return man(n) + '만 원';
+  }
+  /* 금액 문자열 → 원. "13만" · "1억 3,000만" · "154,000" 같은 표기를 모두 받아들인다. */
+  function parseMoney(raw){
+    var s = String(raw == null ? '' : raw).replace(/[,\s₩원]/g, '');
+    var neg = /^-/.test(s);
+    s = s.replace(/[^0-9.억만천]/g, '');
+    if (!s) return null;
+    var total = 0, m, found = false;
+    var re = /([0-9]+(?:\.[0-9]+)?)(억|만|천)?/g;
+    while ((m = re.exec(s)) !== null){
+      var v = parseFloat(m[1]);
+      if (!isFinite(v)) continue;
+      found = true;
+      var u = m[2] || '';
+      total += v * (u === '억' ? 100000000 : u === '만' ? 10000 : u === '천' ? 1000 : 1);
+    }
+    if (!found) return null;
+    total = Math.round(total);
+    return neg ? -total : total;
+  }
+  function range(lo, hi){ return man(lo) + '만~' + man(hi) + '만 원'; }
+  function clsLabel(id){
+    for (var i=0;i<CLS.length;i++) if (CLS[i].id===id) return CLS[i].label;
+    return '기타';
+  }
+  function stdOf(it, clsId){
+    if (it.sales) return it.typical;          /* 영업성 항목: 참고 시세 */
+    if (it.total) return it.total[clsId];
+    var p = it.parts[clsId], l = it.labor[clsId];
+    return [p[0]+l[0], p[1]+l[1]];
+  }
+  function ymd(d){
+    var p = function(n){ return (n<10?'0':'') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate());
+  }
+  function fmtMD(iso){
+    if (!iso) return '';
+    var d = new Date(iso + 'T00:00:00');
+    if (isNaN(d.getTime())) return iso;
+    var w = ['일','월','화','수','목','금','토'][d.getDay()];
+    return (d.getMonth()+1) + '월 ' + d.getDate() + '일 (' + w + ')';
+  }
+
+  /* ═══════════ 4. 렌더: 차종 ═══════════ */
+  function renderCars(){
+    var box = $('#cars');
+    box.innerHTML = '';
+    CLS.forEach(function(c){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'car';
+      b.setAttribute('aria-pressed', state.cls === c.id ? 'true' : 'false');
+      b.innerHTML = '<span></span><small></small>';
+      b.firstChild.textContent = c.label;
+      b.lastChild.textContent = c.sub;
+      b.addEventListener('click', function(){
+        state.cls = c.id;
+        renderCars();
+        renderChips();
+        renderLines();
+        try { localStorage.setItem(K_CAR, c.id); } catch(e){}
+      });
+      box.appendChild(b);
+    });
+  }
+
+  /* ═══════════ 5. 렌더: 샘플 ═══════════ */
+  function renderSamples(){
+    var box = $('#samples');
+    box.innerHTML = '';
+    SAMPLES.forEach(function(s){
+      var total = s.items.reduce(function(a,x){ return a + x[1]; }, 0);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sample';
+      b.innerHTML = '<span class="no"></span><span class="nm"></span><span class="am"></span><span class="dd"></span>';
+      b.children[0].textContent = s.no;
+      b.children[1].textContent = s.title;
+      b.children[2].textContent = won(total) + '원';
+      b.children[3].textContent = clsLabel(s.cls) + ' · ' + s.desc;
+      b.addEventListener('click', function(){ loadSample(s); });
+      box.appendChild(b);
+    });
+  }
+
+  /* ═══════════ 6. 렌더: 칩 ═══════════ */
+  function chipPrice(it){
+    if (it.sales) return '영업성';
+    var lo = stdOf(it, state.cls)[0];
+    var w = lo/10000;
+    var v = w >= 10 ? Math.round(w) : Math.max(1, Math.round(w*10)/10);
+    return v + '만~';
+  }
+  function renderChips(){
+    var box = $('#chips'), sbox = $('#chipsSales');
+    box.innerHTML = ''; sbox.innerHTML = '';
+    DB.forEach(function(it){
+      if (!it.chip) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      var already = state.lines.some(function(l){ return l.dbId === it.id; });
+      b.className = 'chip' + (it.sales ? ' sales' : '') + (already ? ' on' : '');
+      b.innerHTML = '<span class="cn"></span><span class="pl"></span>';
+      b.children[0].textContent = (already ? '✓ ' : '') + it.chip;
+      b.children[1].textContent = already ? '추가됨' : chipPrice(it);
+      if (already) b.disabled = true;
+      b.addEventListener('click', function(){ addLine(it.id); });
+      (it.sales ? sbox : box).appendChild(b);
+    });
+  }
+
+  /* ═══════════ 7. 렌더: 항목 줄 ═══════════ */
+  function renderLines(focusIdx){
+    var box = $('#lines');
+    box.innerHTML = '';
+    if (!state.lines.length){
+      var e = document.createElement('div');
+      e.className = 'empty';
+      e.textContent = '아직 비어 있어요. 위 항목을 누르거나 샘플 ①을 먼저 보세요.';
+      box.appendChild(e);
+      return;
+    }
+    state.lines.forEach(function(l, i){
+      var it = l.dbId ? BYID[l.dbId] : null;
+      var div = document.createElement('div');
+      div.className = 'line';
+      var nm = document.createElement('div');
+      nm.className = 'nm';
+      nm.textContent = l.name;
+      if (it){
+        var s = document.createElement('small');
+        s.textContent = it.sales
+          ? '영업성 항목 · 안 해도 됨'
+          : '표준 ' + range(stdOf(it, state.cls)[0], stdOf(it, state.cls)[1]) + (it.alias ? ' · ' + it.alias : '');
+        nm.appendChild(s);
+      } else {
+        var s2 = document.createElement('small');
+        s2.textContent = '시세표에 없는 항목 · 참고용';
+        nm.appendChild(s2);
+      }
+      var pr = document.createElement('div');
+      pr.className = 'pr';
+      var inp = document.createElement('input');
+      inp.className = 'money';
+      inp.type = 'text';
+      inp.inputMode = 'numeric';
+      inp.placeholder = '0';
+      inp.value = l.price ? won(l.price) : '';
+      inp.setAttribute('aria-label', l.name + ' 금액');
+      inp.addEventListener('input', function(){
+        if (/-/.test(inp.value) && !negWarned){
+          negWarned = true;
+          toast('금액은 0원 이상만 넣을 수 있어요. 할인은 빼고 적어 주세요');
+        }
+        var v = parseMoney(inp.value);
+        l.price = (v && v > 0) ? v : 0;
+        inp.value = l.price ? won(l.price) : '';
+      });
+      var w = document.createElement('span');
+      w.className = 'won';
+      w.textContent = '원';
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'del';
+      del.textContent = '×';
+      del.setAttribute('aria-label', l.name + ' 빼기');
+      del.addEventListener('click', function(){
+        state.lines.splice(i,1);
+        renderLines();
+        renderChips();
+      });
+      pr.appendChild(inp); pr.appendChild(w);
+      div.appendChild(nm); div.appendChild(pr);
+      div.appendChild(del);
+      div.style.gridTemplateColumns = '1fr auto auto';
+      box.appendChild(div);
+      if (focusIdx === i) setTimeout(function(){ inp.focus(); }, 30);
+    });
+  }
+
+  function addLine(dbId, price){
+    var it = BYID[dbId];
+    if (!it) return;
+    if (state.lines.some(function(l){ return l.dbId === dbId; })) return;
+    state.lines.push({ dbId:dbId, name: it.name, price: price || 0 });
+    renderLines(state.lines.length - 1);
+    renderChips();
+  }
+
+  /* ═══════════ 8. 샘플 불러오기 ═══════════ */
+  function loadSample(s){
+    state.cls = s.cls;
+    try { localStorage.setItem(K_CAR, s.cls); } catch(e){}
+    state.lines = s.items.map(function(x){
+      return { dbId:x[0], name: BYID[x[0]] ? BYID[x[0]].name : x[0], price:x[1] };
+    });
+    renderCars(); renderChips(); renderLines();
+    analyze();
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+
+  /* ═══════════ 9. 판독 ═══════════ */
+  function judge(it, clsId, price){
+    if (it.sales){
+      return { level:'r', label:'영업성', why: it.why };
+    }
+    var r = stdOf(it, clsId);
+    var lo = r[0], hi = r[1];
+    var over = price - hi;
+    if (price < lo * 0.75){
+      return { level:'g', label:'적정 (많이 저렴)',
+        why:'표준 하한(' + won(lo) + '원)보다 크게 낮아요. 사제 부품이거나 작업이 빠졌을 수 있으니 품번·작업 내용을 확인하세요.' };
+    }
+    if (price < lo){
+      return { level:'g', label:'적정',
+        why:'표준 범위(' + range(lo,hi) + ')의 아래쪽이에요. 사제 부품을 쓴 견적이면 흔한 가격입니다.' };
+    }
+    if (price <= hi * 1.15){
+      return { level:'g', label:'적정', why:'표준 시세 ' + range(lo,hi) + ' 안에 들어옵니다.' };
+    }
+    if (price <= hi * 1.6){
+      return { level:'y', label:'확인 필요',
+        why:'표준 상한(' + won(hi) + '원)보다 ' + won(over) + '원 높아요. 순정부품·추가 작업 때문일 수 있으니 내역을 확인하세요.' };
+    }
+    return { level:'r', label:'과다 의심',
+      why:'표준 상한(' + won(hi) + '원)의 ' + (Math.round(price/hi*10)/10) + '배예요. 다른 정비소 견적을 한 곳 더 받아 보세요.' };
+  }
+
+  function needLine(it){
+    if (!it) return '';
+    if (it.need === 'safety') return '🔥 안전 — 소리·밀림·마모 먼저 확인';
+    if (it.need === 'consumable') return '⏳ 주기 지났으면 지금, 아니면 다음 오일 때';
+    if (it.need === 'prevent') return '🌤 버텨도 됨 — 급하지 않음';
+    return '🚫 안 해도 됨 — 오늘은 빼세요';
+  }
+
+  function analyze(opt){
+    opt = opt || {};
+    var priced = state.lines.filter(function(l){ return l.price > 0; });
+    var unpriced = state.lines.length - priced.length;
+    if (!priced.length){ $('#err').classList.add('on'); return; }
+    $('#err').classList.remove('on');
+
+    var sumAsk = 0, sumStdHi = 0, sumStdLo = 0, save = 0, unknown = 0, unknownSum = 0;
+    var salesCount = 0, salesSum = 0;
+    var rows = priced.map(function(l){
+      var it = l.dbId ? BYID[l.dbId] : null;
+      sumAsk += l.price;
+      if (!it){
+        unknown++; unknownSum += l.price;
+        return { name:l.name, price:l.price, it:null, level:'n', label:'시세표에 없음',
+                 why:'이 항목은 아직 시세 데이터가 없어요. 부품값과 공임을 따로 적어 달라고 하고, 2곳에 견적을 비교해 보세요.', stdLine:'비교할 시세 없음', cyc:'', save:0 };
+      }
+      var r = stdOf(it, state.cls);
+      if (!it.sales){ sumStdLo += r[0]; sumStdHi += r[1]; }   /* 영업성 항목은 표준 견적에 없는 항목 */
+      else { salesCount++; salesSum += l.price; }
+      var j = judge(it, state.cls, l.price);
+      var sv = it.sales ? l.price : Math.max(0, l.price - r[1]);
+      save += sv;
+      var stdLine = it.sales
+        ? '권장 항목 아님 · ' + won(l.price) + '원은 안 내도 됨'
+        : '표준 ' + range(r[0], r[1]) + (sv > 0 ? ' · ' + won(sv) + '원 초과' : '');
+      return { name:l.name, price:l.price, it:it, level:j.level, label:j.label, why:j.why,
+               stdLine: stdLine, cyc: it.cycle || '', save:sv };
+    });
+
+    var judgedSum = Math.max(0, sumAsk - unknownSum);   /* 시세와 비교된 금액 */
+    var comparable = judgedSum > 0 && sumStdHi > 0;     /* 비교할 시세가 있는가 */
+    var rate = comparable ? save / judgedSum : 0;
+
+    /* 요약 */
+    $('#rMeta').innerHTML = clsLabel(state.cls) + ' · ' + priced.length + '개 항목<br>' + stampDate();
+
+    var stamp = $('#stamp'), sub = $('#stampSub');
+    if (!comparable){
+      stamp.className = 'stamp y';
+      stamp.textContent = '판정 보류';
+      sub.textContent = '시세표에 없는 항목뿐이라 비교하지 못했어요. 아래 질문으로 내역을 먼저 받아 보세요.';
+    } else if (rate <= 0.08){
+      stamp.className = 'stamp g';
+      stamp.textContent = '적정 범위';
+      sub.textContent = '표준 시세와 크게 다르지 않아요. 항목별로 한 번만 더 확인하세요.';
+    } else if (rate <= 0.25){
+      stamp.className = 'stamp y';
+      stamp.textContent = '확인 필요';
+      sub.textContent = '일부 항목이 비쌉니다. 아래 질문으로 내역을 확인하세요.';
+    } else {
+      stamp.className = 'stamp r';
+      stamp.textContent = '과다 의심';
+      sub.textContent = '낼 필요 없는 돈이 꽤 보여요. 다른 정비소 견적도 비교해 보세요.';
+    }
+
+    var lvl = !comparable ? 'warn' : (rate <= 0.08 ? 'ok' : rate <= 0.25 ? 'warn' : 'over');
+    $('#saveBox').className = 'big-save' + (lvl === 'over' ? '' : ' ' + lvl);
+    if (!comparable){
+      $('#saveLabel').textContent = '비교할 수 있는 항목이 없어요';
+      $('#save').innerHTML = '';
+      $('#save').style.display = 'none';
+      $('#saveDesc').textContent = '시세표에 없는 항목 ' + unknown + '개(' + won(unknownSum) + '원)뿐이에요. 부품값·공임 내역을 받아 항목을 알려 주시면 다시 비교해 드릴게요.';
+    } else {
+      $('#save').style.display = '';
+      $('#saveLabel').textContent = save === 0
+        ? '과다 청구 없음'
+        : (lvl === 'ok' ? '표준 안에서 아낄 수 있는 돈' : '예상 과다 청구 — 이만큼 아낄 수 있어요');
+      $('#save').innerHTML = won(save) + '<u>원</u>';
+      $('#saveDesc').textContent = save === 0
+        ? (unknown
+          ? '시세표에 없는 ' + unknown + '개를 빼고 비교한 ' + money(judgedSum) + '는 표준 범위 안이에요.'
+          : '표준 시세 범위 안이에요. 이 견적은 그대로 진행해도 괜찮아 보입니다.')
+        : (unknown
+          ? '비교한 금액의 ' + Math.round(rate*100) + '% · 시세표에 없는 ' + unknown + '개는 빼고 계산'
+          : '제시 총액의 ' + Math.round(rate*100) + '%');
+    }
+    var cnote = $('#cmpNote'), notes = [];
+    if (unknown) notes.push('시세표에 없는 ' + unknown + '개(' + won(unknownSum) + '원)는 비교에서 뺐어요');
+    if (salesCount) notes.push('영업성 ' + salesCount + '개(' + won(salesSum) + '원)는 표준 견적에 없는 항목이라 전액 아낄 돈으로 셌어요');
+    if (save > 0 && comparable) notes.push('아낄 돈은 항목별로 표준 상한을 넘은 금액을 더한 값이에요');
+    if (notes.length){
+      cnote.style.display = '';
+      cnote.textContent = '· ' + notes.join(' · ') + '.';
+    } else {
+      cnote.style.display = 'none';
+    }
+
+    $('#sumAsk').textContent = money(sumAsk);
+    $('#sumStd').textContent = sumStdHi ? (man(sumStdLo) + '만~' + money(sumStdHi)) : '—';
+
+    var askKnown = Math.max(0, sumAsk - unknownSum);
+    var barStd = askKnown ? Math.min(100, sumStdHi / Math.max(askKnown, sumStdHi) * 100) : 0;
+    if (comparable){
+      $('#bar').innerHTML = '<i class="std" style="width:' + barStd + '%"></i><i class="over" style="width:' + (100 - barStd) + '%"></i>';
+    } else {
+      $('#bar').innerHTML = '<i style="width:100%;background:var(--grey-soft)"></i>';
+    }
+    $('#barLegend').style.display = comparable ? '' : 'none';
+
+    /* 항목 */
+    var box = $('#rows');
+    box.innerHTML = '';
+    rows.forEach(function(r){
+      var d = document.createElement('div');
+      d.className = 'irow ' + r.level;
+      var icon = r.level === 'g' ? '🟢' : r.level === 'y' ? '🟡' : r.level === 'r' ? '🔴' : '⬜';
+      d.innerHTML =
+        '<div class="top"><div class="nm"><em>' + icon + '</em><span class="t"></span></div>' +
+        '<div class="amt">' + won(r.price) + '원</div></div>' +
+        '<div class="meta"><span class="tag ' + r.level + '"></span><span class="std"></span></div>' +
+        '<div class="why"></div>' +
+        '<div class="bottom"><span class="cyc"></span><span class="need"></span></div>';
+      d.querySelector('.nm .t').textContent = r.name;
+      d.querySelector('.tag').textContent = r.label;
+      d.querySelector('.std').textContent = r.stdLine;
+      d.querySelector('.why').textContent = r.why;
+      d.querySelector('.cyc').textContent = (r.cyc && !(r.it && r.it.sales)) ? '권장 주기 · ' + r.cyc : '';
+      d.querySelector('.need').textContent = needLine(r.it);
+      if (r.it && r.level !== 'g'){
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'askbtn'; b.textContent = '물어볼 말 복사';
+        b.addEventListener('click', function(){ copyText(r.it.ask, '질문을 복사했어요'); });
+        d.querySelector('.bottom').appendChild(b);
+      }
+      box.appendChild(d);
+    });
+
+    $('#rowsFoot').textContent = (unpriced ? '※ 금액이 비어 있는 항목 ' + unpriced + '개는 계산에서 뺐어요.  ' : '') +
+      '※ 부품값과 공임을 나눠 적어 달라고 하면 비교가 쉬워요. 정비명세서(작업 전·후)는 꼭 받아 두세요.';
+
+    /* 질문 카드 */
+    var asks = [];
+    rows.forEach(function(r){
+      if (!r.it) return;
+      if (r.level === 'g') return;
+      asks.push({ t:r.name, q:r.it.ask });
+    });
+    if (!asks.length) asks.push({ t:'공통', q:'견적서와 정비명세서에 부품값과 공임을 나눠서 적어 주세요. 부품 품번과 순정/사제 여부도 알려 주세요.' });
+    asks.push({ t:'마무리', q:'오늘 처음 안내받은 항목이 있으면, 작업 전에 제가 결정할 수 있게 먼저 알려 주세요. 미리 말씀 없이 한 작업은 청구하지 않으시는 걸로 알고 있습니다.' });
+
+    var ul = $('#asks');
+    ul.innerHTML = '';
+    asks.forEach(function(a){
+      var li = document.createElement('li');
+      li.innerHTML = '<p><b></b><span></span></p><button class="cp" type="button">복사</button>';
+      li.querySelector('b').textContent = a.t;
+      li.querySelector('span').textContent = a.q;
+      li.querySelector('.cp').addEventListener('click', function(){ copyText(a.q, '질문을 복사했어요'); });
+      ul.appendChild(li);
+    });
+    lastResult = { rows:rows, asks:asks, total:sumAsk, save:save };
+
+    /* 판독 횟수 · 내역 저장 (최근 내역을 다시 연 경우엔 새로 저장하지 않는다) */
+    if (opt.fromHistory){
+      var u0 = 0;
+      try { u0 = parseInt(localStorage.getItem(K_USED) || '0', 10) || 0; } catch(e){ u0 = 0; }
+      $('#usedNote').textContent = '이 폰에서 ' + u0 + '회 판독했어요. 결제는 아직 연결 전이라 여기선 다 무료입니다.';
+    } else {
+      var used = incrUsed();
+      $('#usedNote').textContent = '이 폰에서 ' + used + '회 판독했어요. 결제는 아직 연결 전이라 여기선 다 무료입니다.';
+      saveHistory(priced);
+    }
+
+    $('#viewInput').style.display = 'none';
+    $('#viewResult').classList.add('on');
+    window.scrollTo(0,0);
+  }
+
+  function stampDate(){
+    var d = new Date();
+    var p = function(n){ return (n<10?'0':'') + n; };
+    return d.getFullYear() + '.' + p(d.getMonth()+1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  /* ═══════════ 10. 복사 ═══════════ */
+  /* 이 화면(웹뷰)에서는 클립보드 API가 막혀 있어서, 예전 방식(execCommand)을 먼저 쓰고
+     안 되면 글자를 그대로 띄워 길게 눌러 복사하게 한다. */
+  function copyText(txt, msg){
+    var ok = false;
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly','');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      ta.style.fontSize = '16px'; ta.style.opacity = '0.01';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, txt.length);
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    }catch(e){ ok = false; }
+    if (ok){ toast(msg || '복사했어요'); }
+    else { openSheet(txt); toast('길게 눌러 복사해 주세요'); }
+  }
+  function openSheet(txt){
+    $('#sheetTitle').textContent = '복사할 말';
+    $('#sheetText').textContent = txt;
+    $('#sheet').classList.add('on');
+    try{
+      var r = document.createRange(); r.selectNodeContents($('#sheetText'));
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    }catch(e){}
+  }
+  var toastTimer = null;
+  function toast(msg){
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 1900);
+  }
+
+  /* ═══════════ 11. 저장 ═══════════ */
+  function incrUsed(){
+    var n = 0;
+    try{
+      n = parseInt(localStorage.getItem(K_USED) || '0', 10) || 0;
+      n += 1;
+      localStorage.setItem(K_USED, String(n));
+    }catch(e){ n = 1; }
+    return n;
+  }
+  function saveHistory(priced){
+    try{
+      var arr = JSON.parse(localStorage.getItem(K_HIST) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      arr.unshift({ t: Date.now(), cls: state.cls,
+        total: priced.reduce(function(a,l){ return a+l.price; }, 0),
+        save: lastResult ? lastResult.save : 0,
+        items: priced.map(function(l){ return { d: l.dbId || null, n: l.name, p: l.price }; }) });
+      arr = arr.slice(0, 6);
+      localStorage.setItem(K_HIST, JSON.stringify(arr));
+      renderHist();
+    }catch(e){}
+  }
+  function renderHist(){
+    var card = $('#histCard'), box = $('#hist');
+    var arr = [];
+    try{ arr = JSON.parse(localStorage.getItem(K_HIST) || '[]'); }catch(e){ arr = []; }
+    if (!Array.isArray(arr) || !arr.length){ card.style.display = 'none'; return; }
+    card.style.display = '';
+    box.innerHTML = '';
+    arr.forEach(function(h){
+      var b = document.createElement('button');
+      b.type = 'button';
+      var d = new Date(h.t);
+      var p = function(n){ return (n<10?'0':'') + n; };
+      var when = (d.getMonth()+1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+      b.innerHTML = '<span class="l"></span><span class="r"></span>';
+      b.querySelector('.l').textContent = when + ' · ' + clsLabel(h.cls) + ' · ' + won(h.total) + '원';
+      b.querySelector('.r').textContent = h.save ? ('아낄 ' + man(h.save) + '만') : '적정';
+      b.addEventListener('click', function(){
+        state.cls = h.cls || 'B';
+        try { localStorage.setItem(K_CAR, state.cls); } catch(e){}
+        state.lines = (h.items || []).map(function(x){ return { dbId:x.d, name:x.n, price:x.p }; });
+        renderCars(); renderChips(); renderLines();
+        analyze({ fromHistory:true });
+      });
+      box.appendChild(b);
+    });
+    var clr = document.createElement('button');
+    clr.type = 'button';
+    clr.className = 'histclr';
+    clr.textContent = '내역 전체 지우기';
+    var armed = false;
+    clr.addEventListener('click', function(){
+      if (!armed){ armed = true; clr.textContent = '한 번 더 누르면 지워져요'; return; }
+      try { localStorage.removeItem(K_HIST); } catch(e){}
+      renderHist();
+      toast('판독 내역을 지웠어요');
+    });
+    box.appendChild(clr);
+  }
+
+  /* ═══════════ 12. 탭 ═══════════ */
+  var TAB_NAME = { car:'내 차', check:'견적 판독', reviews:'후기·비교', book:'정비 예약' };
+  var PANE_ID = { car:'paneCar', check:'paneCheck', reviews:'paneReviews', book:'paneBook' };
+  var curTab = 'car';
+  function showTab(name, opt){
+    opt = opt || {};
+    if (!PANE_ID[name]) name = 'check';
+    curTab = name;
+    Object.keys(PANE_ID).forEach(function(k){
+      var pane = document.getElementById(PANE_ID[k]);
+      if (!pane) return;
+      if (k === name) pane.removeAttribute('hidden'); else pane.setAttribute('hidden','');
+    });
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++){
+      tabs[i].setAttribute('aria-selected', tabs[i].getAttribute('data-pane') === name ? 'true' : 'false');
+    }
+    $('#eyebrowTab').textContent = TAB_NAME[name] || '';
+    if (name === 'reviews' && opt.refresh !== false) refreshReviews();
+    if (name === 'car') renderHome();
+    if (!opt.keepScroll) window.scrollTo(0, 0);
+  }
+
+  /* ═══════════ 12.5 정적 호스팅(GitHub Pages) 모드 ═══════════
+     서버(app.py) 없이 index.html 하나로 열렸을 때를 위한 길.
+     - 후기·도움돼요·예약·다음 정비 알람: localStorage에 저장(이 기기에서만)
+     - 처음 보이는 후기 8건: 시드 데이터를 코드에 넣어 둔다(js 오프라인에서도 바로 보임)
+     - 서버가 살아 있으면 서버를 그대로 쓰고, 없으면 이 길로 조용히 넘어온다. */
+  var K_RV = 'mcheck.reviews', K_VOTE = 'mcheck.votes';
+  var K_BK = 'mcheck.bookings', K_REM = 'mcheck.remind';
+  var LOCAL_ONLY = (typeof window !== 'undefined' && window.CHECK_STATIC === true) ||
+                   (typeof location !== 'undefined' && location.protocol === 'file:');
+  var LOCAL_MODE = LOCAL_ONLY;
+  var MEM = {};              /* localStorage가 막혔을 때(사생활 보호 모드) 쓰는 메모리 저장소 */
+
+  function lsGet(k, def){
+    if (Object.prototype.hasOwnProperty.call(MEM, k)) return MEM[k];
+    try{
+      var s = localStorage.getItem(k);
+      if (s !== null && s !== '') return JSON.parse(s);
+    }catch(e){}
+    return def;
+  }
+  function lsSet(k, v){
+    MEM[k] = v;
+    try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){}
+  }
+  function lsDel(k){
+    delete MEM[k];
+    try{ localStorage.removeItem(k); }catch(e){}
+  }
+
+  /* 서버 시드(app.py SEED_ROWS)와 같은 8건. at은 열 때마다 오늘 기준으로 계산한다. */
+  var SEED_RV = [
+    {id:1, days:1,  hour:19, region:'창원 진해구',   car:'아반떼',  cls:'B', shop:'일반 카센터', item:'엔진오일 + 오일필터', amount:89000,  rating:4, base:12,
+     comment:'오일·필터 넣고 9만 원. 공임을 따로 안 붙이고 명세서도 챙겨 주셨어요.'},
+    {id:2, days:2,  hour:11, region:'부산 사하구',   car:'쏘나타',  cls:'B', shop:'공식센터',   item:'앞 브레이크 패드 (좌우 1세트)', amount:168000, rating:2, base:5,
+     comment:'공식센터라 그런지 부품값이 컸어요. 일반 카센터 견적도 받아 비교해 볼걸 그랬습니다.'},
+    {id:3, days:3,  hour:16, region:'창원 성산구',   car:'그랜저',  cls:'C', shop:'공임전문점', item:'미션오일 (순환식)', amount:190000, rating:5, base:9,
+     comment:'순환식으로 20리터 넣고 19만 원. 오일 규격을 명세서에 적어 주셔서 좋았어요.'},
+    {id:4, days:5,  hour:10, region:'김해시',        car:'카니발',  cls:'C', shop:'일반 카센터', item:'타이어 4본 교체', amount:620000, rating:4, base:7,
+     comment:'18인치 4본, 휠밸런스와 폐타이어 처리까지 포함해서 62만 원이었어요.'},
+    {id:5, days:6,  hour:14, region:'울산 남구',     car:'아반떼',  cls:'B', shop:'일반 카센터', item:'에어컨(캐빈) 필터', amount:28000, rating:3, base:2,
+     comment:'필터값 2만에 공임 8천. 다음엔 부품만 사서 직접 끼우려고요.'},
+    {id:6, days:9,  hour:9,  region:'창원 마산합포구', car:'레이',    cls:'A', shop:'공임전문점', item:'배터리 교체', amount:105000, rating:5, base:15,
+     comment:'밧데리 수명 측정값을 보여 주고 10만 원 초반에 끝냈습니다. 친절했어요.'},
+    {id:7, days:12, hour:17, region:'서울 강남구',   car:'쏘렌토',  cls:'C', shop:'공식센터',   item:'엔진오일 + 오일필터', amount:152000, rating:2, base:3,
+     comment:'순정 합성유라지만 15만 원은 부담이에요. 부품값과 공임을 나눠서 안 알려 주셨습니다.'},
+    {id:8, days:15, hour:13, region:'창원 진해구',   car:'스포티지', cls:'C', shop:'일반 카센터', item:'활대링크(스테빌라이저 링크)', amount:95000, rating:4, base:6,
+     comment:'요철 지날 때 소리가 나서 갔더니 활대링크였어요. 부품 6만·공임 3.5만으로 했습니다.'}
+  ];
+
+  function pad2n(n){ return (n < 10 ? '0' : '') + n; }
+  function localISO(d){
+    return d.getFullYear() + '-' + pad2n(d.getMonth()+1) + '-' + pad2n(d.getDate()) + 'T' +
+           pad2n(d.getHours()) + ':' + pad2n(d.getMinutes()) + ':' + pad2n(d.getSeconds());
+  }
+  function seedReviews(){
+    var now = new Date();
+    return SEED_RV.map(function(s){
+      var d = new Date(now.getTime() - s.days * 86400000);
+      d.setHours(s.hour, 10, 0, 0);
+      return { id:s.id, at:localISO(d), region:s.region, car:s.car, cls:s.cls, shop:s.shop,
+               item:s.item, amount:s.amount, rating:s.rating, comment:s.comment, base:s.base };
+    });
+  }
+  /* 시드 + 내가 쓴 후기 → 도움돼요 수를 붙여 최신순 */
+  function localReviews(){
+    var mine = lsGet(K_RV, []);
+    var votes = lsGet(K_VOTE, []);
+    var list = seedReviews().concat(Array.isArray(mine) ? mine : []);
+    list.forEach(function(r){
+      r.help = (r.base || 0) + (votes.indexOf(r.id) >= 0 ? 1 : 0);
+    });
+    list.sort(function(a, b){
+      var x = String(a.at || ''), y = String(b.at || '');
+      if (x === y) return (b.id || 0) - (a.id || 0);
+      return x < y ? 1 : -1;
+    });
+    return list;
+  }
+  function nextRevId(){
+    var max = 0;
+    localReviews().forEach(function(r){ if (typeof r.id === 'number' && r.id > max) max = r.id; });
+    return max + 1;
+  }
+
+  function goLocal(){
+    if (LOCAL_MODE) return;
+    LOCAL_MODE = true;
+    RV_OK = true;
+    var ln = document.getElementById('localNote');
+    if (ln) ln.style.display = '';
+  }
+
+  /* 서버 API와 같은 이름·같은 응답 모양으로 흉내 낸다 */
+  function localApi(path, body){
+    body = body || {};
+    return new Promise(function(resolve, reject){
+      function fail(msg){ reject(new Error(msg)); }
+      if (path === 'load'){
+        var list = localReviews();
+        resolve({ ok:true, reviews:list, total:list.length });
+
+      } else if (path === 'reviews'){
+        var region = String(body.region || '').trim().slice(0, 40);
+        var item = String(body.item || '').trim().slice(0, 60);
+        var amount = Number(body.amount) || 0;
+        var rating = Number(body.rating) || 0;
+        if (!region) return fail('지역을 적어 주세요');
+        if (!item) return fail('정비 항목을 골라 주세요');
+        if (amount < 1000) return fail('결제 금액을 확인해 주세요');
+        if (rating < 1 || rating > 5) return fail('별점을 눌러 주세요');
+        var shops = ['공식센터', '일반 카센터', '공임전문점'];
+        var rev = {
+          id: nextRevId(),
+          at: localISO(new Date()),
+          region: region,
+          car: String(body.car || '').trim().slice(0, 30) || '차종 미기재',
+          cls: ['A','B','C','D','X'].indexOf(body.cls) >= 0 ? body.cls : 'X',
+          shop: shops.indexOf(body.shop) >= 0 ? body.shop : '일반 카센터',
+          item: item,
+          amount: amount,
+          rating: rating,
+          comment: String(body.comment || '').trim().slice(0, 140),
+          base: 0
+        };
+        var arr = lsGet(K_RV, []);
+        if (!Array.isArray(arr)) arr = [];
+        arr.unshift(rev);
+        lsSet(K_RV, arr);
+        rev.help = 0;
+        resolve({ ok:true, review: rev });
+
+      } else if (path === 'helpful'){
+        var rid = Number(body.id);
+        var all = localReviews();
+        var hit = null;
+        for (var i = 0; i < all.length; i++) if (all[i].id === rid) hit = all[i];
+        if (!hit) return fail('없는 후기예요');
+        var votes = lsGet(K_VOTE, []);
+        if (!Array.isArray(votes)) votes = [];
+        var at = votes.indexOf(rid), mineNow = false;
+        if (at >= 0) votes.splice(at, 1);
+        else { votes.push(rid); mineNow = true; }
+        lsSet(K_VOTE, votes);
+        resolve({ ok:true, id:rid, help:(hit.base || 0) + (mineNow ? 1 : 0), mine:mineNow });
+
+      } else if (path === 'mine'){
+        var v = lsGet(K_VOTE, []);
+        var bks = lsGet(K_BK, []);
+        resolve({
+          ok:true,
+          votes: Array.isArray(v) ? v : [],
+          bookings: Array.isArray(bks) ? bks : [],
+          remind: lsGet(K_REM, null),
+          car: MYCAR ? {
+            name: MYCAR.name || '내 차', cls: MYCAR.cls || 'X', plate: MYCAR.plate || '',
+            year: MYCAR.year || '', odometer: MYCAR.odometer || 0,
+            odo_at: MYCAR.odo_at || '', updated: localISO(new Date())
+          } : null,
+          parts: PARTS
+        });
+
+      } else if (path === 'car'){
+        var odo = Number(body.odometer) || 0;
+        if (odo > 2000000) return fail('주행거리를 확인해 주세요');
+        var car = {
+          name: String(body.name || '').trim().slice(0, 30) || '내 차',
+          cls: ['A','B','C','D','X'].indexOf(body.cls) >= 0 ? body.cls : 'X',
+          plate: String(body.plate || '').slice(0, 20),
+          year: /^\d{4}$/.test(String(body.year || '')) ? String(body.year) : '',
+          odometer: odo,
+          odo_at: odo ? localISO(new Date()).slice(0, 10) : '',
+          updated: localISO(new Date())
+        };
+        MYCAR = car;
+        mirrorCar();
+        resolve({ ok:true, car: car });
+
+      } else if (path === 'parts'){
+        var pid = String(body.item || '');
+        if (!BYID[pid]) return fail('기록할 수 있는 항목이 아니에요');
+        var km = Number(body.km) || 0;
+        var part = {
+          km: km, date: String(body.date || '').slice(0, 10),
+          amount: Number(body.amount) || 0, memo: String(body.memo || '').slice(0, 40),
+          updated: localISO(new Date())
+        };
+        if (!part.km && !part.date) return fail('교체한 주행거리나 날짜를 적어 주세요');
+        PARTS[pid] = part;
+        mirrorPart(pid);
+        resolve({ ok:true, item: pid, part: part });
+
+      } else if (path === 'parts/delete'){
+        var did = String(body.item || '');
+        delete PARTS[did];
+        mirrorPart(did);
+        resolve({ ok:true, item: did });
+
+      } else if (path === 'bookings'){
+        var car0 = String(body.car || '').trim().slice(0, 30);
+        var region0 = String(body.region || '').trim().slice(0, 40);
+        var items0 = String(body.items || '').trim().slice(0, 160);
+        if (!car0 && !region0 && !items0) return fail('저장할 예약 내용이 없어요');
+        var list0 = lsGet(K_BK, []);
+        if (!Array.isArray(list0)) list0 = [];
+        var maxId = 0;
+        list0.forEach(function(b){ if (b.id > maxId) maxId = b.id; });
+        var nowIso = localISO(new Date());
+        var bk = {
+          id: maxId + 1, created: nowIso, updated: nowIso,
+          car: car0, cls: ['A','B','C','D','X'].indexOf(body.cls) >= 0 ? body.cls : 'X',
+          region: region0, items: items0,
+          date: String(body.date || '').slice(0, 10), slot: String(body.slot || '').slice(0, 20),
+          memo: String(body.memo || '').slice(0, 200), done: false
+        };
+        list0.unshift(bk);
+        lsSet(K_BK, list0.slice(0, 40));
+        resolve({ ok:true, booking: bk });
+
+      } else if (path === 'bookings/update'){
+        var bid = Number(body.id);
+        var list1 = lsGet(K_BK, []);
+        if (!Array.isArray(list1)) list1 = [];
+        var idx = -1;
+        for (var j = 0; j < list1.length; j++) if (list1[j].id === bid) idx = j;
+        if (idx < 0) return fail('내 예약 기록에서 찾지 못했어요');
+        var b1 = list1[idx];
+        if ('done' in body) b1.done = !!body.done;
+        if ('memo' in body) b1.memo = String(body.memo || '').slice(0, 200);
+        b1.updated = localISO(new Date());
+        list1[idx] = b1;
+        lsSet(K_BK, list1);
+        resolve({ ok:true, booking: b1 });
+
+      } else if (path === 'bookings/delete'){
+        var bid2 = Number(body.id);
+        var list2 = lsGet(K_BK, []);
+        if (!Array.isArray(list2)) list2 = [];
+        list2 = list2.filter(function(b){ return b.id !== bid2; });
+        lsSet(K_BK, list2);
+        resolve({ ok:true, id: bid2 });
+
+      } else if (path === 'remind'){
+        var date0 = String(body.date || '').slice(0, 10);
+        var memo0 = String(body.memo || '').trim().slice(0, 120);
+        if (!date0 && !memo0) return fail('알림 날짜나 메모를 적어 주세요');
+        var rem = { date: date0, memo: memo0 };
+        lsSet(K_REM, rem);
+        resolve({ ok:true, remind: rem });
+
+      } else {
+        fail('알 수 없는 요청이에요');
+      }
+    });
+  }
+
+  /* ═══════════ 13. 후기·비교 ═══════════ */
+  var RV = [];              /* 후기 목록 */
+  var MYVOTE = {};          /* 내가 도움돼요 누른 후기 id */
+  var RV_OK = true;         /* 서버와 이야기되는지 */
+  var W_STAR = 0;           /* 쓰는 중인 별점 */
+
+  function apiJson(path, body){
+    var opt = { cache:'no-store' };
+    if (body !== undefined){
+      opt.method = 'POST';
+      opt.headers = { 'Content-Type':'application/json' };
+      opt.body = JSON.stringify(body);
+    }
+    /* 서버가 없는 곳(정적 호스팅)이면 처음부터 이 기기에만 저장한다 */
+    if (LOCAL_MODE) return localApi(path, body);
+
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = null;
+    if (ctrl){
+      opt.signal = ctrl.signal;
+      timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 5000);
+    }
+    function done(){ if (timer){ clearTimeout(timer); timer = null; } }
+
+    return fetch('api/' + path, opt).then(function(r){
+      done();
+      var ct = (r.headers && r.headers.get && r.headers.get('content-type')) || '';
+      if (!ct || !/json/i.test(ct)) throw new Error('__offline__');   /* 404 페이지(HTML) → 서버 없음 */
+      return r.json().then(function(d){
+        if (!r.ok){
+          var e = new Error((d && d.error) || '저장하지 못했어요');
+          e.server = true;                                          /* 서버가 일부러 돌려준 오류 */
+          throw e;
+        }
+        return d;
+      }, function(){ throw new Error('__offline__'); });
+    }).catch(function(err){
+      done();
+      if (err && err.server) throw err;
+      /* 네트워크 끊김·404·시간 초과 → 이 기기 저장 모드로 조용히 전환 */
+      goLocal();
+      return localApi(path, body);
+    });
+  }
+
+  function setReviews(list, ok){
+    if (Array.isArray(list)) RV = list;
+    if (typeof ok === 'boolean') RV_OK = ok;
+    buildItemFilter();
+    renderReviews();
+  }
+
+  function loadFromServer(){
+    return apiJson('load').then(function(d){ setReviews(d.reviews, true); })
+      .catch(function(){ RV_OK = false; renderReviews(); });
+  }
+  function refreshReviews(){
+    /* 탭을 열 때마다 최신 목록으로 (다른 사람 후기가 바로 보이게) */
+    loadFromServer();
+    return false;
+  }
+
+  function buildItemFilter(){
+    var sel = $('#fItem');
+    var keep = sel.value;
+    var seen = {}, names = [];
+    RV.forEach(function(r){
+      if (!seen[r.item]){ seen[r.item] = 1; names.push(r.item); }
+    });
+    names.sort();
+    sel.innerHTML = '';
+    var all = document.createElement('option');
+    all.value = ''; all.textContent = '전체 항목';
+    sel.appendChild(all);
+    names.forEach(function(n){
+      var o = document.createElement('option');
+      o.value = n;
+      o.textContent = n.length > 18 ? n.slice(0, 18) + '…' : n;
+      sel.appendChild(o);
+    });
+    if (keep && seen[keep]) sel.value = keep; else sel.value = '';
+    /* 시세표 항목 이름을 후기 쓰기 입력의 후보로 */
+    var dl = $('#itemList');
+    if (dl){
+      dl.innerHTML = '';
+      DB.forEach(function(it){
+        if (!it.chip) return;
+        var o = document.createElement('option');
+        o.value = it.name;
+        dl.appendChild(o);
+      });
+    }
+  }
+
+  function stars(n){
+    var s = '';
+    for (var i = 1; i <= 5; i++) s += (i <= n ? '<span>★</span>' : '<i>☆</i>');
+    return s;
+  }
+  function agoText(iso){
+    var t = new Date(iso.replace(' ', 'T'));
+    if (isNaN(t.getTime())) return '';
+    var d = Math.floor((Date.now() - t.getTime()) / 86400000);
+    if (d <= 0) return '오늘';
+    if (d === 1) return '어제';
+    if (d < 7) return d + '일 전';
+    if (d < 30) return Math.floor(d / 7) + '주 전';
+    return (t.getMonth() + 1) + '/' + t.getDate();
+  }
+
+  function renderReviews(){
+    var fCar = $('#fCar').value, fItem = $('#fItem').value;
+    var list = RV.filter(function(r){
+      if (fCar && r.cls !== fCar) return false;
+      if (fItem && r.item !== fItem) return false;
+      return true;
+    });
+    var box = $('#revs');
+    box.innerHTML = '';
+
+    if (!RV.length){
+      $('#stCount').textContent = '0';
+      $('#stAvg').textContent = '—';
+      $('#stRange').textContent = '—';
+      $('#revCountNote').textContent = '아직 없음';
+      var e0 = document.createElement('div');
+      e0.className = 'empty';
+      e0.textContent = RV_OK
+        ? '아직 올라온 후기가 없어요. 첫 후기를 남겨 주세요.'
+        : '후기를 불러오지 못했어요. 앱에서 다시 열어 주세요.';
+      box.appendChild(e0);
+      return;
+    }
+
+    $('#revCountNote').innerHTML = list.length + '건<br>' + (fCar || fItem ? '골라 봄' : '전체');
+    var amounts = list.map(function(r){ return r.amount; });
+    if (amounts.length){
+      var sum = amounts.reduce(function(a,b){ return a + b; }, 0);
+      $('#stCount').textContent = list.length + '건';
+      $('#stAvg').textContent = won(Math.round(sum / list.length)) + '원';
+      $('#stRange').textContent = man(Math.min.apply(null, amounts)) + '만~' + man(Math.max.apply(null, amounts)) + '만';
+    } else {
+      $('#stCount').textContent = '0건';
+      $('#stAvg').textContent = '—';
+      $('#stRange').textContent = '—';
+    }
+
+    if (!list.length){
+      var e = document.createElement('div');
+      e.className = 'empty';
+      e.textContent = '이 조건에 맞는 후기가 없어요. 차종이나 항목을 ‘전체’로 바꿔 보세요.';
+      box.appendChild(e);
+      return;
+    }
+
+    list.forEach(function(r){
+      var card = document.createElement('article');
+      card.className = 'rev';
+      var top = document.createElement('div');
+      top.className = 'top';
+      var rg = document.createElement('span');
+      rg.className = 'rg';
+      rg.textContent = r.region;
+      var am = document.createElement('span');
+      am.className = 'amt';
+      am.textContent = won(r.amount) + '원';
+      top.appendChild(rg); top.appendChild(am);
+
+      var who = document.createElement('div');
+      who.className = 'who';
+      who.textContent = r.car + ' · ' + r.shop;
+
+      var it = document.createElement('div');
+      it.className = 'it';
+      it.textContent = r.item;
+
+      card.appendChild(top); card.appendChild(who); card.appendChild(it);
+      if (r.comment){
+        var cm = document.createElement('p');
+        cm.className = 'cm';
+        cm.textContent = r.comment;
+        card.appendChild(cm);
+      }
+      /* 별점 · 올린 때 */
+      var st = document.createElement('div');
+      st.className = 'ft';
+      var left = document.createElement('span');
+      left.className = 'st';
+      left.innerHTML = stars(r.rating);
+      left.setAttribute('aria-label', '별점 ' + r.rating + '점');
+      var ag = document.createElement('span');
+      ag.className = 'ago';
+      ag.textContent = agoText(r.at);
+      st.appendChild(left); st.appendChild(ag);
+      card.appendChild(st);
+      /* 도움돼요 */
+      var ft = document.createElement('div');
+      ft.className = 'ft';
+      var help = document.createElement('button');
+      help.type = 'button';
+      help.className = 'helpb' + (MYVOTE[r.id] ? ' on' : '');
+      help.textContent = '👍 도움돼요 ' + (r.help || 0);
+      help.setAttribute('aria-pressed', MYVOTE[r.id] ? 'true' : 'false');
+      help.addEventListener('click', function(){ toggleHelp(r.id); });
+      ft.appendChild(help);
+      card.appendChild(ft);
+      box.appendChild(card);
+    });
+  }
+
+  function toggleHelp(id){
+    apiJson('helpful', { id:id }).then(function(d){
+      RV.forEach(function(r){ if (r.id === id) r.help = d.help; });
+      MYVOTE[id] = !!d.mine;
+      renderReviews();
+      toast(d.mine ? '도움돼요를 눌렀어요' : '도움돼요를 취소했어요');
+    }).catch(function(err){
+      toast(err.message || '저장하지 못했어요');
+    });
+  }
+
+  function openWrite(pre){
+    $('#writeCard').style.display = '';
+    if (pre){
+      if (pre.region) $('#wRegion').value = pre.region;
+      if (pre.car){
+        $('#wCar').value = pre.car;
+        var isCls = false;
+        for (var ci = 0; ci < CLS.length; ci++) if (CLS[ci].label === pre.car) isCls = true;
+        $('#wCarNote').style.display = isCls ? '' : 'none';
+      }
+      if (pre.item) $('#wItem').value = pre.item;
+      if (pre.amount) $('#wAmount').value = won(pre.amount);
+    }
+    W_STAR = 0;
+    paintStars();
+    setTimeout(function(){
+      var y = $('#writeCard').getBoundingClientRect().top + window.scrollY - 70;
+      window.scrollTo({ top: y, behavior:'smooth' });
+    }, 60);
+  }
+  function closeWrite(){
+    $('#writeCard').style.display = 'none';
+  }
+  function paintStars(){
+    var btns = document.querySelectorAll('#wStars button');
+    for (var i = 0; i < btns.length; i++){
+      btns[i].classList.toggle('on', Number(btns[i].getAttribute('data-v')) <= W_STAR);
+    }
+  }
+
+  function submitReview(){
+    var region = $('#wRegion').value.trim();
+    var car = $('#wCar').value.trim();
+    var shop = $('#wShop').value;
+    var item = $('#wItem').value.trim();
+    var amount = parseMoney($('#wAmount').value);
+    var comment = $('#wComment').value.trim();
+    if (!region){ toast('지역을 적어 주세요 (예: 창원 진해구)'); $('#wRegion').focus(); return; }
+    if (!item){ toast('정비 항목을 적어 주세요'); $('#wItem').focus(); return; }
+    if (!amount || amount < 1000){ toast('실제 결제 금액을 적어 주세요'); $('#wAmount').focus(); return; }
+    if (W_STAR < 1){ toast('별점을 눌러 주세요'); return; }
+
+    var btn = $('#wSubmit');
+    btn.disabled = true;
+    apiJson('reviews', {
+      region: region, car: car, cls: guessCls(car), shop: shop,
+      item: item, amount: amount, rating: W_STAR, comment: comment
+    }).then(function(d){
+      RV.unshift(d.review);
+      MYVOTE[d.review.id] = false;
+      buildItemFilter();
+      renderReviews();
+      $('#wRegion').value = ''; $('#wCar').value = ''; $('#wItem').value = '';
+      $('#wAmount').value = ''; $('#wComment').value = '';
+      W_STAR = 0; paintStars();
+      closeWrite();
+      toast('후기를 올렸어요. 고맙습니다');
+    }).catch(function(err){
+      toast(err.message || '저장하지 못했어요');
+    }).then(function(){ btn.disabled = false; });
+  }
+
+  /* ═══════════ 14. 정비 예약 ═══════════ */
+  var BOOK_ITEMS = ['engine_oil','brake_pad_f','brake_fluid','mission_cycle','tire_4','cabin_filter','battery','stab_link'];
+  var BOOK_EXTRA = {};      /* 추천·판독에서 넘어온 항목을 칩 목록에 더한다 */
+  var PICK = {};            /* 고른 항목 id */
+  var BOOKS = [];           /* 내 예약 기록 */
+  var REMIND = null;
+
+  function bookChipIds(){
+    var ids = BOOK_ITEMS.slice();
+    Object.keys(BOOK_EXTRA).forEach(function(id){ if (ids.indexOf(id) < 0) ids.push(id); });
+    Object.keys(PICK).forEach(function(id){ if (ids.indexOf(id) < 0) ids.push(id); });
+    return ids;
+  }
+
+  function renderBookChips(){
+    var box = $('#bItems');
+    box.innerHTML = '';
+    bookChipIds().forEach(function(id){
+      var it = BYID[id];
+      if (!it) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip pick' + (PICK[id] ? ' on' : '');
+      b.innerHTML = '<span class="cn"></span>';
+      b.children[0].textContent = it.chip;
+      b.setAttribute('aria-pressed', PICK[id] ? 'true' : 'false');
+      b.addEventListener('click', function(){
+        if (PICK[id]) delete PICK[id]; else PICK[id] = true;
+        renderBookChips();
+        renderMsg();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function bookItemsText(){
+    var names = Object.keys(PICK).map(function(id){ return BYID[id] ? BYID[id].name : id; });
+    return names.join(', ');
+  }
+
+  function carText(v){
+    var s = String(v || '').trim();
+    if (!s) return clsLabel(state.cls) + ' 차량';
+    for (var i = 0; i < CLS.length; i++) if (CLS[i].label === s) return s + ' 차량';
+    return s;
+  }
+
+  function buildMsg(){
+    var car = carText($('#bCar').value);
+    var region = $('#bRegion').value.trim();
+    var date = $('#bDate').value;
+    var slot = $('#bSlot').value;
+    var etc = $('#bEtc').value.trim();
+    var items = bookItemsText();
+
+    var parts = [];
+    parts.push('안녕하세요. 정비 예약 문의드립니다.');
+    parts.push('');
+    parts.push('· 차량: ' + car);
+    parts.push('· 희망 작업: ' + (items || '(상담 후 결정)' + (etc ? ', ' + etc : '')));
+    if (items && etc) parts.push('· 그 밖에: ' + etc);
+    if (date) parts.push('· 희망 일시: ' + fmtMD(date) + ' ' + slot);
+    else parts.push('· 희망 시간대: ' + slot);
+    if (region) parts.push('· 지역: ' + region);
+    parts.push('');
+    parts.push('부품값과 공임을 나눠서 예상 견적도 함께 알려 주시면 감사하겠습니다.');
+    parts.push('가능한 시간대가 있으면 회신 부탁드립니다.');
+    return parts.join('\n');
+  }
+
+  function renderMsg(){
+    $('#bMsg').textContent = buildMsg();
+  }
+
+  function renderBooks(){
+    var box = $('#bks');
+    box.innerHTML = '';
+    $('#bkEmpty').style.display = BOOKS.length ? 'none' : '';
+    BOOKS.forEach(function(b){
+      var d = document.createElement('div');
+      d.className = 'bk';
+      var h = document.createElement('div');
+      h.className = 'h';
+      var dd = document.createElement('span');
+      dd.className = 'd';
+      dd.textContent = b.date ? fmtMD(b.date) + (b.slot ? ' ' + b.slot : '') : '날짜 미정';
+      var wh = document.createElement('span');
+      wh.className = 'when';
+      wh.textContent = [b.car, b.region].filter(Boolean).join(' · ');
+      h.appendChild(dd); h.appendChild(wh);
+      d.appendChild(h);
+
+      var itl = document.createElement('div');
+      itl.className = 'it';
+      itl.textContent = b.items || '(작업 미정)';
+      d.appendChild(itl);
+
+      var memo = document.createElement('input');
+      memo.value = b.memo || '';
+      memo.placeholder = '메모 (예: 카드 결제, 10시까지 입고)';
+      memo.maxLength = 200;
+      memo.setAttribute('aria-label', '예약 메모');
+      d.appendChild(memo);
+
+      var rw = document.createElement('div');
+      rw.className = 'rw';
+      var done = document.createElement('button');
+      done.type = 'button';
+      done.className = b.done ? 'on' : '';
+      done.textContent = b.done ? '✓ 정비 완료' : '완료로 표시';
+      done.addEventListener('click', function(){
+        apiJson('bookings/update', { id:b.id, done: !b.done })
+          .then(function(res){ replaceBook(res.booking); toast(res.booking.done ? '완료로 표시했어요' : '완료를 풀었어요'); })
+          .catch(function(err){ toast(err.message || '저장하지 못했어요'); });
+      });
+      var save = document.createElement('button');
+      save.type = 'button';
+      save.textContent = '메모 저장';
+      save.addEventListener('click', function(){
+        apiJson('bookings/update', { id:b.id, memo: memo.value })
+          .then(function(res){ replaceBook(res.booking); toast('메모를 저장했어요'); })
+          .catch(function(err){ toast(err.message || '저장하지 못했어요'); });
+      });
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'del';
+      del.textContent = '지우기';
+      var armed = false;
+      del.addEventListener('click', function(){
+        if (!armed){ armed = true; del.textContent = '한 번 더'; return; }
+        apiJson('bookings/delete', { id:b.id }).then(function(){
+          BOOKS = BOOKS.filter(function(x){ return x.id !== b.id; });
+          renderBooks();
+          toast('기록을 지웠어요');
+        }).catch(function(err){ toast(err.message || '지우지 못했어요'); });
+      });
+      rw.appendChild(done); rw.appendChild(save); rw.appendChild(del);
+      d.appendChild(rw);
+      box.appendChild(d);
+    });
+  }
+
+  function replaceBook(b){
+    if (!b) return;
+    var hit = false;
+    BOOKS = BOOKS.map(function(x){
+      if (x.id === b.id){ hit = true; return b; }
+      return x;
+    });
+    if (!hit) BOOKS.unshift(b);
+    renderBooks();
+  }
+
+  function saveBook(){
+    var payload = {
+      car: $('#bCar').value.trim(),
+      cls: guessCls($('#bCar').value),
+      region: $('#bRegion').value.trim(),
+      items: bookItemsText(),
+      date: $('#bDate').value,
+      slot: $('#bSlot').value,
+      memo: $('#bEtc').value.trim()
+    };
+    if (!payload.car && !payload.items && !payload.region){
+      toast('차종·항목·지역 중 하나는 골라 주세요');
+      return;
+    }
+    apiJson('bookings', payload).then(function(d){
+      BOOKS.unshift(d.booking);
+      renderBooks();
+      toast('내 예약 기록에 저장했어요');
+      var y = $('#bks').getBoundingClientRect().top + window.scrollY - 80;
+      window.scrollTo({ top:y, behavior:'smooth' });
+    }).catch(function(err){
+      toast(err.message || '저장하지 못했어요');
+    });
+  }
+
+  function renderRemind(){
+    if (!REMIND) return;
+    if (REMIND.date) $('#rDate').value = REMIND.date;
+    if (REMIND.memo) $('#rMemo').value = REMIND.memo;
+    paintDday();
+  }
+  function paintDday(){
+    var v = $('#rDate').value;
+    if (!v){ $('#rDday').textContent = '—'; return; }
+    var t = new Date(v + 'T00:00:00');
+    var now = new Date(); now.setHours(0,0,0,0);
+    var d = Math.round((t.getTime() - now.getTime()) / 86400000);
+    $('#rDday').textContent = d === 0 ? '오늘' : (d > 0 ? 'D-' + d : 'D+' + Math.abs(d));
+  }
+
+  function loadMine(){
+    apiJson('mine').then(function(d){
+      MYVOTE = {};
+      (d.votes || []).forEach(function(id){ MYVOTE[id] = true; });
+      BOOKS = d.bookings || [];
+      REMIND = d.remind || null;
+
+      /* 내 차 · 소모품 기록: 서버가 기준이고, 서버에 없고 폰에 있으면 올린다 */
+      if (d.car){
+        MYCAR = d.car;
+        mirrorCar();
+      } else if (MYCAR){
+        apiJson('car', MYCAR).catch(function(){});
+      }
+      var serverParts = (d.parts && typeof d.parts === 'object') ? d.parts : {};
+      if (Object.keys(serverParts).length){
+        PARTS = {};
+        Object.keys(serverParts).forEach(function(id){
+          PARTS[id] = serverParts[id];
+          mirrorPart(id);
+        });
+        PERIODS.forEach(function(p){ if (!PARTS[p.id]) mirrorPart(p.id); });
+      } else {
+        Object.keys(PARTS).forEach(function(id){
+          var v = PARTS[id];
+          if (!v) return;
+          apiJson('parts', { item:id, km:v.km, date:v.date, amount:v.amount }).catch(function(){});
+        });
+      }
+
+      renderBooks();
+      renderRemind();
+      renderReviews();
+      renderHome();
+    }).catch(function(){ renderHome(); });
+  }
+
+  /* ═══════════ 14.5 내 차 · 소모품 주기 · 추천 ═══════════ */
+  /* km/mon: 계산에 쓰는 주기. ev: 화면에 밝히는 근거(설명서 통상 범위).
+     숫자를 바꿀 때는 ev의 근거 범위 안에서만 바꾼다. */
+  var PERIODS = [
+    { id:'engine_oil',   km:15000, mon:12,  ev:'1만~1.5만km 또는 1년' },
+    { id:'air_filter',   km:30000, mon:0,   ev:'2만~4만km (오일 2회당 1회)' },
+    { id:'cabin_filter', km:0,     mon:12,  ev:'6개월~1년' },
+    { id:'brake_pad_f',  km:40000, mon:0,   ev:'3만~5만km (패드 3mm 이하 교체)' },
+    { id:'brake_fluid',  km:45000, mon:24,  ev:'2년 또는 4만~5만km' },
+    { id:'mission_drain',km:80000, mon:0,   ev:'6만~10만km' },
+    { id:'coolant',      km:200000,mon:120, ev:'신차 최초 10년/20만km, 그 뒤 2년/4만km' },
+    { id:'battery',      km:0,     mon:48,  ev:'3~5년 (시동성·경고등)' },
+    { id:'spark_plug',   km:80000, mon:0,   ev:'일반 4만km / 백금·이리듐 8만~16만km' },
+    { id:'tire_rot',     km:10000, mon:0,   ev:'1만km마다' },
+    { id:'tire_4',       km:45000, mon:60,  ev:'4~5만km · 마모 1.6mm · 제조 후 5년' },
+    { id:'wiper',        km:0,     mon:12,  ev:'1년' },
+    { id:'fuel_filter',  km:40000, mon:24,  ev:'4만km 또는 2년' }
+  ];
+
+  var MYCAR = null;          /* {name, cls, odometer, year, odo_at} */
+  var PARTS = {};            /* id -> {km, date, amount} */
+  var REC_OPEN = {};         /* 기록 입력줄이 열린 항목 */
+  var K_MYCAR = 'mcheck.mycar';
+  var K_PART = 'mcheck.part.';
+
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function todayISO2(){ return ymd(new Date()); }
+  function monthDiff(iso){
+    var d = new Date(String(iso) + 'T00:00:00');
+    if (isNaN(d.getTime())) return null;
+    var t = new Date(); t.setHours(0,0,0,0);
+    var m = (t.getFullYear() - d.getFullYear()) * 12 + (t.getMonth() - d.getMonth());
+    if (t.getDate() < d.getDate()) m -= 1;
+    return m;
+  }
+  function dateAddMonths(iso, n){
+    var d = new Date(String(iso) + 'T00:00:00');
+    if (isNaN(d.getTime())) return iso;
+    var day = d.getDate();
+    d.setDate(1); d.setMonth(d.getMonth() + n);
+    var last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    d.setDate(Math.min(day, last));
+    return ymd(d);
+  }
+  function mirrorCar(){
+    try{
+      if (MYCAR) localStorage.setItem(K_MYCAR, JSON.stringify(MYCAR));
+      else localStorage.removeItem(K_MYCAR);
+    }catch(e){}
+  }
+  function mirrorPart(id){
+    try{
+      if (PARTS[id]) localStorage.setItem(K_PART + id, JSON.stringify(PARTS[id]));
+      else localStorage.removeItem(K_PART + id);
+    }catch(e){}
+  }
+  function readMirror(){
+    try{
+      var c = JSON.parse(localStorage.getItem(K_MYCAR) || 'null');
+      if (c && typeof c === 'object' && (c.name || c.odometer)) MYCAR = c;
+    }catch(e){}
+    PERIODS.forEach(function(p){
+      try{
+        var v = JSON.parse(localStorage.getItem(K_PART + p.id) || 'null');
+        if (v && typeof v === 'object' && (v.km || v.date)) PARTS[p.id] = v;
+      }catch(e){}
+    });
+  }
+  function myCls(){
+    var c = MYCAR && MYCAR.cls;
+    if (['A','B','C','D'].indexOf(c) < 0) c = state.cls;
+    return ['A','B','C','D'].indexOf(c) >= 0 ? c : 'B';
+  }
+
+  /* 한 항목의 남은 km·개월과 우선순위 */
+  function partStatus(p){
+    var rec = PARTS[p.id];
+    var odo = (MYCAR && MYCAR.odometer) || 0;
+    if (!rec || (!rec.km && !rec.date)){
+      return { cls:'n', badge:'확인 필요', badgeCls:'', urgency:350, meter:null, color:'var(--grey)',
+        line:'' };
+    }
+    var last = [];
+    if (rec.km) last.push(won(rec.km) + 'km');
+    if (rec.date) last.push(String(rec.date).replace(/-/g, '.'));
+    var bits = [], remKm = null, remMon = null, ratio = 0;
+    if (p.km && rec.km && odo){
+      remKm = rec.km + p.km - odo;
+      ratio = Math.max(ratio, (odo - rec.km) / p.km);
+      bits.push(remKm >= 0
+        ? '다음 ' + won(rec.km + p.km) + 'km까지 ' + won(remKm) + 'km 남았어요'
+        : '다음 기준 ' + won(rec.km + p.km) + 'km를 ' + won(-remKm) + 'km 넘었어요');
+    }
+    if (p.mon && rec.date){
+      var used = monthDiff(rec.date);
+      if (used !== null){
+        remMon = p.mon - used;
+        ratio = Math.max(ratio, used / p.mon);
+        var nx = dateAddMonths(rec.date, p.mon).replace(/-/g, '.');
+        bits.push(remMon > 0
+          ? nx + '까지 ' + remMon + '개월 남았어요'
+          : nx + ' 기준을 ' + (-remMon) + '개월 넘었어요');
+      }
+    }
+    var over = (remKm !== null && remKm <= 0) || (remMon !== null && remMon <= 0);
+    var soon = !over && ((remKm !== null && remKm <= 1000) || (remMon !== null && remMon <= 1));
+    var badge, cls, badgeCls, urgency;
+    if (over){ badge = '지금'; cls = 'u'; badgeCls = 'r'; urgency = 1000 + Math.min(ratio, 3); }
+    else if (soon){ badge = '곧 있어요'; cls = 's'; badgeCls = 'y'; urgency = 700 + ratio; }
+    else {
+      cls = 'g'; badgeCls = 'g'; urgency = 100 + ratio * 400;
+      if (remKm !== null && remMon !== null){
+        badge = (remKm / p.km <= remMon / p.mon) ? 'D-' + won(remKm) + 'km' : 'D-' + remMon + '개월';
+      } else if (remKm !== null) badge = 'D-' + won(remKm) + 'km';
+      else badge = 'D-' + remMon + '개월';
+    }
+    var meta = (last.length ? '마지막 ' + last.join(' · ') + '에 교체' : '')
+      + (bits.length ? (last.length ? ' · ' : '') + bits[0] : '');
+    if (!odo && p.km && rec.km){
+      meta += (meta ? ' · ' : '') + '내 차 주행거리를 넣으면 남은 km도 계산해요';
+    }
+    return { cls:cls, badge:badge, badgeCls:badgeCls, urgency:urgency,
+      meter: Math.max(0, Math.min(100, Math.round(ratio * 100))),
+      color: over ? 'var(--red)' : soon ? 'var(--amber)' : 'var(--green)',
+      line: meta };
+  }
+
+  function recForm(p, pref){
+    var rec = PARTS[p.id] || {};
+    var f = document.createElement('div');
+    f.className = 'rform';
+
+    var two = document.createElement('div'); two.className = 'two';
+    var l1 = document.createElement('label'); l1.textContent = '교체한 날짜';
+    var dIn = document.createElement('input');
+    dIn.type = 'date'; dIn.value = rec.date || '';
+    l1.appendChild(dIn);
+    var l2 = document.createElement('label'); l2.textContent = '교체한 주행거리 (km)';
+    var kIn = document.createElement('input');
+    kIn.id = 'pfKm_' + pref + '_' + p.id; kIn.className = 'mono'; kIn.inputMode = 'numeric';
+    kIn.placeholder = '예: 112,000'; kIn.value = rec.km ? won(rec.km) : '';
+    kIn.addEventListener('input', function(){
+      var v = parseMoney(this.value); this.value = (v && v > 0) ? won(v) : '';
+    });
+    l2.appendChild(kIn);
+    two.appendChild(l1); two.appendChild(l2);
+    f.appendChild(two);
+
+    var l3 = document.createElement('label'); l3.textContent = '낸 금액 (선택 · 이번 달 정비비에 잡혀요)';
+    var aIn = document.createElement('input');
+    aIn.className = 'mono'; aIn.inputMode = 'numeric';
+    aIn.placeholder = '예: 89,000'; aIn.value = rec.amount ? won(rec.amount) : '';
+    aIn.addEventListener('input', function(){
+      var v = parseMoney(this.value); this.value = (v && v > 0) ? won(v) : '';
+    });
+    l3.appendChild(aIn); f.appendChild(l3);
+
+    var row = document.createElement('div'); row.className = 'row';
+    var bSave = document.createElement('button');
+    bSave.type = 'button'; bSave.className = 'pri'; bSave.textContent = '저장';
+    bSave.addEventListener('click', function(){
+      savePart(p.id, parseMoney(kIn.value) || 0, dIn.value, parseMoney(aIn.value) || 0);
+    });
+    row.appendChild(bSave);
+    if (PARTS[p.id]){
+      var bDel = document.createElement('button');
+      bDel.type = 'button'; bDel.className = 'del'; bDel.textContent = '지우기';
+      var armed = false;
+      bDel.addEventListener('click', function(){
+        if (!armed){ armed = true; bDel.textContent = '한 번 더'; return; }
+        delPart(p.id);
+      });
+      row.appendChild(bDel);
+    }
+    var bX = document.createElement('button');
+    bX.type = 'button'; bX.textContent = '닫기';
+    bX.addEventListener('click', function(){ REC_OPEN[p.id] = false; renderRecs(); });
+    row.appendChild(bX);
+    f.appendChild(row);
+    return f;
+  }
+
+  function recNode(p, st, pref){
+    var it = BYID[p.id];
+    var d = document.createElement('div');
+    d.className = 'rec ' + st.cls;
+
+    var t = document.createElement('div'); t.className = 't';
+    var nm = document.createElement('span'); nm.className = 'nm';
+    nm.textContent = it ? it.chip : p.id;
+    var bd = document.createElement('span'); bd.className = 'badge ' + st.badgeCls;
+    bd.textContent = st.badge;
+    t.appendChild(nm); t.appendChild(bd);
+    d.appendChild(t);
+
+    var sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = st.line;
+    if (st.line) d.appendChild(sub);
+    var ev = document.createElement('div'); ev.className = 'ev'; ev.textContent = '권장 주기 · ' + p.ev;
+    d.appendChild(ev);
+
+    if (st.meter !== null){
+      var bar = document.createElement('div'); bar.className = 'bar';
+      var i = document.createElement('i');
+      i.style.width = (st.meter < 2 ? 2 : st.meter) + '%';
+      i.style.background = st.color;
+      bar.appendChild(i);
+      d.appendChild(bar);
+    }
+
+    var acts = document.createElement('div'); acts.className = 'acts';
+    var bRec = document.createElement('button');
+    bRec.type = 'button';
+    bRec.textContent = PARTS[p.id] ? '기록 고치기' : '기록 넣기';
+    bRec.addEventListener('click', function(){
+      REC_OPEN[p.id] = !REC_OPEN[p.id];
+      renderRecs();
+      if (REC_OPEN[p.id]) setTimeout(function(){
+        var el = document.getElementById('pfKm_' + pref + '_' + p.id);
+        if (el) el.focus();
+      }, 40);
+    });
+    var bChk = document.createElement('button');
+    bChk.type = 'button'; bChk.textContent = '견적 판독';
+    bChk.addEventListener('click', function(){ goCheck(p.id); });
+    var bBk = document.createElement('button');
+    bBk.type = 'button'; bBk.className = 'pri'; bBk.textContent = '예약';
+    bBk.addEventListener('click', function(){ goBook([p.id]); });
+    acts.appendChild(bRec); acts.appendChild(bChk); acts.appendChild(bBk);
+    d.appendChild(acts);
+
+    if (REC_OPEN[p.id]) d.appendChild(recForm(p, pref));
+    return d;
+  }
+
+  function renderRecs(){
+    var list = PERIODS.map(function(p){ return { p:p, st:partStatus(p) }; });
+    list.sort(function(a, b){ return b.st.urgency - a.st.urgency; });
+
+    var top = $('#recs');
+    top.innerHTML = '';
+    list.slice(0, 3).forEach(function(x){ top.appendChild(recNode(x.p, x.st, 'top')); });
+
+    var all = $('#allRecs');
+    all.innerHTML = '';
+    list.forEach(function(x){ all.appendChild(recNode(x.p, x.st, 'all')); });
+
+    $('#recMeta').innerHTML = (MYCAR && MYCAR.odometer)
+      ? '우선순위<br>3개'
+      : '주행거리를<br>넣으면 계산';
+    var hint = $('#recHint');
+    var topUnknown = list.slice(0, 3).some(function(x){ return x.st.cls === 'n'; });
+    if (!MYCAR || !MYCAR.odometer){
+      hint.style.display = '';
+      hint.textContent = (MYCAR ? '주행거리' : '내 차(차종·주행거리)')
+        + '를 등록하면 남은 km까지 계산해 순서를 다시 잡아요. 지금은 기록이 없는 항목부터 보여 드려요.';
+    } else if (topUnknown){
+      hint.style.display = '';
+      hint.textContent = '기록이 없는 항목은 ‘확인 필요’로 두었어요. 마지막 교체 때를 넣으면 남은 km로 순서를 다시 잡아요.';
+    } else {
+      hint.style.display = 'none';
+    }
+    $('#allOpen').textContent = $('#allCard').hidden
+      ? '소모품 ' + PERIODS.length + '개 전체 보기'
+      : '소모품 전체 접기';
+  }
+
+  function renderMonth(){
+    var now = new Date();
+    var ym = now.getFullYear() + '-' + pad2(now.getMonth() + 1);
+    var month = RV.filter(function(r){ return String(r.at || '').slice(0, 7) === ym; });
+    $('#monStamp').innerHTML = (now.getMonth() + 1) + '월<br>후기 집계';
+    if (!month.length){
+      $('#monAvg').textContent = '—';
+      $('#monSub').textContent = '이번 달은 아직 올라온 후기가 없어요.';
+      $('#monCount').textContent = '0건';
+      $('#monTotal').textContent = '—';
+    } else {
+      var sum = month.reduce(function(a, r){ return a + (Number(r.amount) || 0); }, 0);
+      $('#monAvg').textContent = won(Math.round(sum / month.length)) + '원';
+      $('#monSub').textContent = '이번 달 후기 ' + month.length + '건의 평균 결제 금액이에요.';
+      $('#monCount').textContent = month.length + '건';
+      $('#monTotal').textContent = money(sum);
+    }
+    var n = 0, s = 0;
+    Object.keys(PARTS).forEach(function(id){
+      var p = PARTS[id];
+      if (p && p.amount && String(p.date || '').slice(0, 7) === ym){ n++; s += p.amount; }
+    });
+    var el = $('#myMonth');
+    if (n){
+      el.style.display = '';
+      el.textContent = '내 기록 · 이번 달 ' + n + '건 ' + won(s) + '원 (소모품 기록에 적은 금액)';
+    } else {
+      el.style.display = 'none';
+    }
+  }
+
+  function renderIssue(){
+    var box = $('#issueBox');
+    box.innerHTML = '';
+    var cut = Date.now() - 90 * 86400000;
+    var recent = RV.filter(function(r){
+      var t = new Date(String(r.at || '').replace(' ', 'T')).getTime();
+      if (!isFinite(t) || t < cut) return false;
+      /* 여러 항목을 묶은 후기(“… 외 5개”)는 한 항목 가격으로 볼 수 없어 뺀다 */
+      if (/외\s*\d+\s*개/.test(String(r.item || ''))) return false;
+      return true;
+    });
+    if (!recent.length){
+      var e = document.createElement('div'); e.className = 'empty';
+      e.textContent = '후기가 아직 적어 이슈를 못 뽑았어요. 견적을 판독하고 후기를 남기면 여기에 쌓입니다.';
+      box.appendChild(e);
+      return;
+    }
+    var g = {};
+    recent.forEach(function(r){
+      var m = matchItem(r.item);
+      var key = m ? m.id : 'x:' + String(r.item).slice(0, 20);
+      if (!g[key]) g[key] = { id: m ? m.id : null, name: m ? m.chip : String(r.item).slice(0, 20), n:0, sum:0, lo:null, hi:null, regions:{} };
+      var o = g[key];
+      o.n++; o.sum += Number(r.amount) || 0;
+      o.lo = (o.lo === null) ? r.amount : Math.min(o.lo, r.amount);
+      o.hi = (o.hi === null) ? r.amount : Math.max(o.hi, r.amount);
+      if (r.region) o.regions[r.region] = (o.regions[r.region] || 0) + 1;
+    });
+    var arr = Object.keys(g).map(function(k){ return g[k]; });
+    arr.sort(function(a, b){ return b.n - a.n || b.sum - a.sum; });
+    var top = arr[0];
+    var avg = Math.round(top.sum / top.n);
+    var regions = Object.keys(top.regions).sort(function(a, b){ return top.regions[b] - top.regions[a]; });
+
+    var wrap = document.createElement('div'); wrap.className = 'issue';
+    var nm = document.createElement('div'); nm.className = 'nm';
+    nm.textContent = '요즘 가장 많이 올라온 정비 · ' + top.name;
+    var amt = document.createElement('div'); amt.className = 'amt';
+    amt.innerHTML = won(avg) + '<u>원</u>';
+    var meta = document.createElement('div'); meta.className = 'meta';
+    var bits = ['평균 결제 금액', '최근 90일 후기 ' + top.n + '건', man(top.lo) + '만~' + man(top.hi) + '만 원'];
+    if (regions.length) bits.push(regions.slice(0, 2).join(', ') + (regions.length > 2 ? ' 외' : ''));
+    meta.textContent = bits.join(' · ');
+    wrap.appendChild(nm); wrap.appendChild(amt); wrap.appendChild(meta);
+
+    if (top.id && BYID[top.id] && !BYID[top.id].sales){
+      var st = stdOf(BYID[top.id], myCls());
+      var mine = document.createElement('div'); mine.className = 'mine';
+      mine.textContent = '내 차(' + clsLabel(myCls()) + ') 표준 시세 ' + range(st[0], st[1]) + ' 안이면 적정';
+      wrap.appendChild(mine);
+    }
+
+    var acts = document.createElement('div'); acts.className = 'acts';
+    if (top.id && BYID[top.id]){
+      var b1 = document.createElement('button');
+      b1.type = 'button'; b1.className = 'pri'; b1.textContent = '이 항목 견적 판독';
+      b1.addEventListener('click', function(){ goCheck(top.id); });
+      var b2 = document.createElement('button');
+      b2.type = 'button'; b2.textContent = '이 항목 예약 문구';
+      b2.addEventListener('click', function(){ goBook([top.id]); });
+      acts.appendChild(b1); acts.appendChild(b2);
+    }
+    var b3 = document.createElement('button');
+    b3.type = 'button'; b3.textContent = '후기 전체 보기';
+    b3.addEventListener('click', function(){ showTab('reviews'); });
+    acts.appendChild(b3);
+    wrap.appendChild(acts);
+    box.appendChild(wrap);
+
+    if (arr[1] && arr[1].n >= 2){
+      var second = arr[1];
+      var p2 = document.createElement('div');
+      p2.className = 'note';
+      p2.textContent = '그다음은 ‘' + second.name + '’ — 평균 ' + won(Math.round(second.sum / second.n)) + '원 (' + second.n + '건)';
+      box.appendChild(p2);
+    }
+  }
+
+  function renderHome(){
+    var has = MYCAR && (MYCAR.name || MYCAR.odometer);
+    if (has){
+      $('#carName').textContent = MYCAR.name || '내 차';
+      var bits = [];
+      if (MYCAR.year) bits.push(MYCAR.year + '년식');
+      bits.push(MYCAR.odometer
+        ? '주행거리 ' + won(MYCAR.odometer) + 'km' + (MYCAR.odo_at ? ' (' + String(MYCAR.odo_at).replace(/-/g, '.') + ' 기준)' : '')
+        : '주행거리를 넣으면 남은 km까지 계산해요');
+      $('#carSub').textContent = bits.join(' · ');
+      $('#carStats').hidden = false;
+      $('#carOdo').textContent = MYCAR.odometer ? won(MYCAR.odometer) + 'km' : '—';
+      $('#carCls').textContent = clsLabel(MYCAR.cls);
+      $('#carEdit').textContent = '내 차 정보 고치기';
+      $('#carStamp').innerHTML = (MYCAR.odo_at ? String(MYCAR.odo_at).replace(/-/g, '.') : '오늘') + '<br>'
+        + (MYCAR.odometer ? won(MYCAR.odometer) + 'km' : '주행거리 —');
+    } else {
+      $('#carName').textContent = '아직 등록 안 했어요';
+      $('#carSub').textContent = '차종과 주행거리만 넣으면 다음 정비 시기를 계산해 드려요';
+      $('#carStats').hidden = true;
+      $('#carEdit').textContent = '내 차 등록하기';
+      $('#carStamp').innerHTML = '등록하면<br>정비 때가 나와요';
+    }
+    renderRecs();
+    renderMonth();
+    renderIssue();
+  }
+
+  function openCarForm(){
+    $('#carForm').style.display = 'grid';
+    $('#carView').style.display = 'none';
+    $('#mcName').value = (MYCAR && MYCAR.name) || '';
+    $('#mcOdo').value = (MYCAR && MYCAR.odometer) ? won(MYCAR.odometer) : '';
+    $('#mcYear').value = (MYCAR && MYCAR.year) || '';
+    setTimeout(function(){ $('#mcName').focus(); }, 60);
+  }
+  function closeCarForm(){
+    $('#carForm').style.display = 'none';
+    $('#carView').style.display = 'grid';
+  }
+
+  function saveCar(){
+    var name = $('#mcName').value.trim();
+    var odo = parseMoney($('#mcOdo').value) || 0;
+    var year = $('#mcYear').value.replace(/[^0-9]/g, '').slice(0, 4);
+    if (!name && !odo){ toast('차종이나 주행거리 중 하나는 넣어 주세요'); return; }
+    if (odo > 2000000){ toast('주행거리를 확인해 주세요'); return; }
+    var cls = name ? guessCls(name) : ((MYCAR && MYCAR.cls) || state.cls);
+    if (cls === 'X') cls = myCls();
+    var payload = { name: name || (clsLabel(cls) + ' 차량'), cls: cls, odometer: odo, year: year };
+    MYCAR = { name: payload.name, cls: cls, odometer: odo, year: year, odo_at: odo ? todayISO2() : '' };
+    if (['A','B','C','D'].indexOf(cls) >= 0){
+      state.cls = cls;
+      try { localStorage.setItem(K_CAR, cls); } catch(e){}
+      renderCars();
+    }
+    mirrorCar();
+    closeCarForm();
+    renderHome();
+    toast('내 차를 저장했어요');
+    apiJson('car', payload).then(function(d){
+      if (d && d.car){ MYCAR = d.car; mirrorCar(); renderHome(); }
+    }).catch(function(){
+      toast('이 폰에 저장했어요. 서버 저장은 다음에 다시 해 볼게요');
+    });
+  }
+
+  function savePart(id, km, date, amount){
+    if (!km && !date){ toast('교체한 주행거리나 날짜를 적어 주세요'); return; }
+    if (km > 2000000){ toast('주행거리를 확인해 주세요'); return; }
+    PARTS[id] = { km: km, date: date, amount: amount };
+    mirrorPart(id);
+    REC_OPEN[id] = false;
+    renderHome();
+    toast('기록을 넣었어요. 남은 시기를 다시 계산했어요');
+    apiJson('parts', { item:id, km:km, date:date, amount:amount }).then(function(d){
+      if (d && d.part){ PARTS[id] = d.part; mirrorPart(id); renderHome(); }
+    }).catch(function(){
+      toast('이 폰에 저장했어요. 서버 저장은 다음에 다시 해 볼게요');
+    });
+  }
+
+  function delPart(id){
+    delete PARTS[id];
+    mirrorPart(id);
+    REC_OPEN[id] = false;
+    renderHome();
+    toast('기록을 지웠어요');
+    apiJson('parts/delete', { item:id }).catch(function(){});
+  }
+
+  /* 추천에서 바로 견적 판독·예약으로 */
+  function goCheck(id){
+    var it = BYID[id];
+    if (!it) return;
+    state.cls = myCls();
+    state.lines = [{ dbId:id, name:it.name, price:0 }];
+    renderCars(); renderChips(); renderLines(0);
+    $('#viewResult').classList.remove('on');
+    $('#viewInput').style.display = '';
+    showTab('check', { keepScroll:true });
+    setTimeout(function(){
+      var el = $('#lines');
+      if (el){
+        var y = el.getBoundingClientRect().top + window.scrollY - 140;
+        window.scrollTo({ top: y > 0 ? y : 0, behavior:'smooth' });
+      }
+      var inp = document.querySelector('#lines input.money');
+      if (inp) inp.focus();
+    }, 90);
+    toast('‘' + (it.chip || it.name) + '’ 항목을 넣어 뒀어요. 견적서 금액만 적어 주세요');
+  }
+
+  function goBook(ids){
+    PICK = {};
+    (ids || []).forEach(function(id){
+      if (BYID[id]){
+        PICK[id] = true;
+        if (BOOK_ITEMS.indexOf(id) < 0) BOOK_EXTRA[id] = true;
+      }
+    });
+    showTab('book', { keepScroll:true });
+    if (!$('#bCar').value && MYCAR && MYCAR.name) $('#bCar').value = MYCAR.name;
+    renderBookChips();
+    renderMsg();
+    setTimeout(function(){
+      var el = $('#bMsg');
+      if (el){
+        var y = el.getBoundingClientRect().top + window.scrollY - 260;
+        window.scrollTo({ top: y > 0 ? y : 0, behavior:'smooth' });
+      }
+    }, 90);
+    toast('항목을 채워 뒀어요. 날짜·시간대만 골라 주세요');
+  }
+
+  $('#carEdit').addEventListener('click', openCarForm);
+  $('#carCancel').addEventListener('click', closeCarForm);
+  $('#carSave').addEventListener('click', saveCar);
+  $('#mcOdo').addEventListener('input', function(){
+    var v = parseMoney(this.value); this.value = (v && v > 0) ? won(v) : '';
+  });
+  $('#mcYear').addEventListener('input', function(){
+    this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4);
+  });
+  $('#allOpen').addEventListener('click', function(){
+    $('#allCard').hidden = !$('#allCard').hidden;
+    $('#allOpen').textContent = $('#allCard').hidden
+      ? '소모품 ' + PERIODS.length + '개 전체 보기'
+      : '소모품 전체 접기';
+    if (!$('#allCard').hidden){
+      var y = $('#allCard').getBoundingClientRect().top + window.scrollY - 70;
+      window.scrollTo({ top: y > 0 ? y : 0, behavior:'smooth' });
+    }
+  });
+  $('#homeToCheck').addEventListener('click', function(){ showTab('check'); });
+  $('#homeToBook').addEventListener('click', function(){ showTab('book'); });
+  $('#homeToReviews').addEventListener('click', function(){ showTab('reviews'); });
+
+  /* ═══════════ 15. 이벤트 ═══════════ */
+  $('#analyze').addEventListener('click', analyze);
+  $('#back').addEventListener('click', function(){
+    $('#viewResult').classList.remove('on');
+    $('#viewInput').style.display = '';
+    window.scrollTo(0,0);
+  });
+  $('#again').addEventListener('click', function(){
+    state.lines = [];
+    renderChips(); renderLines();
+    $('#viewResult').classList.remove('on');
+    $('#viewInput').style.display = '';
+    window.scrollTo(0,0);
+  });
+  $('#sheetClose').addEventListener('click', function(){ $('#sheet').classList.remove('on'); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && $('#sheet').classList.contains('on')) $('#sheet').classList.remove('on');
+  });
+  $('#sheet').addEventListener('click', function(e){ if (e.target === this) this.classList.remove('on'); });
+  $('#copyAll').addEventListener('click', function(){
+    if (!lastResult) return;
+    var txt = '정비 견적 확인 부탁드립니다.\n' +
+      lastResult.asks.map(function(a){ return '· ' + a.q; }).join('\n');
+    copyText(txt, '질문 전체를 복사했어요');
+  });
+
+  $('#toReview').addEventListener('click', function(){
+    var priced = (lastResult && lastResult.rows ? lastResult.rows : []).filter(function(r){ return r.price > 0; });
+    var names = priced.map(function(r){ return r.name; });
+    var item = names.length > 1 ? names[0] + ' 외 ' + (names.length - 1) + '개' : (names[0] || '');
+    var total = priced.reduce(function(a,r){ return a + r.price; }, 0);
+    showTab('reviews', { keepScroll:true, refresh:false });
+    openWrite({ car: clsLabel(state.cls), item: item, amount: total });
+  });
+  $('#toBook').addEventListener('click', function(){
+    /* 금액을 안 적은 항목까지, 지금 견적서에 있는 항목 그대로 채운다 */
+    var ids = (state.lines || []).map(function(l){ return l.dbId; });
+    if (!ids.length && lastResult && lastResult.rows){
+      ids = lastResult.rows.map(function(r){ return r.it && r.it.id; });
+    }
+    PICK = {};
+    var n = 0;
+    ids.forEach(function(id){
+      if (id && BYID[id] && !PICK[id]){
+        PICK[id] = true;
+        if (BOOK_ITEMS.indexOf(id) < 0) BOOK_EXTRA[id] = true;
+        n++;
+      }
+    });
+    showTab('book', { keepScroll:true });
+    $('#bCar').value = $('#bCar').value || clsLabel(state.cls);
+    renderBookChips();
+    renderMsg();
+    toast(n ? '항목을 채워 뒀어요. 날짜·시간대만 골라 주세요'
+            : '정비 항목은 목록에서 골라 주세요. 날짜·시간대는 채워 뒀어요');
+  });
+
+  $('#cAdd').addEventListener('click', function(){
+    var n = $('#cName').value.trim();
+    var a = parseMoney($('#cAmt').value);
+    if (!n){ toast('항목 이름을 적어 주세요'); $('#cName').focus(); return; }
+    var m = matchItem(n);
+    if (m && !state.lines.some(function(l){ return l.dbId === m.id; })){
+      state.lines.push({ dbId:m.id, name:m.name, price: (a && a > 0) ? a : 0 });
+      $('#cName').value = ''; $('#cAmt').value = '';
+      $('#sug').classList.remove('on'); $('#sug').innerHTML = '';
+      renderLines(state.lines.length - 1);
+      renderChips();
+      toast('‘' + m.name + '’ 항목으로 넣었어요');
+      return;
+    }
+    state.lines.push({ dbId:null, name:n, price: (a && a > 0) ? a : 0 });
+    $('#cName').value = ''; $('#cAmt').value = '';
+    $('#sug').classList.remove('on'); $('#sug').innerHTML = '';
+    renderLines(state.lines.length - 1);
+    toast('항목을 추가했어요');
+  });
+  $('#cAmt').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('#cAdd').click(); });
+  $('#cAmt').addEventListener('input', function(){
+    var v = parseMoney(this.value);
+    this.value = (v && v > 0) ? won(v) : '';
+  });
+  /* 현장 용어로 적어도 시세표 항목을 찾아 준다 */
+  $('#cName').addEventListener('input', function(){
+    var m = matchItem(this.value);
+    var box = $('#sug');
+    if (!m || state.lines.some(function(l){ return l.dbId === m.id; })){ box.classList.remove('on'); box.innerHTML = ''; return; }
+    var r = stdOf(m, state.cls);
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = '<b></b><small></small>';
+    b.children[0].textContent = '‘' + m.name + '’ 항목으로 넣기';
+    b.children[1].textContent = (m.sales ? '권장 항목 아님 · 부품값 포함 통상 ' + range(r[0], r[1])
+      : '표준 ' + range(r[0], r[1]) + (m.alias ? ' · ' + m.alias : ''));
+    b.addEventListener('click', function(){
+      $('#cName').value = m.name;
+      $('#cAdd').click();
+    });
+    box.innerHTML = '';
+    box.appendChild(b);
+    box.classList.add('on');
+  });
+
+  var tabsEl = document.querySelectorAll('.tab');
+  for (var t = 0; t < tabsEl.length; t++){
+    (function(btn){
+      btn.addEventListener('click', function(){
+        var name = btn.getAttribute('data-pane');
+        if (name === curTab) return;
+        showTab(name);
+      });
+    })(tabsEl[t]);
+  }
+
+  $('#fCar').addEventListener('change', renderReviews);
+  $('#fItem').addEventListener('change', renderReviews);
+  $('#openWrite').addEventListener('click', function(){
+    if ($('#writeCard').style.display === 'none') openWrite(); else closeWrite();
+  });
+  $('#wCancel').addEventListener('click', closeWrite);
+  $('#wSubmit').addEventListener('click', submitReview);
+  $('#wAmount').addEventListener('input', function(){
+    var v = parseMoney(this.value);
+    this.value = (v && v > 0) ? won(v) : '';
+  });
+  (function(){
+    var btns = document.querySelectorAll('#wStars button');
+    for (var i = 0; i < btns.length; i++){
+      (function(b){
+        b.addEventListener('click', function(){ W_STAR = Number(b.getAttribute('data-v')); paintStars(); });
+      })(btns[i]);
+    }
+  })();
+
+  $('#bCar').addEventListener('input', renderMsg);
+  $('#bRegion').addEventListener('input', renderMsg);
+  $('#bDate').addEventListener('input', renderMsg);
+  $('#bSlot').addEventListener('change', renderMsg);
+  $('#bEtc').addEventListener('input', renderMsg);
+  $('#bCopy').addEventListener('click', function(){
+    if (!bookItemsText()){
+      toast('정비 항목을 하나 이상 골라 주세요');
+      return;
+    }
+    copyText(buildMsg(), '예약 문의 문구를 복사했어요');
+  });
+  $('#bSave').addEventListener('click', saveBook);
+  $('#rDate').addEventListener('input', paintDday);
+  $('#rSave').addEventListener('click', function(){
+    var date = $('#rDate').value, memo = $('#rMemo').value.trim();
+    if (!date && !memo){ toast('날짜나 메모를 적어 주세요'); return; }
+    apiJson('remind', { date: date, memo: memo }).then(function(d){
+      REMIND = d.remind;
+      paintDday();
+      toast('다음 정비 알람을 기록했어요');
+    }).catch(function(err){ toast(err.message || '저장하지 못했어요'); });
+  });
+
+  $('#photoIn').addEventListener('change', function(){
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      $('#thumb').src = rd.result;
+      $('#thumb').classList.add('on');
+      $('#photoClr').classList.add('on');
+      var fn = f.name || '사진';
+      if (fn.length > 20) fn = fn.slice(0, 20) + '…';
+      $('#photoName').textContent = fn + ' · ' + Math.max(1, Math.round(f.size/1024)) + 'KB';
+    };
+    rd.readAsDataURL(f);
+  });
+  $('#photoClr').addEventListener('click', function(){
+    $('#thumb').removeAttribute('src');
+    $('#thumb').classList.remove('on');
+    this.classList.remove('on');
+    $('#photoIn').value = '';
+    $('#photoName').textContent = '';
+  });
+
+  /* ═══════════ 16. 시작 ═══════════ */
+  try{
+    var savedCar = localStorage.getItem(K_CAR);
+    if (savedCar && ['A','B','C','D'].indexOf(savedCar) >= 0) state.cls = savedCar;
+  }catch(e){}
+  readMirror();
+  renderCars();
+  renderSamples();
+  renderChips();
+  renderLines();
+  renderHist();
+  renderHome();
+
+  /* 예약 기본값: 내일 */
+  (function(){
+    var d = new Date(); d.setDate(d.getDate() + 1);
+    $('#bDate').value = ymd(d);
+  })();
+  renderBookChips();
+  renderMsg();
+  paintDday();
+
+  /* 후기: 앱이 넘겨준 첫 데이터로 바로 그리고, 없으면 서버에서 받아 온다
+     서버가 없는 정적 호스팅이면 내장 시드 8건으로 바로 그린다 */
+  var INIT = (typeof window !== 'undefined' && window.initialData) ? window.initialData : null;
+  if (LOCAL_MODE && !(INIT && Array.isArray(INIT.reviews))){
+    setReviews(localReviews(), true);
+    var ln = $('#localNote');
+    if (ln) ln.style.display = '';
+  } else if (INIT && Array.isArray(INIT.reviews)){
+    setReviews(INIT.reviews, true);
+  } else {
+    buildItemFilter();
+    loadFromServer();
+  }
+  loadMine();
+
+  /* 다른 탭에 있다 돌아오면 후기 목록을 새로 받아 온다 */
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState !== 'visible') return;
+    if (curTab === 'reviews') loadFromServer();
+    else if (curTab === 'car') loadFromServer().then(function(){ renderHome(); });
+  });
+})();
+</script>
+</body>
+</html>
