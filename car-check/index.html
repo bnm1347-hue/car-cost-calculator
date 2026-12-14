@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>정비체크 - 카센터 견적서 바가지 판별기</title>
-<meta name="description" content="카센터 견적서 6줄만 넣으면 3초 만에 적정·확인 필요·과다 의심을 알려 드려요. 내 차 다음 정비 시기와 지역별 실제 결제 금액 비교, 정비 예약 문의 문구까지 무료로.">
+<meta name="description" content="카센터 견적서 6줄만 넣으면 3초 만에 적정·확인 필요·과다 의심을 알려 드려요. 내 차 다음 정비 시기와 지역별 실제 결제 금액 비교, 내 주변 정비소 전화번호까지 무료로.">
 <meta name="keywords" content="카센터 견적, 바가지, 정비비, 엔진오일 가격, 브레이크 패드 가격, 공임, 정비 예약">
 <meta name="author" content="정비체크">
 <meta name="theme-color" content="#FFFFFF">
@@ -710,7 +710,7 @@
       <div class="pad" style="display:grid; gap:9px">
         <p class="note">견적서 금액만 넣으면 <b>표준 합계(부품+공임)</b>와 비교해 과다 청구를 짚어 드려요. 정비소 이름은 필요 없고, 부품값·공임을 나눠 적어 달라고 할 말까지 만들어 드립니다.</p>
         <button class="go2 primary" id="homeToCheck" type="button">견적서 확인하러 가기</button>
-        <button class="go2" id="homeToBook" type="button">정비 예약 문구 만들기</button>
+        <button class="go2" id="homeToBook" type="button">가까운 정비소 찾기</button>
       </div>
     </section>
 
@@ -836,7 +836,7 @@
       <div class="slip-head"><h2>이 견적, 다음엔 이렇게</h2><div class="slip-no">후기 남기고<br>예약 문의까지</div></div>
       <div class="pad" style="display:grid; gap:9px">
         <button class="go2 primary" id="toReview" type="button">✍️ 내 판독 결과, 후기로 남기기</button>
-        <button class="go2" id="toBook" type="button">📞 이 항목으로 정비 예약 문의</button>
+        <button class="go2" id="toBook" type="button">📞 이 항목 정비할 정비소 찾기</button>
         <p class="note">후기는 <b>지역·차종·금액</b>만 올라가요. 정비소 이름은 올리지 않습니다.</p>
       </div>
     </section>
@@ -3712,7 +3712,7 @@
       b1.type = 'button'; b1.className = 'pri'; b1.textContent = '이 항목 견적 판독';
       b1.addEventListener('click', function(){ goCheck(top.id); });
       var b2 = document.createElement('button');
-      b2.type = 'button'; b2.textContent = '이 항목 예약 문구';
+      b2.type = 'button'; b2.textContent = '이 항목 정비소 찾기';
       b2.addEventListener('click', function(){ goBook([top.id]); });
       acts.appendChild(b1); acts.appendChild(b2);
     }
@@ -3893,7 +3893,7 @@
     }
   });
   $('#homeToCheck').addEventListener('click', function(){ showTab('check'); });
-  $('#homeToBook').addEventListener('click', function(){ showTab('book'); });
+  $('#homeToBook').addEventListener('click', function(){ goBook([]); });
   $('#homeToReviews').addEventListener('click', function(){ showTab('reviews'); });
 
   /* ═══════════ 14.5 뒤로 가기(iOS 밀어 넘기기 · 안드로이드 뒤로 버튼) ═══════════
