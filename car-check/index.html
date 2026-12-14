@@ -512,7 +512,7 @@
     background:none; border:0; padding:4px 0; cursor:pointer; text-decoration:underline; text-underline-offset:3px}
 
   /* ── 지역 찾기 바톴시트 ── */
-  .rsheetwrap{position:fixed; inset:0; z-index:80; display:none}
+  .rsheetwrap{position:fixed; inset:0; z-index:120; display:none}
   .rsheetwrap.on{display:block}
   .rsheetdim{position:absolute; inset:0; background:rgba(10,22,26,.46); opacity:0; transition:opacity .18s ease-out}
   .rsheetwrap.on .rsheetdim{opacity:1}
@@ -969,8 +969,8 @@
       </div>
       <div class="pad" style="display:grid; gap:10px">
         <p class="hint" style="margin:0">지역 이름만 넣으면 가까운 정비소가 지도에 뜨고, 번호를 눌러 바로 전화할 수 있어요.</p>
-        <label class="fld"><span>내 지역 <em style="font-style:normal;color:var(--muted);font-weight:700">눌러서 고르기</em></span>
-          <input id="bRegion" placeholder="지역을 고르면 지도에 떠요" maxlength="40" autocomplete="off" readonly aria-haspopup="dialog">
+        <label class="fld"><span>내 지역</span>
+          <input id="bRegion" placeholder="눌러서 지역 고르기" maxlength="40" autocomplete="off" readonly aria-haspopup="dialog">
         </label>
         <div class="mapbtns">
           <button class="go2 primary" id="bSearch" type="button">🔍 지역 검색</button>
