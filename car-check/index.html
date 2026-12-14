@@ -19,6 +19,10 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
 <link rel="canonical" href="https://bnm1347-hue.github.io/car-cost-calculator/car-check/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="정비체크">
@@ -716,7 +720,7 @@
           </div>
           <img class="thumb" id="thumb" alt="첨부한 견적서 미리보기">
           <p>사진은 폰 안에서 미리보기로만 열려요. 지금은 금액을 위 칸에 직접 넣어 주세요.</p>
-          <div class="ocr"><b>🔎 사진에서 항목·금액 자동 읽기</b><span>배포판에서<br>연결</span></div>
+          <div class="ocr"><b>🔎 사진에서 항목·금액 자동 읽기</b><span>업데이트<br>준비 중</span></div>
           <input type="file" id="photoIn" accept="image/*" class="sr">
         </div>
 
@@ -742,13 +746,16 @@
         <h2>판독 결과</h2>
         <div class="slip-no" id="rMeta">—</div>
       </div>
+      <div style="background:var(--paper-2); border:1px solid var(--line); border-radius:8px; padding:9px 12px; margin:0 14px 12px; font-size:12px; line-height:1.5; color:var(--muted)">
+        ※ 본 판독 결과는 공임나라 표준 공임 및 주요 순정부품 시세를 종합한 <b>참고용 추정치</b>입니다. 차량 연식, 부품 브랜드, 작업 난이도에 따라 현장 비용이 달라질 수 있습니다.
+      </div>
       <div class="verdict">
         <div class="stamp-row">
           <div class="stamp" id="stamp">—</div>
           <div class="stamp-sub" id="stampSub">—</div>
         </div>
         <div class="big-save" id="saveBox">
-          <div class="lb" id="saveLabel">예상 과다 청구 — 이만큼 아낄 수 있어요</div>
+          <div class="lb" id="saveLabel">시세 대비 절감 가능 추정치</div>
           <div class="v" id="save">0<u>원</u></div>
           <div class="d" id="saveDesc">—</div>
         </div>
@@ -790,12 +797,12 @@
     </section>
 
     <section class="slip">
-      <div class="slip-head"><h2>더 판독하려면</h2><div class="slip-no">프로토타입</div></div>
-      <div class="pad pay">
-        <div class="tier"><b>무료 판독</b><span>1회 제공</span></div>
-        <div class="tier hot"><b>추가 3회</b><span>2,900원</span></div>
-        <div class="tier"><b>1년 무제한</b><span>19,000원</span></div>
-        <p class="foot-note" style="text-align:left" id="usedNote">결제는 아직 연결 전이라 여기선 다 무료로 보실 수 있어요.</p>
+      <div class="slip-head"><h2>정비체크 이용 안내</h2><div class="slip-no">무료 서비스</div></div>
+      <div class="pad">
+        <p style="margin:0; font-size:14px; line-height:1.6; color:var(--ink-2)">
+          정비체크는 견적서 바가지 피해를 줄이고 현명한 정비를 돕기 위해 <b>전 기능 무료</b>로 제공됩니다.<br>
+          비용 걱정 없이 자유롭게 견적서를 판독해 보세요.
+        </p>
       </div>
     </section>
 
@@ -842,7 +849,7 @@
           <div><b>최저~최고</b><span id="stRange">—</span></div>
         </div>
         <button class="go2 primary" id="openWrite" type="button">✍️ 내가 낸 금액 남기기</button>
-        <p class="note" id="localNote" style="display:none; margin:0">여기는 서버 없이 돌아가는 웹판이라, 새로 쓴 후기·도움돼요·예약 기록은 <b>이 기기(브라우저)에만</b> 저장돼요. 처음에 보이는 8건은 예시 후기예요.</p>
+        <p class="note" id="localNote" style="margin:0">💡 이 웹판은 서버 없이 가볍게 동작하여, 새로 남기신 후기·도움돼요·예약 기록은 <b>현재 기기(브라우저)에만</b> 저장됩니다. 첫 8건은 둘러보기를 위한 <b>체험용 예시 데이터</b>예요.</p>
       </div>
     </section>
 
@@ -889,7 +896,7 @@
       </div>
     </section>
 
-    <p class="foot-note">후기는 사람들이 직접 남긴 결제 금액이에요. 같은 항목이라도 차종·연식·지역·부품 등급에 따라 달라요.<br>돈을 받고 올린 후기는 없습니다.</p>
+    <p class="foot-note">※ 초기 표시된 8건은 2025~2026년 공개 정비 견적을 정리한 <b>체험용 예시 데이터</b>이며, 사용자가 직접 남긴 후기는 이 기기(브라우저)에만 안전하게 저장됩니다.<br>특정 업체의 유료 광고성 후기는 일절 포함하지 않습니다.</p>
   </div><!-- /paneReviews -->
 
   <!-- ══════════════════ 탭 3 · 정비 예약 ══════════════════ -->
@@ -1040,7 +1047,7 @@
 
     { id:'brake_disc', name:'브레이크 디스크 (좌우 1세트)', chip:'디스크', need:'safety',
       parts:{A:[80000,110000],B:[100000,140000],C:[130000,200000],D:[250000,450000]},
-      labor:{A:[40000,80000],B:[40800,80000],C:[50000,80000],D:[100000,130000]},
+      labor:{A:[40000,80000],B:[40000,80000],C:[50000,80000],D:[100000,130000]},
       cycle:'패드 2회 교체마다, 또는 디스크 두께 한계 이하',
       why:'아반떼 기준 부품 14만+공임 4만=약 18만 원. 흔들림·소리 없이 패드만 닳았다면 디스크는 아직입니다.',
       ask:'디스크 두께를 측정한 값과 한계치를 보여 주세요. 연마(연삭)로 가능한 상태인가요?' },
@@ -1157,7 +1164,7 @@
     { id:'engine_flush', name:'엔진 플러싱(내부·속때 세척)', alias:'엔진 내부세척 · 슬러지 세척', chip:'엔진 플러싱', sales:true, need:'sales',
       typical:[50000,250000],
       cycle:'설명서에 없는 항목',
-      why:'현대·기아 설명서는 "엔진오일 첨가제 사용하지 마십시오"라고 적습니다. 슬러지가 심한 중고차가 아니면 필요 없어요. 첨가형 5천·교환형 1만·장비형 3.5만 원(+약품) 선입니다.',
+      why:'주요 제조사 차량 취급설명서 정기점검표에 엔진 플러싱은 권장 항목으로 포함되어 있지 않습니다. 슬러지가 심한 중고차가 아니라면 통상 정기점검에는 불필요합니다.',
       ask:'이 작업이 제 차 설명서 정기점검표에 있는 항목인가요? 없으면 오늘은 빼 주세요.' },
 
     { id:'fuel_add', name:'연료첨가제', chip:'연료첨가제', sales:true, need:'sales',
@@ -1568,8 +1575,8 @@
     } else {
       $('#save').style.display = '';
       $('#saveLabel').textContent = save === 0
-        ? '과다 청구 없음'
-        : (lvl === 'ok' ? '표준 안에서 아낄 수 있는 돈' : '예상 과다 청구 — 이만큼 아낄 수 있어요');
+        ? '시세 초과 항목 없음 (적정)'
+        : (lvl === 'ok' ? '표준 안에서 아낄 수 있는 돈' : '시세 대비 절감 가능 추정치');
       $('#save').innerHTML = won(save) + '<u>원</u>';
       $('#saveDesc').textContent = save === 0
         ? (unknown
@@ -1861,7 +1868,7 @@
       var d = new Date(now.getTime() - s.days * 86400000);
       d.setHours(s.hour, 10, 0, 0);
       return { id:s.id, at:localISO(d), region:s.region, car:s.car, cls:s.cls, shop:s.shop,
-               item:s.item, amount:s.amount, rating:s.rating, comment:s.comment, base:s.base };
+               item:s.item, amount:s.amount, rating:s.rating, comment:s.comment, base:s.base, is_example:true };
     });
   }
   /* 시드 + 내가 쓴 후기 → 도움돼요 수를 붙여 최신순 */
@@ -2219,6 +2226,13 @@
       var rg = document.createElement('span');
       rg.className = 'rg';
       rg.textContent = r.region;
+      if (r.is_example) {
+        var exBadge = document.createElement('span');
+        exBadge.className = 'badge-ex';
+        exBadge.textContent = '체험용 예시';
+        exBadge.style.cssText = 'display:inline-block; font-size:11px; padding:1px 5px; border-radius:4px; background:var(--amber-soft); color:var(--amber); font-weight:700; margin-left:6px; vertical-align:middle;';
+        rg.appendChild(exBadge);
+      }
       var am = document.createElement('span');
       am.className = 'amt';
       am.textContent = won(r.amount) + '원';
