@@ -4,7 +4,7 @@
  * 캐시를 갱신합니다(다음 실행부터 최신). 캐시가 없을 때만 네트워크를 기다립니다.
  * 배포하면 아래 VERSION을 올리면 이전 캐시가 지워지고 새 셸이 설치됩니다.
  */
-const VERSION = '2026-12-14-229';
+const VERSION = '2026-12-14-230';
 const CACHE = 'yeoga-shell-' + VERSION;
 const SHELL = [
   './',
@@ -82,6 +82,8 @@ self.addEventListener('fetch', (event) => {
   // 지도 타일·카카오/네이버/OSRM 등 다른 출처는 캐시하지 않고 네트워크 그대로
   if (url.origin !== self.location.origin) return;
   if (url.pathname.indexOf('/car-cost-calculator/') !== 0) return;
+  // car-check 하위 경로는 서비스워커가 일절 가로채지 않고 무조건 원본 네트워크로 통과
+  if (url.pathname.indexOf('/car-cost-calculator/car-check/') === 0) return;
 
   // 앱이 실제로 연결돼 있는지 확인하는 가벼운 핑 (화면에 오프라인 안내를 띄울 때 사용)
   if (url.pathname.slice(-PROBE_PATH.length) === PROBE_PATH) {
