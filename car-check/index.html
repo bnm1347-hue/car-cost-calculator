@@ -1833,9 +1833,11 @@
       saveHistory(priced);
     }
 
+    var hadResult = $('#viewResult').classList.contains('on');
     $('#viewInput').style.display = 'none';
     $('#viewResult').classList.add('on');
     window.scrollTo(0,0);
+    if (!hadResult) navPush('result');   /* 뒤로 가기로 판독 결과 닫기 */
   }
 
   function stampDate(){
@@ -1868,6 +1870,7 @@
   function openSheet(txt){
     $('#sheetTitle').textContent = '복사할 말';
     $('#sheetText').textContent = txt;
+    if (!$('#sheet').classList.contains('on')) navPush('sheet');
     $('#sheet').classList.add('on');
     try{
       var r = document.createRange(); r.selectNodeContents($('#sheetText'));
@@ -1952,7 +1955,11 @@
   function showTab(name, opt){
     opt = opt || {};
     if (!PANE_ID[name]) name = 'check';
+    var prevTab = curTab;
     curTab = name;
+    if (opt.push !== false && name !== prevTab){
+      navPush('tab', { pane: prevTab });
+    }
     Object.keys(PANE_ID).forEach(function(k){
       var pane = document.getElementById(PANE_ID[k]);
       if (!pane) return;
@@ -3172,7 +3179,7 @@
 
   function openRegionSheet(){
     var w = $('#regionSheet');
-    if (!w) return;
+    if (!w || w.classList.contains('on')) return;
     regionExtra = [];
     w.classList.add('on');
     w.setAttribute('aria-hidden', 'false');
@@ -3185,18 +3192,29 @@
       sheetKeyboardOffset();
     }, 80);
     document.body.style.overflow = 'hidden';
+    /* 뒤로 가기(안드로이드 버튼·iOS 밀어 넘기기) 한 번에 시트가 닫히도록 기록을 쌓는다 */
+    try{ if (typeof navPush === 'function') navPush('region'); }catch(e){}
   }
 
-  function closeRegionSheet(back){
+  /* fromHistory=true 면 뒤로 가기로 이미 기록이 빠진 경우 */
+  function closeRegionSheet(fromHistory){
     var w = $('#regionSheet');
-    if (!w) return;
+    if (!w || !w.classList.contains('on')) return;
+    if (!fromHistory){
+      var popped = false;
+      try{ popped = (typeof navBack === 'function') && navBack('region'); }catch(e){ popped = false; }
+      if (popped) return;   /* popstate가 다시 불러 숨김·포커스를 맡는다 */
+    }
     w.classList.remove('on');
     w.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
-    if (back !== false){
-      var r = $('#bRegion');
-      if (r){ try{ r.focus({ preventScroll:true }); }catch(e){} }
-    }
+    var r = $('#bRegion');
+    if (r){ try{ r.focus({ preventScroll:true }); }catch(e){} }
+  }
+
+  function regionSheetOpen(){
+    var w = $('#regionSheet');
+    return !!(w && w.classList.contains('on'));
   }
 
   function kakaoRegionNames(rows){
@@ -3243,7 +3261,7 @@
       b.appendChild(s);
     }
     b.addEventListener('click', function(){
-      closeRegionSheet(false);
+      closeRegionSheet();
       pickRegion(value || label);
     });
     parent.appendChild(b);
@@ -3900,25 +3918,69 @@
   $('#homeToBook').addEventListener('click', function(){ showTab('book'); });
   $('#homeToReviews').addEventListener('click', function(){ showTab('reviews'); });
 
+  /* ═══════════ 14.5 뒤로 가기(iOS 밀어 넘기기 · 안드로이드 뒤로 버튼) ═══════════
+     화면을 겹겹이 열 때마다 브라우저 기록을 한 칸 쌓아 두어, 뒤로 가기 한 번이면
+     방금 연 화면(판독 결과·복사 시트·바꾼 탭)이 닫히고 원래 자리로 돌아온다. */
+  var NAV = [];
+  function navPush(kind, data){
+    try{
+      history.pushState({ ck:kind }, '');
+      NAV.push({ kind:kind, data: data || null });
+    }catch(e){}
+  }
+  function navBack(kind){
+    var top = NAV[NAV.length - 1];
+    if (top && top.kind === kind){
+      try{ history.back(); return true; }catch(e){ NAV.pop(); return false; }
+    }
+    return false;
+  }
+  function closeResult(){
+    var v = $('#viewResult');
+    if (!v || !v.classList.contains('on')) return false;
+    v.classList.remove('on');
+    $('#viewInput').style.display = '';
+    window.scrollTo(0,0);
+    return true;
+  }
+  function closeSheetEl(){
+    var s = $('#sheet');
+    if (!s || !s.classList.contains('on')) return false;
+    s.classList.remove('on');
+    return true;
+  }
+  window.addEventListener('popstate', function(){
+    var top = NAV.pop();
+    if (!top){                       /* 우리가 쌓은 기록이 아닌 곳으로 갔을 때 */
+      if (closeSheetEl()) return;
+      if (closeResult()) return;
+      if (curTab !== 'check') showTab('check', { push:false });
+      return;
+    }
+    if (top.kind === 'result') closeResult();
+    else if (top.kind === 'sheet') closeSheetEl();
+    else if (top.kind === 'tab' && top.data && PANE_ID[top.data.pane]) showTab(top.data.pane, { push:false, keepScroll:true });
+  });
+
   /* ═══════════ 15. 이벤트 ═══════════ */
   $('#analyze').addEventListener('click', analyze);
   $('#back').addEventListener('click', function(){
-    $('#viewResult').classList.remove('on');
-    $('#viewInput').style.display = '';
-    window.scrollTo(0,0);
+    if (!navBack('result')) closeResult();
   });
   $('#again').addEventListener('click', function(){
     state.lines = [];
     renderChips(); renderLines();
-    $('#viewResult').classList.remove('on');
-    $('#viewInput').style.display = '';
-    window.scrollTo(0,0);
+    if (!navBack('result')) closeResult();
   });
-  $('#sheetClose').addEventListener('click', function(){ $('#sheet').classList.remove('on'); });
+  $('#sheetClose').addEventListener('click', function(){ if (!navBack('sheet')) closeSheetEl(); });
   document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape' && $('#sheet').classList.contains('on')) $('#sheet').classList.remove('on');
+    if (e.key === 'Escape' && $('#sheet').classList.contains('on')){
+      if (!navBack('sheet')) closeSheetEl();
+    }
   });
-  $('#sheet').addEventListener('click', function(e){ if (e.target === this) this.classList.remove('on'); });
+  $('#sheet').addEventListener('click', function(e){
+    if (e.target === this){ if (!navBack('sheet')) closeSheetEl(); }
+  });
   $('#copyAll').addEventListener('click', function(){
     if (!lastResult) return;
     var txt = '정비 견적 확인 부탁드립니다.\n' +
@@ -4081,8 +4143,8 @@
 
     /* 바톴시트 */
     var closeBtn = $('#regionClose'), dim = $('#regionDim'), qEl = $('#regionQ');
-    if (closeBtn) closeBtn.addEventListener('click', function(){ closeRegionSheet(true); });
-    if (dim) dim.addEventListener('click', function(){ closeRegionSheet(true); });
+    if (closeBtn) closeBtn.addEventListener('click', function(){ closeRegionSheet(); });
+    if (dim) dim.addEventListener('click', function(){ closeRegionSheet(); });
     if (qEl){
       qEl.addEventListener('input', function(){
         var q = String(this.value || '').trim();
@@ -4104,7 +4166,7 @@
     document.addEventListener('keydown', function(e){
       var w = $('#regionSheet');
       if (!w || !w.classList.contains('on')) return;
-      if (e.key === 'Escape' || e.keyCode === 27){ closeRegionSheet(true); }
+      if (e.key === 'Escape' || e.keyCode === 27){ closeRegionSheet(); }
     });
     if (typeof window !== 'undefined' && window.visualViewport){
       window.visualViewport.addEventListener('resize', sheetKeyboardOffset);
