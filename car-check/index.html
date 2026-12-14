@@ -462,6 +462,17 @@
   .bk .rw button.del{color:var(--red); border-color:rgba(190,43,36,.35)}
   .bk input{font:inherit; font-size:15px; padding:9px 10px; border:1.5px solid var(--line-2); border-radius:9px; background:var(--card); color:var(--ink); min-height:44px; width:100%}
   .dday{font-family:var(--mono); font-size:15px; font-weight:700; color:var(--amber)}
+  .calls{display:grid; gap:9px}
+  .calls a{display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:70px;
+    text-decoration:none; color:var(--ink); background:var(--card); border:1.5px solid var(--line-2);
+    border-radius:12px; padding:12px 14px}
+  .calls a:active{border-color:var(--green)}
+  .calls a b{display:block; font-size:17px; font-weight:800; line-height:1.3; letter-spacing:-.01em}
+  .calls a small{display:block; font-size:13px; font-weight:700; color:var(--muted); margin-top:3px; font-family:var(--mono); line-height:1.4}
+  .calls a .tel{flex:0 0 auto; display:grid; place-items:center; width:46px; height:46px; border-radius:50%;
+    background:var(--brand-grad); color:var(--brand-grad-ink); font-size:21px}
+  .say{background:var(--paper-2); border:1.5px solid rgba(14,116,132,.3); border-radius:11px; padding:13px;
+    font-size:16.5px; line-height:1.7; font-weight:700; word-break:keep-all; color:var(--ink)}
 
   /* ══════════ 탭 0 · 내 차 홈 ══════════ */
   .carname{display:grid; gap:2px}
@@ -888,7 +899,24 @@
   <div class="pane" id="paneBook" hidden style="display:grid; gap:14px">
 
     <section class="slip">
-      <div class="slip-head"><h2>예약 문의 문구</h2><div class="slip-no">전화·문자로<br>그대로 보내기</div></div>
+      <div class="slip-head" style="background:var(--brand-grad); color:var(--brand-grad-ink); border-bottom:none">
+        <h2>📞 전화 한 통으로 예약</h2>
+        <div class="slip-no" style="color:var(--brand-grad-ink); font-weight:700">가입 없이<br>상담원이 접수</div>
+      </div>
+      <div class="pad" style="display:grid; gap:10px">
+        <p class="hint" style="margin:0">문자 대신 그냥 전화로 거는 게 제일 빨라요. 차종과 원하는 날짜만 말하면 상담원이 가까운 정비소로 예약을 넣어 줘요.</p>
+        <div class="calls">
+          <a href="tel:0806006000"><span><b>현대 블루핸즈·하이테크센터</b><small>080-600-6000 · 평일 8:30~18:00</small></span><span class="tel">☎</span></a>
+          <a href="tel:0802002000"><span><b>기아 오토큐</b><small>080-200-2000 · 평일 8:30~17:30</small></span><span class="tel">☎</span></a>
+          <a href="tel:16887874"><span><b>공임나라 고객센터</b><small>1688-7874 · 평일 9:00~18:00</small></span><span class="tel">☎</span></a>
+        </div>
+        <a class="go2" href="https://map.naver.com/p/search/%EC%9E%90%EB%8F%99%EC%B0%A8%EC%A0%95%EB%B9%84" target="_blank" rel="noopener">📍 내 주변 정비소 번호 찾기</a>
+        <p class="note">동네 카센터는 지도에서 지점을 고르면 전화번호와 ‘전화’ 버튼이 나와요. 현대·기아는 위 번호로 걸면 예약까지 바로 듬어 줍니다.</p>
+      </div>
+    </section>
+
+    <section class="slip">
+      <div class="slip-head"><h2>예약 내용 · 전화 대본</h2><div class="slip-no">적으면 전화할<br>말이 나와요</div></div>
       <div class="pad" style="display:grid; gap:10px">
         <div class="f2">
           <label class="fld"><span>차종</span><input id="bCar" list="carList" placeholder="예: 아반떼" maxlength="30" autocomplete="off"></label>
@@ -910,8 +938,16 @@
           </label>
         </div>
         <label class="fld"><span>그 밖에 할 일 (선택)</span><input id="bEtc" placeholder="예: 타이어 공기압도 봐 주세요" maxlength="60" autocomplete="off"></label>
-        <div class="msgbox" id="bMsg">항목을 고르면 보낼 문구가 여기에 나와요.</div>
-        <button class="go2 primary" id="bCopy" type="button">📋 문의 문구 복사</button>
+        <div>
+          <p class="grp">☎ 전화할 때 이렇게만 말하면 돼요</p>
+          <div class="say" id="bSay">차종과 항목을 고르면 전화할 말이 여기에 나와요.</div>
+          <button class="go2 primary" id="bCopySay" type="button" style="margin-top:8px">대본 복사</button>
+        </div>
+        <details>
+          <summary style="cursor:pointer; font-size:14px; font-weight:700; color:var(--muted); padding:2px 0">문자로 보낼 때 문구 보기</summary>
+          <div class="msgbox" id="bMsg" style="margin-top:8px">항목을 고르면 보낼 문구가 여기에 나와요.</div>
+          <button class="go2" id="bCopy" type="button" style="margin-top:8px">문의 문구 복사</button>
+        </details>
         <button class="go2" id="bSave" type="button">내 예약 메모로 저장</button>
       </div>
     </section>
@@ -2411,8 +2447,28 @@
     return parts.join('\n');
   }
 
+  function buildSay(){
+    var car = carText($('#bCar').value);
+    var region = $('#bRegion').value.trim();
+    var date = $('#bDate').value;
+    var slot = $('#bSlot').value;
+    var etc = $('#bEtc').value.trim();
+    var items = bookItemsText();
+
+    var parts = [];
+    parts.push(car + ' 차인데요, ' + (items ? items + ' 좀 하려고요.' : '정비 좀 봐 주시겠어요?'));
+    parts.push(date ? fmtMD(date) + ' ' + slot + '에 가면 될까요?' : slot + '에 가면 될까요?');
+    if (region) parts.push(region + ' 근처면 좋겠어요.');
+    if (etc) parts.push(etc);
+    parts.push('부품값이랑 공임 따로 얼마씩인지도 알려 주세요.');
+    return parts.join(' ');
+  }
+
   function renderMsg(){
-    $('#bMsg').textContent = buildMsg();
+    var m = $('#bMsg');
+    if (m) m.textContent = buildMsg();
+    var s = $('#bSay');
+    if (s) s.textContent = buildSay();
   }
 
   function renderBooks(){
@@ -3250,6 +3306,9 @@
       return;
     }
     copyText(buildMsg(), '예약 문의 문구를 복사했어요');
+  });
+  $('#bCopySay').addEventListener('click', function(){
+    copyText(buildSay(), '전화할 때 쓸 대본을 복사했어요');
   });
   $('#bSave').addEventListener('click', saveBook);
   $('#rDate').addEventListener('input', paintDday);
