@@ -823,6 +823,7 @@
           정비체크는 견적서 바가지 피해를 줄이고 현명한 정비를 돕기 위해 <b>전 기능 무료</b>로 제공됩니다.<br>
           비용 걱정 없이 자유롭게 견적서를 판독해 보세요.
         </p>
+        <p class="foot-note" id="usedNote" style="text-align:left; margin-top:8px"></p>
       </div>
     </section>
 
@@ -1686,10 +1687,12 @@
     if (opt.fromHistory){
       var u0 = 0;
       try { u0 = parseInt(localStorage.getItem(K_USED) || '0', 10) || 0; } catch(e){ u0 = 0; }
-      $('#usedNote').textContent = '이 폰에서 ' + u0 + '회 판독했어요. 결제는 아직 연결 전이라 여기선 다 무료입니다.';
+      var un0 = $('#usedNote');
+      if (un0) un0.textContent = '이 폰에서 ' + u0 + '회 판독했어요. 전 기능 무료로 이용하실 수 있어요.';
     } else {
       var used = incrUsed();
-      $('#usedNote').textContent = '이 폰에서 ' + used + '회 판독했어요. 결제는 아직 연결 전이라 여기선 다 무료입니다.';
+      var un1 = $('#usedNote');
+      if (un1) un1.textContent = '이 폰에서 ' + used + '회 판독했어요. 전 기능 무료로 이용하실 수 있어요.';
       saveHistory(priced);
     }
 
@@ -2217,12 +2220,13 @@
       return;
     }
 
-    $('#revCountNote').innerHTML = list.length + '건<br>' + (fCar || fItem ? '골라 봄' : '전체');
-    var amounts = list.map(function(r){ return r.amount; });
+    var realList = list.filter(function(r){ return !r.is_example; });
+    $('#revCountNote').innerHTML = (realList.length ? realList.length + '건' : '예시 ' + list.length + '건') + '<br>' + (fCar || fItem ? '골라 봄' : '전체');
+    var amounts = realList.map(function(r){ return r.amount; });
     if (amounts.length){
       var sum = amounts.reduce(function(a,b){ return a + b; }, 0);
-      $('#stCount').textContent = list.length + '건';
-      $('#stAvg').textContent = won(Math.round(sum / list.length)) + '원';
+      $('#stCount').textContent = realList.length + '건';
+      $('#stAvg').textContent = won(Math.round(sum / realList.length)) + '원';
       $('#stRange').textContent = man(Math.min.apply(null, amounts)) + '만~' + man(Math.max.apply(null, amounts)) + '만';
     } else {
       $('#stCount').textContent = '0건';
@@ -2872,7 +2876,7 @@
   function renderMonth(){
     var now = new Date();
     var ym = now.getFullYear() + '-' + pad2(now.getMonth() + 1);
-    var month = RV.filter(function(r){ return String(r.at || '').slice(0, 7) === ym; });
+    var month = RV.filter(function(r){ return !r.is_example && String(r.at || '').slice(0, 7) === ym; });
     $('#monStamp').innerHTML = (now.getMonth() + 1) + '월<br>후기 집계';
     if (!month.length){
       $('#monAvg').textContent = '—';
@@ -2905,6 +2909,7 @@
     box.innerHTML = '';
     var cut = Date.now() - 90 * 86400000;
     var recent = RV.filter(function(r){
+      if (r.is_example) return false;
       var t = new Date(String(r.at || '').replace(' ', 'T')).getTime();
       if (!isFinite(t) || t < cut) return false;
       /* 여러 항목을 묶은 후기(“… 외 5개”)는 한 항목 가격으로 볼 수 없어 뺀다 */
