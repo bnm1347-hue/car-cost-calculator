@@ -504,10 +504,10 @@
   .shop .telbtn:active{opacity:.9; transform:scale(.99)}
   .shop .nolink{flex:1 1 auto; display:flex; align-items:center; justify-content:center; min-height:58px; border-radius:11px;
     text-decoration:none; font-weight:800; font-size:15px; color:var(--ink-2); background:var(--card); border:1.5px solid var(--line-2)}
-  .shop .navbtn{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:3px;
-    min-width:58px; min-height:58px; padding:0 12px; border-radius:11px; white-space:nowrap;
-    text-decoration:none; font-size:15px; font-weight:800; color:var(--ink-2);
-    background:var(--card); border:1.5px solid var(--line-2)}
+  .shop .navbtn{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+    min-height:58px; padding:0 11px; border-radius:11px; white-space:nowrap; text-align:center;
+    text-decoration:none; font-size:12.5px; font-weight:800; line-height:1.25; letter-spacing:-.02em;
+    color:var(--ink-2); background:var(--card); border:1.5px solid var(--line-2)}
   .regionline{display:flex; align-items:center; gap:6px 8px; flex-wrap:wrap; font-size:14.5px; color:var(--muted); font-weight:700}
   .regionline b{color:var(--ink); font-weight:800}
   .regionline button{appearance:none; font:inherit; font-size:14px; font-weight:800; color:var(--brand);
@@ -986,7 +986,7 @@
         <div class="kmap" id="bookMap" role="region" aria-label="주변 정비소 지도"></div>
         <p class="note" id="shopStatus">‘지역 검색’을 눌러 지역을 고르면 지도에 주변 정비소가 떠요.</p>
         <div class="shops" id="shopList"></div>
-        <a class="go2" id="bNaver" href="https://map.naver.com/p/search/%EC%9E%90%EB%8F%99%EC%B0%A8%EC%A0%95%EB%B9%84" target="_blank" rel="noopener">📍 네이버 지도에서 직접 보기</a>
+        <a class="go2" id="bNaver" href="https://map.naver.com/p/search/%EC%9E%90%EB%8F%99%EC%B0%A8%EC%A0%95%EB%B9%84" target="_blank" rel="noopener">네이버 지도에서 전체 보기</a>
         <p class="note">지도가 안 뜨면 위 네이버 지도 버튼을 눌러 보세요. 현대·기아는 아래 번호로 걸면 예약까지 바로 넣어 줍니다.</p>
       </div>
     </section>
@@ -3000,7 +3000,7 @@
       nav.target = '_blank';
       nav.rel = 'noopener';
       nav.setAttribute('aria-label', '‘' + s.name + '’ 네이버 지도에서 보기');
-      nav.textContent = '🗺️ 지도';
+      nav.textContent = '네이버 지도 ↗';
       nav.addEventListener('click', function(e){ e.stopPropagation(); });
       row.appendChild(nav);
       d.appendChild(row);
@@ -3012,7 +3012,7 @@
 
   function mapUnavailable(region, why){
     setNaverLink((region ? region + ' ' : '') + '자동차정비');
-    setShopStatus((why || '지도 연결이 안 돼요') + ' 아래 ‘네이버 지도에서 직접 보기’를 누르면 주변 정비소를 바로 볼 수 있어요.');
+    setShopStatus((why || '지도 연결이 안 돼요') + ' 아래 ‘네이버 지도에서 전체 보기’를 누르면 주변 정비소를 바로 볼 수 있어요.');
     SHOPS = [];
     clearMarks();
     var box = $('#shopList');
