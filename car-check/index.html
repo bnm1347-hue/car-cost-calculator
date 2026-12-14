@@ -7,9 +7,8 @@
 <meta name="description" content="카센터 견적서 6줄만 넣으면 3초 만에 적정·확인 필요·과다 의심을 알려 드려요. 내 차 다음 정비 시기와 지역별 실제 결제 금액 비교, 정비 예약 문의 문구까지 무료로.">
 <meta name="keywords" content="카센터 견적, 바가지, 정비비, 엔진오일 가격, 브레이크 패드 가격, 공임, 정비 예약">
 <meta name="author" content="정비체크">
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -68,32 +67,7 @@
     --sign:'Black Han Sans', 'Pretendard', sans-serif;
     --r:18px;
   }
-  @media (prefers-color-scheme: dark){
-    :root{
-      color-scheme: dark;
-      --paper:#000000;
-      --paper-2:#2C2C2E;
-      --card:#1C1C1E;
-      --ink:#FFFFFF;
-      --ink-2:#C7C7CC;
-      --muted:#9A9AA0;
-      --line:rgba(255,255,255,.12);
-      --line-2:rgba(255,255,255,.18);
-      --brand:#8CDAD5;
-      --brand-ink:#0B3B3C;
-      --brand-grad:linear-gradient(135deg,#8FC3FB 0%,#7FE9C0 100%);
-      --brand-grad-ink:#0B3B3C;
-      --green:#34D399;
-      --green-soft:#064E3B;
-      --amber:#FBBF24;
-      --amber-soft:#451A03;
-      --red:#F87171;
-      --red-soft:#450A0A;
-      --grey:#9A9AA0;
-      --grey-soft:#2C2C2E;
-      --shadow:0 2px 12px rgba(0,0,0,.55);
-    }
-  }
+  /* 클린 화이트 톤 전용 (다크모드에서도 항상 맑고 환한 화이트 테마 유지) */
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   [hidden]{display:none !important}
   html,body{margin:0}
@@ -139,9 +113,7 @@
     padding:6px 10px calc(6px + env(safe-area-inset-bottom));
     max-width:600px; margin:0 auto;
   }
-  @media (prefers-color-scheme: dark){
-    .tabs{background:rgba(28,28,30,.86)}
-  }
+  /* .tabs 다크 규칙 제거 */
   .tab{
     appearance:none; font-family:var(--sans); font-weight:600; font-size:11.5px;
     min-height:48px; cursor:pointer; color:var(--muted); background:transparent;
@@ -152,9 +124,6 @@
   .tab .icon{font-size:18px; line-height:1; display:block}
   .tab[aria-selected="true"]{
     background:#E2F6F6; color:#0E7484; font-weight:800;
-  }
-  @media (prefers-color-scheme: dark){
-    .tab[aria-selected="true"]{background:rgba(140,218,213,.16); color:#8CDAD5}
   }
   @media (max-width:360px){ .tab{font-size:10.5px} .tab .icon{font-size:16px} }
 
@@ -197,12 +166,8 @@
   }
   .car span{font-weight:800; font-size:16px}
   .car small{font-size:12.5px; color:var(--muted); letter-spacing:0}
-  .car[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:var(--card)}
-  .car[aria-pressed="true"] small{color:rgba(255,255,255,.62)}
-  @media (prefers-color-scheme: dark){
-    .car[aria-pressed="true"]{background:var(--brand); border-color:var(--brand); color:var(--brand-ink)}
-    .car[aria-pressed="true"] small{color:rgba(23,20,10,.62)}
-  }
+  .car[aria-pressed="true"]{background:var(--brand-grad); border-color:transparent; color:var(--brand-grad-ink); box-shadow:0 3px 12px rgba(14,116,132,.18)}
+  .car[aria-pressed="true"] small{color:var(--brand-grad-ink); opacity:.85}
   .car:active{transform:scale(.985)}
 
   /* ── 샘플 견적서 ── */
@@ -288,9 +253,8 @@
   .custom{display:grid; grid-template-columns:1fr 118px auto; gap:6px; margin-top:10px}
   .custom input{font:inherit; font-size:15px; padding:10px; border:1.5px solid var(--line-2); border-radius:9px; background:var(--card); color:var(--ink); min-width:0; min-height:46px}
   .custom input::placeholder{color:var(--muted); opacity:.8}
-  .custom button{appearance:none; font:inherit; font-weight:800; font-size:15px; padding:0 14px; border-radius:9px; min-height:46px;
-    border:1.5px solid var(--ink); background:var(--card); color:var(--ink); cursor:pointer}
-  @media (prefers-color-scheme: dark){ .custom button{border-color:var(--brand); color:var(--brand)} }
+  .custom button{appearance:none; font:inherit; font-weight:800; font-size:15px; padding:0 14px; border-radius:12px; min-height:46px;
+    border:1px solid var(--line-2); background:var(--paper-2); color:var(--ink); cursor:pointer}
   .sug{margin-top:8px; display:none}
   .sug.on{display:block}
   .sug button{appearance:none; font:inherit; width:100%; text-align:left; cursor:pointer; color:var(--ink);
