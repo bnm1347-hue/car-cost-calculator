@@ -3216,25 +3216,26 @@
   function regionMatches(q){
     var nq = normRgn(q);
     var seen = {}, out = [];
-    REGION_SEED.concat(regionExtra).forEach(function(name){
+    REGION_SEED.concat(regionExtra).forEach(function(name, i){
       var n = normRgn(name);
       if (!n || seen[n]) return;
       if (nq && n.indexOf(nq) < 0) return;
       seen[n] = true;
-      out.push({ name:name, idx: nq ? n.indexOf(nq) : 0, len:n.length });
+      out.push({ name:name, i:i, idx: nq ? n.indexOf(nq) : 0, len:n.length });
     });
-    out.sort(function(a, b){ return a.idx - b.idx || a.len - b.len; });
+    /* 앞쪽에서 맞은 것 → 목록에 먼저 둔 것(우리 동네 가까운 순) 순서로 */
+    out.sort(function(a, b){ return a.idx - b.idx || a.i - b.i; });
     return out;
   }
 
-  function sugRow(parent, name, sub, main){
+  function sugRow(parent, label, sub, main, value){
     var b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('role', 'option');
     b.setAttribute('aria-selected', 'false');
     if (main) b.className = 'main';
     var t = document.createElement('b');
-    t.textContent = name;
+    t.textContent = label;
     b.appendChild(t);
     if (sub){
       var s = document.createElement('small');
@@ -3243,7 +3244,7 @@
     }
     b.addEventListener('click', function(){
       closeRegionSheet(false);
-      pickRegion(name);
+      pickRegion(value || label);
     });
     parent.appendChild(b);
     return b;
@@ -3263,13 +3264,13 @@
       box.appendChild(lb);
       REGION_QUICK.forEach(function(nm){
         var parts = nm.split(' ');
-        sugRow(box, parts.pop(), parts.join(' '), false);
+        sugRow(box, parts.pop(), parts.join(' '), false, nm);
       });
       return;
     }
 
-    /* 입 입력한 글자 그대로 찾기(자판으로 띄운 지명이 목록에 없을 때) */
-    sugRow(box, '‘' + q + '’ 이 지역으로 찾기', '글자 그대로 지도에서 찾이 볼게요', true);
+    /* 입 입력한 글자 그대로 찾기(목록에 없는 지명일 때) */
+    sugRow(box, '‘' + q + '’ 이 지역으로 찾기', '글자 그대로 지도에서 찾아 볼게요', true, q);
 
     var rows = regionMatches(q);
     if (!rows.length){
@@ -3281,8 +3282,8 @@
     }
     rows.slice(0, 30).forEach(function(r){
       var parts = r.name.split(' ');
-      var main = parts.pop();
-      sugRow(box, main, parts.join(' '), false);
+      var mainNm = parts.pop();
+      sugRow(box, mainNm, parts.join(' '), false, r.name);
     });
   }
 
