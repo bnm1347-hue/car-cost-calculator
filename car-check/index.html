@@ -2852,12 +2852,16 @@
     return d;
   }
 
-  function drawShops(){
-    var k = kSDK();
-    if (!k || !kMap) return;
+  function clearMarks(){
     kMarks.forEach(function(m){ try{ m.setMap(null); }catch(e){} });
     kMarks = [];
     if (kInfoWin){ try{ kInfoWin.close(); }catch(e){} }
+  }
+
+  function drawShops(){
+    var k = kSDK();
+    if (!k || !kMap) return;
+    clearMarks();
     var bounds = new k.maps.LatLngBounds();
     if (kCenterPt) bounds.extend(new k.maps.LatLng(kCenterPt.lat, kCenterPt.lng));
     SHOPS.forEach(function(s, i){
@@ -2956,9 +2960,11 @@
     setNaverLink((region ? region + ' ' : '') + '자동차정비');
     setShopStatus((why || '지도 연결이 안 돼요') + ' 아래 ‘네이버 지도에서 직접 보기’를 누르면 주변 정비소를 바로 볼 수 있어요.');
     SHOPS = [];
+    clearMarks();
     var box = $('#shopList');
     if (box) box.innerHTML = '';
-    if (!kMap){ var m = $('#bookMap'); if (m) m.classList.remove('on'); }
+    var m = $('#bookMap');
+    if (m) m.classList.remove('on');   /* 지도도 삐 우고 안내만 보여 준다(다음 검색에 다시 켜진다) */
   }
 
   function runSearch(lat, lng, label, id){
