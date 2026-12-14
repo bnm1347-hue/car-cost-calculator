@@ -504,8 +504,10 @@
   .shop .telbtn:active{opacity:.9; transform:scale(.99)}
   .shop .nolink{flex:1 1 auto; display:flex; align-items:center; justify-content:center; min-height:58px; border-radius:11px;
     text-decoration:none; font-weight:800; font-size:15px; color:var(--ink-2); background:var(--card); border:1.5px solid var(--line-2)}
-  .shop .navbtn{flex:0 0 auto; display:grid; place-items:center; width:58px; min-height:58px; border-radius:11px;
-    text-decoration:none; font-size:21px; background:var(--card); border:1.5px solid var(--line-2)}
+  .shop .navbtn{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:3px;
+    min-width:58px; min-height:58px; padding:0 12px; border-radius:11px; white-space:nowrap;
+    text-decoration:none; font-size:15px; font-weight:800; color:var(--ink-2);
+    background:var(--card); border:1.5px solid var(--line-2)}
   .regionline{display:flex; align-items:center; gap:6px 8px; flex-wrap:wrap; font-size:14.5px; color:var(--muted); font-weight:700}
   .regionline b{color:var(--ink); font-weight:800}
   .regionline button{appearance:none; font:inherit; font-size:14px; font-weight:800; color:var(--brand);
@@ -2940,6 +2942,11 @@
     }
   }
 
+  function naverPlaceUrl(s){
+    var q = s.name + (s.addr ? ' ' + s.addr : '');
+    return 'https://map.naver.com/p/search/' + encodeURIComponent(q);
+  }
+
   function renderShops(){
     var box = $('#shopList');
     if (!box) return;
@@ -2980,20 +2987,20 @@
       } else {
         var nl = document.createElement('a');
         nl.className = 'nolink';
-        nl.href = s.url;
+        nl.href = naverPlaceUrl(s);
         nl.target = '_blank';
         nl.rel = 'noopener';
-        nl.textContent = '번호 없음 · 지도에서 보기';
+        nl.textContent = '번호 없음 · 네이버 지도';
         nl.addEventListener('click', function(e){ e.stopPropagation(); });
         row.appendChild(nl);
       }
       var nav = document.createElement('a');
       nav.className = 'navbtn';
-      nav.href = s.url;
+      nav.href = naverPlaceUrl(s);
       nav.target = '_blank';
       nav.rel = 'noopener';
-      nav.setAttribute('aria-label', s.name + ' 카카오맵에서 보기');
-      nav.textContent = '🗺️';
+      nav.setAttribute('aria-label', '‘' + s.name + '’ 네이버 지도에서 보기');
+      nav.textContent = '🗺️ 지도';
       nav.addEventListener('click', function(e){ e.stopPropagation(); });
       row.appendChild(nav);
       d.appendChild(row);
