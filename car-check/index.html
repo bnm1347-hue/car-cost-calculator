@@ -1006,44 +1006,6 @@
     </section>
 
     <section class="slip">
-      <div class="slip-head"><h2>예약 내용 · 전화 대본</h2><div class="slip-no">적으면 전화할<br>말이 나와요</div></div>
-      <div class="pad" style="display:grid; gap:10px">
-        <label class="fld"><span>차종</span><input id="bCar" list="carList" placeholder="예: 아반떼" maxlength="30" autocomplete="off"></label>
-        <div class="regionline">
-          <span>📍 지역</span><b id="bRegionLbl">아직 없어요</b>
-          <button type="button" id="bRegionGo">지도에서 바꾸기</button>
-        </div>
-        <div>
-          <p class="grp" style="margin-top:2px">정비 항목 <em style="color:var(--muted)">여러 개 골라도 돼요</em></p>
-          <div class="chips" id="bItems"></div>
-        </div>
-        <div class="f2">
-          <label class="fld"><span>희망 날짜</span><input id="bDate" type="date"></label>
-          <label class="fld"><span>시간대</span>
-            <select id="bSlot">
-              <option>오전 9시~12시</option>
-              <option>낮 12시~3시</option>
-              <option>오후 3시~6시</option>
-              <option>아무 때나 괜찮아요</option>
-            </select>
-          </label>
-        </div>
-        <label class="fld"><span>그 밖에 할 일 (선택)</span><input id="bEtc" placeholder="예: 타이어 공기압도 봐 주세요" maxlength="60" autocomplete="off"></label>
-        <div>
-          <p class="grp">☎ 전화할 때 이렇게만 말하면 돼요</p>
-          <div class="say" id="bSay">차종과 항목을 고르면 전화할 말이 여기에 나와요.</div>
-          <button class="go2 primary" id="bCopySay" type="button" style="margin-top:8px">대본 복사</button>
-        </div>
-        <details>
-          <summary style="cursor:pointer; font-size:14px; font-weight:700; color:var(--muted); padding:2px 0">문자로 보낼 때 문구 보기</summary>
-          <div class="msgbox" id="bMsg" style="margin-top:8px">항목을 고르면 보낼 문구가 여기에 나와요.</div>
-          <button class="go2" id="bCopy" type="button" style="margin-top:8px">문의 문구 복사</button>
-        </details>
-        <button class="go2" id="bSave" type="button">내 예약 메모로 저장</button>
-      </div>
-    </section>
-
-    <section class="slip">
       <div class="slip-head"><h2>공식 예약 페이지</h2><div class="slip-no">각 사 공식<br>사이트로 이동</div></div>
       <div class="pad ext">
         <a href="https://www.gongim.com" target="_blank" rel="noopener">
@@ -1055,15 +1017,7 @@
         <a href="https://members.kia.com/kr/view/qnet/asn_prct/qnet_asn_prct_index.do" target="_blank" rel="noopener">
           <span>기아 오토큐 검색·예약<small>직영센터·협력사 검색 후 예약</small></span><span class="ar">↗</span>
         </a>
-        <p class="note">각 사 공식 페이지에서 로그인하고 차량을 등록해야 예약됩니다. 이 앱은 예약을 대신 넣지 않고, 보낼 문구만 만들어 드려요.</p>
-      </div>
-    </section>
-
-    <section class="slip">
-      <div class="slip-head"><h2>내 예약 기록</h2><div class="slip-no">완료 체크 · 메모<br>저장돼요</div></div>
-      <div class="pad" style="display:grid; gap:10px">
-        <div class="bks" id="bks"></div>
-        <div id="bkEmpty" class="empty">아직 저장한 예약이 없어요. 위에서 문구를 만든 뒤 ‘내 예약 메모로 저장’을 눌러 주세요.</div>
+        <p class="note">각 사 공식 페이지에서 로그인하고 차량을 등록해야 예약됩니다. 이 앱은 예약을 대신 넣지 않고, 전화할 곳을 찾아 드려요.</p>
       </div>
     </section>
 
@@ -2538,6 +2492,7 @@
 
   function renderBookChips(){
     var box = $('#bItems');
+    if (!box) return;            /* 예약 내용 카드가 없어진 뒤에는 할 일 없음 */
     box.innerHTML = '';
     bookChipIds().forEach(function(id){
       var it = BYID[id];
@@ -2611,15 +2566,21 @@
 
   function renderMsg(){
     var m = $('#bMsg');
-    if (m) m.textContent = buildMsg();
     var s = $('#bSay');
+    if (!m && !s) return;        /* 예약 내용 카드가 없어진 뒤에는 할 일 없음 */
+    if (!carEl() || !$('#bDate') || !$('#bSlot')) return;
+    if (m) m.textContent = buildMsg();
     if (s) s.textContent = buildSay();
   }
 
+  function carEl(){ return $('#bCar'); }
+
   function renderBooks(){
     var box = $('#bks');
+    if (!box) return;            /* 예약 기록 카드가 없어진 뒤에는 할 일 없음 */
     box.innerHTML = '';
-    $('#bkEmpty').style.display = BOOKS.length ? 'none' : '';
+    var empty = $('#bkEmpty');
+    if (empty) empty.style.display = BOOKS.length ? 'none' : '';
     BOOKS.forEach(function(b){
       var d = document.createElement('div');
       d.className = 'bk';
@@ -2696,6 +2657,7 @@
   }
 
   function saveBook(){
+    if (!$('#bCar') || !$('#bDate') || !$('#bSlot') || !$('#bEtc')) return;  /* 예약 내용 카드 없음 */
     var payload = {
       car: $('#bCar').value.trim(),
       cls: guessCls($('#bCar').value),
@@ -2713,8 +2675,11 @@
       BOOKS.unshift(d.booking);
       renderBooks();
       toast('내 예약 기록에 저장했어요');
-      var y = $('#bks').getBoundingClientRect().top + window.scrollY - 80;
-      window.scrollTo({ top:y, behavior:'smooth' });
+      var bx = $('#bks');
+      if (bx){
+        var y = bx.getBoundingClientRect().top + window.scrollY - 80;
+        window.scrollTo({ top:y, behavior:'smooth' });
+      }
     }).catch(function(err){
       toast(err.message || '저장하지 못했어요');
     });
@@ -3872,27 +3837,20 @@
   }
 
   function goBook(ids){
+    /* 예약 내용·전화 대본 카드가 없어져, 이제는 지도 카드로 안내한다.
+       '내 차' 탭·판독 결과의 '예약' 버튼은 이 길로 들어온다. */
     PICK = {};
-    (ids || []).forEach(function(id){
-      if (BYID[id]){
-        PICK[id] = true;
-        if (BOOK_ITEMS.indexOf(id) < 0) BOOK_EXTRA[id] = true;
-      }
-    });
+    (ids || []).forEach(function(id){ if (BYID[id]) PICK[id] = true; });
     showTab('book', { keepScroll:true });
-    if (!$('#bCar').value && MYCAR && MYCAR.name) $('#bCar').value = MYCAR.name;
-    renderBookChips();
-    renderMsg();
     setTimeout(function(){
-      var carEl = $('#bCar');
-      var card = (carEl && carEl.closest) ? carEl.closest('.slip') : null;
-      var el = card || $('#bSay');
-      if (el){
-        var y = el.getBoundingClientRect().top + window.scrollY - 72;
+      var mapEl = $('#bookMap');
+      var card = (mapEl && mapEl.closest) ? mapEl.closest('.slip') : mapEl;
+      if (card){
+        var y = card.getBoundingClientRect().top + window.scrollY - 14;
         window.scrollTo({ top: y > 0 ? y : 0, behavior:'smooth' });
       }
     }, 110);
-    toast('항목을 채워 뒀어요. 날짜·시간대만 골라 주세요');
+    toast('지도에서 가까운 정비소를 찾아 바로 전화하세요');
   }
 
   $('#carEdit').addEventListener('click', openCarForm);
@@ -3999,26 +3957,12 @@
     openWrite({ car: clsLabel(state.cls), item: item, amount: total });
   });
   $('#toBook').addEventListener('click', function(){
-    /* 금액을 안 적은 항목까지, 지금 견적서에 있는 항목 그대로 채운다 */
+    /* 지금 견적서에 있는 항목을 그대로 넘겨, 지도 카드로 안내한다 */
     var ids = (state.lines || []).map(function(l){ return l.dbId; });
     if (!ids.length && lastResult && lastResult.rows){
       ids = lastResult.rows.map(function(r){ return r.it && r.it.id; });
     }
-    PICK = {};
-    var n = 0;
-    ids.forEach(function(id){
-      if (id && BYID[id] && !PICK[id]){
-        PICK[id] = true;
-        if (BOOK_ITEMS.indexOf(id) < 0) BOOK_EXTRA[id] = true;
-        n++;
-      }
-    });
-    showTab('book', { keepScroll:true });
-    $('#bCar').value = $('#bCar').value || clsLabel(state.cls);
-    renderBookChips();
-    renderMsg();
-    toast(n ? '항목을 채워 뒀어요. 날짜·시간대만 골라 주세요'
-            : '정비 항목은 목록에서 골라 주세요. 날짜·시간대는 채워 뒀어요');
+    goBook(ids);
   });
 
   $('#cAdd').addEventListener('click', function(){
@@ -4098,22 +4042,7 @@
     }
   })();
 
-  $('#bCar').addEventListener('input', renderMsg);
-  $('#bRegion').addEventListener('input', renderMsg);
-  $('#bDate').addEventListener('input', renderMsg);
-  $('#bSlot').addEventListener('change', renderMsg);
-  $('#bEtc').addEventListener('input', renderMsg);
-  $('#bCopy').addEventListener('click', function(){
-    if (!bookItemsText()){
-      toast('정비 항목을 하나 이상 골라 주세요');
-      return;
-    }
-    copyText(buildMsg(), '예약 문의 문구를 복사했어요');
-  });
-  $('#bCopySay').addEventListener('click', function(){
-    copyText(buildSay(), '전화할 때 쓸 대본을 복사했어요');
-  });
-  $('#bSave').addEventListener('click', saveBook);
+  /* 예약 내용·전화 대본 카드가 없어져 입력칸 리스너는 두지 않는다. */
 
   /* 예약 · 주변 정비소 지도 + 지역 찾기 바톴시트 */
   (function(){
@@ -4222,13 +4151,6 @@
   renderHist();
   renderHome();
 
-  /* 예약 기본값: 내일 */
-  (function(){
-    var d = new Date(); d.setDate(d.getDate() + 1);
-    $('#bDate').value = ymd(d);
-  })();
-  renderBookChips();
-  renderMsg();
   paintDday();
 
   /* 후기: 앱이 넘겨준 첫 데이터로 바로 그리고, 없으면 서버에서 받아 온다
