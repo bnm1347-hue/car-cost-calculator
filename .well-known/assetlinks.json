@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.synergy.carcheck",
+      "sha256_cert_fingerprints": [
+        "49:7C:EB:4F:66:1B:15:3E:6B:66:20:6A:BD:F3:60:BB:01:C6:18:89:99:E4:CC:35:9D:9F:7F:A0:02:18:9F:4D"
+      ]
+    }
+  }
+]

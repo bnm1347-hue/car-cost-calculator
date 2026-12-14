@@ -4,7 +4,7 @@
  * 캐시를 갱신합니다(다음 실행부터 최신). 캐시가 없을 때만 네트워크를 기다립니다.
  * 배포하면 아래 VERSION을 올리면 이전 캐시가 지워지고 새 셸이 설치됩니다.
  */
-const VERSION = '2026-12-03-228';
+const VERSION = '2026-12-14-229';
 const CACHE = 'yeoga-shell-' + VERSION;
 const SHELL = [
   './',
@@ -90,8 +90,11 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (req.mode === 'navigate') {
-    /* 앱 화면(index.html·루트)만 캐시에서 바로 내보낸다. 개인정보 처리방침 같은 다른 문서는 그대로 네트워크 */
-    const shellNav = /\/(index\.html)?$/.test(url.pathname);
+    /* 앱 화면(index.html·루트)만 캐시에서 바로 내보낸다. 개인정보 처리방침 같은 다른 문서는 그대로 네트워크.
+       주의: 이 저장소 안의 다른 폴더(/car-check/ 처럼 '/'로 끝나는 주소)는 이 앱의 화면이 아니므로
+       절대 뭐타 화면으로 덮지 않는다. scope 경로와 정확히 일치할 때만 앱 셸을 쓴다. */
+    const scopePath = new URL(self.registration.scope).pathname;
+    const shellNav = url.pathname === scopePath || url.pathname === scopePath + 'index.html';
     event.respondWith(navigationShell(req, event, shellNav));
     return;
   }
