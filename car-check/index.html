@@ -7,7 +7,7 @@
 <meta name="description" content="카센터 견적서 6줄만 넣으면 3초 만에 적정·확인 필요·과다 의심을 알려 드려요. 내 차 다음 정비 시기와 지역별 실제 결제 금액 비교, 정비 예약 문의 문구까지 무료로.">
 <meta name="keywords" content="카센터 견적, 바가지, 정비비, 엔진오일 가격, 브레이크 패드 가격, 공임, 정비 예약">
 <meta name="author" content="정비체크">
-<meta name="theme-color" content="#F0C020">
+<meta name="theme-color" content="#F2F2F7">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,6 +20,9 @@
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
 <link rel="canonical" href="https://bnm1347-hue.github.io/car-cost-calculator/car-check/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="정비체크">
@@ -38,62 +41,63 @@
 <style>
   :root{
     color-scheme: light;
-    --paper:#EFEAE0;          /* 작업지시서 종이 */
-    --paper-2:#E7E1D4;
-    --card:#FFFDF6;
-    --ink:#191713;
-    --ink-2:#3B372F;
-    --muted:#6F675A;
-    --line:#D5CDBB;
-    --line-2:#BDB3A0;
-    --brand:#F0C020;          /* 안전 노랑 */
-    --brand-ink:#201C10;
-    --green:#0E7D55;
-    --green-soft:#DDF0E5;
-    --amber:#B67407;
-    --amber-soft:#FBEBCB;
-    --red:#BE2B24;
-    --red-soft:#F9DEDA;
-    --grey:#6C6A66;
-    --grey-soft:#E8E5DD;
-    --shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 14px 28px -20px rgba(35,30,20,.45);
+    --paper:#F2F2F7;          /* 뭐타 iOS 클린 그레이 */
+    --paper-2:#F7FBFD;
+    --card:#FFFFFF;
+    --ink:#0F1B2A;
+    --ink-2:#3D556B;
+    --muted:#6B7280;
+    --line:rgba(60,60,67,.10);
+    --line-2:rgba(60,60,67,.16);
+    --brand:#0E7484;          /* 뭐타 시그니처 딥 민트 */
+    --brand-ink:#FFFFFF;
+    --brand-grad:linear-gradient(135deg,#93C5FD 0%,#86EFAC 100%);
+    --brand-grad-ink:#0B3B3C;
+    --green:#059669;
+    --green-soft:#E6F7F0;
+    --amber:#D97706;
+    --amber-soft:#FEF3C7;
+    --red:#DC2626;
+    --red-soft:#FEE2E2;
+    --grey:#6B7280;
+    --grey-soft:#F3F4F6;
+    --shadow:0 2px 12px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.03);
     --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     --sans:'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif;
     --sign:'Black Han Sans', 'Pretendard', sans-serif;
-    --r:14px;
+    --r:18px;
   }
   @media (prefers-color-scheme: dark){
     :root{
       color-scheme: dark;
-      --paper:#15161A;
-      --paper-2:#1B1D22;
-      --card:#202329;
-      --ink:#F3EFE4;
-      --ink-2:#DCD6C8;
-      --muted:#A29A8B;
-      --line:#34383F;
-      --line-2:#4A4F58;
-      --brand:#F2C62E;
-      --brand-ink:#17140A;
-      --green:#4BD2A0;
-      --green-soft:#153A2D;
-      --amber:#F0B34B;
-      --amber-soft:#3A2C13;
-      --red:#FF7B6C;
-      --red-soft:#3B1B18;
-      --grey:#A5A29B;
-      --grey-soft:#2C2F35;
-      --shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 16px 30px -22px rgba(0,0,0,.9);
+      --paper:#000000;
+      --paper-2:#1C1C1E;
+      --card:#1C1C1E;
+      --ink:#FFFFFF;
+      --ink-2:#C7C7CC;
+      --muted:#9A9AA0;
+      --line:rgba(255,255,255,.12);
+      --line-2:rgba(255,255,255,.18);
+      --brand:#8CDAD5;
+      --brand-ink:#0B3B3C;
+      --brand-grad:linear-gradient(135deg,#8FC3FB 0%,#7FE9C0 100%);
+      --brand-grad-ink:#0B3B3C;
+      --green:#34D399;
+      --green-soft:#064E3B;
+      --amber:#FBBF24;
+      --amber-soft:#451A03;
+      --red:#F87171;
+      --red-soft:#450A0A;
+      --grey:#9A9AA0;
+      --grey-soft:#2C2C2E;
+      --shadow:0 2px 12px rgba(0,0,0,.55);
     }
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   [hidden]{display:none !important}
   html,body{margin:0}
   body{
-    background:
-      radial-gradient(circle at 50% -10%, rgba(240,192,32,.16), transparent 60%),
-      repeating-linear-gradient(0deg, rgba(0,0,0,.012) 0 1px, transparent 1px 3px),
-      var(--paper);
+    background:var(--paper);
     color:var(--ink);
     font-family:var(--sans);
     font-size:16px; line-height:1.55; letter-spacing:-.012em;
@@ -121,33 +125,55 @@
   .eyebrow b{color:var(--ink); font-weight:700}
   h1{font-family:var(--sign); font-size:38px; line-height:1; margin:0; letter-spacing:-.02em; display:flex; align-items:center; gap:9px}
   h1 .wrench{font-size:30px; transform:translateY(1px)}
-  .hl{display:inline-block; background:var(--brand); color:var(--brand-ink); padding:0 5px 2px; border-radius:3px; box-shadow:2px 2px 0 var(--ink)}
+  .hl{display:inline-block; background:var(--brand-grad); color:var(--brand-grad-ink); padding:0 7px 2px; border-radius:8px}
   .sub{margin:2px 0 0; color:var(--muted); font-size:14.5px; word-break:keep-all}
 
-  /* ── 탭 ── */
-  .tabs{display:grid; grid-template-columns:repeat(4,1fr); gap:5px; position:sticky; top:0; z-index:45;
-    background:var(--paper); padding:8px 0 10px; box-shadow:0 10px 14px -14px rgba(0,0,0,.6)}
-  .tab{appearance:none; font:inherit; font-weight:800; font-size:14px; min-height:48px; cursor:pointer;
-    color:var(--muted); background:var(--card); border:1.5px solid var(--line-2); border-radius:10px 10px 5px 5px;
-    padding:8px 3px; display:flex; align-items:center; justify-content:center; gap:4px; letter-spacing:-.03em; white-space:nowrap}
-  @media (max-width:390px){ .tab{font-size:13px; padding:8px 1px} }
+  /* ── 탭 (뭐타 스타일 유리 하단 탭 바) ── */
+  .tabs{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:4px;
+    position:fixed; bottom:0; left:0; right:0; z-index:99;
+    background:rgba(255,255,255,.86);
+    -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px);
+    border-top:1px solid var(--line);
+    padding:6px 10px calc(6px + env(safe-area-inset-bottom));
+    max-width:600px; margin:0 auto;
+  }
+  @media (prefers-color-scheme: dark){
+    .tabs{background:rgba(28,28,30,.86)}
+  }
+  .tab{
+    appearance:none; font-family:var(--sans); font-weight:600; font-size:11.5px;
+    min-height:48px; cursor:pointer; color:var(--muted); background:transparent;
+    border:none; border-radius:12px; padding:4px 2px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:2px; letter-spacing:-.02em; white-space:nowrap; transition:background .15s;
+  }
+  .tab .icon{font-size:18px; line-height:1; display:block}
+  .tab[aria-selected="true"]{
+    background:#E2F6F6; color:#0E7484; font-weight:800;
+  }
+  @media (prefers-color-scheme: dark){
+    .tab[aria-selected="true"]{background:rgba(140,218,213,.16); color:#8CDAD5}
+  }
+  @media (max-width:360px){ .tab{font-size:10.5px} .tab .icon{font-size:16px} }
+
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   .tab[aria-selected="true"]{background:var(--brand); border-color:var(--ink); color:var(--brand-ink); box-shadow:2px 2px 0 var(--ink)}
   @media (prefers-color-scheme: dark){
     .tab[aria-selected="true"]{border-color:var(--brand); box-shadow:2px 2px 0 rgba(0,0,0,.65)}
   }
   .pane[hidden]{display:none !important}
 
-  /* ── 종이 카드 ── */
+  /* ── 모던 iOS 카드 (뭐타 스타일) ── */
   .slip{
-    position:relative; background:var(--card); border:1.5px solid var(--ink);
+    position:relative; background:var(--card); border:1px solid var(--line);
     border-radius:var(--r); box-shadow:var(--shadow); min-width:0; overflow:hidden;
   }
-  @media (prefers-color-scheme: dark){ .slip{border-color:var(--line-2)} }
   .slip-head{
     display:flex; align-items:center; justify-content:space-between; gap:10px;
-    padding:10px 14px 9px; background:var(--paper-2); border-bottom:1.5px dashed var(--line-2);
+    padding:14px 16px 10px; background:transparent; border-bottom:1px solid var(--line);
   }
-  .slip-head h2{margin:0; font-family:var(--sign); font-size:17px; letter-spacing:0; display:flex; align-items:center; gap:7px}
+  .slip-head h2{margin:0; font-family:var(--sans); font-weight:800; font-size:16.5px; letter-spacing:-.02em; display:flex; align-items:center; gap:6px}
   .slip-no{font-family:var(--mono); font-size:11px; color:var(--muted); letter-spacing:.04em; text-align:right; line-height:1.35}
   .pad{padding:14px}
   .hint{color:var(--muted); font-size:15px; margin:0 0 10px; word-break:keep-all; line-height:1.55}
@@ -294,22 +320,22 @@
     padding:10px 11px; background:var(--card); opacity:.85}
   .ocr b{font-size:13.5px; line-height:1.3}
   .ocr span{font-size:12px; color:var(--muted); margin-left:auto; text-align:right; line-height:1.35; flex:0 0 auto}
-  /* ── 큰 버튼 ── */
+  /* ── 큰 버튼 (뭐타 파스텔 그라데이션) ── */
   .go{
-    appearance:none; font-family:var(--sign); font-size:20px; letter-spacing:0; cursor:pointer;
-    width:100%; padding:16px; border-radius:12px; border:2px solid var(--ink); min-height:60px;
-    background:var(--brand); color:var(--brand-ink); box-shadow:3px 3px 0 var(--ink);
-    display:flex; align-items:center; justify-content:center; gap:9px; transition:transform .1s, box-shadow .1s;
+    appearance:none; font-family:var(--sans); font-weight:800; font-size:17px; letter-spacing:-.01em; cursor:pointer;
+    width:100%; padding:15px; border-radius:14px; border:none; min-height:54px;
+    background:var(--brand-grad); color:var(--brand-grad-ink);
+    box-shadow:0 4px 14px rgba(14,116,132,.18);
+    display:flex; align-items:center; justify-content:center; gap:8px; transition:transform .1s, opacity .1s;
   }
-  .go:active{transform:translate(3px,3px); box-shadow:0 0 0 var(--ink)}
-  .go small{font-family:var(--mono); font-size:11px; opacity:.7; letter-spacing:.06em}
+  .go:active{transform:scale(.98); opacity:.92}
+  .go small{font-family:var(--mono); font-size:11px; opacity:.75; letter-spacing:.04em}
   .go2{
-    appearance:none; font:inherit; font-weight:800; font-size:16px; min-height:52px; cursor:pointer;
-    border:1.5px solid var(--ink); background:var(--card); color:var(--ink); border-radius:11px; padding:0 14px;
+    appearance:none; font:inherit; font-weight:700; font-size:15px; min-height:48px; cursor:pointer;
+    border:1px solid var(--line-2); background:var(--card); color:var(--ink); border-radius:12px; padding:0 14px;
     display:flex; align-items:center; justify-content:center; gap:8px; width:100%; text-align:center;
   }
-  .go2.primary{background:var(--brand); color:var(--brand-ink); border-width:2px; box-shadow:2px 2px 0 var(--ink)}
-  @media (prefers-color-scheme: dark){ .go2{border-color:var(--line-2)} .go2.primary{border-color:var(--brand); box-shadow:2px 2px 0 rgba(0,0,0,.65)} }
+  .go2.primary{background:var(--brand-grad); color:var(--brand-grad-ink); border:none; font-weight:800}
   .foot-note{font-size:14px; color:var(--muted); text-align:center; line-height:1.55; letter-spacing:0; word-break:keep-all}
 
   /* ── 결과 ── */
@@ -547,20 +573,20 @@
 <div class="wrap">
 
   <header>
-    <div class="eyebrow"><b>WORK ORDER</b><span>·</span><span id="eyebrowTab">내 차</span></div>
+    <div class="eyebrow"><b>WORK ORDER</b><span>·</span><span id="eyebrowTab">견적 판독</span></div>
     <h1><span class="wrench">🔧</span> 정비<span class="hl">체크</span></h1>
-    <p class="sub">내 차 정비 때를 챙기고, 견적서가 바가지인지 확인하고, 남들은 얼마 냈는지 보고, 예약까지</p>
+    <p class="sub">카센터 견적서 3초 바가지 판독 & 내 차 소모품 정비 비서</p>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="정비체크 화면">
-    <button class="tab" type="button" role="tab" data-pane="car" aria-selected="true">내 차</button>
-    <button class="tab" type="button" role="tab" data-pane="check" aria-selected="false">견적 판독</button>
-    <button class="tab" type="button" role="tab" data-pane="reviews" aria-selected="false">후기·비교</button>
-    <button class="tab" type="button" role="tab" data-pane="book" aria-selected="false">정비 예약</button>
+    <button class="tab" type="button" role="tab" data-pane="check" aria-selected="true"><span class="icon">🔍</span><span>견적 판독</span></button>
+    <button class="tab" type="button" role="tab" data-pane="car" aria-selected="false"><span class="icon">🚗</span><span>내 차</span></button>
+    <button class="tab" type="button" role="tab" data-pane="reviews" aria-selected="false"><span class="icon">💬</span><span>후기·비교</span></button>
+    <button class="tab" type="button" role="tab" data-pane="book" aria-selected="false"><span class="icon">📅</span><span>정비 예약</span></button>
   </nav>
 
   <!-- ══════════════════ 탭 0 · 내 차 ══════════════════ -->
-  <div class="pane" id="paneCar" style="display:grid; gap:14px">
+  <div class="pane" id="paneCar" hidden style="display:grid; gap:14px">
 
     <!-- 내 차 -->
     <section class="slip">
@@ -655,15 +681,27 @@
   </div><!-- /paneCar -->
 
   <!-- ══════════════════ 탭 1 · 견적 판독 ══════════════════ -->
-  <div class="pane" id="paneCheck" hidden style="display:grid; gap:14px">
+  <div class="pane" id="paneCheck" style="display:grid; gap:14px">
 
   <!-- ══════════ 입력 화면 ══════════ -->
   <div id="viewInput" style="display:grid; gap:14px; min-width:0">
 
+    <!-- 샘플 먼저 체험하기 -->
+    <section class="slip" style="border-color:rgba(14,116,132,.25); background:var(--paper-2)">
+      <div class="slip-head" style="background:var(--brand-grad); color:var(--brand-grad-ink); border-bottom:none">
+        <h2>💡 3초 샘플 견적서로 바로 체험하기</h2>
+        <div class="slip-no" style="color:var(--brand-grad-ink); font-weight:700">1탭 판독</div>
+      </div>
+      <div class="pad">
+        <p class="hint" style="margin-bottom:8px">흔한 견적서 3가지를 1탭으로 바로 판독해 보세요:</p>
+        <div class="samples" id="samples"></div>
+      </div>
+    </section>
+
     <!-- 차종 -->
     <section class="slip">
       <div class="slip-head">
-        <h2>① 내 차</h2>
+        <h2>① 차급 선택</h2>
         <div class="slip-no">차종에 따라<br>부품값이 달라요</div>
       </div>
       <div class="pad">
@@ -671,23 +709,11 @@
       </div>
     </section>
 
-    <!-- 샘플 -->
-    <section class="slip">
-      <div class="slip-head">
-        <h2>② 샘플 견적서로 체험</h2>
-        <div class="slip-no">1탭이면<br>바로 판독</div>
-      </div>
-      <div class="pad">
-        <p class="hint">흔한 바가지 패턴 3가지를 그대로 넣어 봤어요. 눌러서 결과부터 보세요.</p>
-        <div class="samples" id="samples"></div>
-      </div>
-    </section>
-
     <!-- 직접 입력 -->
     <section class="slip">
       <div class="slip-head">
-        <h2>③ 직접 넣기</h2>
-        <div class="slip-no">받은 견적서<br>금액만 옮겨 적기</div>
+        <h2>② 받은 견적서 입력</h2>
+        <div class="slip-no">항목·금액만<br>옮겨 적기</div>
       </div>
       <div class="pad" style="display:grid; gap:12px">
         <div>
@@ -717,7 +743,7 @@
           </div>
           <img class="thumb" id="thumb" alt="첨부한 견적서 미리보기">
           <p>사진은 폰 안에서 미리보기로만 열려요. 지금은 금액을 위 칸에 직접 넣어 주세요.</p>
-          <div class="ocr"><b>🔎 사진에서 항목·금액 자동 읽기</b><span>배포판에서<br>연결</span></div>
+          <div class="ocr"><b>🔎 사진에서 항목·금액 자동 읽기</b><span>업데이트<br>준비 중</span></div>
           <input type="file" id="photoIn" accept="image/*" class="sr">
         </div>
 
@@ -743,13 +769,16 @@
         <h2>판독 결과</h2>
         <div class="slip-no" id="rMeta">—</div>
       </div>
+      <div style="background:var(--paper-2); border:1px solid var(--line); border-radius:8px; padding:9px 12px; margin:0 14px 12px; font-size:12px; line-height:1.5; color:var(--muted)">
+        ※ 본 판독 결과는 공임나라 표준 공임 및 주요 순정부품 시세를 종합한 <b>참고용 추정치</b>입니다. 차량 연식, 부품 브랜드, 작업 난이도에 따라 현장 비용이 달라질 수 있습니다.
+      </div>
       <div class="verdict">
         <div class="stamp-row">
           <div class="stamp" id="stamp">—</div>
           <div class="stamp-sub" id="stampSub">—</div>
         </div>
         <div class="big-save" id="saveBox">
-          <div class="lb" id="saveLabel">예상 과다 청구 — 이만큼 아낄 수 있어요</div>
+          <div class="lb" id="saveLabel">시세 대비 절감 가능 추정치</div>
           <div class="v" id="save">0<u>원</u></div>
           <div class="d" id="saveDesc">—</div>
         </div>
@@ -843,7 +872,7 @@
           <div><b>최저~최고</b><span id="stRange">—</span></div>
         </div>
         <button class="go2 primary" id="openWrite" type="button">✍️ 내가 낸 금액 남기기</button>
-        <p class="note" id="localNote" style="display:none; margin:0">여기는 서버 없이 돌아가는 웹판이라, 새로 쓴 후기·도움돼요·예약 기록은 <b>이 기기(브라우저)에만</b> 저장돼요. 처음에 보이는 8건은 예시 후기예요.</p>
+        <p class="note" id="localNote" style="margin:0">💡 이 웹판은 서버 없이 가볍게 동작하여, 새로 남기신 후기·도움돼요·예약 기록은 <b>현재 기기(브라우저)에만</b> 저장됩니다. 첫 8건은 둘러보기를 위한 <b>체험용 예시 데이터</b>예요.</p>
       </div>
     </section>
 
@@ -1158,7 +1187,7 @@
     { id:'engine_flush', name:'엔진 플러싱(내부·속때 세척)', alias:'엔진 내부세척 · 슬러지 세척', chip:'엔진 플러싱', sales:true, need:'sales',
       typical:[50000,250000],
       cycle:'설명서에 없는 항목',
-      why:'현대·기아 설명서는 "엔진오일 첨가제 사용하지 마십시오"라고 적습니다. 슬러지가 심한 중고차가 아니면 필요 없어요. 첨가형 5천·교환형 1만·장비형 3.5만 원(+약품) 선입니다.',
+      why:'주요 제조사 차량 취급설명서 정기점검표에 엔진 플러싱은 권장 항목으로 포함되어 있지 않습니다. 슬러지가 심한 중고차가 아니라면 통상 정기점검에는 불필요합니다.',
       ask:'이 작업이 제 차 설명서 정기점검표에 있는 항목인가요? 없으면 오늘은 빼 주세요.' },
 
     { id:'fuel_add', name:'연료첨가제', chip:'연료첨가제', sales:true, need:'sales',
@@ -1569,8 +1598,8 @@
     } else {
       $('#save').style.display = '';
       $('#saveLabel').textContent = save === 0
-        ? '과다 청구 없음'
-        : (lvl === 'ok' ? '표준 안에서 아낄 수 있는 돈' : '예상 과다 청구 — 이만큼 아낄 수 있어요');
+        ? '시세 초과 항목 없음 (적정)'
+        : (lvl === 'ok' ? '표준 안에서 아낄 수 있는 돈' : '시세 대비 절감 가능 추정치');
       $('#save').innerHTML = won(save) + '<u>원</u>';
       $('#saveDesc').textContent = save === 0
         ? (unknown
@@ -1782,7 +1811,7 @@
   /* ═══════════ 12. 탭 ═══════════ */
   var TAB_NAME = { car:'내 차', check:'견적 판독', reviews:'후기·비교', book:'정비 예약' };
   var PANE_ID = { car:'paneCar', check:'paneCheck', reviews:'paneReviews', book:'paneBook' };
-  var curTab = 'car';
+  var curTab = 'check';
   function showTab(name, opt){
     opt = opt || {};
     if (!PANE_ID[name]) name = 'check';
