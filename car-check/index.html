@@ -3845,10 +3845,13 @@
 
   function goBook(ids){
     /* 예약 내용·전화 대본 카드가 없어져, 이제는 지도 카드로 안내한다.
-       '내 차' 탭·판독 결과의 '예약' 버튼은 이 길로 들어온다. */
+       '내 차' 탭·판독 결과의 '예약' 버튼은 이 길로 들어온다.
+       지역을 아직 안 골랐으면 바로 지역 찾기 시트를 올려, 두 번 눌을 줄인다. */
     PICK = {};
     (ids || []).forEach(function(id){ if (BYID[id]) PICK[id] = true; });
     showTab('book', { keepScroll:true });
+    var hasRegion = !!regionText();
+    var hasShops = SHOPS.length > 0;
     setTimeout(function(){
       var mapEl = $('#bookMap');
       var card = (mapEl && mapEl.closest) ? mapEl.closest('.slip') : mapEl;
@@ -3856,8 +3859,16 @@
         var y = card.getBoundingClientRect().top + window.scrollY - 14;
         window.scrollTo({ top: y > 0 ? y : 0, behavior:'smooth' });
       }
+      if (!hasRegion){
+        setTimeout(openRegionSheet, 240);     /* 스크롤이 끝난 뒤 시트를 올린다 */
+        toast('지역을 고르면 가까운 정비소가 떠요');
+      } else if (!hasShops){
+        findNearby('search');
+        toast('‘' + regionText() + '’ 주변 정비소를 찾아볼게요');
+      } else {
+        toast('지도에서 가까운 정비소를 찾아 바로 전화하세요');
+      }
     }, 110);
-    toast('지도에서 가까운 정비소를 찾아 바로 전화하세요');
   }
 
   $('#carEdit').addEventListener('click', openCarForm);
