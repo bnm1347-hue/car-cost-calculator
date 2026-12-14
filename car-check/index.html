@@ -150,12 +150,23 @@
   .fld input, .fld select, .fld textarea{
     font:inherit; font-size:16px; color:var(--ink); background:var(--card);
     border:1.5px solid var(--line-2); border-radius:9px; padding:10px 11px;
-    min-height:48px; width:100%; min-width:0;
+    min-height:48px; width:100%; max-width:100%; min-width:0; box-sizing:border-box;
+  }
+  .fld input[type="date"]{
+    -webkit-appearance:none; appearance:none; display:block;
+    min-width:0; width:100%; max-width:100%; box-sizing:border-box;
   }
   .fld textarea{resize:vertical; line-height:1.5; padding-top:11px}
   .fld input::placeholder, .fld textarea::placeholder{color:var(--muted); opacity:.75}
-  .f2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
-  @media (max-width:430px){ .f2{grid-template-columns:1fr} }
+  .f2{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; min-width:0}
+  @media (max-width:430px){ .f2{grid-template-columns:minmax(0,1fr)} }
+  .dday-box{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:var(--card); border:1.5px solid var(--line-2); border-radius:9px;
+    padding:10px 14px; min-height:48px; min-width:0; box-sizing:border-box;
+  }
+  .dday-box span{font-size:14px; font-weight:800; color:var(--muted)}
+  .dday-box .dday{font-family:var(--mono); font-size:16px; font-weight:800; color:var(--amber)}
 
   /* ── 차종 선택 ── */
   .cars{display:grid; grid-template-columns:1fr 1fr; gap:8px}
@@ -1028,9 +1039,10 @@
     <section class="slip">
       <div class="slip-head"><h2>다음 정비 알람</h2><div class="slip-no">미리 적어 두면<br>D-day 표시</div></div>
       <div class="pad" style="display:grid; gap:10px">
-        <div class="f2">
-          <label class="fld"><span>다음 정비 날짜</span><input id="rDate" type="date"></label>
-          <label class="fld"><span>D-day</span><div class="dday" id="rDday" style="padding:11px 2px">—</div></label>
+        <label class="fld"><span>다음 정비 날짜</span><input id="rDate" type="date"></label>
+        <div class="dday-box">
+          <span>남은 기간 (D-day)</span>
+          <div class="dday" id="rDday">—</div>
         </div>
         <label class="fld"><span>무엇을 하나요</span><input id="rMemo" placeholder="예: 엔진오일 교환 (1만km)" maxlength="120" autocomplete="off"></label>
         <button class="go2" id="rSave" type="button">알람 기록 저장</button>
