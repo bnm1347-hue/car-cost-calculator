@@ -708,7 +708,7 @@
     <section class="slip">
       <div class="slip-head"><h2>정비소 말 믿기 전에</h2><div class="slip-no">이 앱이<br>하는 일</div></div>
       <div class="pad" style="display:grid; gap:9px">
-        <p class="note">견적서 금액만 넣으면 <b>표준 시세</b>와 비교해 과다 청구를 짚어 드려요. 정비소 이름은 필요 없고, 부품값·공임을 나눠 적어 달라고 할 말까지 만들어 드립니다.</p>
+        <p class="note">견적서 금액만 넣으면 <b>표준 합계(부품+공임)</b>와 비교해 과다 청구를 짚어 드려요. 정비소 이름은 필요 없고, 부품값·공임을 나눠 적어 달라고 할 말까지 만들어 드립니다.</p>
         <button class="go2 primary" id="homeToCheck" type="button">견적서 확인하러 가기</button>
         <button class="go2" id="homeToBook" type="button">정비 예약 문구 만들기</button>
       </div>
@@ -754,11 +754,12 @@
       </div>
       <div class="pad" style="display:grid; gap:12px">
         <div>
+          <p class="hint" style="margin-bottom:6px">금액은 <b>부품값과 공임을 합친 금액(부가세 포함)</b>으로 적어 주세요.</p>
           <p class="hint" style="margin-bottom:7px">견적서에 적힌 항목</p>
           <div class="lines" id="lines"></div>
           <div class="custom">
             <input id="cName" placeholder="항목 이름 (예: 활대링크)" aria-label="항목 이름" autocomplete="off">
-            <input id="cAmt" class="mono" inputmode="numeric" placeholder="금액" aria-label="금액">
+            <input id="cAmt" class="mono" inputmode="numeric" placeholder="합계 금액" aria-label="합계 금액">
             <button id="cAdd" type="button">추가</button>
           </div>
           <div class="sug" id="sug"></div>
@@ -766,10 +767,11 @@
         </div>
 
         <div>
-          <p class="grp">정비 항목</p>
+          <p class="grp" style="flex-wrap:wrap">정비 항목 <em style="color:var(--muted); font-weight:700; font-size:12.5px">표시 금액 = 부품+공임 합계</em></p>
           <div class="chips" id="chips"></div>
-          <p class="grp">정비소가 덤으로 권하는 항목 <em>영업성</em></p>
+          <p class="grp" style="flex-wrap:wrap">정비소가 덤으로 권하는 항목 <em>영업성</em></p>
           <div class="chips" id="chipsSales"></div>
+          <p class="terms" style="margin-top:0">여기 보이는 금액도 <b>부품값과 공임을 합친 금액(부가세 포함)</b> 기준이에요.</p>
         </div>
 
         <div class="photo">
@@ -794,7 +796,7 @@
       <div class="pad"><div class="hist" id="hist"></div></div>
     </section>
 
-    <p class="foot-note">표준 시세 = 국내 정비소 공개 표준 공임 및 순정부품 시세 종합 참고(2025~26년 공개 자료) 범위.<br>차종·연식·지역·부품 등급에 따라 실제 견적은 달라질 수 있어요.</p>
+    <p class="foot-note">표준 합계(부품+공임, 부가세 포함) = 국내 정비소 공개 표준 공임 및 순정부품 시세를 합친 참고 범위(2025~26년 공개 자료).<br>차종·연식·지역·부품 등급에 따라 실제 견적은 달라질 수 있어요.</p>
   </div>
 
   <!-- ══════════ 결과 화면 ══════════ -->
@@ -815,17 +817,17 @@
           <div class="stamp-sub" id="stampSub">—</div>
         </div>
         <div class="big-save" id="saveBox">
-          <div class="lb" id="saveLabel">시세 대비 절감 가능 추정치</div>
+          <div class="lb" id="saveLabel">표준 합계 대비 절감 가능 추정치</div>
           <div class="v" id="save">0<u>원</u></div>
           <div class="d" id="saveDesc">—</div>
         </div>
         <div class="cmp">
           <div><b>제시 총액</b><span id="sumAsk">—</span></div>
-          <div><b>표준 시세</b><span id="sumStd">—</span></div>
+          <div><b>표준 합계(부품+공임)</b><span id="sumStd">—</span></div>
         </div>
         <div class="bar" id="bar"><i class="std"></i><i class="over"></i></div>
         <div class="legend" id="cmpNote" style="display:none"></div>
-        <div class="legend" id="barLegend"><span><i class="a"></i>표준 시세 상한</span><span><i class="b"></i>초과분(아낄 수 있는 돈)</span></div>
+        <div class="legend" id="barLegend"><span><i class="a"></i>표준 합계 상한</span><span><i class="b"></i>초과분(아낄 수 있는 돈)</span></div>
       </div>
     </section>
 
@@ -1520,7 +1522,7 @@
         var s = document.createElement('small');
         s.textContent = it.sales
           ? '영업성 항목 · 안 해도 됨'
-          : '표준 ' + range(stdOf(it, state.cls)[0], stdOf(it, state.cls)[1]) + (it.alias ? ' · ' + it.alias : '');
+          : '표준 합계 ' + range(stdOf(it, state.cls)[0], stdOf(it, state.cls)[1]) + (it.alias ? ' · ' + it.alias : '');
         nm.appendChild(s);
       } else {
         var s2 = document.createElement('small');
@@ -1605,7 +1607,7 @@
         why:'표준 범위(' + range(lo,hi) + ')의 아래쪽이에요. 사제 부품을 쓴 견적이면 흔한 가격입니다.' };
     }
     if (price <= hi * 1.15){
-      return { level:'g', label:'적정', why:'표준 시세 ' + range(lo,hi) + ' 안에 들어옵니다.' };
+      return { level:'g', label:'적정', why:'표준 합계 ' + range(lo,hi) + ' 안에 들어옵니다.' };
     }
     if (price <= hi * 1.6){
       return { level:'y', label:'확인 필요',
@@ -1648,7 +1650,7 @@
       save += sv;
       var stdLine = it.sales
         ? '권장 항목 아님 · ' + won(l.price) + '원은 안 내도 됨'
-        : '표준 ' + range(r[0], r[1]) + (sv > 0 ? ' · ' + won(sv) + '원 초과' : '');
+        : '표준 합계 ' + range(r[0], r[1]) + (sv > 0 ? ' · ' + won(sv) + '원 초과' : '');
       return { name:l.name, price:l.price, it:it, level:j.level, label:j.label, why:j.why,
                stdLine: stdLine, cyc: it.cycle || '', save:sv };
     });
@@ -1668,7 +1670,7 @@
     } else if (rate <= 0.08){
       stamp.className = 'stamp g';
       stamp.textContent = '적정 범위';
-      sub.textContent = '표준 시세와 크게 다르지 않아요. 항목별로 한 번만 더 확인하세요.';
+      sub.textContent = '표준 합계와 크게 다르지 않아요. 항목별로 한 번만 더 확인하세요.';
     } else if (rate <= 0.25){
       stamp.className = 'stamp y';
       stamp.textContent = '확인 필요';
@@ -1690,12 +1692,12 @@
       $('#save').style.display = '';
       $('#saveLabel').textContent = save === 0
         ? '시세 초과 항목 없음 (적정)'
-        : (lvl === 'ok' ? '표준 안에서 아낄 수 있는 돈' : '시세 대비 절감 가능 추정치');
+        : (lvl === 'ok' ? '표준 안에서 아낄 수 있는 돈' : '표준 합계 대비 아낄 수 있는 돈');
       $('#save').innerHTML = won(save) + '<u>원</u>';
       $('#saveDesc').textContent = save === 0
         ? (unknown
           ? '시세표에 없는 ' + unknown + '개를 빼고 비교한 ' + money(judgedSum) + '는 표준 범위 안이에요.'
-          : '표준 시세 범위 안이에요. 이 견적은 그대로 진행해도 괜찮아 보입니다.')
+          : '표준 합계 범위 안이에요. 이 견적은 그대로 진행해도 괜찮아 보입니다.')
         : (unknown
           ? '비교한 금액의 ' + Math.round(rate*100) + '% · 시세표에 없는 ' + unknown + '개는 빼고 계산'
           : '제시 총액의 ' + Math.round(rate*100) + '%');
@@ -3700,7 +3702,7 @@
     if (top.id && BYID[top.id] && !BYID[top.id].sales){
       var st = stdOf(BYID[top.id], myCls());
       var mine = document.createElement('div'); mine.className = 'mine';
-      mine.textContent = '내 차(' + clsLabel(myCls()) + ') 표준 시세 ' + range(st[0], st[1]) + ' 안이면 적정';
+      mine.textContent = '내 차(' + clsLabel(myCls()) + ') 표준 합계 ' + range(st[0], st[1]) + ' 안이면 적정';
       wrap.appendChild(mine);
     }
 
@@ -4019,7 +4021,7 @@
     b.innerHTML = '<b></b><small></small>';
     b.children[0].textContent = '‘' + m.name + '’ 항목으로 넣기';
     b.children[1].textContent = (m.sales ? '권장 항목 아님 · 부품값 포함 통상 ' + range(r[0], r[1])
-      : '표준 ' + range(r[0], r[1]) + (m.alias ? ' · ' + m.alias : ''));
+      : '표준 합계 ' + range(r[0], r[1]) + (m.alias ? ' · ' + m.alias : ''));
     b.addEventListener('click', function(){
       $('#cName').value = m.name;
       $('#cAdd').click();
