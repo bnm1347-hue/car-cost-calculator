@@ -337,7 +337,7 @@
   .big-save.ok .lb, .big-save.ok .v{color:var(--green)}
   .cmp{display:grid; grid-template-columns:1fr 1fr; gap:8px}
   .cmp div{background:var(--paper-2); border-radius:10px; padding:9px 11px; display:grid; gap:1px; min-width:0}
-  .cmp b{font-size:13px; color:var(--muted); font-weight:800; letter-spacing:.02em}
+  .cmp b{font-size:13px; color:var(--muted); font-weight:800; letter-spacing:.02em; word-break:keep-all}
   .cmp span{font-family:var(--mono); font-size:19px; font-weight:700; letter-spacing:-.04em; overflow-wrap:anywhere}
   .bar{height:11px; border-radius:6px; background:var(--paper-2); overflow:hidden; border:1.5px solid var(--line); position:relative; display:flex}
   .bar i{display:block; height:100%}
@@ -1796,7 +1796,7 @@
     $('#sumAsk').textContent = money(sumAsk);
     $('#sumStd').textContent = sumStdHi ? (man(sumStdLo) + '만~' + money(sumStdHi)) : '—';
     var sl = $('#sumStdLabel');
-    if (sl) sl.textContent = '표준 합계 · ' + g.short + ' 부품';
+    if (sl) sl.textContent = '표준 합계 · ' + g.short;
     var gn = $('#gradeNote');
     if (gn){
       gn.textContent = '· 부품 등급: ' + g.label + ' — ' + g.note + ' · 기준 시점 2026년 12월.';
