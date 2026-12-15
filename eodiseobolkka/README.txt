@@ -18,3 +18,5 @@
 - 소스는 `apps/eodiseobolkka-web/`(템플릿 + `build.py`, 아이콘은 `make_icons.py`)에서 만들어 이 폴더로 복사합니다.
   - `python3 apps/eodiseobolkka-web/build.py && cp apps/eodiseobolkka-web/index.html repo-car-cost/eodiseobolkka/app.html`
   - `python3 apps/eodiseobolkka-web/make_icons.py`
+- 전국 동네 사전: 출발지 칸에 시·군·구뿐 아니라 전국 동/읍/면 이름을 넣을 수 있게 **6,882곳** 좌표를 앱 안에 심었습니다(법정동 5,063 · 행정동 1,521 · 시군구 262 · 생활권 36). 카카오가 막히거나 느려도 `여좌동`·`성수동`·`광주 첨단지구`가 바로 잡힙니다. 입력칸에 글자를 치면 역·줄임말·동네 후보가 바로 아래 목록으로 뜨고, 같은 이름이 여럿이면(중앙동 34곳 등) 시·구를 함께 보여 주며 고른 값은 `부산 중구 중앙동`처럼 전체 이름으로 들어갑니다. 결과에는 「‘중앙동’은 전국 34곳 — 다른 출발지와 가까운 ‘…’으로 잡았어요」 안내가 붙습니다.
+- 사전은 Pickle 작업 공간의 `tools/dong-dict/`(build_dongs.py → dongs.json → emit.py)가 만들고, 웹은 `apps/eodiseobolkka-web/dongs.packed.json` → `build.py`가 `__DONGS__`에 넣습니다. 출처: 통계청 SGIS(공공누리 제1유형)·브이월드(CC BY 4.0) 가공값.
