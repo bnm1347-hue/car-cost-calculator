@@ -103,31 +103,55 @@
   .hl{display:inline-block; line-height:1; background:var(--brand-grad); color:var(--brand-grad-ink); padding:7px 8px 0; border-radius:9px}
   .sub{margin:2px 0 0; color:var(--muted); font-size:14.5px; word-break:keep-all}
 
-  /* ── 탭 (뭐타 스타일 유리 하단 탭 바) ── */
-  .tabs{
-    display:grid; grid-template-columns:repeat(4,1fr); gap:4px;
-    position:fixed; bottom:0; left:0; right:0; z-index:99;
-    background:rgba(255,255,255,.94);
-    -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px);
-    border-top:1px solid var(--line);
-    padding:6px 10px calc(6px + env(safe-area-inset-bottom));
-    max-width:540px; margin:0 auto;
+  /* ── 아이콘 시스템 (뭐타 스타일·그라데이션 SVG) ── */
+  .ic{display:block; width:20px; height:20px; flex:0 0 auto; fill:url(#icGrad)}
+  .ic.ln{fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round}
+  .ic-inline{display:inline-block; width:15px; height:15px; vertical-align:-3px}
+  .ic-tile{
+    width:36px; height:36px; border-radius:12px; flex:0 0 auto; display:inline-grid; place-items:center;
+    background:linear-gradient(150deg,#FCFEFD 0%,#EEF9F4 100%);
+    border:1px solid rgba(15,118,110,.08); box-shadow:0 1px 2px rgba(15,27,42,.05);
   }
-  /* .tabs 다크 규칙 제거 */
-  .tab{
-    appearance:none; font-family:var(--sans); font-weight:600; font-size:11.5px;
-    min-height:48px; cursor:pointer; color:var(--muted); background:transparent;
-    border:none; border-radius:12px; padding:4px 2px;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:2px; letter-spacing:-.02em; white-space:nowrap; transition:background .15s;
-  }
-  .tab .icon{font-size:18px; line-height:1; display:block}
-  .tab[aria-selected="true"]{
-    background:#E2F6F6; color:#0E7484; font-weight:800;
-  }
-  @media (max-width:360px){ .tab{font-size:10.5px} .tab .icon{font-size:16px} }
+  .ic-tile .ic{width:20px; height:20px}
+  .ic-tile.sm{width:28px; height:28px; border-radius:10px}
+  .ic-tile.sm .ic{width:16px; height:16px}
+  .ic-tile.xs{width:22px; height:22px; border-radius:8px}
+  .ic-tile.xs .ic{width:13px; height:13px}
+  .ic-tile.glass{background:rgba(255,255,255,.92); border-color:rgba(255,255,255,.9); box-shadow:none}
+  .ic-tile.mint{background:#EAF7F2; border-color:transparent; box-shadow:none}
+  .slip-head h2 .ic-tile{margin:0 2px 0 0}
+  /* 상태 점 (🟢🟡🔴 대체) */
+  .lvl{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:1px; flex:0 0 auto}
+  .lvl.g{background:var(--green)} .lvl.y{background:var(--amber)} .lvl.r{background:var(--red)} .lvl.n{background:#C7CDD6}
+  .irow .nm em .lvl{margin:0}
 
-  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  /* ── 하단 탭 (뭐타 스타일 플로팅 알약) ── */
+  .tabs{
+    position:fixed; left:50%; transform:translateX(-50%);
+    bottom:calc(10px + env(safe-area-inset-bottom));
+    width:calc(100% - 24px); max-width:540px; z-index:99;
+    display:flex; gap:2px; padding:6px; margin:0 auto;
+    background:rgba(255,255,255,.96);
+    -webkit-backdrop-filter:saturate(180%) blur(16px); backdrop-filter:saturate(170%) blur(16px);
+    border:1px solid var(--line); border-radius:999px;
+    box-shadow:0 18px 36px -22px rgba(17,24,39,.42), 0 2px 10px rgba(17,24,39,.05);
+  }
+  .tab{
+    appearance:none; font-family:var(--sans); font-weight:700; font-size:11px;
+    flex:1 1 0; min-width:0; min-height:50px; cursor:pointer;
+    color:#5B6472; background:transparent; border:none; border-radius:999px; padding:8px 2px 7px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:3px; letter-spacing:-.03em; white-space:nowrap;
+    transition:background .18s, color .15s, transform .12s;
+  }
+  .tab .ic.ln{width:22px; height:22px}
+  .tab > span{display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis}
+  .tab[aria-selected="true"]{background:#E4F6EF; color:#0F766E; font-weight:800}
+  .tab:active{transform:scale(.97)}
+  @media (max-width:360px){ .tab{font-size:10.5px} .tab .ic.ln{width:20px; height:20px} }
+  @media (prefers-reduced-motion:reduce){ .tab:active{transform:none} }
+
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   .pane[hidden]{display:none !important}
 
   /* ── 모던 iOS 카드 (뭐타 스타일) ── */
@@ -374,6 +398,7 @@
   .askbtn{
     margin-left:auto; appearance:none; font:inherit; font-size:14px; font-weight:800; cursor:pointer;
     border:1.5px solid var(--line-2); background:var(--paper-2); color:var(--ink); border-radius:8px; padding:0 13px; min-height:44px;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
   }
   .askbtn:active{background:var(--brand); border-color:var(--ink); color:var(--brand-ink)}
 
@@ -407,7 +432,7 @@
     border:1.5px solid var(--ink); background:var(--card); color:var(--ink); cursor:pointer}
   /* ── 토스트 ── */
   #toast{
-    position:fixed; left:50%; bottom:calc(78px + env(safe-area-inset-bottom)); transform:translate(-50%, 20px);
+    position:fixed; left:50%; bottom:calc(104px + env(safe-area-inset-bottom)); transform:translate(-50%, 20px);
     background:var(--ink); color:var(--card); font-size:14px; font-weight:700; padding:12px 17px; border-radius:999px;
     opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; z-index:80; max-width:calc(100% - 32px); text-align:center;
     box-shadow:0 10px 24px -10px rgba(0,0,0,.6); line-height:1.4;
@@ -443,7 +468,9 @@
   .rev .st i{font-style:normal; color:var(--line-2)}
   .rev .ago{font-family:var(--mono); font-size:12.5px; color:var(--muted)}
   .helpb{appearance:none; font:inherit; font-size:13.5px; font-weight:800; min-height:44px; padding:0 13px;
-    border:1.5px solid var(--line-2); background:var(--paper-2); color:var(--ink); border-radius:9px; cursor:pointer; white-space:nowrap}
+    border:1.5px solid var(--line-2); background:var(--paper-2); color:var(--ink); border-radius:9px; cursor:pointer; white-space:nowrap;
+    display:inline-flex; align-items:center; gap:6px}
+  .helpb .ic{width:16px; height:16px}
   .helpb.on{background:var(--green-soft); border-color:var(--green); color:var(--green)}
   .stars{display:flex; gap:5px}
   .stars button{appearance:none; border:1.5px solid var(--line-2); background:var(--card); color:var(--line-2);
@@ -483,7 +510,9 @@
   .calls a b{display:block; font-size:17px; font-weight:800; line-height:1.3; letter-spacing:-.01em}
   .calls a small{display:block; font-size:13px; font-weight:700; color:var(--muted); margin-top:3px; font-family:var(--mono); line-height:1.4}
   .calls a .tel{flex:0 0 auto; display:grid; place-items:center; width:46px; height:46px; border-radius:50%;
-    background:var(--brand-grad); color:var(--brand-grad-ink); font-size:21px}
+    background:#FFFFFF; border:1px solid rgba(15,118,110,.10); box-shadow:0 1px 3px rgba(15,27,42,.06)}
+  .calls a .tel .ic{width:22px; height:22px}
+  .shop .telbtn .tel-lb{display:inline-flex; align-items:center; gap:7px}
   .say{background:var(--paper-2); border:1.5px solid rgba(14,116,132,.3); border-radius:11px; padding:13px;
     font-size:16.5px; line-height:1.7; font-weight:700; word-break:keep-all; color:var(--ink)}
 
@@ -643,6 +672,32 @@
 <script id="kakaosdk" async src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=db26c28cf20e2d006fe6c569bdb31def&libraries=services&autoload=false"></script>
 </head>
 <body>
+<svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+<defs>
+<linearGradient id="icGrad" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#3B9EFF"/><stop offset="1" stop-color="#2CD49E"/>
+</linearGradient>
+</defs>
+<symbol id="i-search" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.7 2.6a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 0 0 0-16.4Zm0 3.1a5.1 5.1 0 1 1 0 10.2 5.1 5.1 0 0 1 0-10.2Z"/><rect x="15.1" y="16.6" width="6.6" height="2.9" rx="1.45" transform="rotate(45 18.4 18.05)"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.2c-4.1 0-7.4 3.3-7.4 7.4 0 5.4 6.3 11.5 6.6 11.8.4.4 1.1.4 1.5 0 .3-.3 6.7-6.4 6.7-11.8 0-4.1-3.3-7.4-7.4-7.4Zm0 4.7a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6Z"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M2.4 6.2 9 2.8l6.6 3.4 6.6-3.4v15L15.6 21.2 9 17.8l-6.6 3.4V6.2Z"/><path fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" d="M9 2.8v15M15.6 6.2v15"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M12 2.4a6.9 6.9 0 0 1 4.2 12.4c-.5.4-.8 1-.9 1.6l-.1.9H8.8l-.1-.9c-.1-.6-.4-1.2-.9-1.6A6.9 6.9 0 0 1 12 2.4Z"/><path d="M9.1 18.8h5.8c.4 0 .7.3.7.7v.3a2.4 2.4 0 0 1-2.4 2.4h-2.4a2.4 2.4 0 0 1-2.4-2.4v-.3c0-.4.3-.7.7-.7Z"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M16.9 2.9a2.6 2.6 0 0 1 3.7 0l.5.5a2.6 2.6 0 0 1 0 3.7l-1.6 1.6-4.2-4.2 1.6-1.6Z"/><path d="M13.9 5.9 5.4 14.4l4.2 4.2 8.5-8.5-4.2-4.2Z"/><path d="M4.6 15.2 2.7 21.3l6.1-1.9-4.2-4.2Z"/><path fill="none" stroke="#fff" stroke-width="1.2" d="M5.4 14.4 9.6 18.6"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9.4 3.2h5.2c.6 0 1.2.3 1.5.9l.8 1.4h2.4A2.7 2.7 0 0 1 22 8.2v9.1a2.7 2.7 0 0 1-2.7 2.7H4.7A2.7 2.7 0 0 1 2 17.3V8.2a2.7 2.7 0 0 1 2.7-2.7h2.4l.8-1.4c.3-.6.9-.9 1.5-.9Zm2.6 5.6a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 0 0 0-9.2Z"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="M9.2 1.8h5.6c.9 0 1.6.7 1.6 1.6v.5H7.6v-.5c0-.9.7-1.6 1.6-1.6Z"/><path fill-rule="evenodd" d="M7.7 4.7h8.6a3 3 0 0 1 3 3v12.2a3 3 0 0 1-3 3H7.7a3 3 0 0 1-3-3V7.7a3 3 0 0 1 3-3Zm1.1 6h6.4V9H8.8v1.7Zm0 3.5h6.4v-1.7H8.8v1.7Zm0 3.5h4.3v-1.7H8.8v1.7Z"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 2.4c.5 0 .9.2 1.2.5l3.3 3.3a1.7 1.7 0 0 1-2.4 2.4l-.4-.4v4.4a1.7 1.7 0 0 1-3.4 0V8.2l-.4.4A1.7 1.7 0 0 1 7.5 6.2l3.3-3.3c.3-.3.7-.5 1.2-.5Z"/><path d="M5.9 12.4c.9 0 1.7.8 1.7 1.7v4c0 .4.3.7.7.7h7.4c.4 0 .7-.3.7-.7v-4a1.7 1.7 0 0 1 3.4 0v4a4.1 4.1 0 0 1-4.1 4.1H8.3a4.1 4.1 0 0 1-4.1-4.1v-4c0-.9.8-1.7 1.7-1.7Z"/></symbol>
+<symbol id="i-thumb" viewBox="0 0 24 24"><path d="M9.4 21.2H6.5a2.3 2.3 0 0 1-2.3-2.3v-6.2a2.3 2.3 0 0 1 2.3-2.3h1.2l2.5-7c.2-.6.8-1 1.4-1 1.5 0 2.6 1.2 2.6 2.6v4.2h3.5c1.7 0 2.9 1.5 2.5 3.1l-1.7 7a2.5 2.5 0 0 1-2.5 1.9H9.4Z"/></symbol>
+<symbol id="i-fire" viewBox="0 0 24 24"><path d="M12.8 2.3c.3-.2.7 0 .8.3.7 2.3.2 4.2-1 6-.6.9-1.3 1.7-1.8 2.6-.6-.8-1-1.7-1-2.7 0-.4-.5-.6-.8-.4C7.3 9.5 5.8 11.5 5.8 14c0 4 3 7.3 6.7 7.3s6.5-3.3 6.5-7.3c0-5.3-3.3-9.3-6.2-11.7Z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M12 6.9v5.4l3.4 2"/></symbol>
+<symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6.1 2.3h11.8c.6 0 1.1.5 1.1 1.1s-.5 1.1-1.1 1.1H6.1c-.6 0-1.1-.5-1.1-1.1s.5-1.1 1.1-1.1Z"/><path d="M6.1 19.5h11.8c.6 0 1.1.5 1.1 1.1s-.5 1.1-1.1 1.1H6.1c-.6 0-1.1-.5-1.1-1.1s.5-1.1 1.1-1.1Z"/><path d="M7.2 4.6h9.6c0 3.3-1.7 5-3.5 6.4l-.5.4.5.4c1.8 1.4 3.5 3.1 3.5 6.4H7.2c0-3.3 1.7-5 3.5-6.4l.5-.4-.5-.4C8.9 9.6 7.2 7.9 7.2 4.6Z"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.4 3.3a1.9 1.9 0 0 1 3.2 0l8 14.2c.7 1.2-.2 2.6-1.6 2.6H4c-1.4 0-2.3-1.4-1.6-2.6l8-14.2Zm1.6 4.4c-.6 0-1 .5-1 1v4.4c0 .6.4 1 1 1s1-.4 1-1V8.7c0-.5-.4-1-1-1Zm0 8.8a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z"/></symbol>
+<symbol id="i-ban" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.4a9.6 9.6 0 1 0 0 19.2 9.6 9.6 0 0 0 0-19.2Zm0 3.2c1.6 0 3 .6 4.1 1.5L6.9 16.1A6.3 6.3 0 0 1 5.7 12 6.4 6.4 0 0 1 12 5.6Zm0 12.8c-1.6 0-3-.6-4.1-1.5L18.2 7a6.3 6.3 0 0 1 1.2 4.4A6.4 6.4 0 0 1 12 18.4Z"/></symbol>
+<symbol id="l-search" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="6.6"/><path d="M15.6 15.6 20.6 20.6"/></symbol>
+<symbol id="l-car" viewBox="0 0 24 24"><path d="M6.7 8.7 7.9 5.9A2 2 0 0 1 9.7 4.7h4.6a2 2 0 0 1 1.8 1.2l1.2 2.8"/><path d="M4.9 8.7h14.2a2.1 2.1 0 0 1 2.1 2.1v4a2.1 2.1 0 0 1-2.1 2.1H4.9a2.1 2.1 0 0 1-2.1-2.1v-4a2.1 2.1 0 0 1 2.1-2.1Z"/><circle cx="7.7" cy="17.4" r="1.7"/><circle cx="16.3" cy="17.4" r="1.7"/></symbol>
+<symbol id="l-chat" viewBox="0 0 24 24"><path d="M20.4 11.6c0 3.9-3.8 7.1-8.4 7.1-1 0-2-.1-2.9-.4l-4.4 1.5 1.2-3.1a6.9 6.9 0 0 1-2.3-5.1c0-3.9 3.8-7.1 8.4-7.1s8.4 3.2 8.4 7.1Z"/><path d="M8.6 11.6h.01M12 11.6h.01M15.4 11.6h.01"/></symbol>
+<symbol id="l-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17"/><path d="M8 3.6v3M16 3.6v3"/><path d="M8.4 13h.01M12 13h.01M15.6 13h.01M8.4 16.6h.01M12 16.6h.01"/></symbol>
+</svg>
 <div class="splash" id="splash" role="status" aria-label="정비체크 시작 화면">
   <div class="sp-in">
     <div class="sp-tile"><span class="logo-mark" role="img" aria-label="정비체크 로고"></span></div>
@@ -678,10 +733,10 @@
   </header>
 
   <nav class="tabs" role="tablist" aria-label="정비체크 화면">
-    <button class="tab" type="button" role="tab" data-pane="check" aria-selected="true"><span class="icon">🔍</span><span>견적 판독</span></button>
-    <button class="tab" type="button" role="tab" data-pane="car" aria-selected="false"><span class="icon">🚗</span><span>내 차</span></button>
-    <button class="tab" type="button" role="tab" data-pane="reviews" aria-selected="false"><span class="icon">💬</span><span>후기·비교</span></button>
-    <button class="tab" type="button" role="tab" data-pane="book" aria-selected="false"><span class="icon">📅</span><span>정비 예약</span></button>
+    <button class="tab" type="button" role="tab" data-pane="check" aria-selected="true"><svg class="ic ln" aria-hidden="true"><use href="#l-search"/></svg><span>견적 판독</span></button>
+    <button class="tab" type="button" role="tab" data-pane="car" aria-selected="false"><svg class="ic ln" aria-hidden="true"><use href="#l-car"/></svg><span>내 차</span></button>
+    <button class="tab" type="button" role="tab" data-pane="reviews" aria-selected="false"><svg class="ic ln" aria-hidden="true"><use href="#l-chat"/></svg><span>후기·비교</span></button>
+    <button class="tab" type="button" role="tab" data-pane="book" aria-selected="false"><svg class="ic ln" aria-hidden="true"><use href="#l-calendar"/></svg><span>정비 예약</span></button>
   </nav>
 
   <!-- ══════════════════ 탭 0 · 내 차 ══════════════════ -->
@@ -788,7 +843,7 @@
     <!-- 샘플 먼저 체험하기 -->
     <section class="slip" style="border-color:rgba(14,116,132,.25); background:var(--paper-2)">
       <div class="slip-head" style="background:var(--brand-grad); color:var(--brand-grad-ink); border-bottom:none">
-        <h2>💡 3초 샘플 견적서로 바로 체험하기</h2>
+        <h2><i class="ic-tile glass sm" aria-hidden="true"><svg class="ic"><use href="#i-bulb"/></svg></i>3초 샘플 견적서로 바로 체험하기</h2>
         <div class="slip-no" style="color:var(--brand-grad-ink); font-weight:700">1탭 판독</div>
       </div>
       <div class="pad">
@@ -841,13 +896,13 @@
 
         <div class="photo">
           <div class="row">
-            <label class="btn-mini" for="photoIn">📷 견적서 사진</label>
+            <label class="btn-mini" for="photoIn"><svg class="ic" style="width:17px;height:17px" aria-hidden="true"><use href="#i-camera"/></svg>견적서 사진</label>
             <button class="clr" id="photoClr" type="button">지우기</button>
             <span style="font-family:var(--mono); font-size:12px; color:var(--muted)" id="photoName"></span>
           </div>
           <img class="thumb" id="thumb" alt="첨부한 견적서 미리보기">
           <p>사진은 폰 안에서 미리보기로만 열려요. 지금은 금액을 위 칸에 직접 넣어 주세요.</p>
-          <div class="ocr"><b>🔎 사진에서 항목·금액 자동 읽기</b><span>업데이트<br>준비 중</span></div>
+          <div class="ocr"><i class="ic-tile mint xs" aria-hidden="true"><svg class="ic"><use href="#i-search"/></svg></i><b>사진에서 항목·금액 자동 읽기</b><span>업데이트<br>준비 중</span></div>
           <input type="file" id="photoIn" accept="image/*" class="sr">
         </div>
 
@@ -902,14 +957,14 @@
     <section class="slip">
       <div class="slip-head"><h2>이 견적, 다음엔 이렇게</h2><div class="slip-no">후기 남기고<br>예약 문의까지</div></div>
       <div class="pad" style="display:grid; gap:9px">
-        <button class="go2 primary" id="toReview" type="button">✍️ 내 판독 결과, 후기로 남기기</button>
-        <button class="go2" id="toBook" type="button">📞 이 항목 정비할 정비소 찾기</button>
+        <button class="go2 primary" id="toReview" type="button"><i class="ic-tile glass xs" aria-hidden="true"><svg class="ic"><use href="#i-pen"/></svg></i>내 판독 결과, 후기로 남기기</button>
+        <button class="go2" id="toBook" type="button"><svg class="ic" style="width:18px;height:18px" aria-hidden="true"><use href="#i-phone"/></svg>이 항목 정비할 정비소 찾기</button>
         <p class="note">후기는 <b>지역·차종·금액</b>만 올라가요. 정비소 이름은 올리지 않습니다.</p>
       </div>
     </section>
 
     <section class="slip">
-      <div class="slip-head"><h2>항목 하나씩</h2><div class="slip-no">🟢 적정 · 🟡 확인 · 🔴 과다</div></div>
+      <div class="slip-head"><h2>항목 하나씩</h2><div class="slip-no"><i class="lvl g"></i>적정 · <i class="lvl y"></i>확인 · <i class="lvl r"></i>과다</div></div>
       <div class="pad" style="display:grid; gap:10px">
         <div class="rows" id="rows"></div>
         <p class="foot-note" id="rowsFoot" style="text-align:left"></p>
@@ -921,7 +976,7 @@
       <div class="pad" style="display:grid; gap:10px">
         <p class="hint" style="margin:0">복사해서 정비사에게 그대로 보여 주거나, 카톡으로 보내면 돼요. 복사가 안 되면 글이 그대로 나오니 길게 눌러 복사하세요.</p>
         <ul class="asklist" id="asks"></ul>
-        <button class="askbtn" id="copyAll" type="button" style="margin:0; padding:12px; font-size:15px">📋 질문 전체 복사</button>
+        <button class="askbtn" id="copyAll" type="button" style="margin:0; padding:12px; font-size:15px"><svg class="ic" style="width:17px;height:17px" aria-hidden="true"><use href="#i-clip"/></svg> 질문 전체 복사</button>
       </div>
     </section>
 
@@ -946,7 +1001,7 @@
       </div>
     </section>
 
-    <button class="go2" id="shareResult" type="button" style="margin-bottom:9px">📤 결과 공유</button>
+    <button class="go2" id="shareResult" type="button" style="margin-bottom:9px"><svg class="ic" style="width:18px;height:18px" aria-hidden="true"><use href="#i-share"/></svg>결과 공유</button>
     <button class="go" id="again" type="button">다른 견적도 판독하기</button>
   </div>
   </div><!-- /paneCheck -->
@@ -980,8 +1035,8 @@
           <div><b id="stAvgLb">평균 결제</b><span id="stAvg">—</span></div>
           <div><b id="stRangeLb">최저~최고</b><span id="stRange">—</span></div>
         </div>
-        <button class="go2 primary" id="openWrite" type="button">✍️ 내가 낸 금액 남기기</button>
-        <p class="note" id="localNote" style="margin:0">💡 이 웹판은 서버 없이 가볍게 동작하여, 새로 남기신 후기·도움돼요·예약 기록은 <b>현재 기기(브라우저)에만</b> 저장됩니다. 첫 8건은 둘러보기를 위한 <b>체험용 예시 데이터</b>예요.</p>
+        <button class="go2 primary" id="openWrite" type="button"><i class="ic-tile glass xs" aria-hidden="true"><svg class="ic"><use href="#i-pen"/></svg></i>내가 낸 금액 남기기</button>
+        <p class="note" id="localNote" style="margin:0"><svg class="ic ic-inline" aria-hidden="true"><use href="#i-bulb"/></svg> 이 웹판은 서버 없이 가볍게 동작하여, 새로 남기신 후기·도움돼요·예약 기록은 <b>현재 기기(브라우저)에만</b> 저장됩니다. 첫 8건은 둘러보기를 위한 <b>체험용 예시 데이터</b>예요.</p>
       </div>
     </section>
 
@@ -1037,7 +1092,7 @@
     <!-- ① 지역을 넣으면 지도에 주변 정비소 · 바로 전화 -->
     <section class="slip">
       <div class="slip-head" style="background:var(--brand-grad); color:var(--brand-grad-ink); border-bottom:none">
-        <h2>🗺️ 내 주변 정비소 · 바로 전화</h2>
+        <h2><i class="ic-tile glass sm" aria-hidden="true"><svg class="ic"><use href="#i-map"/></svg></i>내 주변 정비소 · 바로 전화</h2>
         <div class="slip-no" style="color:var(--brand-grad-ink); font-weight:700">지도에서 골라<br>한 번에 걸기</div>
       </div>
       <div class="pad" style="display:grid; gap:10px">
@@ -1046,8 +1101,8 @@
           <input id="bRegion" placeholder="눌러서 지역 고르기" maxlength="40" autocomplete="off" readonly aria-haspopup="dialog">
         </label>
         <div class="mapbtns">
-          <button class="go2 primary" id="bSearch" type="button">🔍 지역 검색</button>
-          <button class="go2" id="bLocate" type="button">📍 내 위치</button>
+          <button class="go2 primary" id="bSearch" type="button"><i class="ic-tile glass xs" aria-hidden="true"><svg class="ic"><use href="#i-search"/></svg></i>지역 검색</button>
+          <button class="go2" id="bLocate" type="button"><svg class="ic" style="width:18px;height:18px" aria-hidden="true"><use href="#i-pin"/></svg>내 위치</button>
         </div>
         <div class="quick" id="bQuick">
           <button type="button" data-region="창원 진해구">창원 진해구</button>
@@ -1065,15 +1120,15 @@
     <!-- ② 대표 고객센터 전화 -->
     <section class="slip">
       <div class="slip-head">
-        <h2>📞 대표 고객센터 전화</h2>
+        <h2><i class="ic-tile sm" aria-hidden="true"><svg class="ic"><use href="#i-phone"/></svg></i>대표 고객센터 전화</h2>
         <div class="slip-no">가입 없이<br>상담원이 접수</div>
       </div>
       <div class="pad" style="display:grid; gap:10px">
         <p class="hint" style="margin:0">문자 대신 그냥 전화로 거는 게 제일 빨라요. 차종과 원하는 날짜만 말하면 상담원이 가까운 정비소로 예약을 넣어 줘요.</p>
         <div class="calls">
-          <a href="tel:0806006000"><span><b>현대 블루핸즈·하이테크센터</b><small>080-600-6000 · 평일 8:30~18:00</small></span><span class="tel">☎</span></a>
-          <a href="tel:0802002000"><span><b>기아 오토큐</b><small>080-200-2000 · 평일 8:30~17:30</small></span><span class="tel">☎</span></a>
-          <a href="tel:16887874"><span><b>공임나라 고객센터</b><small>1688-7874 · 평일 9:00~18:00</small></span><span class="tel">☎</span></a>
+          <a href="tel:0806006000"><span><b>현대 블루핸즈·하이테크센터</b><small>080-600-6000 · 평일 8:30~18:00</small></span><span class="tel"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span></a>
+          <a href="tel:0802002000"><span><b>기아 오토큐</b><small>080-200-2000 · 평일 8:30~17:30</small></span><span class="tel"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span></a>
+          <a href="tel:16887874"><span><b>공임나라 고객센터</b><small>1688-7874 · 평일 9:00~18:00</small></span><span class="tel"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span></a>
         </div>
       </div>
     </section>
@@ -1747,12 +1802,17 @@
         + '다른 정비소 견적을 한 곳 더 받아 보세요.' };
   }
 
+  /* 아이콘 헬퍼 — 화면 어디서든 같은 그라데이션 SVG를 쓴다 */
+  function IC(id){
+    return '<svg class="ic ic-inline" aria-hidden="true"><use href="#' + id + '"/></svg>';
+  }
+
   function needLine(it){
     if (!it) return '';
-    if (it.need === 'safety') return '🔥 안전 — 소리·밀림·마모 먼저 확인';
-    if (it.need === 'consumable') return '⏳ 주기 지났으면 지금, 아니면 다음 오일 때';
-    if (it.need === 'prevent') return '🌤 버텨도 됨 — 급하지 않음';
-    return '🚫 안 해도 됨 — 오늘은 빼세요';
+    if (it.need === 'safety') return IC('i-warn') + ' 안전 — 소리·밀림·마모 먼저 확인';
+    if (it.need === 'consumable') return IC('i-hourglass') + ' 주기 지났으면 지금, 아니면 다음 오일 때';
+    if (it.need === 'prevent') return IC('i-clock') + ' 버텨도 됨 — 급하지 않음';
+    return IC('i-ban') + ' 안 해도 됨 — 오늘은 빼세요';
   }
 
   function analyze(opt){
@@ -1868,7 +1928,7 @@
     rows.forEach(function(r){
       var d = document.createElement('div');
       d.className = 'irow ' + r.level;
-      var icon = r.level === 'g' ? '🟢' : r.level === 'y' ? '🟡' : r.level === 'r' ? '🔴' : '⬜';
+      var icon = '<i class="lvl ' + (r.level === 'g' ? 'g' : r.level === 'y' ? 'y' : r.level === 'r' ? 'r' : 'n') + '"></i>';
       d.innerHTML =
         '<div class="top"><div class="nm"><em>' + icon + '</em><span class="t"></span></div>' +
         '<div class="amt">' + won(r.price) + '원</div></div>' +
@@ -1880,7 +1940,7 @@
       d.querySelector('.std').textContent = r.stdLine;
       d.querySelector('.why').textContent = r.why;
       d.querySelector('.cyc').textContent = (r.cyc && !(r.it && r.it.sales)) ? '권장 주기 · ' + r.cyc : '';
-      d.querySelector('.need').textContent = needLine(r.it);
+      d.querySelector('.need').innerHTML = needLine(r.it);
       if (r.it && r.level !== 'g'){
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'askbtn'; b.textContent = '물어볼 말 복사';
@@ -2613,7 +2673,7 @@
       var help = document.createElement('button');
       help.type = 'button';
       help.className = 'helpb' + (MYVOTE[r.id] ? ' on' : '');
-      help.textContent = '👍 도움돼요 ' + (r.help || 0);
+      help.innerHTML = IC('i-thumb') + ' 도움돼요 ' + (r.help || 0);
       help.setAttribute('aria-pressed', MYVOTE[r.id] ? 'true' : 'false');
       help.addEventListener('click', function(){ toggleHelp(r.id); });
       ft.appendChild(help);
@@ -3195,7 +3255,10 @@
         var a = document.createElement('a');
         a.className = 'telbtn';
         a.href = 'tel:' + s.tel;
-        a.appendChild(document.createTextNode('📞 전화 걸기'));
+        var lb = document.createElement('span');
+        lb.className = 'tel-lb';
+        lb.innerHTML = '<i class="ic-tile glass xs" aria-hidden="true"><svg class="ic"><use href="#i-phone"/></svg></i><span>전화 걸기</span>';
+        a.appendChild(lb);
         var sm = document.createElement('small');
         sm.textContent = s.phone;
         a.appendChild(sm);
@@ -3296,7 +3359,7 @@
       return;
     }
     var id = ++kSeq;
-    setShopStatus('📍 내 위치를 확인하는 중이에요…');
+    setShopStatus('내 위치를 확인하는 중이에요…');
     navigator.geolocation.getCurrentPosition(function(pos){
       if (id !== kSeq) return;
       var lat = pos.coords.latitude, lng = pos.coords.longitude;
