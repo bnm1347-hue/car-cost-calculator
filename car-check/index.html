@@ -755,6 +755,9 @@
       </div>
       <div class="pad">
         <div class="cars" id="cars"></div>
+        <p class="grp" style="margin-top:13px">부품 등급 <em style="color:var(--muted); font-weight:700; font-size:12.5px">견적서에 적힌 부품 기준</em></p>
+        <div class="chips" id="gradeChips" style="grid-template-columns:1fr 1fr 1fr"></div>
+        <p class="terms" id="gradeHelp" style="margin-top:7px"></p>
       </div>
     </section>
 
@@ -808,7 +811,7 @@
       <div class="pad"><div class="hist" id="hist"></div></div>
     </section>
 
-    <p class="foot-note">표준 합계(부품+공임, 부가세 포함) = 국내 정비소 공개 표준 공임 및 순정부품 시세를 합친 참고 범위(2025~26년 공개 자료).<br>차종·연식·지역·부품 등급에 따라 실제 견적은 달라질 수 있어요.</p>
+    <p class="foot-note">표준 합계(부품+공임, 부가세 포함) = 국내 정비소 공개 표준 공임 및 순정부품 시세를 합친 참고 범위 (<b>2026년 12월 기준</b>).<br>차종·연식·지역·부품 등급에 따라 실제 견적은 달라질 수 있어요.</p>
   </div>
 
   <!-- ══════════ 결과 화면 ══════════ -->
@@ -821,7 +824,7 @@
         <div class="slip-no" id="rMeta">—</div>
       </div>
       <div style="background:var(--paper-2); border:1px solid var(--line); border-radius:8px; padding:9px 12px; margin:0 14px 12px; font-size:12px; line-height:1.5; color:var(--muted)">
-        ※ 본 판독 결과는 공개된 표준 공임 및 주요 순정부품 시세를 종합한 <b>참고용 추정치</b>입니다. 차량 연식, 부품 브랜드, 작업 난이도에 따라 현장 비용이 달라질 수 있습니다.
+        ※ 본 판독 결과는 공개된 표준 공임 및 주요 부품 시세(<b>2026년 12월 기준</b>)를 종합한 <b>참고용 추정치</b>입니다. 고른 부품 등급, 차량 연식, 부품 브랜드, 작업 난이도에 따라 현장 비용이 달라질 수 있습니다.
       </div>
       <div class="verdict">
         <div class="stamp-row">
@@ -835,9 +838,10 @@
         </div>
         <div class="cmp">
           <div><b>제시 총액</b><span id="sumAsk">—</span></div>
-          <div><b>표준 합계(부품+공임)</b><span id="sumStd">—</span></div>
+          <div><b id="sumStdLabel">표준 합계(부품+공임)</b><span id="sumStd">—</span></div>
         </div>
         <div class="bar" id="bar"><i class="std"></i><i class="over"></i></div>
+        <div class="legend" id="gradeNote">—</div>
         <div class="legend" id="cmpNote" style="display:none"></div>
         <div class="legend" id="barLegend"><span><i class="a"></i>표준 합계 상한</span><span><i class="b"></i>초과분(아낄 수 있는 돈)</span></div>
       </div>
@@ -882,14 +886,16 @@
     </section>
 
     <section class="slip">
-      <div class="slip-head"><h2>시세는 이렇게 만들었어요</h2><div class="slip-no">2025~26<br>공개 자료</div></div>
+      <div class="slip-head"><h2>시세는 이렇게 만들었어요</h2><div class="slip-no">2026.12<br>기준</div></div>
       <div class="pad src">
-        <p style="margin:0">· 국내 정비소 공개 표준 공임 및 순정부품 시세를 종합해 <b>자체 범위</b>로 정리했습니다. 특정 업체의 표를 그대로 옮겨 오지 않았어요.</p>
+        <p style="margin:0">· 국내 정비소 공개 표준 공임 및 순정부품 시세를 종합해 <b>자체 범위</b>로 정리했습니다 (<b>2026년 12월 기준</b>). 특정 업체의 표를 그대로 옮겨 오지 않았어요.</p>
         <p style="margin:0">· 금액은 부가세 포함, 부품값+공임 합계의 통상 범위예요. 공식 서비스센터(제조사 직영·협력 정비망)는 이 범위의 위쪽을 넘기도 합니다.</p>
+        <p style="margin:0">· 부품 등급은 <b>순정</b>을 1로 보고, <b>OEM·호환</b>은 ×0.85, <b>사제</b>는 ×0.72로 기준 범위를 낮춰 비교합니다.</p>
         <p style="margin:0">· 차종·연식·지역·부품 등급에 따라 실제 결제 금액은 달라질 수 있습니다.</p>
       </div>
     </section>
 
+    <button class="go2" id="shareResult" type="button" style="margin-bottom:9px">📤 결과 공유</button>
     <button class="go" id="again" type="button">다른 견적도 판독하기</button>
   </div>
   </div><!-- /paneCheck -->
@@ -1352,12 +1358,25 @@
   ];
 
   /* ═══════════ 3. 상태 ═══════════ */
-  var state = { cls:'B', lines:[] }; // lines: {dbId, name, price}
+  var state = { cls:'B', lines:[], grade:'gen' }; // lines: {dbId, name, price} / grade: gen·oem·aft
   var lastResult = null;
   var negWarned = false;
 
-  var K_CAR = 'mcheck.car', K_HIST = 'mcheck.history', K_USED = 'mcheck.used';
+  var K_CAR = 'mcheck.car', K_HIST = 'mcheck.history', K_USED = 'mcheck.used', K_PART = 'mcheck.partgrade';
 
+  /* 부품 등급: 순정을 1로 보고, OEM·호환·사제는 부품값 비중만큼 기준 범위를 낮춘다 */
+  var GRADE = [
+    { id:'gen', label:'순정(기본)', short:'순정',     mul:1.00, note:'순정부품 · 표준 범위 그대로' },
+    { id:'oem', label:'OEM·호환',  short:'OEM·호환', mul:0.85, note:'순정 대신 OEM·호환 부품 · 표준 범위 × 0.85' },
+    { id:'aft', label:'사제',      short:'사제',     mul:0.72, note:'사제(비순정) 부품 · 표준 범위 × 0.72' }
+  ];
+  function gradeOf(id){
+    for (var i=0;i<GRADE.length;i++) if (GRADE[i].id === id) return GRADE[i];
+    return GRADE[0];
+  }
+  function gradeLabel(id){ return gradeOf(id).label; }
+
+  function roundK(v){ return Math.round(v / 1000) * 1000; }
   function $(s, r){ return (r||document).querySelector(s); }
   function won(n){ return Number(n).toLocaleString('ko-KR'); }
   function man(n){
@@ -1397,11 +1416,18 @@
     for (var i=0;i<CLS.length;i++) if (CLS[i].id===id) return CLS[i].label;
     return '기타';
   }
-  function stdOf(it, clsId){
-    if (it.sales) return it.typical;          /* 영업성 항목: 참고 시세 */
-    if (it.total) return it.total[clsId];
-    var p = it.parts[clsId], l = it.labor[clsId];
-    return [p[0]+l[0], p[1]+l[1]];
+  function stdOf(it, clsId, gradeId){
+    if (it.sales) return it.typical;          /* 영업성 항목: 참고 시세(등급 보정 없음) */
+    var r;
+    if (it.total){
+      r = [it.total[clsId][0], it.total[clsId][1]];
+    } else {
+      var p = it.parts[clsId], l = it.labor[clsId];
+      r = [p[0]+l[0], p[1]+l[1]];
+    }
+    var g = gradeOf(gradeId || state.grade);
+    if (g.mul === 1) return r;
+    return [roundK(r[0]*g.mul), roundK(r[1]*g.mul)];
   }
   function ymd(d){
     var p = function(n){ return (n<10?'0':'') + n; };
@@ -1436,6 +1462,31 @@
       });
       box.appendChild(b);
     });
+  }
+
+  /* ═══════════ 4.5 렌더: 부품 등급 ═══════════ */
+  function renderGrade(){
+    var box = $('#gradeChips');
+    if (!box) return;
+    box.innerHTML = '';
+    GRADE.forEach(function(g){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip pick' + (state.grade === g.id ? ' on' : '');
+      b.setAttribute('aria-pressed', state.grade === g.id ? 'true' : 'false');
+      b.innerHTML = '<span class="cn"></span>';
+      b.children[0].textContent = g.label;
+      b.addEventListener('click', function(){
+        state.grade = g.id;
+        try { localStorage.setItem(K_PART, g.id); } catch(e){}
+        renderGrade(); renderChips(); renderLines();
+      });
+      box.appendChild(b);
+    });
+    var help = $('#gradeHelp');
+    if (help){
+      help.innerHTML = '고른 등급의 부품값으로 <b>표준 합계</b>를 다시 계산해요. 순정은 그대로, OEM·호환은 ×0.85, 사제는 ×0.72 기준입니다. 견적서에 적힌 부품 등급을 모르면 순정(기본)으로 두세요.';
+    }
   }
 
   /* ═══════════ 5. 렌더: 샘플 ═══════════ */
@@ -1604,30 +1655,45 @@
   }
 
   /* ═══════════ 9. 판독 ═══════════ */
-  function judge(it, clsId, price){
+  function judge(it, clsId, price, gradeId){
     if (it.sales){
       return { level:'r', label:'영업성', why: it.why };
     }
-    var r = stdOf(it, clsId);
+    var g = gradeOf(gradeId || state.grade);
+    var r = stdOf(it, clsId, g.id);
     var lo = r[0], hi = r[1];
+    var gen = stdOf(it, clsId, 'gen');        /* 순정 기준 상한 — 등급을 낮춰 고른 사람에게 ‘순정값이면 납득 가능’을 알아 두게 */
     var over = price - hi;
+    var tag = g.id === 'gen' ? '' : ' (' + g.short + ' 부품 기준)';
+    var withinGen = price <= gen[1];
     if (price < lo * 0.75){
       return { level:'g', label:'적정 (많이 저렴)',
-        why:'표준 하한(' + won(lo) + '원)보다 크게 낮아요. 사제 부품이거나 작업이 빠졌을 수 있으니 품번·작업 내용을 확인하세요.' };
+        why:'표준 하한(' + won(lo) + '원)' + tag + '보다 크게 낮아요. '
+          + (g.id === 'gen' ? '사제 부품이거나 작업이 빠졌을 수 있으니' : '작업이 빠졌거나 더 저렴한 부품일 수 있으니')
+          + ' 품번·작업 내용을 확인하세요.' };
     }
     if (price < lo){
       return { level:'g', label:'적정',
-        why:'표준 범위(' + range(lo,hi) + ')의 아래쪽이에요. 사제 부품을 쓴 견적이면 흔한 가격입니다.' };
+        why:'표준 범위(' + range(lo,hi) + ')' + tag + '의 아래쪽이에요. '
+          + (g.id === 'gen' ? '사제 부품을 쓴 견적이면 흔한 가격입니다.' : '흔한 가격대입니다.') };
     }
     if (price <= hi * 1.15){
-      return { level:'g', label:'적정', why:'표준 합계 ' + range(lo,hi) + ' 안에 들어옵니다.' };
+      return { level:'g', label:'적정', why:'표준 합계 ' + range(lo,hi) + tag + ' 안에 들어옵니다.' };
     }
     if (price <= hi * 1.6){
       return { level:'y', label:'확인 필요',
-        why:'표준 상한(' + won(hi) + '원)보다 ' + won(over) + '원 높아요. 순정부품·추가 작업 때문일 수 있으니 내역을 확인하세요.' };
+        why:'표준 상한(' + won(hi) + '원)' + tag + '보다 ' + won(over) + '원 높아요. '
+          + (g.id === 'gen'
+              ? '순정부품·추가 작업 때문일 수 있으니'
+              : (withinGen
+                  ? g.short + ' 부품 치고는 비싼 편이에요. 같은 값이면 순정부품을 쓴 견적일 수 있으니'
+                  : '추가 작업이 붙었는지'))
+          + ' 내역을 확인하세요.' };
     }
     return { level:'r', label:'과다 의심',
-      why:'표준 상한(' + won(hi) + '원)의 ' + (Math.round(price/hi*10)/10) + '배예요. 다른 정비소 견적을 한 곳 더 받아 보세요.' };
+      why:'표준 상한(' + won(hi) + '원)' + tag + '의 ' + (Math.round(price/hi*10)/10) + '배예요. '
+        + (g.id !== 'gen' && withinGen ? '순정 상한(' + won(gen[1]) + '원) 안이긴 하지만, ' : '')
+        + '다른 정비소 견적을 한 곳 더 받아 보세요.' };
   }
 
   function needLine(it){
@@ -1644,6 +1710,7 @@
     var unpriced = state.lines.length - priced.length;
     if (!priced.length){ $('#err').classList.add('on'); return; }
     $('#err').classList.remove('on');
+    var g = gradeOf(state.grade);   /* 부품 등급 (순정·OEM·호환·사제) */
 
     var sumAsk = 0, sumStdHi = 0, sumStdLo = 0, save = 0, unknown = 0, unknownSum = 0;
     var salesCount = 0, salesSum = 0;
@@ -1673,7 +1740,7 @@
     var rate = comparable ? save / judgedSum : 0;
 
     /* 요약 */
-    $('#rMeta').innerHTML = clsLabel(state.cls) + ' · ' + priced.length + '개 항목<br>' + stampDate();
+    $('#rMeta').innerHTML = clsLabel(state.cls) + ' · ' + g.short + ' 부품 · ' + priced.length + '개 항목<br>' + stampDate();
 
     var stamp = $('#stamp'), sub = $('#stampSub');
     var lvl = !comparable ? 'warn' : (rate <= 0.15 && salesCount === 0 ? 'ok' : rate <= 0.30 ? 'warn' : 'over');
@@ -1728,6 +1795,12 @@
 
     $('#sumAsk').textContent = money(sumAsk);
     $('#sumStd').textContent = sumStdHi ? (man(sumStdLo) + '만~' + money(sumStdHi)) : '—';
+    var sl = $('#sumStdLabel');
+    if (sl) sl.textContent = '표준 합계 · ' + g.short + ' 부품';
+    var gn = $('#gradeNote');
+    if (gn){
+      gn.textContent = '· 부품 등급: ' + g.label + ' — ' + g.note + ' · 기준 시점 2026년 12월.';
+    }
 
     var askKnown = Math.max(0, sumAsk - unknownSum);
     var barStd = askKnown ? Math.min(100, sumStdHi / Math.max(askKnown, sumStdHi) * 100) : 0;
@@ -1789,7 +1862,11 @@
       li.querySelector('.cp').addEventListener('click', function(){ copyText(a.q, '질문을 복사했어요'); });
       ul.appendChild(li);
     });
-    lastResult = { rows:rows, asks:asks, total:sumAsk, save:save };
+    lastResult = { rows:rows, asks:asks, total:sumAsk, save:save, grade:g.id,
+      cmpLabel:($('#stamp') ? $('#stamp').textContent : '판정'),
+      comparable:comparable, sumStdLo:sumStdLo, sumStdHi:sumStdHi,
+      unknown:unknown, unknownSum:unknownSum, salesCount:salesCount };
+    try { localStorage.setItem(K_PART, g.id); } catch(e){}
 
     /* 판독 횟수 · 내역 저장 (최근 내역을 다시 연 경우엔 새로 저장하지 않는다) */
     if (opt.fromHistory){
@@ -1857,6 +1934,52 @@
     toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 1900);
   }
 
+  /* ═══════════ 10.5 결과 공유 ═══════════ */
+  var SHARE_URL = 'https://bnm1347-hue.github.io/car-cost-calculator/car-check/';
+  function shareBody(){
+    var L = lastResult || {};
+    var g = gradeOf(L.grade || state.grade);
+    var out = [];
+    out.push('[정비체크] 견적 판독 결과 — ' + (L.cmpLabel || '판정'));
+    out.push('· 차급: ' + clsLabel(state.cls) + ' · 부품: ' + g.label);
+    out.push('· 제시 총액: ' + won(L.total || 0) + '원');
+    if (L.comparable && L.sumStdHi){
+      out.push('· 표준 합계(' + g.short + ' 부품): ' + man(L.sumStdLo) + '만~' + man(L.sumStdHi) + '만 원');
+    }
+    if (L.save > 0) out.push('· 아낄 수 있는 돈: ' + won(L.save) + '원');
+    if (L.unknown) out.push('· 시세표에 없는 항목 ' + L.unknown + '개는 비교에서 뺐어요');
+    out.push('');
+    out.push('[항목]');
+    (L.rows || []).forEach(function(r){
+      out.push('· ' + r.name + ' ' + won(r.price) + '원 — ' + r.label);
+    });
+    out.push('');
+    out.push('공개된 공임·부품 시세(2026년 12월 기준)와 비교한 참고용 판독이에요.');
+    return out.join('\n');
+  }
+  /* 공유를 못 쓰는 환경은 클립보드에 넣고, 그것도 막히면 글자로 띄운다 */
+  function copyPlain(txt, msg){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast(msg); }, function(){ copyText(txt, msg); });
+      return;
+    }
+    copyText(txt, msg);
+  }
+  function shareResult(){
+    if (!lastResult){ toast('먼저 견적을 판독해 주세요'); return; }
+    var body = shareBody();
+    if (navigator.share){
+      try{
+        navigator.share({ title:'정비체크 판정 결과', text:body, url:SHARE_URL }).catch(function(err){
+          if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) return;  /* 그냥 닫은 경우 */
+          copyPlain(body + '\n' + SHARE_URL, '판정 결과를 복사했어요');
+        });
+        return;
+      }catch(e){ /* 공유 창을 못 열면 복사로 넘어간다 */ }
+    }
+    copyPlain(body + '\n' + SHARE_URL, '판정 결과를 복사했어요');
+  }
+
   /* ═══════════ 11. 저장 ═══════════ */
   function incrUsed(){
     var n = 0;
@@ -1871,7 +1994,7 @@
     try{
       var arr = JSON.parse(localStorage.getItem(K_HIST) || '[]');
       if (!Array.isArray(arr)) arr = [];
-      arr.unshift({ t: Date.now(), cls: state.cls,
+      arr.unshift({ t: Date.now(), cls: state.cls, g: state.grade,
         total: priced.reduce(function(a,l){ return a+l.price; }, 0),
         save: lastResult ? lastResult.save : 0,
         items: priced.map(function(l){ return { d: l.dbId || null, n: l.name, p: l.price }; }) });
@@ -1898,9 +2021,10 @@
       b.querySelector('.r').textContent = h.save ? ('아낄 ' + man(h.save) + '만') : '적정';
       b.addEventListener('click', function(){
         state.cls = h.cls || 'B';
-        try { localStorage.setItem(K_CAR, state.cls); } catch(e){}
+        state.grade = gradeOf(h.g).id;
+        try { localStorage.setItem(K_CAR, state.cls); localStorage.setItem(K_PART, state.grade); } catch(e){}
         state.lines = (h.items || []).map(function(x){ return { dbId:x.d, name:x.n, price:x.p }; });
-        renderCars(); renderChips(); renderLines();
+        renderCars(); renderGrade(); renderChips(); renderLines();
         analyze({ fromHistory:true });
       });
       box.appendChild(b);
@@ -3715,7 +3839,7 @@
     if (top.id && BYID[top.id] && !BYID[top.id].sales){
       var st = stdOf(BYID[top.id], myCls());
       var mine = document.createElement('div'); mine.className = 'mine';
-      mine.textContent = '내 차(' + clsLabel(myCls()) + ') 표준 합계 ' + range(st[0], st[1]) + ' 안이면 적정';
+      mine.textContent = '내 차(' + clsLabel(myCls()) + ' · ' + gradeOf(state.grade).short + ' 부품) 표준 합계 ' + range(st[0], st[1]) + ' 안이면 적정';
       wrap.appendChild(mine);
     }
 
@@ -3957,6 +4081,7 @@
 
   /* ═══════════ 15. 이벤트 ═══════════ */
   $('#analyze').addEventListener('click', analyze);
+  $('#shareResult').addEventListener('click', shareResult);
   $('#back').addEventListener('click', function(){
     if (!navBack('result')) closeResult();
   });
@@ -4175,9 +4300,12 @@
   try{
     var savedCar = localStorage.getItem(K_CAR);
     if (savedCar && ['A','B','C','D'].indexOf(savedCar) >= 0) state.cls = savedCar;
+    var savedGrade = localStorage.getItem(K_PART);
+    if (savedGrade) state.grade = gradeOf(savedGrade).id;
   }catch(e){}
   readMirror();
   renderCars();
+  renderGrade();
   renderSamples();
   renderChips();
   renderLines();
