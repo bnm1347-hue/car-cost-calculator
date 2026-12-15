@@ -2146,8 +2146,8 @@
             notes.push('출발지가 서로 ' + Math.round(maxPair) + 'km 떨어져 잡혔어요. 같은 이름의 다른 동네라면 「지역+동네」(예: 부산 하단)로 적으면 더 정확해요.');
           }
           amb.forEach(function (a) {
-            notes.push('‘' + a.place + '’은(는) 전국 ' + a.count + '곳이에요 — 다른 출발지와 가까운 ‘' +
-              a.name + '’으로 잡았어요. 다른 곳이면 「시·구+동네」로 적으면 정확해요.');
+            notes.push('‘' + a.place + '’이 전국에 ' + a.count + '곳이에요 — 다른 출발지와 가까운 ‘' +
+              a.name + '’를 골랐어요. 다른 곳이면 「시·구+동네」로 적으면 정확해요.');
           });
           if (res.farKm) {
             notes.push('무게중심 가까이에 지하철역이 없어 가장 가까운 ' + main.name + '을(를) 중간 지점으로 잡았어요(약 ' +
@@ -3353,11 +3353,11 @@
      「부산 중구 중앙동」처럼 시·구가 붙은 전체 이름으로 넣는다. */
   var SUG = { list: [], idx: -1, input: null, note: '' };
 
-  /* 인구·이용이 많은 곳부터 보여 주기 위한 가벼운 우선순위 — 수도권·광역시 먼저 */
-  var MAJOR_CITY = { '서울': 1, '경기': 1, '인천': 1, '부산': 1, '대구': 1, '광주': 1, '대전': 1, '울산': 1, '세종': 1 };
+  /* 인구·이용이 많은 곳부터 — 서울 → 경기·인천 → 광역시 → 그 밖 */
+  var CITY_TIER = { '서울': 0, '경기': 1, '인천': 1, '부산': 2, '대구': 2, '광주': 2, '대전': 2, '울산': 2, '세종': 2 };
   function cityTier(city) {
     var head = String(city || '').trim().split(/\s+/)[0];
-    return MAJOR_CITY[head] ? 0 : 1;
+    return CITY_TIER[head] == null ? 3 : CITY_TIER[head];
   }
 
   function placeSugCands(q) {
@@ -3416,7 +3416,7 @@
     });
     var note = '';
     if (same.length > 6) {
-      note = '‘' + raw.split(/\s+/).pop() + '’은(는) 전국 ' + same.length +
+      note = '‘' + raw.split(/\s+/).pop() + '’이 전국에 ' + same.length +
         '곳이에요 — 「부산 중앙동」처럼 시·구를 함께 적으면 바로 잡혀요';
     }
     return { list: out.slice(0, 6), note: note };

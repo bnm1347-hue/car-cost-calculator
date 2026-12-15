@@ -3479,11 +3479,11 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
 
   function normRgn(s){ return String(s || '').replace(/\s+/g, '').toLowerCase(); }
 
-  /* 같은 이름이 여럿일 때 수도권·광역시를 먼저 — 사람들이 실제로 찾는 곳 */
-  var REGION_MAJOR = { '서울':1, '경기':1, '인천':1, '부산':1, '대구':1, '광주':1, '대전':1, '울산':1, '세종':1 };
+  /* 같은 이름이 여럿일 때 사람들이 실제로 찾는 곳부터 — 서울 → 경기·인천 → 광역시 → 그 밖 */
+  var REGION_TIER = { '서울':0, '경기':1, '인천':1, '부산':2, '대구':2, '광주':2, '대전':2, '울산':2, '세종':2 };
   function regionTier(name){
     var head = String(name || '').split(' ')[0];
-    return REGION_MAJOR[head] ? 0 : 1;
+    return REGION_TIER[head] == null ? 3 : REGION_TIER[head];
   }
 
   function sheetKeyboardOffset(){
@@ -3689,7 +3689,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     if (same.length > 1){
       var lb = document.createElement('div');
       lb.className = 'lb';
-      lb.textContent = '‘' + q + '’은(는) 전국 ' + same.length + '곳 — 아래에서 시·구를 보고 골라 주세요';
+      lb.textContent = '‘' + q + '’이 전국에 ' + same.length + '곳이에요 — 아래에서 시·구를 보고 골라 주세요';
       box.appendChild(lb);
     }
 
