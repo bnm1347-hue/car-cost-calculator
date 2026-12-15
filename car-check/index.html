@@ -3043,6 +3043,8 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
   /* async 스크립트는 이미 끝났을 수도, 아직일 수도 있다 — 태그 이벤트·onload·폴링을 함께 건다 */
   function waitKakao(maxMs){
     if (kReady()) return Promise.resolve(true);
+    /* 이미 못 붙은 것으로 확인됐으면(광고 차단·미니앱 WebView) 9초를 기다리지 않는다 */
+    if (KS.failed) return Promise.resolve(false);
     return new Promise(function(resolve){
       var done = false, timer = null, poll = null;
       function finish(){ if (done) return; done = true;
