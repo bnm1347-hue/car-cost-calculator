@@ -188,18 +188,22 @@
   .add:active{opacity:.6}
   .add[hidden]{display:none}
 
-  /* ── 세그먼트(카테고리) ── */
-  .seg{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:3px; padding:3px;
-    border-radius:13px; background:var(--fill); min-width:0}
-  .seg-i{position:relative; display:flex; align-items:center; justify-content:center; gap:4px; min-height:40px;
+  /* ── 카테고리 — 결과 카드 안(장소 추천 헤더 바로 아래) ──
+     결과를 보다가 바로 바꾼다: 중간 지점은 그대로 두고 이 역 주변만 새로 찾는다. */
+  .catpick{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:3px;
+    padding:3px; margin:8px 0 0; border-radius:13px; background:var(--fill); min-width:0}
+  .catbtn{position:relative; display:flex; align-items:center; justify-content:center; gap:4px; min-height:38px;
     border:0; border-radius:10px; background:transparent; color:var(--ink-2);
     font:inherit; font-size:12.5px; font-weight:700; letter-spacing:-.02em; cursor:pointer;
     padding:0 3px; min-width:0; transition:background .15s, box-shadow .15s, color .15s}
-  .seg-i span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .seg-n{font-family:var(--mono); font-size:11.5px; font-weight:700; color:var(--muted); flex:0 0 auto}
-  .seg-i[aria-pressed="true"]{background:var(--card); color:var(--brand); box-shadow:var(--shadow-seg)}
-  .seg-i[aria-pressed="true"] .seg-n{color:var(--mint-ink)}
-  .seg-n.zero{opacity:.45}
+  .catbtn .ic{width:14px; height:14px; flex:0 0 auto; opacity:.9}
+  .catbtn span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .catbtn[aria-pressed="true"]{background:var(--card); color:var(--brand); box-shadow:var(--shadow-seg)}
+  .catbtn[aria-pressed="true"] .ic{opacity:1}
+  .catbtn[data-loading="1"] .ic{animation:catpulse 1s ease-in-out infinite}
+  @keyframes catpulse{50%{opacity:.2}}
+  /* 새 카테고리를 찾는 동안 — 제목·칩은 바로 바뀌고 목록만 흐리게 남긴다 */
+  .places.loading{opacity:.4; transition:opacity .15s ease}
 
   .pinchip{display:flex; align-items:center; gap:8px; padding:7px 8px 7px 9px;
     background:var(--grad-soft); border:1px solid rgba(52,211,153,.22);
@@ -545,8 +549,8 @@
   }
   @media (max-width:360px){
     .pagehead h1{font-size:29px}
-    .seg-i{font-size:12px}
-    .seg-n{font-size:11px}
+    .catbtn{font-size:12px; gap:3px}
+    .catbtn .ic{width:13px; height:13px}
     .abtn{font-size:15px; padding:0 8px}
     .cta{font-size:15.5px}
     /* 후보 카드 3장이 320px 폭에서도 한 줄에 다 들어가게 */
@@ -560,12 +564,12 @@
   /* ── 누르는 맛 — 부드러운 탭 피드백 ──
      transform/opacity 전환은 「작은 버튼」에만 건다. 장소 카드처럼 큰 판(.place-main)·
      목록 한 줄(.row)에 scale 을 걸면 레이어가 줄마다 생겨 모바일에서 스크롤이 버벅인다. */
-  button, a, .seg-i, .chip, .cand, .tab, .abtn, .morebtn, .dirchip, .plinks a, .btn2, .xbtn{
+  button, a, .catbtn, .chip, .cand, .tab, .abtn, .morebtn, .dirchip, .plinks a, .btn2, .xbtn{
     touch-action:manipulation;
     -webkit-tap-highlight-color:transparent;
     transition:transform .15s cubic-bezier(.22, 1, .36, 1), opacity .15s ease, background-color .15s ease;
   }
-  button:active, a:active, .seg-i:active, .chip:active, .cand:active,
+  button:active, a:active, .catbtn:active, .chip:active, .cand:active,
   .tab:active, .abtn:active, .morebtn:active, .dirchip:active, .plinks a:active, .btn2:active, .xbtn:active{
     transform:scale(.97); opacity:.88;
   }
@@ -579,13 +583,14 @@
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     .thumb img{transition:none}
-    button, a, .seg-i, .chip, .cand, .tab, .abtn, .morebtn, .dirchip, .plinks a, .btn2, .xbtn{
+    button, a, .catbtn, .chip, .cand, .tab, .abtn, .morebtn, .dirchip, .plinks a, .btn2, .xbtn{
       transition:background-color .15s ease;
     }
-    button:active, a:active, .seg-i:active, .chip:active, .cand:active,
+    button:active, a:active, .catbtn:active, .chip:active, .cand:active,
     .tab:active, .abtn:active, .morebtn:active, .dirchip:active, .plinks a:active, .btn2:active, .xbtn:active{
       transform:none; opacity:1;
     }
+    .catbtn[data-loading="1"] .ic{animation:none}
     .cta:active{transform:none}
   }
 </style>
@@ -668,9 +673,7 @@
       <div class="psug" id="psug" role="listbox" aria-label="출발지 후보" hidden></div>
     </section>
 
-    <section class="grp" aria-label="모임 목적 선택">
-      <div class="glabel"><b>카테고리</b></div>
-      <div class="seg" id="chips" role="group" aria-label="모임 목적"></div>
+    <section class="grp" aria-label="중간 지점 찾기">
       <div class="pinchip" id="pinchip" hidden>
         <i class="ic-tile mint xs" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></i>
         <span><b id="pinname"></b> 고정됨</span>
@@ -2721,9 +2724,11 @@
     hTile.setAttribute('aria-hidden', 'true');
     hTile.innerHTML = iconHtml(catIconId(d.category), 15);
     h.appendChild(hTile);
-    h.appendChild(document.createTextNode(d.category_label || '주변'));
+    h.appendChild(el('span', 'catlabel', d.category_label || '주변'));
     if (list.length) h.appendChild(el('span', 'n', d.station.name + ' 근처 ' + list.length + '곳'));
     card.appendChild(h);
+    /* 카테고리 — 헤더 바로 아래. 여기서 바꾸면 맨 위로 올라가지 않아도 된다 */
+    card.appendChild(catPick(d));
     var sub = null;
     if (list.length) {
       var anyBlog = list.some(function (p) { return p.blogKnown; });
@@ -2840,6 +2845,79 @@
     /* 보강 결과가 늦게 와도 이 목록에 썸네일만 채울 수 있게 기억해 둔다 */
     PLACES_VIEW = { host: host, sub: sub, card: card, shownAt: S.placesShown || 0 };
     return card;
+  }
+
+  /* ══════════ 카테고리 (결과 카드 안) ══════════ */
+  var CATSEQ = 0;
+
+  function catPick(d) {
+    var row = el('div', 'catpick');
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', '무엇을 볼까');
+    CATS.forEach(function (c) {
+      var b = document.createElement('button');
+      b.className = 'catbtn';
+      b.type = 'button';
+      b.dataset.cat = c.key;
+      b.setAttribute('aria-pressed', String(((d && d.category) || S.category) === c.key));
+      b.innerHTML = iconHtml(c.icon, 14);
+      var lab = document.createElement('span');
+      lab.textContent = c.key;
+      b.appendChild(lab);
+      b.addEventListener('click', function () { switchCategory(c.key); });
+      row.appendChild(b);
+    });
+    return row;
+  }
+
+  /* 카테고리만 바꾼다 — 후보·이동 시간(중간 지점)은 그대로 두고, 지금 1순위 역 주변만
+     새 카테고리로 다시 찾는다. 제목·칩은 누른 즉시 바뀌고, 목록은 도착하면 그 자리에서
+     갈아끼운다(스크롤 위치 유지). */
+  function switchCategory(key) {
+    if (S.category === key) return;
+    S.category = key;
+    save();
+    var d = S.data;
+    if (!d || !d.ok || S.busy) { syncChips(); return; }  // 결과가 아직 없으면 다음 계산 때 쓰인다
+    var cat = catMeta(key);
+    var seq = ++CATSEQ;
+    var card = PLACES_VIEW && PLACES_VIEW.card;
+
+    if (card) {
+      var tile = card.querySelector('h2.sec .ic-tile');
+      if (tile) tile.innerHTML = iconHtml(cat.icon, 15);
+      var lab = card.querySelector('h2.sec .catlabel');
+      if (lab) lab.textContent = cat.label;
+      var subEl = card.querySelector('.sec-sub');
+      if (subEl) subEl.textContent = cat.label + ' 주변을 새로 찾는 중이에요…';
+      var old = card.querySelector('.places');
+      if (old) old.classList.add('loading');
+    }
+    syncChips();
+    if (card) {
+      var on = card.querySelector('.catbtn[data-cat="' + key + '"]');
+      if (on) on.setAttribute('data-loading', '1');
+    }
+
+    fetchPlaces(d.station, cat).then(function (found) {
+      if (seq !== CATSEQ || S.data !== d || S.category !== key) return;
+      var list = (found && found.list) || [];
+      d.category = cat.key;
+      d.category_label = cat.label;
+      d.places = list;
+      S.selected = null;
+      S.placesShown = 0;   // 새 목록은 5곳부터
+      S.counts[key] = list.length;
+      if (card && card.parentNode) {
+        card.parentNode.replaceChild(renderPlaces(d), card);
+        refreshMapMarkers();
+      } else {
+        renderResults();
+      }
+      watchEnrich(found && found.enrich, PLACES_VIEW);
+      syncChips();
+      if (!list.length) toast(cat.label + ' 주변은 찾지 못했어요');
+    });
   }
 
   function renderNotes(d) {
@@ -3541,55 +3619,16 @@
     if (first) { try { first.focus(); } catch (e) {} }
   }
 
-  /* 카테고리 — iOS 세그먼트 컨트롤. 결과가 있으면 선택한 칩에 실제 개수 */
-  function renderChips() {
-    var host = $('chips');
-    host.textContent = '';
-    CATS.forEach(function (c) {
-      var b = document.createElement('button');
-      b.className = 'seg-i';
-      b.type = 'button';
-      b.dataset.cat = c.key;
-      b.setAttribute('aria-pressed', String(S.category === c.key));
-      var lab = document.createElement('span');
-      lab.textContent = c.key;
-      b.appendChild(lab);
-      var n = document.createElement('span');
-      n.className = 'seg-n';
-      b.appendChild(n);
-      b.addEventListener('click', function () {
-        if (S.category === c.key) return;
-        S.category = c.key;
-        renderChips();
-        save();
-        // 이미 결과가 있으면 그 자리에서 주변 장소를 새로 찾는다
-        if (S.data && S.data.ok) compute({ sample: S.sample, soft: true });
-        else syncChips();
-      });
-      host.appendChild(b);
-    });
-    syncChips();
-  }
-
+  /* 카테고리 칩은 결과 카드 안에 있다(catPick) — 누른 상태만 맞춰 준다 */
   function syncChips() {
-    var host = $('chips');
-    if (!host) return;
-    var counts = S.counts || {};
-    Array.prototype.forEach.call(host.children, function (b) {
-      var key = b.dataset.cat;
-      if (!key) return;
-      var on = key === S.category;
-      b.setAttribute('aria-pressed', String(on));
-      var nEl = b.querySelector('.seg-n');
-      if (!nEl) return;
-      var n = counts[key];
-      if (typeof n === 'number') {
-        nEl.textContent = '· ' + n + '곳';
-        nEl.classList.toggle('zero', n === 0);
-      } else {
-        nEl.textContent = (on && S.busy) ? '· …' : '';
-        nEl.classList.remove('zero');
-      }
+    var rows = document.querySelectorAll('.catpick');
+    Array.prototype.forEach.call(rows, function (row) {
+      Array.prototype.forEach.call(row.children, function (b) {
+        var key = b.dataset && b.dataset.cat;
+        if (!key) return;
+        b.setAttribute('aria-pressed', String(key === S.category));
+        if (key !== S.category) b.removeAttribute('data-loading');
+      });
     });
   }
 
@@ -3617,7 +3656,6 @@
     var restored = restore();
     renderPeople();
     updateExhint();
-    renderChips();
     updatePin();
 
     $('add').addEventListener('click', function () {
