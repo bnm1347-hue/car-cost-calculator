@@ -2875,10 +2875,11 @@
      갈아끼운다(스크롤 위치 유지). */
   function switchCategory(key) {
     if (S.category === key) return;
+    if (S.busy) return;   // 계산 중에는 순서가 엉키지 않게 잠근다
     S.category = key;
     save();
     var d = S.data;
-    if (!d || !d.ok || S.busy) { syncChips(); return; }  // 결과가 아직 없으면 다음 계산 때 쓰인다
+    if (!d || !d.ok) { syncChips(); return; }  // 결과가 아직 없으면 다음 계산 때 쓰인다
     var cat = catMeta(key);
     var seq = ++CATSEQ;
     var card = PLACES_VIEW && PLACES_VIEW.card;
