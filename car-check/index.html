@@ -862,6 +862,7 @@
     </section>
 
     <p class="foot-note">표준 합계(부품+공임, 부가세 포함) = 국내 정비소 공개 표준 공임 및 순정부품 시세를 합친 참고 범위 (<b>2026년 12월 기준</b>).<br>차종·연식·지역·부품 등급에 따라 실제 견적은 달라질 수 있어요.</p>
+    <p class="foot-note"><a href="privacy.html" style="color:inherit; text-decoration:underline; text-underline-offset:2px">개인정보 처리방침</a></p>
   </div>
 
   <!-- ══════════ 결과 화면 ══════════ -->
@@ -975,9 +976,9 @@
           </label>
         </div>
         <div class="stat">
-          <div><b>표본</b><span id="stCount">—</span></div>
-          <div><b>평균 결제</b><span id="stAvg">—</span></div>
-          <div><b>최저~최고</b><span id="stRange">—</span></div>
+          <div><b id="stCountLb">표본</b><span id="stCount">—</span></div>
+          <div><b id="stAvgLb">평균 결제</b><span id="stAvg">—</span></div>
+          <div><b id="stRangeLb">최저~최고</b><span id="stRange">—</span></div>
         </div>
         <button class="go2 primary" id="openWrite" type="button">✍️ 내가 낸 금액 남기기</button>
         <p class="note" id="localNote" style="margin:0">💡 이 웹판은 서버 없이 가볍게 동작하여, 새로 남기신 후기·도움돼요·예약 기록은 <b>현재 기기(브라우저)에만</b> 저장됩니다. 첫 8건은 둘러보기를 위한 <b>체험용 예시 데이터</b>예요.</p>
@@ -2486,6 +2487,16 @@
     return (t.getMonth() + 1) + '/' + t.getDate();
   }
 
+  /* 실제 후기가 아직 없고 예시만 보이는 동안에는 값 옆 라벨에 (예시)를 붙여
+     실제 결제 집계가 아니라는 점을 분명히 한다 */
+  function setStatLabels(example){
+    var lb = [['#stCountLb', '표본'], ['#stAvgLb', '평균 결제'], ['#stRangeLb', '최저~최고']];
+    lb.forEach(function(p){
+      var el = $(p[0]);
+      if (el) el.textContent = example ? p[1] + '(예시)' : p[1];
+    });
+  }
+
   function renderReviews(){
     var fCar = $('#fCar').value, fItem = $('#fItem').value;
     var list = RV.filter(function(r){
@@ -2497,6 +2508,7 @@
     box.innerHTML = '';
 
     if (!RV.length){
+      setStatLabels(false);
       $('#stCount').textContent = '0';
       $('#stAvg').textContent = '—';
       $('#stRange').textContent = '—';
@@ -2514,11 +2526,27 @@
     $('#revCountNote').innerHTML = (realList.length ? realList.length + '건' : '예시 ' + list.length + '건') + '<br>' + (fCar || fItem ? '골라 봄' : '전체');
     var amounts = realList.map(function(r){ return r.amount; });
     if (amounts.length){
+      setStatLabels(false);
       var sum = amounts.reduce(function(a,b){ return a + b; }, 0);
       $('#stCount').textContent = realList.length + '건';
       $('#stAvg').textContent = won(Math.round(sum / realList.length)) + '원';
       $('#stRange').textContent = man(Math.min.apply(null, amounts)) + '만~' + man(Math.max.apply(null, amounts)) + '만';
+    } else if (list.length){
+      /* 예시만 있는 상태 — 화면에 보이는 카드와 숫자가 어긋나지 않게 예시 값으로 채운다 */
+      var ex = list.map(function(r){ return Number(r.amount) || 0; }).filter(function(n){ return n > 0; });
+      setStatLabels(ex.length > 0);
+      if (ex.length){
+        var exSum = ex.reduce(function(a,b){ return a + b; }, 0);
+        $('#stCount').textContent = list.length + '건';
+        $('#stAvg').textContent = won(Math.round(exSum / ex.length)) + '원';
+        $('#stRange').textContent = man(Math.min.apply(null, ex)) + '만~' + man(Math.max.apply(null, ex)) + '만';
+      } else {
+        $('#stCount').textContent = list.length + '건';
+        $('#stAvg').textContent = '—';
+        $('#stRange').textContent = '—';
+      }
     } else {
+      setStatLabels(false);
       $('#stCount').textContent = '0건';
       $('#stAvg').textContent = '—';
       $('#stRange').textContent = '—';
