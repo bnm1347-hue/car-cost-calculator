@@ -3685,7 +3685,8 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     }
 
     /* 같은 이름이 전국에 여럿이면(중앙동 34곳 등) 그렇다고 먼저 알려 준다 */
-    var same = rows.filter(function(r){ return normRgn(r.name) === normRgn(q); });
+    var qk = normRgn(q);
+    var same = rows.filter(function(r){ return normRgn(String(r.name).split(' ').pop()) === qk; });
     if (same.length > 1){
       var lb = document.createElement('div');
       lb.className = 'lb';
