@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>개인정보 처리방침 — 꼬마빛</title>
+<meta name="description" content="꼬마빛(웹·안드로이드 앱)의 개인정보 처리방침입니다. 서버 전송·회원가입·광고·개인정보 수집이 없고, 모든 놀이 기록은 기기 안에만 저장됩니다.">
+<meta name="theme-color" content="#FFF3E4">
+<meta name="robots" content="index, follow">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#FFFDF8;
+    --card:#FFFFFF;
+    --ink:#2B2438;
+    --ink2:#5D566B;
+    --ink3:#7C6F8A;
+    --line:#F1E6D8;
+    --line2:#FFF9F0;
+    --tint:#FFF3E4;
+    --accent:#F6B94A;
+    --blue:#58B4FF;
+    --mint:#43D9A3;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:linear-gradient(180deg,#FFFDF8 0%,#FFF7ED 60%,#F5FAFF 100%);
+    color:var(--ink);
+    font-family:"Jua","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    font-size:15px;line-height:1.72;letter-spacing:-.011em;
+    -webkit-font-smoothing:antialiased;
+    word-break:keep-all;
+  }
+  a{color:#2F7FD1;text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{width:100%;max-width:760px;margin:0 auto;padding:28px 20px 72px}
+  header.top{display:flex;align-items:center;gap:12px;padding-bottom:22px;border-bottom:1.5px solid var(--line)}
+  header.top .mark{flex:0 0 auto;width:44px;height:44px;display:block;border-radius:14px;box-shadow:0 4px 12px rgba(246,185,74,.22)}
+  header.top .name{font-size:17px;font-weight:800;letter-spacing:-.02em}
+  header.top .name span{display:block;font-size:12px;font-weight:600;color:var(--ink3);letter-spacing:.01em;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+  h1{font-size:27px;line-height:1.34;letter-spacing:-.035em;font-weight:800;margin:30px 0 8px}
+  .lead{font-size:14px;color:var(--ink2);margin:0 0 6px;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+  .meta{font-size:12.5px;color:var(--ink3);margin:14px 0 0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+  h2{font-size:18px;line-height:1.45;letter-spacing:-.025em;font-weight:800;margin:34px 0 10px;padding-top:2px}
+  h2 .num{display:inline-block;min-width:24px;color:#C98A12;font-variant-numeric:tabular-nums}
+  p{margin:0 0 10px;color:var(--ink2);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+  p b,li b,td b{color:var(--ink);font-weight:700}
+  ul{margin:0 0 10px;padding:0 0 0 2px;list-style:none}
+  li{position:relative;padding-left:16px;margin:0 0 6px;color:var(--ink2);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+  li::before{content:"";position:absolute;left:3px;top:11px;width:5px;height:5px;border-radius:50%;background:#F2C877}
+  .card{background:var(--tint);border:1.5px solid #FDE8C4;border-radius:20px;padding:16px 18px;margin:14px 0 4px}
+  .card p{margin:0;color:var(--ink)}
+  .card p + p{margin-top:8px}
+  .card b{font-weight:800}
+  table{width:100%;border-collapse:collapse;margin:12px 0 6px;font-size:13.5px;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+  th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{font-weight:700;color:var(--ink);background:var(--line2);font-size:12.5px;letter-spacing:-.01em;white-space:nowrap}
+  td{color:var(--ink2)}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .contact{background:var(--tint);border:1.5px solid #FDE8C4;border-radius:20px;padding:16px 18px;margin-top:14px}
+  .contact p{margin:0}
+  .contact .mail{font-weight:800;font-size:15px;color:var(--ink)}
+  footer{margin-top:44px;padding-top:18px;border-top:1.5px solid var(--line);font-size:12.5px;color:var(--ink3);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+  footer a{color:var(--ink3);text-decoration:underline;text-underline-offset:2px}
+  @media (max-width:420px){
+    .wrap{padding:22px 16px 64px}
+    h1{font-size:24px}
+    th,td{padding:9px 10px}
+  }
+  @media print{
+    .wrap{max-width:none;padding:0}
+    header.top{border:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="gbg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#FFF6E6"/>
+          <stop offset="1" stop-color="#FFE7C7"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#gbg)"/>
+      <path d="M34 14c-8.8 0-16 7.2-16 16 0 2.9.8 5.6 2.1 8 2.6 4.6 7.6 7.8 13.4 8 6.4.2 12-3 15.1-7.9 1-1.6 1.7-3.3 2.1-5.1-1.2.4-2.5.6-3.8.6-6.9 0-12.5-5.6-12.5-12.5 0-2.5.7-4.8 2-6.8-1.4-.2-1.6-.3-2.4-.3z" fill="#F6C453"/>
+      <path d="M45 17l2.1 4.7 5 .6-3.7 3.4 1 4.9-4.4-2.5-4.4 2.5 1-4.9-3.7-3.4 5-.6z" fill="#FFD36B"/>
+      <path d="M43 34c0 6-4.5 10.5-9 12.5-4.5-2-9-6.5-9-12.5 0-1 .1-2 .4-3 2.3 1.2 4.9 1.9 7.6 1.9 3.6 0 7-.9 9.6-2.6.3.9.4 2.2.4 3.7z" fill="#58B4FF"/>
+      <circle cx="34" cy="31" r="2.4" fill="#FFFFFF" opacity=".85"/>
+    </svg>
+    <div class="name">꼬마빛<span>1~3세 오감 놀이 · 12~36개월</span></div>
+  </header>
+
+  <h1>개인정보 처리방침</h1>
+  <p class="lead">꼬마빛(이하 “서비스”)은 회원가입도, 로그인도, 서버 전송도 없이 쓸 수 있는 아이·부모 놀이 앱입니다. 놀이 설정과 오늘의 놀이 기록은 서버가 아니라 <b>이용자의 기기 안</b>에만 저장됩니다.</p>
+  <p class="meta">시행일 2026년 12월 18일</p>
+
+  <div class="card">
+    <p><b>한 줄 요약</b> — 서비스는 이용자(또는 아이)를 식별할 수 있는 정보를 <b>수집하지 않고</b>, 어떤 정보도 <b>서버로 전송하지 않으며</b>, 광고·분석 도구도 넣지 않았습니다.</p>
+    <p>안드로이드 앱은 <b>인터넷 통신 권한조차 없이</b> 기기에 들어 있는 화면과 소리만으로 오프라인에서 동작합니다.</p>
+  </div>
+
+  <h2><span class="num">1.</span>운영자 및 문의처</h2>
+  <ul>
+    <li><b>서비스명</b> : 꼬마빛 — 1~3세 오감 놀이 (웹사이트·안드로이드 앱)</li>
+    <li><b>패키지명</b> : com.synergy.kkomabit</li>
+    <li><b>운영자</b> : 시너지 엔지니어 (배종삼)</li>
+    <li><b>문의</b> : <a href="mailto:bnm1347@gmail.com">bnm1347@gmail.com</a></li>
+    <li><b>웹 주소</b> : <a href="https://bnm1347-hue.github.io/car-cost-calculator/kkomabit/">https://bnm1347-hue.github.io/car-cost-calculator/kkomabit/</a></li>
+  </ul>
+
+  <h2><span class="num">2.</span>수집하는 개인정보 항목</h2>
+  <p>서비스는 <b>이름·전화번호·이메일·주민등록번호·결제정보·위치·연락처·사진 등 이용자를 식별할 수 있는 정보를 일체 수집하지 않습니다.</b> 로그인 기능이 없고, 운영자가 운영하는 회원 데이터베이스나 계정 서버도 없습니다.</p>
+  <ul>
+    <li>수집 항목 : <b>없음</b></li>
+    <li>회원가입·로그인 : <b>없음</b> (구글·카카오·네이버 로그인을 쓰지 않습니다)</li>
+    <li>광고·이용 분석 도구 : <b>없음</b></li>
+    <li>제3자 제공·판매 : <b>없음</b> (전달할 정보 자체가 없습니다)</li>
+    <li>서버 전송 : <b>없음</b> — 앱 코드에는 외부로 요청을 보내는 기능이 들어 있지 않습니다</li>
+  </ul>
+
+  <h2><span class="num">3.</span>기기에 저장되는 정보</h2>
+  <p>서비스는 다음에 열었을 때 설정과 오늘의 놀이 기록이 그대로 이어지도록 아래 정보를 <b>이용자의 기기 브라우저 저장소(localStorage)</b>에만 저장합니다. 운영자는 이 값을 볼 수 없고, 기기 밖으로 나가지 않습니다.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>저장되는 내용</th><th>목적</th><th>보관 위치·기간</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>마지막에 고른 <b>놀이 종류</b>·<b>놀이 시간</b>(3·5·10분)</td>
+          <td>다음에 열었을 때 같은 설정으로 시작</td>
+          <td>기기 내부 저장소 · 지우거나 앱 데이터를 삭제할 때까지</td>
+        </tr>
+        <tr>
+          <td><b>소리 켜기/무음</b>, <b>화면 배경</b>(밝은 낮·어두운 밤) 설정</td>
+          <td>부모가 고른 소리·배경 설정 유지</td>
+          <td>위와 같음</td>
+        </tr>
+        <tr>
+          <td><b>오늘 완료한 놀이 횟수</b> (날짜별 놀이 종류와 횟수)</td>
+          <td>설정 화면의 「오늘 우리 아이 놀이 기록」 표시</td>
+          <td>위와 같음 (날짜별로만 기록, 이름·나이·사진 등은 저장하지 않음)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>저장되는 값에는 아이의 이름·생년월일·사진 같은 정보가 들어가지 않습니다. 저장된 내용은 브라우저·앱 설정에서 <b>사이트 데이터(저장 공간)를 삭제</b>하거나 <b>앱을 삭제</b>하면 즉시 함께 사라집니다.</p>
+
+  <h2><span class="num">4.</span>외부 서비스 이용</h2>
+  <p>서비스는 <b>지도·검색·광고·분석·클라우드 저장 같은 외부 서비스를 호출하지 않습니다.</b> 화면과 소리(25개 mp3)는 모두 앱 안에 들어 있으며, 글꼴도 기기에 설치된 글꼴을 씁니다.</p>
+  <ul>
+    <li><b>안드로이드 앱</b> : 인터넷 통신 권한이 없어 외부로 어떤 요청도 보낼 수 없습니다.</li>
+    <li><b>웹 버전(아이폰 홈 화면 앱 포함)</b> : 정적 파일을 GitHub Pages에서 처음 한 번 내려받아 기기에 캐시한 뒤 오프라인으로 동작합니다. 이때 접속 기록(IP 주소 등)은 호스팅 사업자 GitHub의 정책에 따라 처리되며, 운영자는 이를 별도로 저장하거나 열람하지 않습니다.</li>
+  </ul>
+
+  <h2><span class="num">5.</span>앱 권한과 기기 기능</h2>
+  <ul>
+    <li><b>요청하는 권한 : 없음</b> — 안드로이드 앱은 인터넷·위치·연락처·사진·마이크·카메라·저장소 권한을 요청하지 않습니다.</li>
+    <li><b>화면 켜짐 유지</b> : 놀이 중에 화면이 꺼지지 않도록 기기의 화면 켜짐 유지 기능(Wake Lock)을 쓰며, 놀이를 끝내면 바로 해제합니다.</li>
+    <li><b>진동</b> : 「2초 눌러 나가기」 버튼이 완료될 때 짧게 진동하는 기능이 있을 수 있으며, 진동은 어떤 정보도 저장·전송하지 않습니다.</li>
+    <li><b>소리</b> : 기기 안에 들어 있는 소리 파일을 재생합니다. 마이크로 소리를 녹음하지 않습니다.</li>
+  </ul>
+
+  <h2><span class="num">6.</span>위치 정보</h2>
+  <p>서비스는 <b>기기의 위치 권한을 요청하지 않고, 현재 위치(GPS)를 수집하지 않습니다.</b></p>
+
+  <h2><span class="num">7.</span>쿠키·광고·이용 분석</h2>
+  <ul>
+    <li><b>쿠키를 사용하지 않습니다.</b> 화면 유지에는 쿠키가 아닌 기기 저장소(localStorage)를 사용합니다.</li>
+    <li><b>광고를 게재하지 않습니다.</b> 광고 식별자(ADID·IDFA)를 수집하거나 광고 사업자에게 전달하지 않습니다.</li>
+    <li><b>이용 분석·추적 도구를 넣지 않았습니다.</b> Google Analytics, Meta 픽셀 등 이용 행태를 수집하는 도구를 쓰지 않습니다.</li>
+    <li>운영자는 이용자의 사용 기록을 열람할 수 없습니다.</li>
+  </ul>
+
+  <h2><span class="num">8.</span>개인정보의 보관 및 파기</h2>
+  <p>운영자가 보관하는 개인정보가 없으므로 파기할 서버 기록도 없습니다. 기기에 저장된 설정·놀이 기록은 <b>이용자가 직접</b> 브라우저·앱의 저장 공간을 삭제하거나 앱을 삭제하면 <b>즉시</b> 지울 수 있습니다.</p>
+
+  <h2><span class="num">9.</span>이용자의 권리</h2>
+  <ul>
+    <li>기기에 저장된 모든 정보를 <b>언제든지 직접 확인·삭제</b>할 수 있습니다.</li>
+    <li>개인정보 처리에 관한 문의·불만은 아래 문의처로 보내 주시면 성실히 답변드립니다.</li>
+  </ul>
+
+  <h2><span class="num">10.</span>아동의 개인정보 및 부모·보호자 안내</h2>
+  <p>서비스는 생후 12~36개월 아이와 부모·보호자가 <b>함께</b> 사용하는 놀이 앱입니다. 아이가 혼자 조작하는 화면에서도 개인정보를 전혀 수집하지 않으며, 놀이 선택·시간 설정·소리 설정·나가기 잠금 같은 화면은 부모·보호자가 다루는 것을 전제로 합니다.</p>
+  <ul>
+    <li>아이의 이름·생년월일·사진·음성 등 아동 관련 정보를 수집하지 않습니다.</li>
+    <li>광고, 인앱 결제, 외부 링크, 소셜 기능이 없습니다.</li>
+    <li>앱 안에는 유해하거나 폭력적인 콘텐츠가 없으며, 빠르게 튀는 화면·큰 소리 대신 차분한 빛과 소리를 사용합니다.</li>
+    <li>아이가 놀이 화면을 벗어나지 않도록 화면을 2초간 눌러야 나가지는 잠금을 두었습니다.</li>
+  </ul>
+
+  <h2><span class="num">11.</span>모바일 앱(안드로이드) 안내</h2>
+  <p>안드로이드 앱은 웹 버전과 같은 화면·소리를 앱 안에 담아 실행하는 오프라인 앱입니다. 별도로 수집·전송하는 정보는 없고, 위 3~10항이 그대로 적용됩니다.</p>
+  <ul>
+    <li>요청하는 권한 : <b>없음</b></li>
+    <li>인터넷에 연결되지 않아도 모든 놀이와 소리가 동작합니다.</li>
+  </ul>
+
+  <h2><span class="num">12.</span>처리방침의 변경</h2>
+  <p>서비스 내용이나 관련 법령이 바뀌어 이 방침을 고칠 때에는 <b>이 페이지에 변경 내용과 시행일을 적어 공지</b>합니다. 이용자에게 중요한 변경이 있을 때에는 앱 화면에서도 안내합니다.</p>
+
+  <h2><span class="num">13.</span>문의처</h2>
+  <div class="contact">
+    <p>개인정보 처리와 관련한 문의, 열람·삭제 요청, 불만 접수</p>
+    <p class="mail"><a href="mailto:bnm1347@gmail.com">bnm1347@gmail.com</a></p>
+    <p style="margin-top:6px;font-size:13px;color:var(--ink3)">보내 주신 내용은 확인하는 대로 답변드리겠습니다.</p>
+  </div>
+
+  <footer>
+    <span>© 2026 꼬마빛</span>
+    <a href="./">꼬마빛 열기</a>
+    <a href="mailto:bnm1347@gmail.com">bnm1347@gmail.com</a>
+  </footer>
+
+</div>
+</body>
+</html>
