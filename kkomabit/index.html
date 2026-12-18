@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-wide>
+<html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -40,6 +40,8 @@
     margin: 0;
     padding: 0;
     -webkit-tap-highlight-color: transparent;
+  }
+  .play-screen, .play-screen * {
     -webkit-user-select: none;
     user-select: none;
   }
@@ -48,14 +50,14 @@
     height: 100%;
     background: var(--bg);
     color: var(--ink);
-    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
     touch-action: manipulation;
   }
   .setup-screen {
     min-height: 100%;
     max-width: 540px;
     margin: 0 auto;
-    padding: calc(env(safe-area-inset-top, 14px) + 14px) 18px calc(env(safe-area-inset-bottom, 20px) + 28px);
+    padding: calc(max(env(safe-area-inset-top), 14px) + 12px) 18px calc(max(env(safe-area-inset-bottom), 20px) + 24px);
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -87,7 +89,7 @@
     line-height: 1.45;
   }
   .section-label {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--muted);
     margin-bottom: 8px;
@@ -126,9 +128,9 @@
     background: #f0f8ff;
   }
   .mode-tag {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
-    color: var(--blue);
+    color: #0369a1;
   }
   .mode-name {
     font-size: 15px;
@@ -136,9 +138,9 @@
     color: var(--ink);
   }
   .mode-desc {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted);
-    line-height: 1.38;
+    line-height: 1.4;
   }
   .panel {
     background: var(--card);
@@ -160,7 +162,7 @@
     font-weight: 700;
   }
   .row-sub {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted);
     margin-top: 2px;
   }
@@ -171,10 +173,15 @@
     border-radius: 10px;
     gap: 2px;
   }
+  :focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
   .pill {
     border: 0;
     background: transparent;
-    padding: 6px 10px;
+    min-height: 44px;
+    padding: 10px 13px;
     border-radius: 8px;
     font-size: 12px;
     font-weight: 700;
@@ -192,7 +199,7 @@
     border: 1px solid var(--line);
     border-radius: 14px;
     padding: 13px 14px;
-    font-size: 12px;
+    font-size: 13px;
     color: #334155;
     line-height: 1.5;
   }
@@ -237,7 +244,7 @@
   }
   .play-hud {
     position: fixed;
-    top: calc(env(safe-area-inset-top, 12px) + 10px);
+    top: calc(max(env(safe-area-inset-top), 12px) + 10px);
     left: 14px;
     right: 14px;
     display: flex;
@@ -247,23 +254,24 @@
     z-index: 5;
   }
   .timer-pill {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.48);
-    background: rgba(15, 23, 42, 0.36);
-    padding: 5px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.72);
+    background: rgba(15, 23, 42, 0.45);
+    padding: 6px 11px;
     border-radius: 999px;
   }
   .lock-btn {
     pointer-events: auto;
     display: inline-flex;
     align-items: center;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(15, 23, 42, 0.48);
-    color: rgba(255, 255, 255, 0.76);
-    padding: 6px 11px;
+    min-height: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(15, 23, 42, 0.56);
+    color: rgba(255, 255, 255, 0.88);
+    padding: 10px 15px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     position: relative;
@@ -284,15 +292,19 @@
   }
   .coplay-banner {
     position: fixed;
-    bottom: calc(env(safe-area-inset-bottom, 16px) + 22px);
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), 16px) + 22px);
     left: 50%;
     transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 32px);
     background: rgba(15, 23, 42, 0.72);
     color: rgba(255, 255, 255, 0.92);
     padding: 9px 16px;
-    border-radius: 999px;
+    border-radius: 16px;
     font-size: 12px;
-    white-space: nowrap;
+    line-height: 1.4;
+    text-align: center;
+    white-space: normal;
     pointer-events: none;
     opacity: 1;
     transition: opacity 0.8s ease;
@@ -326,10 +338,26 @@
   }
   .sleep-sub {
     font-size: 13px;
-    opacity: 0.72;
+    opacity: 0.78;
+  }
+  .sleep-summary {
+    font-size: 13px;
+    color: #93c5fd;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .sleep-actions {
+    display: none;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .sleep-overlay.done .sleep-actions {
+    display: flex;
   }
   .sleep-back {
-    margin-top: 10px;
+    min-height: 44px;
     border: 1px solid rgba(255, 255, 255, 0.24);
     background: rgba(255, 255, 255, 0.12);
     color: #ffffff;
@@ -338,10 +366,17 @@
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    display: none;
   }
-  .sleep-overlay.done .sleep-back {
-    display: inline-block;
+  .sleep-retry {
+    min-height: 44px;
+    border: 0;
+    background: linear-gradient(135deg, #4da8ff 0%, #34d399 100%);
+    color: #ffffff;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
   }
 </style>
 </head>
@@ -349,10 +384,10 @@
 
 <main class="setup-screen" id="setupScreen">
   <div class="brand">
-    <div class="badge">12~36개월 · 유튜브 대신 5분 안심 놀이</div>
+    <div class="badge" id="topBadge">12~36개월 · 5분 자동 종료 오감 놀이</div>
     <h1>꼬마빛 오감 놀이</h1>
   </div>
-  <p class="lead">빠른 영상과 시끄러운 소리 대신, 아이가 직접 만지는 대로 빛과 5음계가 반응하며 눈-손 협응과 정서 안정을 돕는 놀이예요.</p>
+  <p class="lead">천천히 반응하는 빛과 부드러운 소리로 부모와 아이가 함께 교감하며 즐기는 놀이예요.</p>
 
   <div>
     <div class="section-label">1. 지금 상황 · 놀이 고르기</div>
@@ -367,7 +402,7 @@
             <circle cx="23" cy="23" r="3" fill="#F472B6"/>
           </svg>
         </div>
-        <div class="mode-tag">눈-손 협응</div>
+        <div class="mode-tag">방울 놀이</div>
         <div class="mode-name">물방울 톡톡</div>
         <div class="mode-desc">방울 12개를 터뜨리면 무지개 거품 파도가 솟구쳐요</div>
       </button>
@@ -379,7 +414,7 @@
             <path d="M12 24.5l-1 2.5M17 24.5l-1 2.5M22 24.5l-1 2.5" stroke="#4DA8FF" stroke-width="2" stroke-linecap="round"/>
           </svg>
         </div>
-        <div class="mode-tag">인과관계 · 날씨 놀이</div>
+        <div class="mode-tag">날씨 놀이</div>
         <div class="mode-name">구름 비·해 놀이</div>
         <div class="mode-desc">10번 눌러 비가 내린 뒤 햇님과 꽃이 활짝 펴요</div>
       </button>
@@ -393,7 +428,7 @@
             <circle cx="25" cy="22" r="2.4" fill="#34D399"/>
           </svg>
         </div>
-        <div class="mode-tag">집중 · 별자리 완성</div>
+        <div class="mode-tag">별빛 놀이</div>
         <div class="mode-name">밤하늘 별자리</div>
         <div class="mode-desc">별 14개를 모으면 별똥별과 큰 불꽃이 쏟아져요</div>
       </button>
@@ -407,7 +442,7 @@
             <circle cx="19" cy="25" r="2" fill="#FDE047"/>
           </svg>
         </div>
-        <div class="mode-tag">진정 · 달빛 반딧불</div>
+        <div class="mode-tag">달빛 놀이</div>
         <div class="mode-name">빗소리 달빛</div>
         <div class="mode-desc">반딧불 15마리가 모이면 달빛이 환하게 채워져요</div>
       </button>
@@ -422,7 +457,7 @@
             <circle cx="19" cy="10" r="2" fill="#FACC15"/>
           </svg>
         </div>
-        <div class="mode-tag">돌봄 · 성장 놀이</div>
+        <div class="mode-tag">씨앗 놀이</div>
         <div class="mode-name">씨앗 꽃나무</div>
         <div class="mode-desc">10단계로 큰 나무가 자라며 벚꽃비가 흩날려요</div>
       </button>
@@ -436,7 +471,7 @@
             <circle cx="25" cy="23" r="3" fill="#FFFFFF"/>
           </svg>
         </div>
-        <div class="mode-tag">색감 · 리듬 놀이</div>
+        <div class="mode-tag">무지개 놀이</div>
         <div class="mode-name">무지개 다리</div>
         <div class="mode-desc">14번 눌러 7줄을 걸면 7색 빛방울 비가 내려요</div>
       </button>
@@ -449,9 +484,9 @@
             <path d="M23.5 21.5l1.5 1.5 1.5-1.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
           </svg>
         </div>
-        <div class="mode-tag">안전 애착 · 선긋기</div>
-        <div class="mode-name">엄마 품 길 잇기</div>
-        <div class="mode-desc">점선 길을 따라 선을 그어 아기를 엄마 품에 데려가요</div>
+        <div class="mode-tag">길 잇기</div>
+        <div class="mode-name">포근한 품 길 잇기</div>
+        <div class="mode-desc">점선 길을 따라가거나 점을 톡톡 눌러 포근한 품에 데려가요</div>
       </button>
       <button class="mode-card" data-mode="7">
         <div class="mode-illust" style="background:#ede9fe">
@@ -462,7 +497,7 @@
             <polygon points="22.5,17.5 27,26 18,26" fill="#34D399"/>
           </svg>
         </div>
-        <div class="mode-tag">시지각 · 인지 퍼즐</div>
+        <div class="mode-tag">도형 놀이</div>
         <div class="mode-name">도형 짝꿍 맞추기</div>
         <div class="mode-desc">같은 모양 빈칸에 도형을 끌어다 쏙 맞춰 봐요</div>
       </button>
@@ -476,7 +511,7 @@
         <div class="row-sub">식당·병원에선 무음 모드로 써 보세요</div>
       </div>
       <div class="pill-group" id="soundGroup">
-        <button class="pill active" data-sound="on">5음계 켜기</button>
+        <button class="pill active" data-sound="on">소리 켜기</button>
         <button class="pill" data-sound="off">무음</button>
       </div>
     </div>
@@ -505,12 +540,12 @@
 
   <div class="tip-box" id="todayLogBox" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534;">
     <strong>오늘 우리 아이 놀이 기록</strong>
-    <span id="todayLogText">아직 완료한 놀이가 없어요. 가볍게 1판만 같이 눌러 보세요!</span>
+    <span id="todayLogText" aria-live="polite">아직 완료한 놀이가 없어요. 가볍게 1판만 같이 눌러 보세요!</span>
   </div>
 
   <div class="tip-box">
     <strong>함께 놀이 팁</strong>
-    <span id="tipText">아이가 방울을 건드릴 때마다 “톡! 파란 방울이 터졌네!” 하고 말로 이어 주면 인과관계 발달에 더 좋아요.</span>
+    <span id="tipText">아이가 방울을 건드릴 때마다 “톡! 파란 방울이 터졌네!” 하고 말로 이어 주면 인과관계 놀이로 활용할 수 있어요.</span>
   </div>
 
   <button class="start-btn" id="startBtn">놀이 시작하기</button>
@@ -518,18 +553,22 @@
 
 <section class="play-screen" id="playScreen">
   <canvas id="playCanvas"></canvas>
-  <div class="play-hud">
+  <div class="play-hud" id="playHud">
     <div class="timer-pill" id="timerPill">05:00</div>
     <button class="lock-btn" id="lockBtn">
       <div class="lock-progress" id="lockProgress"></div>
       <span class="lock-label">🔒 2초 눌러 나가기</span>
     </button>
   </div>
-  <div class="coplay-banner" id="coplayBanner"></div>
+  <div class="coplay-banner" id="coplayBanner" aria-live="polite"></div>
   <div class="sleep-overlay" id="sleepOverlay">
     <div class="sleep-title">오늘 놀이 끝 🌙</div>
     <div class="sleep-sub">차분하게 잘 놀았어요</div>
-    <button class="sleep-back" id="sleepBack">부모 화면으로 돌아가기</button>
+    <div class="sleep-summary" id="sleepSummary" role="status" aria-live="polite"></div>
+    <div class="sleep-actions">
+      <button class="sleep-retry" id="sleepRetry">한 번 더 놀기</button>
+      <button class="sleep-back" id="sleepBack">다른 놀이 고르기</button>
+    </div>
   </div>
 </section>
 
@@ -544,22 +583,26 @@
   const startBtn = document.getElementById('startBtn');
   const canvas = document.getElementById('playCanvas');
   const ctx = canvas.getContext('2d', { alpha: false });
+  const playHud = document.getElementById('playHud');
   const timerPill = document.getElementById('timerPill');
   const lockBtn = document.getElementById('lockBtn');
   const lockProgress = document.getElementById('lockProgress');
   const coplayBanner = document.getElementById('coplayBanner');
   const sleepOverlay = document.getElementById('sleepOverlay');
+  const sleepSummary = document.getElementById('sleepSummary');
+  const sleepRetry = document.getElementById('sleepRetry');
   const sleepBack = document.getElementById('sleepBack');
+  const topBadge = document.getElementById('topBadge');
 
   const TIPS = [
-    '아이가 방울을 건드릴 때마다 “톡! 파란 방울이 터졌네!” 하고 말로 이어 주면 인과관계 발달에 더 좋아요.',
+    '아이가 방울을 건드릴 때마다 “톡! 파란 방울이 터졌네!” 하고 말로 이어 주면 즐겁게 대화하며 놀 수 있어요.',
     '구름이 커지다 비가 오고 해가 뜰 때 “비 왔네! 우와 해 떴다!” 하고 같이 반응해 주세요.',
-    '별이 하나씩 모일 때마다 “별이 하나, 둘 모인다!” 하고 같이 세어 주면 집중력이 자라요.',
-    '아이가 울거나 보챌 때 무릎에 앉히고 달빛 반딧불을 쓰다듬으며 마음을 가라앉혀 보세요.',
-    '씨앗이 자랄 때마다 “쑥쑥 크네~ 꽃 피었다!” 하며 기다림과 성취의 기쁨을 나눠 보세요.',
-    '무지개 색깔이 올라올 때마다 “빨강, 노랑, 파랑!” 하고 색 이름을 들려주면 어휘 자극에 좋아요.',
-    '아기가 엄마에게 다다랐을 때 “만났다! 꼭 안아줬네~” 하고 말로 들려주면 분리불안 완화에 좋아요.',
-    '도형을 맞출 때 “동그라미 쏙! 세모 쏙!” 하고 모양 이름을 같이 말해 주면 인지가 쑥 자라요.'
+    '별이 하나씩 모일 때마다 “별이 하나, 둘 모인다!” 하고 같이 세어 주면 차분히 노는 시간을 만들 수 있어요.',
+    '아이가 쉴 때 무릎에 앉히고 달빛 반딧불을 쓰다듬으며 나란히 쉬어 보세요.',
+    '씨앗이 자랄 때마다 “쑥쑥 크네~ 꽃 피었다!” 하며 함께 기쁨을 나눠 보세요.',
+    '무지개 색깔이 올라올 때마다 “빨강, 노랑, 파랑!” 하고 색 이름을 다정하게 들려주세요.',
+    '아기가 품에 다다랐을 때 “만났다! 꼭 안아줬네~” 하고 따뜻하게 말로 들려주세요.',
+    '도형을 맞출 때 “동그라미 쏙! 세모 쏙!” 하고 모양 이름을 같이 말해 주며 놀아 보세요.'
   ];
 
   const BANNERS = [
@@ -569,29 +612,42 @@
     '달빛을 쓰다듬어 반딧불 15마리를 모아 보세요',
     '씨앗을 10번 눌러 큰 꽃나무로 키워 보세요',
     '화면을 14번 눌러 무지개 다리를 놓아 보세요',
-    '아기를 손가락으로 끌어 엄마 품에 데려다 주세요',
+    '아기를 끌어 포근한 품에 데려다 주세요 (점을 톡톡 눌러도 가요)',
     '아래 도형을 끌어 같은 모양 빈칸에 맞춰 보세요'
   ];
 
-  let mode = Number(localStorage.getItem('kkoma_mode') || 0);
-  let minutes = Number(localStorage.getItem('kkoma_min') || 5);
-  let soundOn = localStorage.getItem('kkoma_sound') !== 'off';
-  let theme = localStorage.getItem('kkoma_theme') || 'night';
+  function safeGet(key, fallback = null) {
+    try { return localStorage.getItem(key); } catch (_) { return fallback; }
+  }
+  function safeSet(key, val) {
+    try { localStorage.setItem(key, String(val)); } catch (_) {}
+  }
+
+  const rawMode = Number(safeGet('kkoma_mode', 0));
+  let mode = Number.isInteger(rawMode) && rawMode >= 0 && rawMode <= 7 ? rawMode : 0;
+  const rawMin = Number(safeGet('kkoma_min', 5));
+  let minutes = [3, 5, 10].includes(rawMin) ? rawMin : 5;
+  let soundOn = safeGet('kkoma_sound') !== 'off';
+  const rawTheme = safeGet('kkoma_theme', 'night');
+  let theme = (rawTheme === 'day' || rawTheme === 'night') ? rawTheme : 'night';
   const themePills = document.querySelectorAll('#themeGroup .pill');
   const todayLogText = document.getElementById('todayLogText');
-  const MODE_NAMES = ['물방울 톡톡', '구름 비·해 놀이', '밤하늘 별자리', '빗소리 달빛', '씨앗 꽃나무', '무지개 다리', '엄마 품 길 잇기', '도형 짝꿍 맞추기'];
+  const MODE_NAMES = ['물방울 톡톡', '구름 비·해 놀이', '밤하늘 별자리', '빗소리 달빛', '씨앗 꽃나무', '무지개 다리', '포근한 품 길 잇기', '도형 짝꿍 맞추기'];
 
   function todayKey() {
     const d = new Date();
     return `kkoma_log_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
   function getTodayStats() {
-    try { return JSON.parse(localStorage.getItem(todayKey()) || '{}'); } catch (_) { return {}; }
+    try {
+      const s = JSON.parse(localStorage.getItem(todayKey()) || '{}');
+      return (s && typeof s === 'object' && !Array.isArray(s)) ? s : {};
+    } catch (_) { return {}; }
   }
   function recordCompletion(m) {
     const stats = getTodayStats();
     stats[m] = (stats[m] || 0) + 1;
-    localStorage.setItem(todayKey(), JSON.stringify(stats));
+    safeSet(todayKey(), JSON.stringify(stats));
     renderTodayLog();
   }
   function renderTodayLog() {
@@ -625,79 +681,108 @@
     );
   }
 
-  const modePools = {
-    0: makePool(['drop_1.mp3', 'drop_2.mp3', 'drop_3.mp3'], 0.68),
-    1: makePool(['wood_1.mp3', 'wood_2.mp3', 'wood_3.mp3'], 0.58),
-    2: makePool(['star_1.mp3', 'star_2.mp3', 'star_3.mp3'], 0.58),
-    3: makePool(['moon_hum.mp3'], 0.65),
-    4: makePool(['sprout_1.mp3', 'sprout_2.mp3', 'sprout_3.mp3'], 0.64),
-    5: makePool(['chime_1.mp3', 'chime_2.mp3', 'chime_3.mp3', 'chime_4.mp3', 'chime_5.mp3', 'chime_6.mp3', 'chime_7.mp3'], 0.6),
-    6: makePool(['hug_step.mp3', 'hug_win.mp3'], 0.68),
-    7: makePool(['pop_fit.mp3', 'puzzle_win.mp3'], 0.68)
+  const MODE_SOUND_SPECS = {
+    0: { files: ['drop_1.mp3', 'drop_2.mp3', 'drop_3.mp3'], vol: 0.68 },
+    1: { files: ['wood_1.mp3', 'wood_2.mp3', 'wood_3.mp3'], vol: 0.58 },
+    2: { files: ['star_1.mp3', 'star_2.mp3', 'star_3.mp3'], vol: 0.58 },
+    3: { files: ['moon_hum.mp3'], vol: 0.65 },
+    4: { files: ['sprout_1.mp3', 'sprout_2.mp3', 'sprout_3.mp3'], vol: 0.64 },
+    5: { files: ['chime_1.mp3', 'chime_2.mp3', 'chime_3.mp3', 'chime_4.mp3', 'chime_5.mp3', 'chime_6.mp3', 'chime_7.mp3'], vol: 0.6 },
+    6: { files: ['hug_step.mp3', 'hug_win.mp3'], vol: 0.68 },
+    7: { files: ['pop_fit.mp3', 'puzzle_win.mp3'], vol: 0.68 }
   };
-  const rainAudio = new Audio('sounds/rain_loop.mp3');
-  rainAudio.loop = true;
-  rainAudio.volume = 0.4;
+  const modePools = {};
+  function getModePool(m) {
+    if (!modePools[m]) {
+      const spec = MODE_SOUND_SPECS[m];
+      modePools[m] = makePool(spec.files, spec.vol);
+    }
+    return modePools[m];
+  }
+  let rainAudio = null;
+  function getRainAudio() {
+    if (!rainAudio) {
+      rainAudio = new Audio('sounds/rain_loop.mp3');
+      rainAudio.loop = true;
+      rainAudio.volume = 0.4;
+    }
+    return rainAudio;
+  }
 
   const poolTurn = { 0: [0,0,0], 1: [0,0,0], 2: [0,0,0], 3: [0], 4: [0,0,0], 5: [0,0,0,0,0,0,0], 6: [0,0], 7: [0,0] };
   let lastNoteAt = 0;
 
-  function playModeSound(yRatio, fixedIdx = null) {
-    if (!soundOn) return;
+  function playModeSound(yRatio, fixedIdx = null, bypassCooldown = false) {
+    if (!soundOn || !running) return;
     const now = performance.now();
-    if (now - lastNoteAt < 180) return;
+    if (!bypassCooldown && now - lastNoteAt < 180) return;
     lastNoteAt = now;
 
-    setTimeout(() => {
-      if (!running || !soundOn) return;
-      const groups = modePools[mode];
-      const gIdx = fixedIdx !== null
-        ? Math.max(0, Math.min(groups.length - 1, fixedIdx))
-        : Math.max(0, Math.min(groups.length - 1, Math.floor((1 - yRatio) * groups.length)));
-      const pool = groups[gIdx];
-      const turns = poolTurn[mode];
-      for (let k = 0; k < pool.length; k++) {
-        const slot = (turns[gIdx] + k) % pool.length;
-        const audio = pool[slot];
-        if (audio.paused) {
-          turns[gIdx] = (slot + 1) % pool.length;
-          try {
-            const p = audio.play();
-            if (p && p.catch) p.catch(() => {});
-          } catch (_) {}
-          return;
-        }
+    const groups = getModePool(mode);
+    const gIdx = fixedIdx !== null
+      ? Math.max(0, Math.min(groups.length - 1, fixedIdx))
+      : Math.max(0, Math.min(groups.length - 1, Math.floor((1 - yRatio) * groups.length)));
+    const pool = groups[gIdx];
+    const turns = poolTurn[mode];
+    for (let k = 0; k < pool.length; k++) {
+      const slot = (turns[gIdx] + k) % pool.length;
+      const audio = pool[slot];
+      if (audio.paused) {
+        turns[gIdx] = (slot + 1) % pool.length;
+        try {
+          audio.muted = false;
+          const p = audio.play();
+          if (p && p.catch) p.catch(() => {});
+        } catch (_) {}
+        return;
       }
-    }, 12);
+    }
   }
 
   function refreshUI() {
-    modeCards.forEach(c => c.classList.toggle('active', Number(c.dataset.mode) === mode));
-    soundPills.forEach(p => p.classList.toggle('active', (p.dataset.sound === 'on') === soundOn));
-    timerPills.forEach(p => p.classList.toggle('active', Number(p.dataset.min) === minutes));
-    themePills.forEach(p => p.classList.toggle('active', p.dataset.theme === theme));
+    modeCards.forEach(c => {
+      const on = Number(c.dataset.mode) === mode;
+      c.classList.toggle('active', on);
+      c.setAttribute('aria-pressed', String(on));
+    });
+    soundPills.forEach(p => {
+      const on = (p.dataset.sound === 'on') === soundOn;
+      p.classList.toggle('active', on);
+      p.setAttribute('aria-pressed', String(on));
+    });
+    timerPills.forEach(p => {
+      const on = Number(p.dataset.min) === minutes;
+      p.classList.toggle('active', on);
+      p.setAttribute('aria-pressed', String(on));
+    });
+    themePills.forEach(p => {
+      const on = p.dataset.theme === theme;
+      p.classList.toggle('active', on);
+      p.setAttribute('aria-pressed', String(on));
+    });
+    if (topBadge) topBadge.textContent = `12~36개월 · ${minutes}분 자동 종료 오감 놀이`;
     tipText.textContent = TIPS[mode];
     renderTodayLog();
   }
 
   modeCards.forEach(c => c.addEventListener('click', () => {
     mode = Number(c.dataset.mode);
-    localStorage.setItem('kkoma_mode', mode);
+    safeSet('kkoma_mode', mode);
     refreshUI();
   }));
   soundPills.forEach(p => p.addEventListener('click', () => {
     soundOn = p.dataset.sound === 'on';
-    localStorage.setItem('kkoma_sound', soundOn ? 'on' : 'off');
+    safeSet('kkoma_sound', soundOn ? 'on' : 'off');
     refreshUI();
   }));
   timerPills.forEach(p => p.addEventListener('click', () => {
     minutes = Number(p.dataset.min);
-    localStorage.setItem('kkoma_min', minutes);
+    safeSet('kkoma_min', minutes);
     refreshUI();
   }));
   themePills.forEach(p => p.addEventListener('click', () => {
     theme = p.dataset.theme;
-    localStorage.setItem('kkoma_theme', theme);
+    safeSet('kkoma_theme', theme);
     refreshUI();
   }));
   refreshUI();
@@ -713,11 +798,8 @@
   const bubbles = [];
   const poppingBubbles = [];
   const droplets = [];
-  const trail = [];
   const stars = [];
   const ripples = [];
-  let lastTouchX = null;
-  let lastTouchY = null;
 
   let bubblePopCount = 0;
   let bubbleDir = 0; // 0: 아래->위, 1: 왼->오, 2: 오->왼
@@ -824,12 +906,18 @@
   }
 
   function resize() {
-    DPR = 1; // 60~120fps 부드러운 터치 반응 우선
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+    const prevW = W;
+    const prevH = H;
     W = window.innerWidth;
     H = window.innerHeight;
     canvas.width = Math.floor(W * DPR);
     canvas.height = Math.floor(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (running && (Math.abs(W - prevW) > 10 || Math.abs(H - prevH) > 120)) {
+      if (mode === 6) setupPathRound();
+      else if (mode === 7) setupShapeRound();
+    }
   }
   window.addEventListener('resize', resize);
 
@@ -854,7 +942,7 @@
       vy = (Math.random() - 0.5) * 24;
     }
     return {
-      x, y, vx, vy,
+      x, y, vx, vy, dir,
       r: randomY ? targetR : 4,
       targetR,
       color: PALETTE[Math.floor(Math.random() * PALETTE.length)]
@@ -865,7 +953,6 @@
     bubbles.length = 0;
     poppingBubbles.length = 0;
     droplets.length = 0;
-    trail.length = 0;
     stars.length = 0;
     ripples.length = 0;
     cloudDrops.length = 0;
@@ -929,12 +1016,12 @@
 
   function handleTouch(x, y, isMove = false) {
     if (!running) return;
+    if (mode === 4 && seedResetTimer > 0) return;
+    if (mode === 5 && rainbowResetTimer > 0) return;
     if (!isMove) {
-      lastTouchX = x;
-      lastTouchY = y;
       if (mode === 4) playModeSound(0.5, Math.min(2, Math.floor(seedStage / 4)));
       else if (mode === 5) playModeSound(0.5, Math.min(6, Math.floor(rainbowSteps / 2)));
-      else playModeSound(y / Math.max(1, H));
+      else if (mode !== 6 && mode !== 7) playModeSound(y / Math.max(1, H));
     }
 
     if (mode === 0) {
@@ -1120,24 +1207,42 @@
       const curNode = pathNodes[pathReached];
       if (!isMove) {
         addRipple(x, y, '#fde047');
-        if (curNode && Math.hypot(x - curNode.x, y - curNode.y) < 110) {
+        const nextNode = pathReached < pathNodes.length - 1 ? pathNodes[pathReached + 1] : null;
+        if (nextNode && Math.hypot(x - nextNode.x, y - nextNode.y) < 105) {
+          pathDragging = true;
+          pathReached++;
+          const isWin = pathReached >= pathNodes.length - 1;
+          playModeSound(0.5, isWin ? 1 : 0, isWin);
+          addRipple(nextNode.x, nextNode.y, '#fb7185');
+          if (isWin) {
+            pathDragging = false;
+            pathClearTimer = 3.2;
+            recordCompletion(6);
+            for (let i = 0; i < 32; i++) {
+              droplets.push({
+                x: nextNode.x + (Math.random() - 0.5) * 40,
+                y: nextNode.y,
+                vx: (Math.random() - 0.5) * 140,
+                vy: -140 - Math.random() * 180,
+                r: 6 + Math.random() * 5,
+                life: 2.2,
+                color: ['#fb7185', '#f472b6', '#fde047'][i % 3]
+              });
+            }
+          }
+        } else if (curNode && Math.hypot(x - curNode.x, y - curNode.y) < 110) {
           pathDragging = true;
           playModeSound(0.5, 0);
-        } else if (pathReached < pathNodes.length - 1) {
-          // 아기 위치 근처가 아니어도 다음 길 위를 톡 누르면 한 칸씩 전진!
-          const nextNode = pathNodes[pathReached + 1];
-          if (Math.hypot(x - nextNode.x, y - nextNode.y) < 95) {
-            pathDragging = true;
-          }
         }
       }
-      if (pathDragging && pathReached < pathNodes.length - 1) {
+      if (isMove && pathDragging && pathReached < pathNodes.length - 1) {
         const nextNode = pathNodes[pathReached + 1];
-        if (Math.hypot(x - nextNode.x, y - nextNode.y) < 88) {
+        if (Math.hypot(x - nextNode.x, y - nextNode.y) < 92) {
           pathReached++;
-          playModeSound(0.5, pathReached < pathNodes.length - 1 ? 0 : 1);
+          const isWin = pathReached >= pathNodes.length - 1;
+          playModeSound(0.5, isWin ? 1 : 0, isWin);
           addRipple(nextNode.x, nextNode.y, '#fb7185');
-          if (pathReached >= pathNodes.length - 1) {
+          if (isWin) {
             pathDragging = false;
             pathClearTimer = 3.2;
             recordCompletion(6);
@@ -1158,32 +1263,53 @@
     } else if (mode === 7) {
       if (shapeClearTimer > 0) return;
       if (!isMove) {
-        let hit = false;
+        const pickR = Math.min(72, Math.max(46, W * 0.14));
+        let bestPc = null;
+        let bestDist = pickR;
         for (let i = shapePieces.length - 1; i >= 0; i--) {
           const pc = shapePieces[i];
-          if (!pc.locked && Math.hypot(x - pc.x, y - pc.y) < 75) {
-            activePiece = pc;
-            hit = true;
-            addRipple(pc.x, pc.y, pc.color);
-            playModeSound(0.5, 0);
-            break;
+          if (!pc.locked) {
+            const d = Math.hypot(x - pc.x, y - pc.y);
+            if (d < bestDist) {
+              bestDist = d;
+              bestPc = pc;
+            }
           }
         }
-        if (!hit) addRipple(x, y, '#a78bfa');
+        if (bestPc) {
+          activePiece = bestPc;
+          addRipple(bestPc.x, bestPc.y, bestPc.color);
+          playModeSound(0.5, 0);
+        } else {
+          addRipple(x, y, '#a78bfa');
+        }
       } else if (activePiece) {
         activePiece.tx = x;
         activePiece.ty = y;
         activePiece.x += (x - activePiece.x) * 0.65;
         activePiece.y += (y - activePiece.y) * 0.65;
-        const tgt = shapeTargets.find(tg => tg.type === activePiece.type && !tg.filled);
-        if (tgt && Math.hypot(activePiece.x - tgt.x, activePiece.y - tgt.y) < 72) {
+        let nearestTgt = null;
+        let nearestDist = Infinity;
+        for (let i = 0; i < shapeTargets.length; i++) {
+          const tg = shapeTargets[i];
+          const d = Math.hypot(activePiece.x - tg.x, activePiece.y - tg.y);
+          if (d < nearestDist) {
+            nearestDist = d;
+            nearestTgt = tg;
+          }
+        }
+        const snapR = Math.min(82, Math.max(48, W * 0.16));
+        const tgt = (nearestTgt && !nearestTgt.filled && nearestTgt.type === activePiece.type && nearestDist < snapR)
+          ? nearestTgt
+          : null;
+        if (tgt) {
           activePiece.tx = tgt.x;
           activePiece.ty = tgt.y;
           activePiece.locked = true;
           tgt.filled = true;
           activePiece = null;
           const allDone = shapeTargets.every(tg => tg.filled);
-          playModeSound(0.5, allDone ? 1 : 0);
+          playModeSound(0.5, allDone ? 1 : 0, allDone);
           addRipple(tgt.x, tgt.y, tgt.color);
           if (allDone) {
             shapeClearTimer = 3.2;
@@ -1214,22 +1340,63 @@
     activePiece = null;
   }
 
+  let activeTouchId = null;
+
   canvas.addEventListener('touchstart', (e) => {
     e.preventDefault();
-    for (let i = 0; i < e.changedTouches.length; i++) {
-      const tc = e.changedTouches[i];
-      handleTouch(tc.clientX, tc.clientY, false);
+    if (mode === 6 || mode === 7) {
+      if (activeTouchId !== null) {
+        let alive = false;
+        for (let i = 0; i < e.touches.length; i++) {
+          if (e.touches[i].identifier === activeTouchId) { alive = true; break; }
+        }
+        if (!alive) {
+          activeTouchId = null;
+          handleTouchEnd();
+        }
+      }
+      if (activeTouchId === null && e.changedTouches.length > 0) {
+        const tc = e.changedTouches[0];
+        activeTouchId = tc.identifier;
+        handleTouch(tc.clientX, tc.clientY, false);
+      }
+    } else {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const tc = e.changedTouches[i];
+        handleTouch(tc.clientX, tc.clientY, false);
+      }
     }
   }, { passive: false });
   canvas.addEventListener('touchmove', (e) => {
     e.preventDefault();
-    if (e.changedTouches.length > 0) {
+    if (mode === 6 || mode === 7) {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const tc = e.changedTouches[i];
+        if (tc.identifier === activeTouchId) {
+          handleTouch(tc.clientX, tc.clientY, true);
+          break;
+        }
+      }
+    } else if (e.changedTouches.length > 0) {
       const tc = e.changedTouches[0];
       handleTouch(tc.clientX, tc.clientY, true);
     }
   }, { passive: false });
-  canvas.addEventListener('touchend', handleTouchEnd);
-  canvas.addEventListener('touchcancel', handleTouchEnd);
+  function onTouchFinish(e) {
+    if (mode === 6 || mode === 7) {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === activeTouchId) {
+          activeTouchId = null;
+          handleTouchEnd();
+          break;
+        }
+      }
+    } else {
+      handleTouchEnd();
+    }
+  }
+  canvas.addEventListener('touchend', onTouchFinish);
+  canvas.addEventListener('touchcancel', onTouchFinish);
   canvas.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'touch') handleTouch(e.clientX, e.clientY, false);
   });
@@ -1243,18 +1410,28 @@
   // 2초 길게 눌러 나가기
   let lockTimer = 0;
   let lockStart = 0;
-  function cancelLock() {
+  let hintTimeout = 0;
+  function cancelLock(e) {
+    const heldMs = lockStart ? (performance.now() - lockStart) : 0;
     if (lockTimer) cancelAnimationFrame(lockTimer);
     lockTimer = 0;
+    lockStart = 0;
     lockProgress.style.width = '0%';
+    if (e && e.type === 'pointerup' && heldMs > 0 && heldMs < 1800 && running) {
+      coplayBanner.textContent = '나가기 버튼을 2초간 꾹 누르면 부모 화면으로 돌아가요';
+      coplayBanner.classList.remove('fade');
+      clearTimeout(hintTimeout);
+      hintTimeout = setTimeout(() => coplayBanner.classList.add('fade'), 2200);
+    }
   }
   lockBtn.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
     lockStart = performance.now();
     function step() {
-      const p = Math.min(1, (performance.now() - lockStart) / 1800);
+      const p = Math.min(1, (performance.now() - lockStart) / 2000);
       lockProgress.style.width = `${p * 100}%`;
       if (p >= 1) {
+        try { if (navigator.vibrate) navigator.vibrate(30); } catch (_) {}
         cancelLock();
         stopPlay();
         return;
@@ -1265,41 +1442,143 @@
   });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => lockBtn.addEventListener(ev, cancelLock));
   sleepBack.addEventListener('click', stopPlay);
+  sleepRetry.addEventListener('click', startPlay);
+
+  window.addEventListener('popstate', () => {
+    const inSleep = sleepOverlay.classList.contains('done');
+    if (!running && !inSleep) return;
+    try { history.pushState({ kkomabitPlay: true }, ''); } catch (_) {}
+    if (running) {
+      coplayBanner.textContent = '🔒 나가려면 오른쪽 위 버튼을 2초 꾹 눌러주세요';
+      coplayBanner.classList.remove('fade');
+      clearTimeout(hintTimeout);
+      hintTimeout = setTimeout(() => coplayBanner.classList.add('fade'), 2500);
+    }
+  });
+
+  let endTimerId = 0;
+  let wakeLockRef = null;
+  async function requestWake() {
+    try { if ('wakeLock' in navigator) wakeLockRef = await navigator.wakeLock.request('screen'); } catch (_) {}
+  }
+  function releaseWake() {
+    try { if (wakeLockRef) { wakeLockRef.release(); wakeLockRef = null; } } catch (_) {}
+  }
+  function finishPlay() {
+    running = false;
+    cancelAnimationFrame(rafId);
+    if (endTimerId) { clearTimeout(endTimerId); endTimerId = 0; }
+    if (rainAudio) { try { rainAudio.pause(); } catch (_) {} }
+    releaseWake();
+    playHud.style.display = 'none';
+    const stats = getTodayStats();
+    let total = 0;
+    Object.keys(stats).forEach(k => { total += Number(stats[k] || 0); });
+    if (sleepSummary) {
+      sleepSummary.textContent = total > 0
+        ? `오늘 총 ${total}판 함께 놀았어요`
+        : '오늘 첫 놀이 시간을 잘 마쳤어요';
+    }
+    sleepOverlay.classList.add('done');
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!running) return;
+    if (document.hidden) {
+      activeTouchId = null;
+      activePiece = null;
+      pathDragging = false;
+      if (rainAudio) { try { rainAudio.pause(); } catch (_) {} }
+    } else {
+      if (performance.now() - startTime >= totalMs) {
+        finishPlay();
+      } else {
+        lastFrameAt = performance.now();
+        requestWake();
+        if (mode === 3 && soundOn) {
+          try { const p = getRainAudio().play(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+        }
+      }
+    }
+  });
 
   function startPlay() {
     setupScreen.style.display = 'none';
     playScreen.classList.add('active');
+    playHud.style.display = 'flex';
+    playHud.style.opacity = '1';
+    coplayBanner.style.opacity = '';
     sleepOverlay.classList.remove('done');
+    activeTouchId = null;
+    try {
+      if (!history.state || !history.state.kkomabitPlay) {
+        history.pushState({ kkomabitPlay: true }, '');
+      }
+    } catch (_) {}
     resize();
     initScene();
     moonGlow = 0;
 
+    if (soundOn) {
+      try {
+        const groups = getModePool(mode) || [];
+        groups.forEach(pool => {
+          pool.forEach(a => {
+            if (!a) return;
+            const origVol = a.volume;
+            a.muted = true;
+            const p = a.play();
+            if (p && p.then) {
+              p.then(() => { a.pause(); a.currentTime = 0; a.muted = false; a.volume = origVol; }).catch(() => { a.muted = false; a.volume = origVol; });
+            } else {
+              a.pause(); a.currentTime = 0; a.muted = false; a.volume = origVol;
+            }
+          });
+        });
+      } catch (_) {}
+    }
+
     if (mode === 3 && soundOn) {
       try {
-        rainAudio.currentTime = 0;
-        const p = rainAudio.play();
+        const ra = getRainAudio();
+        ra.currentTime = 0;
+        const p = ra.play();
         if (p && p.catch) p.catch(() => {});
       } catch (_) {}
     }
 
     coplayBanner.textContent = BANNERS[mode];
     coplayBanner.classList.remove('fade');
-    setTimeout(() => coplayBanner.classList.add('fade'), 4000);
+    clearTimeout(hintTimeout);
+    hintTimeout = setTimeout(() => coplayBanner.classList.add('fade'), 4000);
 
     totalMs = minutes * 60 * 1000;
     startTime = performance.now();
     lastFrameAt = startTime;
     running = true;
     t = 0;
+    requestWake();
+    if (endTimerId) clearTimeout(endTimerId);
+    endTimerId = setTimeout(finishPlay, totalMs);
     rafId = requestAnimationFrame(loop);
   }
 
   function stopPlay() {
     running = false;
     cancelAnimationFrame(rafId);
-    try { rainAudio.pause(); } catch (_) {}
+    if (endTimerId) { clearTimeout(endTimerId); endTimerId = 0; }
+    if (rainAudio) { try { rainAudio.pause(); } catch (_) {} }
+    releaseWake();
+    playHud.style.display = 'none';
+    playHud.style.opacity = '1';
+    coplayBanner.style.opacity = '';
     playScreen.classList.remove('active');
     setupScreen.style.display = 'flex';
+    try {
+      if (history.state && history.state.kkomabitPlay) {
+        history.back();
+      }
+    } catch (_) {}
   }
 
   startBtn.addEventListener('click', startPlay);
@@ -1321,9 +1600,13 @@
     }
 
     let dim = 1;
-    if (remain < 15000) dim = Math.max(0.08, remain / 15000);
+    if (remain < 15000) {
+      dim = Math.max(0.08, remain / 15000);
+      playHud.style.opacity = String(dim);
+      if (!coplayBanner.classList.contains('fade')) coplayBanner.style.opacity = String(dim);
+    }
     if (remain <= 0) {
-      sleepOverlay.classList.add('done');
+      finishPlay();
       return;
     }
 
@@ -1335,14 +1618,18 @@
       for (let i = bubbles.length - 1; i >= 0; i--) {
         const b = bubbles[i];
         if (b.r < b.targetR) b.r = Math.min(b.targetR, b.r + (b.targetR - b.r) * Math.min(1, 7 * dt) + 30 * dt);
-        const dir = bubbleDir % 3;
+        const dir = b.dir !== undefined ? b.dir : (bubbleDir % 3);
         b.x += (b.vx + (dir === 0 ? Math.sin(t + i) * 14 : 0)) * dt;
         b.y += (b.vy + (dir !== 0 ? Math.sin(t + i) * 14 : 0)) * dt;
         if (dir === 0) {
           if (b.x < b.r) b.x = b.r;
           if (b.x > W - b.r) b.x = W - b.r;
         }
-        if (b.y < -b.r * 1.5 || b.x < -b.r * 1.5 || b.x > W + b.r * 1.5) {
+        const outOfBounds =
+          (dir === 0 && b.y < -b.targetR * 1.5) ||
+          (dir === 1 && b.x > W + b.targetR * 1.5) ||
+          (dir === 2 && b.x < -b.targetR * 1.5);
+        if (outOfBounds) {
           bubbles.splice(i, 1);
           bubbles.push(spawnBubble(false));
           continue;
@@ -1522,6 +1809,11 @@
         ctx.arc(-32, 10, 27, 0, Math.PI * 2);
         ctx.arc(32, 10, 27, 0, Math.PI * 2);
         ctx.fill();
+        if (theme === 'day') {
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
 
         ctx.strokeStyle = '#334155';
         ctx.fillStyle = '#334155';
@@ -1548,8 +1840,8 @@
     } else if (mode === 2) {
       const k = 1 - Math.exp(-3.5 * dt);
       if (stars.length > 1) {
-        ctx.strokeStyle = 'rgba(253, 224, 71, 0.38)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = theme === 'day' ? 'rgba(245, 158, 11, 0.55)' : 'rgba(253, 224, 71, 0.38)';
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
         for (let i = 0; i < stars.length; i++) {
           const s = stars[i];
@@ -1622,7 +1914,7 @@
         ctx.fill();
       }
       ctx.globalAlpha = (isFull ? 0.22 : 0.14) * dim;
-      ctx.fillStyle = '#fde68a';
+      ctx.fillStyle = theme === 'day' ? '#f59e0b' : '#fde68a';
       ctx.beginPath();
       ctx.arc(cx, cy, r * 1.45, 0, Math.PI * 2);
       ctx.fill();
@@ -1681,7 +1973,8 @@
 
       // 줄기 & 잎 & 꽃
       if (seedGrowth > 0.1) {
-        const h = Math.min(240, seedGrowth * 24);
+        const maxH = Math.min(240, H * 0.46);
+        const h = Math.min(maxH, seedGrowth * (maxH / 10));
         ctx.strokeStyle = '#34d399';
         ctx.lineWidth = 6 + seedGrowth * 0.8;
         ctx.lineCap = 'round';
@@ -1699,7 +1992,8 @@
           ctx.fill();
         }
         if (seedGrowth > 6.0) {
-          const crownR = Math.min(82, (seedGrowth - 6.0) * 28);
+          const maxCrown = Math.min(82, H * 0.15);
+          const crownR = Math.min(maxCrown, (seedGrowth - 6.0) * (maxCrown / 2.9));
           const crownColors = ['#22c55e', '#10b981', '#f97316', '#38bdf8'];
           ctx.fillStyle = crownColors[seedRound % 4];
           ctx.beginPath();
@@ -1709,14 +2003,15 @@
           ctx.fill();
         }
         if (seedGrowth > 8.2) {
-          const flS = Math.min(1.15, (seedGrowth - 8.2) / 1.8);
+          const flScale = Math.min(1, H / 600);
+          const flS = Math.min(1.15, (seedGrowth - 8.2) / 1.8) * Math.max(0.65, flScale);
           const spots = [[-36,-28],[34,-24],[0,-52],[-44,10],[40,12],[-14,-10],[18,-4]];
           const flPalettes = [['#f472b6', '#fde047'], ['#fef08a', '#fb923c'], ['#fef08a', '#ef4444'], ['#ffffff', '#bae6fd']];
           const fp = flPalettes[seedRound % 4];
           for (let i = 0; i < spots.length; i++) {
             ctx.fillStyle = fp[i % 2];
             ctx.beginPath();
-            ctx.arc(cx + spots[i][0], groundY - h - 12 + spots[i][1], 11 * flS, 0, Math.PI * 2);
+            ctx.arc(cx + spots[i][0] * Math.max(0.65, flScale), groundY - h - 12 + spots[i][1] * Math.max(0.65, flScale), 11 * flS, 0, Math.PI * 2);
             ctx.fill();
           }
         }
@@ -1949,8 +2244,9 @@
         ctx.restore();
       }
       shapeTargets.forEach(tg => {
-        ctx.globalAlpha = 0.7 * dim;
-        drawShape(tg.type, tg.x, tg.y, 34, true, tg.color, false);
+        const isMatch = activePiece && !tg.filled && tg.type === activePiece.type;
+        ctx.globalAlpha = (isMatch ? 1 : 0.7) * dim;
+        drawShape(tg.type, tg.x, tg.y, isMatch ? 36 + Math.sin(t * 7) * 4 : 34, true, tg.color, false);
       });
       shapePieces.forEach(pc => {
         if (pc !== activePiece) {
@@ -1987,6 +2283,11 @@
       ctx.beginPath();
       ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
       ctx.stroke();
+    }
+    if (dim < 1 && theme === 'day') {
+      ctx.globalAlpha = 1 - dim;
+      ctx.fillStyle = '#0a101d';
+      ctx.fillRect(0, 0, W, H);
     }
     ctx.globalAlpha = 1;
   }
