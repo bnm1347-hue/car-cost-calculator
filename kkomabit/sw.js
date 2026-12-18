@@ -3,7 +3,7 @@
  * 한 번 열어 둔 뒤에는 인터넷 없이도 홈 화면 앱이 그대로 열리고 소리도 난다.
  * 배포하면 아래 VERSION 을 올리면 이전 캐시가 지워진다.
  */
-const VERSION = '2026-12-18-1';
+const VERSION = '2026-12-18-2';
 const CACHE = 'kkomabit-' + VERSION;
 const SHELL = [
   './',
