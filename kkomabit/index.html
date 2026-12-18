@@ -393,9 +393,52 @@
     font-weight: 800;
     cursor: pointer;
   }
+  .splash-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    background: #fcfaf2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+  .splash-screen.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .splash-img {
+    width: min(68vw, 270px);
+    height: auto;
+    border-radius: 32px;
+    object-fit: contain;
+  }
+  .splash-title {
+    font-family: "Jua", "Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: #2b2438;
+    letter-spacing: 0.02em;
+  }
+  .splash-sub {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #8c7f99;
+    margin-top: -6px;
+  }
 </style>
 </head>
 <body>
+
+<div class="splash-screen" id="splashScreen" aria-hidden="true">
+  <img class="splash-img" src="splash.jpg" alt="꼬마빛">
+  <div class="splash-title">꼬마빛</div>
+  <div class="splash-sub">1~3세 오감 놀이</div>
+</div>
 
 <main class="setup-screen" id="setupScreen">
   <div class="brand">
@@ -2305,6 +2348,13 @@
       ctx.fillRect(0, 0, W, H);
     }
     ctx.globalAlpha = 1;
+  }
+
+  const splashEl = document.getElementById('splashScreen');
+  if (splashEl) {
+    const hideSplash = () => splashEl.classList.add('hide');
+    setTimeout(hideSplash, 950);
+    splashEl.addEventListener('click', hideSplash, { once: true });
   }
 })();
 </script>
