@@ -26,14 +26,14 @@
 <title>꼬마빛 · 1~3세 오감 놀이</title>
 <style>
   :root {
-    --bg: #f7f9fc;
+    --bg: #fffdf8;
     --card: #ffffff;
-    --ink: #17202e;
-    --muted: #64748b;
-    --line: #e2e8f0;
-    --blue: #4da8ff;
-    --mint: #34d399;
-    --mint-soft: rgba(52, 211, 153, 0.14);
+    --ink: #2b2438;
+    --muted: #6e677a;
+    --line: #f1e6d8;
+    --blue: #58b4ff;
+    --mint: #43d9a3;
+    --mint-soft: #fef3c7;
   }
   * {
     box-sizing: border-box;
@@ -48,84 +48,92 @@
   html, body {
     width: 100%;
     height: 100%;
-    background: var(--bg);
+    background: linear-gradient(180deg, #fffdf8 0%, #fff7ed 60%, #f5faff 100%);
+    background-attachment: fixed;
     color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
     touch-action: manipulation;
   }
   .setup-screen {
     min-height: 100%;
     max-width: 540px;
     margin: 0 auto;
-    padding: calc(max(env(safe-area-inset-top), 14px) + 12px) 18px calc(max(env(safe-area-inset-bottom), 20px) + 24px);
+    padding: calc(max(env(safe-area-inset-top), 14px) + 14px) 18px calc(max(env(safe-area-inset-bottom), 20px) + 28px);
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 18px;
   }
   .brand {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
   }
   .badge {
     display: inline-flex;
     align-items: center;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
-    color: #0e7490;
+    color: #92400e;
     background: var(--mint-soft);
-    padding: 4px 10px;
+    border: 1.5px solid #fde68a;
+    padding: 5px 12px;
     border-radius: 999px;
     width: fit-content;
   }
   h1 {
-    font-size: 22px;
+    font-family: "Jua", "Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif;
+    font-size: 26px;
     font-weight: 800;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
+    color: #2b2438;
   }
   .lead {
-    font-size: 13px;
+    font-size: 13.5px;
     color: var(--muted);
-    line-height: 1.45;
+    line-height: 1.5;
   }
   .section-label {
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 700;
-    color: var(--muted);
-    margin-bottom: 8px;
+    color: #7c6f8a;
+    margin-bottom: 10px;
   }
   .mode-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    gap: 12px;
   }
   .mode-card {
     background: var(--card);
-    border: 1.5px solid var(--line);
-    border-radius: 16px;
-    padding: 13px 12px;
+    border: 2px solid var(--line);
+    border-radius: 24px;
+    padding: 15px 14px;
     text-align: left;
     cursor: pointer;
-    transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    box-shadow: 0 5px 14px rgba(180, 140, 100, 0.06);
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
   }
   .mode-illust {
-    width: 46px;
-    height: 46px;
-    border-radius: 13px;
+    width: 52px;
+    height: 52px;
+    border-radius: 18px;
     display: flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 4px;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.04);
   }
   .mode-card:active {
-    transform: scale(0.98);
+    transform: scale(0.96);
   }
   .mode-card.active {
-    border-color: var(--blue);
-    background: #f0f8ff;
+    border-color: #60a5fa;
+    background: linear-gradient(180deg, #f3f9ff 0%, #ffffff 100%);
+    box-shadow: 0 8px 20px rgba(88, 180, 255, 0.16);
+    transform: translateY(-2px);
   }
   .mode-tag {
     font-size: 12px;
@@ -133,23 +141,25 @@
     color: #0369a1;
   }
   .mode-name {
-    font-size: 15px;
+    font-family: "Jua", "Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif;
+    font-size: 16.5px;
     font-weight: 800;
     color: var(--ink);
   }
   .mode-desc {
     font-size: 13px;
     color: var(--muted);
-    line-height: 1.4;
+    line-height: 1.42;
   }
   .panel {
     background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 14px;
+    border: 2px solid var(--line);
+    border-radius: 24px;
+    padding: 16px;
+    box-shadow: 0 5px 14px rgba(180, 140, 100, 0.06);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
   }
   .row {
     display: flex;
@@ -168,10 +178,10 @@
   }
   .pill-group {
     display: inline-flex;
-    background: #f1f5f9;
-    padding: 3px;
-    border-radius: 10px;
-    gap: 2px;
+    background: #fef6ea;
+    padding: 4px;
+    border-radius: 16px;
+    gap: 3px;
   }
   :focus-visible {
     outline: 2px solid #2563eb;
@@ -182,8 +192,8 @@
     background: transparent;
     min-height: 44px;
     padding: 10px 13px;
-    border-radius: 8px;
-    font-size: 12px;
+    border-radius: 12px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--muted);
     cursor: pointer;
@@ -191,36 +201,40 @@
   }
   .pill.active {
     background: #ffffff;
-    color: var(--ink);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    color: #0369a1;
+    box-shadow: 0 2px 6px rgba(180, 140, 100, 0.12);
   }
   .tip-box {
-    background: #f8fafc;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 13px 14px;
+    background: #fffaf2;
+    border: 2px solid #f4e7d4;
+    border-radius: 22px;
+    padding: 14px 16px;
     font-size: 13px;
-    color: #334155;
-    line-height: 1.5;
+    color: #4a4258;
+    line-height: 1.52;
   }
   .tip-box strong {
     display: block;
     color: var(--ink);
-    margin-bottom: 3px;
+    margin-bottom: 4px;
   }
   .start-btn {
     border: 0;
-    border-radius: 16px;
-    padding: 16px;
-    background: linear-gradient(135deg, #4da8ff 0%, #34d399 100%);
+    border-radius: 999px;
+    padding: 17px 20px;
+    background: linear-gradient(135deg, #5cb8ff 0%, #38d9a9 100%);
     color: #ffffff;
-    font-size: 16px;
+    font-family: "Jua", "Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif;
+    font-size: 18px;
     font-weight: 800;
+    letter-spacing: 0.01em;
     cursor: pointer;
-    box-shadow: 0 8px 20px rgba(77, 168, 255, 0.24);
+    box-shadow: 0 5px 0 #38a3e8, 0 12px 24px rgba(56, 189, 248, 0.28);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
   }
   .start-btn:active {
-    transform: scale(0.985);
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #38a3e8, 0 6px 14px rgba(56, 189, 248, 0.22);
   }
 
   /* PLAY */
@@ -333,7 +347,8 @@
     pointer-events: auto;
   }
   .sleep-title {
-    font-size: 20px;
+    font-family: "Jua", "Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif;
+    font-size: 24px;
     font-weight: 800;
   }
   .sleep-sub {
@@ -384,8 +399,8 @@
 
 <main class="setup-screen" id="setupScreen">
   <div class="brand">
-    <div class="badge" id="topBadge">12~36개월 · 5분 자동 종료 오감 놀이</div>
-    <h1>꼬마빛 오감 놀이</h1>
+    <div class="badge" id="topBadge">🍼 12~36개월 · 5분 자동 종료 오감 놀이</div>
+    <h1>🌙 꼬마빛 오감 놀이</h1>
   </div>
   <p class="lead">천천히 반응하는 빛과 부드러운 소리로 부모와 아이가 함께 교감하며 즐기는 놀이예요.</p>
 
@@ -539,12 +554,12 @@
   </div>
 
   <div class="tip-box" id="todayLogBox" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534;">
-    <strong>오늘 우리 아이 놀이 기록</strong>
+    <strong>🌱 오늘 우리 아이 놀이 기록</strong>
     <span id="todayLogText" aria-live="polite">아직 완료한 놀이가 없어요. 가볍게 1판만 같이 눌러 보세요!</span>
   </div>
 
   <div class="tip-box">
-    <strong>함께 놀이 팁</strong>
+    <strong>💛 함께 놀이 팁</strong>
     <span id="tipText">아이가 방울을 건드릴 때마다 “톡! 파란 방울이 터졌네!” 하고 말로 이어 주면 인과관계 놀이로 활용할 수 있어요.</span>
   </div>
 
@@ -760,7 +775,7 @@
       p.classList.toggle('active', on);
       p.setAttribute('aria-pressed', String(on));
     });
-    if (topBadge) topBadge.textContent = `12~36개월 · ${minutes}분 자동 종료 오감 놀이`;
+    if (topBadge) topBadge.textContent = `🍼 12~36개월 · ${minutes}분 자동 종료 오감 놀이`;
     tipText.textContent = TIPS[mode];
     renderTodayLog();
   }
