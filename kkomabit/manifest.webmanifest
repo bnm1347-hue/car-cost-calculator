@@ -1,0 +1,44 @@
+{
+  "id": "./",
+  "name": "꼬마빛 · 1~3세 오감 놀이",
+  "short_name": "꼬마빛",
+  "description": "빠른 영상과 시끄러운 소리 대신, 아이가 직접 만지는 대로 빛과 5음계가 반응하는 12~36개월 오감 놀이. 8가지 놀이, 5분 타이머, 광고 없음.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
+  "orientation": "portrait",
+  "background_color": "#FFF3E4",
+  "theme_color": "#FFF3E4",
+  "categories": [
+    "kids",
+    "education",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

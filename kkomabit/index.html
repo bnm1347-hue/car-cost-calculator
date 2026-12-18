@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="빠른 영상과 시끄러운 소리 대신, 아이가 직접 만지는 대로 빛과 5음계가 반응하는 12~36개월 오감 놀이. 8가지 놀이, 5분 타이머, 광고 없음.">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="꼬마빛">
+<meta name="application-name" content="꼬마빛">
+<meta name="theme-color" content="#FFF3E4">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="꼬마빛 · 1~3세 오감 놀이">
+<meta property="og:description" content="빠른 영상과 시끄러운 소리 대신, 아이가 직접 만지는 대로 빛과 5음계가 반응하는 12~36개월 오감 놀이. 8가지 놀이, 5분 타이머, 광고 없음.">
+<meta property="og:url" content="https://bnm1347-hue.github.io/car-cost-calculator/kkomabit/">
+<meta property="og:image" content="https://bnm1347-hue.github.io/car-cost-calculator/kkomabit/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<script src="./pwa.js"></script>
+<title>꼬마빛 · 1~3세 오감 놀이</title>
+<style>
+  :root {
+    --bg: #f7f9fc;
+    --card: #ffffff;
+    --ink: #17202e;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --blue: #4da8ff;
+    --mint: #34d399;
+    --mint-soft: rgba(52, 211, 153, 0.14);
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    touch-action: manipulation;
+  }
+  .setup-screen {
+    min-height: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: calc(env(safe-area-inset-top, 14px) + 14px) 18px calc(env(safe-area-inset-bottom, 20px) + 28px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #0e7490;
+    background: var(--mint-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    width: fit-content;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .lead {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .mode-card {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 13px 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .mode-illust {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+  }
+  .mode-card:active {
+    transform: scale(0.98);
+  }
+  .mode-card.active {
+    border-color: var(--blue);
+    background: #f0f8ff;
+  }
+  .mode-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--blue);
+  }
+  .mode-name {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .mode-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.38;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .row-title {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .row-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .pill-group {
+    display: inline-flex;
+    background: #f1f5f9;
+    padding: 3px;
+    border-radius: 10px;
+    gap: 2px;
+  }
+  .pill {
+    border: 0;
+    background: transparent;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pill.active {
+    background: #ffffff;
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+  .tip-box {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 13px 14px;
+    font-size: 12px;
+    color: #334155;
+    line-height: 1.5;
+  }
+  .tip-box strong {
+    display: block;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+  .start-btn {
+    border: 0;
+    border-radius: 16px;
+    padding: 16px;
+    background: linear-gradient(135deg, #4da8ff 0%, #34d399 100%);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(77, 168, 255, 0.24);
+  }
+  .start-btn:active {
+    transform: scale(0.985);
+  }
+
+  /* PLAY */
+  .play-screen {
+    position: fixed;
+    inset: 0;
+    display: none;
+    background: #0a101d;
+    overflow: hidden;
+  }
+  .play-screen.active {
+    display: block;
+  }
+  canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+  .play-hud {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 12px) + 10px);
+    left: 14px;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .timer-pill {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.48);
+    background: rgba(15, 23, 42, 0.36);
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+  .lock-btn {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(15, 23, 42, 0.48);
+    color: rgba(255, 255, 255, 0.76);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .lock-progress {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background: rgba(77, 168, 255, 0.48);
+    pointer-events: none;
+  }
+  .lock-label {
+    position: relative;
+    z-index: 1;
+  }
+  .coplay-banner {
+    position: fixed;
+    bottom: calc(env(safe-area-inset-bottom, 16px) + 22px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.72);
+    color: rgba(255, 255, 255, 0.92);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 0.8s ease;
+    z-index: 5;
+  }
+  .coplay-banner.fade {
+    opacity: 0;
+  }
+  .sleep-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 10, 18, 0);
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: rgba(255, 255, 255, 0);
+    transition: background 1.2s ease, color 1.2s ease;
+    z-index: 4;
+  }
+  .sleep-overlay.done {
+    background: rgba(6, 10, 18, 0.95);
+    color: rgba(255, 255, 255, 0.92);
+    pointer-events: auto;
+  }
+  .sleep-title {
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .sleep-sub {
+    font-size: 13px;
+    opacity: 0.72;
+  }
+  .sleep-back {
+    margin-top: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+  }
+  .sleep-overlay.done .sleep-back {
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+
+<main class="setup-screen" id="setupScreen">
+  <div class="brand">
+    <div class="badge">12~36개월 · 유튜브 대신 5분 안심 놀이</div>
+    <h1>꼬마빛 오감 놀이</h1>
+  </div>
+  <p class="lead">빠른 영상과 시끄러운 소리 대신, 아이가 직접 만지는 대로 빛과 5음계가 반응하며 눈-손 협응과 정서 안정을 돕는 놀이예요.</p>
+
+  <div>
+    <div class="section-label">1. 지금 상황 · 놀이 고르기</div>
+    <div class="mode-grid" id="modeGrid">
+      <button class="mode-card active" data-mode="0">
+        <div class="mode-illust" style="background:#e0f2fe">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <circle cx="12" cy="18" r="8" fill="#4DA8FF"/>
+            <circle cx="9.5" cy="15.5" r="2.2" fill="#FFFFFF" opacity="0.65"/>
+            <circle cx="22.5" cy="11" r="5" fill="#34D399"/>
+            <circle cx="21" cy="9.5" r="1.4" fill="#FFFFFF" opacity="0.65"/>
+            <circle cx="23" cy="23" r="3" fill="#F472B6"/>
+          </svg>
+        </div>
+        <div class="mode-tag">눈-손 협응</div>
+        <div class="mode-name">물방울 톡톡</div>
+        <div class="mode-desc">방울 12개를 터뜨리면 무지개 거품 파도가 솟구쳐요</div>
+      </button>
+      <button class="mode-card" data-mode="1">
+        <div class="mode-illust" style="background:#fef9c3">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <circle cx="22" cy="11" r="6" fill="#FACC15"/>
+            <path d="M9 21.5h13a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 11 11.5a5 5 0 0 0-2 10Z" fill="#BAE6FD"/>
+            <path d="M12 24.5l-1 2.5M17 24.5l-1 2.5M22 24.5l-1 2.5" stroke="#4DA8FF" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="mode-tag">인과관계 · 날씨 놀이</div>
+        <div class="mode-name">구름 비·해 놀이</div>
+        <div class="mode-desc">10번 눌러 비가 내린 뒤 햇님과 꽃이 활짝 펴요</div>
+      </button>
+      <button class="mode-card" data-mode="2">
+        <div class="mode-illust" style="background:#1e293b">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <path d="M8 21L13 10L22 13L25 22Z" stroke="#FDE047" stroke-width="1.5" stroke-opacity="0.6" stroke-linejoin="round"/>
+            <circle cx="8" cy="21" r="2.6" fill="#4DA8FF"/>
+            <circle cx="13" cy="10" r="3" fill="#FACC15"/>
+            <circle cx="22" cy="13" r="2.6" fill="#F472B6"/>
+            <circle cx="25" cy="22" r="2.4" fill="#34D399"/>
+          </svg>
+        </div>
+        <div class="mode-tag">집중 · 별자리 완성</div>
+        <div class="mode-name">밤하늘 별자리</div>
+        <div class="mode-desc">별 14개를 모으면 별똥별과 큰 불꽃이 쏟아져요</div>
+      </button>
+      <button class="mode-card" data-mode="3">
+        <div class="mode-illust" style="background:#0f172a">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="10" fill="#FEF08A" opacity="0.22"/>
+            <circle cx="16" cy="16" r="6.5" fill="#FEF3C7"/>
+            <circle cx="7" cy="11" r="2" fill="#FDE047"/>
+            <circle cx="25" cy="13" r="1.8" fill="#FDE047"/>
+            <circle cx="19" cy="25" r="2" fill="#FDE047"/>
+          </svg>
+        </div>
+        <div class="mode-tag">진정 · 달빛 반딧불</div>
+        <div class="mode-name">빗소리 달빛</div>
+        <div class="mode-desc">반딧불 15마리가 모이면 달빛이 환하게 채워져요</div>
+      </button>
+      <button class="mode-card" data-mode="4">
+        <div class="mode-illust" style="background:#dcfce7">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <path d="M16 27V15" stroke="#16A34A" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="16" cy="12" r="6.5" fill="#34D399"/>
+            <circle cx="11" cy="14" r="4.5" fill="#4ADE80"/>
+            <circle cx="21" cy="14" r="4.5" fill="#4ADE80"/>
+            <circle cx="13" cy="11" r="2" fill="#F472B6"/>
+            <circle cx="19" cy="10" r="2" fill="#FACC15"/>
+          </svg>
+        </div>
+        <div class="mode-tag">돌봄 · 성장 놀이</div>
+        <div class="mode-name">씨앗 꽃나무</div>
+        <div class="mode-desc">10단계로 큰 나무가 자라며 벚꽃비가 흩날려요</div>
+      </button>
+      <button class="mode-card" data-mode="5">
+        <div class="mode-illust" style="background:#fce7f3">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <path d="M5 22a11 11 0 0 1 22 0" stroke="#FB7185" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M8 22a8 8 0 0 1 16 0" stroke="#FACC15" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M11 22a5 5 0 0 1 10 0" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="7" cy="23" r="3" fill="#FFFFFF"/>
+            <circle cx="25" cy="23" r="3" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div class="mode-tag">색감 · 리듬 놀이</div>
+        <div class="mode-name">무지개 다리</div>
+        <div class="mode-desc">14번 눌러 7줄을 걸면 7색 빛방울 비가 내려요</div>
+      </button>
+      <button class="mode-card" data-mode="6">
+        <div class="mode-illust" style="background:#fff1f2">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <path d="M7 10C13 10 12 22 25 22" stroke="#FDA4AF" stroke-width="2.5" stroke-dasharray="3 3" stroke-linecap="round"/>
+            <circle cx="7" cy="10" r="4" fill="#FDE047"/>
+            <circle cx="25" cy="22" r="5" fill="#FB7185"/>
+            <path d="M23.5 21.5l1.5 1.5 1.5-1.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="mode-tag">안전 애착 · 선긋기</div>
+        <div class="mode-name">엄마 품 길 잇기</div>
+        <div class="mode-desc">점선 길을 따라 선을 그어 아기를 엄마 품에 데려가요</div>
+      </button>
+      <button class="mode-card" data-mode="7">
+        <div class="mode-illust" style="background:#ede9fe">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <circle cx="9.5" cy="11" r="4.5" stroke="#A78BFA" stroke-width="2" stroke-dasharray="2.5 2"/>
+            <polygon points="22.5,6.5 27,15 18,15" stroke="#A78BFA" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2.5 2"/>
+            <circle cx="9.5" cy="22" r="4.5" fill="#4DA8FF"/>
+            <polygon points="22.5,17.5 27,26 18,26" fill="#34D399"/>
+          </svg>
+        </div>
+        <div class="mode-tag">시지각 · 인지 퍼즐</div>
+        <div class="mode-name">도형 짝꿍 맞추기</div>
+        <div class="mode-desc">같은 모양 빈칸에 도형을 끌어다 쏙 맞춰 봐요</div>
+      </button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <div>
+        <div class="row-title">소리 설정</div>
+        <div class="row-sub">식당·병원에선 무음 모드로 써 보세요</div>
+      </div>
+      <div class="pill-group" id="soundGroup">
+        <button class="pill active" data-sound="on">5음계 켜기</button>
+        <button class="pill" data-sound="off">무음</button>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <div class="row-title">놀이 시간 (자동 종료)</div>
+        <div class="row-sub">끝나기 15초 전부터 서서히 어두워져요</div>
+      </div>
+      <div class="pill-group" id="timerGroup">
+        <button class="pill" data-min="3">3분</button>
+        <button class="pill active" data-min="5">5분</button>
+        <button class="pill" data-min="10">10분</button>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <div class="row-title">화면 배경</div>
+        <div class="row-sub">낮엔 밝은 하늘, 재울 땐 어두운 밤</div>
+      </div>
+      <div class="pill-group" id="themeGroup">
+        <button class="pill" data-theme="day">밝은 낮</button>
+        <button class="pill active" data-theme="night">어두운 밤</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip-box" id="todayLogBox" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534;">
+    <strong>오늘 우리 아이 놀이 기록</strong>
+    <span id="todayLogText">아직 완료한 놀이가 없어요. 가볍게 1판만 같이 눌러 보세요!</span>
+  </div>
+
+  <div class="tip-box">
+    <strong>함께 놀이 팁</strong>
+    <span id="tipText">아이가 방울을 건드릴 때마다 “톡! 파란 방울이 터졌네!” 하고 말로 이어 주면 인과관계 발달에 더 좋아요.</span>
+  </div>
+
+  <button class="start-btn" id="startBtn">놀이 시작하기</button>
+</main>
+
+<section class="play-screen" id="playScreen">
+  <canvas id="playCanvas"></canvas>
+  <div class="play-hud">
+    <div class="timer-pill" id="timerPill">05:00</div>
+    <button class="lock-btn" id="lockBtn">
+      <div class="lock-progress" id="lockProgress"></div>
+      <span class="lock-label">🔒 2초 눌러 나가기</span>
+    </button>
+  </div>
+  <div class="coplay-banner" id="coplayBanner"></div>
+  <div class="sleep-overlay" id="sleepOverlay">
+    <div class="sleep-title">오늘 놀이 끝 🌙</div>
+    <div class="sleep-sub">차분하게 잘 놀았어요</div>
+    <button class="sleep-back" id="sleepBack">부모 화면으로 돌아가기</button>
+  </div>
+</section>
+
+<script>
+(() => {
+  const setupScreen = document.getElementById('setupScreen');
+  const playScreen = document.getElementById('playScreen');
+  const modeCards = Array.from(document.querySelectorAll('.mode-card'));
+  const soundPills = Array.from(document.querySelectorAll('#soundGroup .pill'));
+  const timerPills = Array.from(document.querySelectorAll('#timerGroup .pill'));
+  const tipText = document.getElementById('tipText');
+  const startBtn = document.getElementById('startBtn');
+  const canvas = document.getElementById('playCanvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const timerPill = document.getElementById('timerPill');
+  const lockBtn = document.getElementById('lockBtn');
+  const lockProgress = document.getElementById('lockProgress');
+  const coplayBanner = document.getElementById('coplayBanner');
+  const sleepOverlay = document.getElementById('sleepOverlay');
+  const sleepBack = document.getElementById('sleepBack');
+
+  const TIPS = [
+    '아이가 방울을 건드릴 때마다 “톡! 파란 방울이 터졌네!” 하고 말로 이어 주면 인과관계 발달에 더 좋아요.',
+    '구름이 커지다 비가 오고 해가 뜰 때 “비 왔네! 우와 해 떴다!” 하고 같이 반응해 주세요.',
+    '별이 하나씩 모일 때마다 “별이 하나, 둘 모인다!” 하고 같이 세어 주면 집중력이 자라요.',
+    '아이가 울거나 보챌 때 무릎에 앉히고 달빛 반딧불을 쓰다듬으며 마음을 가라앉혀 보세요.',
+    '씨앗이 자랄 때마다 “쑥쑥 크네~ 꽃 피었다!” 하며 기다림과 성취의 기쁨을 나눠 보세요.',
+    '무지개 색깔이 올라올 때마다 “빨강, 노랑, 파랑!” 하고 색 이름을 들려주면 어휘 자극에 좋아요.',
+    '아기가 엄마에게 다다랐을 때 “만났다! 꼭 안아줬네~” 하고 말로 들려주면 분리불안 완화에 좋아요.',
+    '도형을 맞출 때 “동그라미 쏙! 세모 쏙!” 하고 모양 이름을 같이 말해 주면 인지가 쑥 자라요.'
+  ];
+
+  const BANNERS = [
+    '방울 12개를 톡톡 터뜨려 보세요',
+    '구름을 10번 눌러 비와 햇님을 불러 보세요',
+    '밤하늘 별 14개를 모아 보세요',
+    '달빛을 쓰다듬어 반딧불 15마리를 모아 보세요',
+    '씨앗을 10번 눌러 큰 꽃나무로 키워 보세요',
+    '화면을 14번 눌러 무지개 다리를 놓아 보세요',
+    '아기를 손가락으로 끌어 엄마 품에 데려다 주세요',
+    '아래 도형을 끌어 같은 모양 빈칸에 맞춰 보세요'
+  ];
+
+  let mode = Number(localStorage.getItem('kkoma_mode') || 0);
+  let minutes = Number(localStorage.getItem('kkoma_min') || 5);
+  let soundOn = localStorage.getItem('kkoma_sound') !== 'off';
+  let theme = localStorage.getItem('kkoma_theme') || 'night';
+  const themePills = document.querySelectorAll('#themeGroup .pill');
+  const todayLogText = document.getElementById('todayLogText');
+  const MODE_NAMES = ['물방울 톡톡', '구름 비·해 놀이', '밤하늘 별자리', '빗소리 달빛', '씨앗 꽃나무', '무지개 다리', '엄마 품 길 잇기', '도형 짝꿍 맞추기'];
+
+  function todayKey() {
+    const d = new Date();
+    return `kkoma_log_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function getTodayStats() {
+    try { return JSON.parse(localStorage.getItem(todayKey()) || '{}'); } catch (_) { return {}; }
+  }
+  function recordCompletion(m) {
+    const stats = getTodayStats();
+    stats[m] = (stats[m] || 0) + 1;
+    localStorage.setItem(todayKey(), JSON.stringify(stats));
+    renderTodayLog();
+  }
+  function renderTodayLog() {
+    const stats = getTodayStats();
+    let total = 0;
+    let bestMode = -1;
+    let bestCnt = 0;
+    Object.keys(stats).forEach(k => {
+      const cnt = Number(stats[k] || 0);
+      total += cnt;
+      if (cnt > bestCnt) { bestCnt = cnt; bestMode = Number(k); }
+    });
+    if (total === 0) {
+      todayLogText.textContent = '아직 완료한 놀이가 없어요. 가볍게 1판만 같이 눌러 보세요!';
+    } else {
+      todayLogText.textContent = `오늘 총 ${total}회 완성했어요! (가장 좋아한 놀이: ${MODE_NAMES[bestMode]})`;
+    }
+  }
+
+  function makePool(files, vol = 0.6) {
+    return files.map(file =>
+      [0, 1].map(() => {
+        const a = new Audio(`sounds/${file}`);
+        a.preload = 'auto';
+        a.volume = vol;
+        a.addEventListener('ended', () => {
+          try { a.currentTime = 0; } catch (_) {}
+        });
+        return a;
+      })
+    );
+  }
+
+  const modePools = {
+    0: makePool(['drop_1.mp3', 'drop_2.mp3', 'drop_3.mp3'], 0.68),
+    1: makePool(['wood_1.mp3', 'wood_2.mp3', 'wood_3.mp3'], 0.58),
+    2: makePool(['star_1.mp3', 'star_2.mp3', 'star_3.mp3'], 0.58),
+    3: makePool(['moon_hum.mp3'], 0.65),
+    4: makePool(['sprout_1.mp3', 'sprout_2.mp3', 'sprout_3.mp3'], 0.64),
+    5: makePool(['chime_1.mp3', 'chime_2.mp3', 'chime_3.mp3', 'chime_4.mp3', 'chime_5.mp3', 'chime_6.mp3', 'chime_7.mp3'], 0.6),
+    6: makePool(['hug_step.mp3', 'hug_win.mp3'], 0.68),
+    7: makePool(['pop_fit.mp3', 'puzzle_win.mp3'], 0.68)
+  };
+  const rainAudio = new Audio('sounds/rain_loop.mp3');
+  rainAudio.loop = true;
+  rainAudio.volume = 0.4;
+
+  const poolTurn = { 0: [0,0,0], 1: [0,0,0], 2: [0,0,0], 3: [0], 4: [0,0,0], 5: [0,0,0,0,0,0,0], 6: [0,0], 7: [0,0] };
+  let lastNoteAt = 0;
+
+  function playModeSound(yRatio, fixedIdx = null) {
+    if (!soundOn) return;
+    const now = performance.now();
+    if (now - lastNoteAt < 180) return;
+    lastNoteAt = now;
+
+    setTimeout(() => {
+      if (!running || !soundOn) return;
+      const groups = modePools[mode];
+      const gIdx = fixedIdx !== null
+        ? Math.max(0, Math.min(groups.length - 1, fixedIdx))
+        : Math.max(0, Math.min(groups.length - 1, Math.floor((1 - yRatio) * groups.length)));
+      const pool = groups[gIdx];
+      const turns = poolTurn[mode];
+      for (let k = 0; k < pool.length; k++) {
+        const slot = (turns[gIdx] + k) % pool.length;
+        const audio = pool[slot];
+        if (audio.paused) {
+          turns[gIdx] = (slot + 1) % pool.length;
+          try {
+            const p = audio.play();
+            if (p && p.catch) p.catch(() => {});
+          } catch (_) {}
+          return;
+        }
+      }
+    }, 12);
+  }
+
+  function refreshUI() {
+    modeCards.forEach(c => c.classList.toggle('active', Number(c.dataset.mode) === mode));
+    soundPills.forEach(p => p.classList.toggle('active', (p.dataset.sound === 'on') === soundOn));
+    timerPills.forEach(p => p.classList.toggle('active', Number(p.dataset.min) === minutes));
+    themePills.forEach(p => p.classList.toggle('active', p.dataset.theme === theme));
+    tipText.textContent = TIPS[mode];
+    renderTodayLog();
+  }
+
+  modeCards.forEach(c => c.addEventListener('click', () => {
+    mode = Number(c.dataset.mode);
+    localStorage.setItem('kkoma_mode', mode);
+    refreshUI();
+  }));
+  soundPills.forEach(p => p.addEventListener('click', () => {
+    soundOn = p.dataset.sound === 'on';
+    localStorage.setItem('kkoma_sound', soundOn ? 'on' : 'off');
+    refreshUI();
+  }));
+  timerPills.forEach(p => p.addEventListener('click', () => {
+    minutes = Number(p.dataset.min);
+    localStorage.setItem('kkoma_min', minutes);
+    refreshUI();
+  }));
+  themePills.forEach(p => p.addEventListener('click', () => {
+    theme = p.dataset.theme;
+    localStorage.setItem('kkoma_theme', theme);
+    refreshUI();
+  }));
+  refreshUI();
+
+  let W = 0, H = 0, DPR = 1;
+  let running = false;
+  let startTime = 0;
+  let lastFrameAt = 0;
+  let totalMs = 5 * 60 * 1000;
+  let rafId = 0;
+  let t = 0;
+
+  const bubbles = [];
+  const poppingBubbles = [];
+  const droplets = [];
+  const trail = [];
+  const stars = [];
+  const ripples = [];
+  let lastTouchX = null;
+  let lastTouchY = null;
+
+  let bubblePopCount = 0;
+  let bubbleDir = 0; // 0: 아래->위, 1: 왼->오, 2: 오->왼
+  let cloudStage = 0;
+  let cloudRound = 0;
+  let cloudSunBlend = 0;
+  let cloudScale = 1;
+  let cloudTargetScale = 1;
+  let cloudStateTimer = 0;
+  const cloudDrops = [];
+
+  let starBurstTimer = 0;
+  let starRound = 0;
+  const shootingStars = [];
+
+  const fireflies = [];
+  let moonFullTimer = 0;
+  let moonRound = 0;
+  let moonGlow = 0;
+
+  let seedStage = 0;
+  let seedRound = 0;
+  let seedGrowth = 0;
+  let seedResetTimer = 0;
+  const petals = [];
+
+  let rainbowSteps = 0;
+  let rainbowRound = 0;
+  let rainbowProgress = 0;
+  let rainbowResetTimer = 0;
+  const RAINBOW_COLORS = ['#fb7185', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#818cf8', '#c084fc'];
+  const PALETTE = ['#4da8ff', '#34d399', '#fbbf24', '#f472b6', '#a78bfa'];
+
+  // 모드 6: 엄마 품 길 잇기 상태
+  const pathNodes = [];
+  let pathReached = 0;
+  let pathDragging = false;
+  let pathClearTimer = 0;
+  let pathRoundIdx = 0;
+  let babyX = 0, babyY = 0;
+
+  // 모드 7: 도형 짝꿍 맞추기 상태
+  const shapeTargets = [];
+  const shapePieces = [];
+  let activePiece = null;
+  let shapeClearTimer = 0;
+  let shapeRoundIdx = 0;
+
+  function setupPathRound() {
+    pathNodes.length = 0;
+    pathReached = 0;
+    pathDragging = false;
+    pathClearTimer = 0;
+    const w = W || window.innerWidth;
+    const h = H || window.innerHeight;
+    const dir = pathRoundIdx % 4;
+    pathRoundIdx++;
+    const x0 = (dir === 0 || dir === 3) ? w * 0.2 : w * 0.8;
+    const x1 = (dir === 0 || dir === 3) ? w * 0.8 : w * 0.2;
+    const y0 = (dir === 0 || dir === 1) ? h * 0.26 : h * 0.72;
+    const y1 = (dir === 0 || dir === 1) ? h * 0.72 : h * 0.26;
+    const curve = (dir % 2 === 0 ? 1 : -1) * w * 0.16;
+    for (let i = 0; i < 6; i++) {
+      const p = i / 5;
+      const sx = x0 + (x1 - x0) * p + Math.sin(p * Math.PI) * curve;
+      const sy = y0 + (y1 - y0) * p;
+      pathNodes.push({ x: sx, y: sy });
+    }
+    babyX = pathNodes[0].x;
+    babyY = pathNodes[0].y;
+  }
+
+  function setupShapeRound() {
+    shapeTargets.length = 0;
+    shapePieces.length = 0;
+    activePiece = null;
+    shapeClearTimer = 0;
+    const w = W || window.innerWidth;
+    const h = H || window.innerHeight;
+    const flip = (shapeRoundIdx % 2 === 1);
+    shapeRoundIdx++;
+    const targetY = flip ? h * 0.68 : h * 0.34;
+    const pieceY = flip ? h * 0.34 : h * 0.68;
+
+    const types = ['circle', 'triangle', 'square', 'star'];
+    const picked = [...types].sort(() => Math.random() - 0.5).slice(0, 3);
+    const colors = ['#4da8ff', '#34d399', '#f472b6', '#fbbf24'].sort(() => Math.random() - 0.5).slice(0, 3);
+    const xs = [w * 0.22, w * 0.5, w * 0.78];
+    picked.forEach((tp, idx) => {
+      shapeTargets.push({ type: tp, x: xs[idx], y: targetY, color: colors[idx], filled: false });
+    });
+    const shuffled = [...picked].sort(() => Math.random() - 0.5);
+    shuffled.forEach((tp, idx) => {
+      const origIdx = picked.indexOf(tp);
+      shapePieces.push({
+        type: tp,
+        x: xs[idx], y: pieceY,
+        tx: xs[idx], ty: pieceY,
+        homeX: xs[idx], homeY: pieceY,
+        color: colors[origIdx],
+        locked: false
+      });
+    });
+  }
+
+  function resize() {
+    DPR = 1; // 60~120fps 부드러운 터치 반응 우선
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+
+  function spawnBubble(randomY = false) {
+    const targetR = Math.min(W, H) * (0.095 + Math.random() * 0.045);
+    const dir = bubbleDir % 3;
+    let x, y, vx, vy;
+    if (dir === 0) {
+      x = targetR + Math.random() * Math.max(40, W - targetR * 2);
+      y = randomY ? targetR + Math.random() * Math.max(80, H - targetR * 2) : H * (0.45 + Math.random() * 0.5);
+      vx = (Math.random() - 0.5) * 22;
+      vy = -(75 + Math.random() * 45);
+    } else if (dir === 1) {
+      x = randomY ? targetR + Math.random() * Math.max(40, W - targetR * 2) : -targetR * 0.4;
+      y = targetR + Math.random() * Math.max(80, H - targetR * 2);
+      vx = 65 + Math.random() * 40;
+      vy = (Math.random() - 0.5) * 24;
+    } else {
+      x = randomY ? targetR + Math.random() * Math.max(40, W - targetR * 2) : W + targetR * 0.4;
+      y = targetR + Math.random() * Math.max(80, H - targetR * 2);
+      vx = -(65 + Math.random() * 40);
+      vy = (Math.random() - 0.5) * 24;
+    }
+    return {
+      x, y, vx, vy,
+      r: randomY ? targetR : 4,
+      targetR,
+      color: PALETTE[Math.floor(Math.random() * PALETTE.length)]
+    };
+  }
+
+  function initScene() {
+    bubbles.length = 0;
+    poppingBubbles.length = 0;
+    droplets.length = 0;
+    trail.length = 0;
+    stars.length = 0;
+    ripples.length = 0;
+    cloudDrops.length = 0;
+    shootingStars.length = 0;
+    fireflies.length = 0;
+    bubblePopCount = 0;
+    cloudStage = 0;
+    cloudSunBlend = 0;
+    cloudScale = 1;
+    cloudTargetScale = 1;
+    cloudStateTimer = 0;
+    starBurstTimer = 0;
+    moonFullTimer = 0;
+    moonGlow = 0;
+    seedStage = 0;
+    seedGrowth = 0;
+    seedResetTimer = 0;
+    petals.length = 0;
+    rainbowSteps = 0;
+    rainbowProgress = 0;
+    rainbowResetTimer = 0;
+    lastTouchX = null;
+    lastTouchY = null;
+
+    if (mode === 0) {
+      for (let i = 0; i < 10; i++) bubbles.push(spawnBubble(true));
+    } else if (mode === 6) {
+      setupPathRound();
+    } else if (mode === 7) {
+      setupShapeRound();
+    }
+  }
+
+  function addRipple(x, y, color) {
+    if (ripples.length > 20) ripples.shift();
+    ripples.push({ x, y, r: 10, alpha: 0.9, color });
+  }
+
+  function popBubble(b) {
+    poppingBubbles.push({
+      x: b.x, y: b.y,
+      r: b.r,
+      maxR: b.r * 1.45,
+      alpha: 0.85,
+      color: b.color
+    });
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + Math.random() * 0.25;
+      const spd = 95 + Math.random() * 110;
+      droplets.push({
+        x: b.x, y: b.y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        r: 4.5 + Math.random() * 5.5,
+        life: 1,
+        color: b.color
+      });
+    }
+    addRipple(b.x, b.y, b.color);
+  }
+
+  function handleTouch(x, y, isMove = false) {
+    if (!running) return;
+    if (!isMove) {
+      lastTouchX = x;
+      lastTouchY = y;
+      if (mode === 4) playModeSound(0.5, Math.min(2, Math.floor(seedStage / 4)));
+      else if (mode === 5) playModeSound(0.5, Math.min(6, Math.floor(rainbowSteps / 2)));
+      else playModeSound(y / Math.max(1, H));
+    }
+
+    if (mode === 0) {
+      let popped = false;
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        const b = bubbles[i];
+        if (Math.hypot(b.x - x, b.y - y) < b.r * 1.28) {
+          popBubble(b);
+          bubbles.splice(i, 1);
+          bubbles.push(spawnBubble(false));
+          popped = true;
+          bubblePopCount++;
+          if (bubblePopCount >= 12) {
+            bubblePopCount = 0;
+            bubbleDir++;
+            recordCompletion(0);
+            for (let k = 0; k < 36; k++) {
+              droplets.push({
+                x: Math.random() * W,
+                y: H + 10,
+                vx: (Math.random() - 0.5) * 80,
+                vy: -240 - Math.random() * 260,
+                r: 6 + Math.random() * 6,
+                life: 2.2,
+                color: PALETTE[k % PALETTE.length]
+              });
+            }
+          }
+          break;
+        }
+      }
+      if (!popped && !isMove) addRipple(x, y, '#93c5fd');
+    } else if (mode === 1) {
+      if (!isMove) {
+        addRipple(x, y, cloudStage >= 11 ? '#fde047' : '#93c5fd');
+        if (cloudStage < 10) {
+          cloudStage++;
+          cloudTargetScale = 1 + cloudStage * 0.11;
+          cloudScale = cloudTargetScale + 0.1;
+          if (cloudStage >= 10) {
+            cloudStateTimer = 3.0;
+            recordCompletion(1);
+          }
+        }
+      }
+    } else if (mode === 2) {
+      if (!isMove && starBurstTimer <= 0) {
+        const c = PALETTE[stars.length % PALETTE.length];
+        const idx = stars.length;
+        const shapeMode = starRound % 3; // 0: 원형, 1: 하트형, 2: 다이아몬드형
+        const tAng = (idx / 14) * Math.PI * 2 - Math.PI / 2;
+        const scale = Math.min(W, H);
+        let tx, ty;
+        if (shapeMode === 0) {
+          const rad = scale * (idx % 2 === 0 ? 0.28 : 0.19);
+          tx = W * 0.5 + Math.cos(tAng) * rad;
+          ty = H * 0.47 + Math.sin(tAng) * rad;
+        } else if (shapeMode === 1) {
+          const ht = (idx / 14) * Math.PI * 2;
+          const hx = 16 * Math.pow(Math.sin(ht), 3);
+          const hy = -(13 * Math.cos(ht) - 5 * Math.cos(2 * ht) - 2 * Math.cos(3 * ht) - Math.cos(4 * ht));
+          tx = W * 0.5 + hx * (scale * 0.017);
+          ty = H * 0.46 + hy * (scale * 0.017);
+        } else {
+          const side = Math.floor(idx / 3.5);
+          const p = (idx % 3.5) / 3.5;
+          const pts = [[0, -0.3], [0.26, 0], [0, 0.3], [-0.26, 0]];
+          const p0 = pts[side % 4], p1 = pts[(side + 1) % 4];
+          tx = W * 0.5 + (p0[0] + (p1[0] - p0[0]) * p) * scale;
+          ty = H * 0.47 + (p0[1] + (p1[1] - p0[1]) * p) * scale;
+        }
+        stars.push({
+          x, y, tx, ty,
+          r: 6.5,
+          color: c,
+          phase: Math.random() * Math.PI * 2
+        });
+        addRipple(x, y, c);
+        if (stars.length >= 14) {
+          starBurstTimer = 3.5;
+          starRound++;
+          recordCompletion(2);
+          for (let i = 0; i < 36; i++) {
+            const a = (i / 36) * Math.PI * 2;
+            droplets.push({
+              x: W * 0.5, y: H * 0.47,
+              vx: Math.cos(a) * (150 + Math.random() * 140),
+              vy: Math.sin(a) * (150 + Math.random() * 140),
+              r: 5 + Math.random() * 5,
+              life: 1.8,
+              color: PALETTE[i % PALETTE.length]
+            });
+          }
+          for (let s = 0; s < 7; s++) {
+            shootingStars.push({
+              x: Math.random() * W * 0.6,
+              y: Math.random() * H * 0.3,
+              vx: 360 + Math.random() * 160,
+              vy: 220 + Math.random() * 100,
+              life: 1.4,
+              color: PALETTE[s % PALETTE.length]
+            });
+          }
+        }
+      }
+    } else if (mode === 3) {
+      moonGlow = 1;
+      if (!isMove || Math.random() < 0.14) {
+        if (!isMove) addRipple(x, y, '#fde68a');
+        if (moonFullTimer <= 0) {
+          const dirSign = (moonRound % 2 === 0) ? 1 : -1;
+          fireflies.push({
+            x, y,
+            angle: Math.atan2(y - H * 0.46, x - W * 0.5),
+            dist: Math.min(W, H) * (0.2 + Math.random() * 0.16),
+            spd: dirSign * (1.0 + Math.random() * 0.7),
+            r: 4.5 + Math.random() * 2.5
+          });
+          if (fireflies.length >= 15) {
+            moonFullTimer = 3.5;
+            moonRound++;
+            recordCompletion(3);
+          }
+        }
+      }
+    } else if (mode === 4) {
+      if (!isMove && seedResetTimer <= 0) {
+        addRipple(x, y, '#4ade80');
+        for (let i = 0; i < 6; i++) {
+          petals.push({
+            x: W * 0.5 + (Math.random() - 0.5) * 35,
+            y: H * 0.72 - seedGrowth * 15,
+            vx: (Math.random() - 0.5) * 90,
+            vy: -70 - Math.random() * 80,
+            r: 4 + Math.random() * 3,
+            color: i % 2 === 0 ? '#86efac' : '#fde047',
+            life: 0.9
+          });
+        }
+        if (seedStage < 10) {
+          seedStage++;
+          if (seedStage >= 10) {
+            seedResetTimer = 3.6;
+            recordCompletion(4);
+            for (let i = 0; i < 42; i++) {
+              petals.push({
+                x: Math.random() * W,
+                y: Math.random() * H * 0.45,
+                vx: (Math.random() - 0.5) * 65,
+                vy: 35 + Math.random() * 55,
+                r: 6 + Math.random() * 4.5,
+                color: ['#f472b6', '#fbcfe8', '#fde047', '#f9a8d4'][i % 4],
+                life: 3.2
+              });
+            }
+          }
+        }
+      }
+    } else if (mode === 5) {
+      if (!isMove && rainbowResetTimer <= 0) {
+        if (rainbowSteps < 14) {
+          addRipple(x, y, RAINBOW_COLORS[Math.floor(rainbowSteps / 2)]);
+          rainbowSteps++;
+          if (rainbowSteps >= 14) {
+            rainbowResetTimer = 3.5;
+            recordCompletion(5);
+            for (let i = 0; i < 38; i++) {
+              droplets.push({
+                x: Math.random() * W,
+                y: -10,
+                vx: (Math.random() - 0.5) * 40,
+                vy: 120 + Math.random() * 140,
+                r: 5 + Math.random() * 4,
+                life: 2.6,
+                color: RAINBOW_COLORS[i % 7]
+              });
+            }
+          }
+        }
+      }
+    } else if (mode === 6) {
+      if (pathClearTimer > 0) return;
+      const curNode = pathNodes[pathReached];
+      if (!isMove) {
+        addRipple(x, y, '#fde047');
+        if (curNode && Math.hypot(x - curNode.x, y - curNode.y) < 110) {
+          pathDragging = true;
+          playModeSound(0.5, 0);
+        } else if (pathReached < pathNodes.length - 1) {
+          // 아기 위치 근처가 아니어도 다음 길 위를 톡 누르면 한 칸씩 전진!
+          const nextNode = pathNodes[pathReached + 1];
+          if (Math.hypot(x - nextNode.x, y - nextNode.y) < 95) {
+            pathDragging = true;
+          }
+        }
+      }
+      if (pathDragging && pathReached < pathNodes.length - 1) {
+        const nextNode = pathNodes[pathReached + 1];
+        if (Math.hypot(x - nextNode.x, y - nextNode.y) < 88) {
+          pathReached++;
+          playModeSound(0.5, pathReached < pathNodes.length - 1 ? 0 : 1);
+          addRipple(nextNode.x, nextNode.y, '#fb7185');
+          if (pathReached >= pathNodes.length - 1) {
+            pathDragging = false;
+            pathClearTimer = 3.2;
+            recordCompletion(6);
+            for (let i = 0; i < 32; i++) {
+              droplets.push({
+                x: nextNode.x + (Math.random() - 0.5) * 40,
+                y: nextNode.y,
+                vx: (Math.random() - 0.5) * 140,
+                vy: -140 - Math.random() * 180,
+                r: 6 + Math.random() * 5,
+                life: 2.2,
+                color: ['#fb7185', '#f472b6', '#fde047'][i % 3]
+              });
+            }
+          }
+        }
+      }
+    } else if (mode === 7) {
+      if (shapeClearTimer > 0) return;
+      if (!isMove) {
+        let hit = false;
+        for (let i = shapePieces.length - 1; i >= 0; i--) {
+          const pc = shapePieces[i];
+          if (!pc.locked && Math.hypot(x - pc.x, y - pc.y) < 75) {
+            activePiece = pc;
+            hit = true;
+            addRipple(pc.x, pc.y, pc.color);
+            playModeSound(0.5, 0);
+            break;
+          }
+        }
+        if (!hit) addRipple(x, y, '#a78bfa');
+      } else if (activePiece) {
+        activePiece.tx = x;
+        activePiece.ty = y;
+        activePiece.x += (x - activePiece.x) * 0.65;
+        activePiece.y += (y - activePiece.y) * 0.65;
+        const tgt = shapeTargets.find(tg => tg.type === activePiece.type && !tg.filled);
+        if (tgt && Math.hypot(activePiece.x - tgt.x, activePiece.y - tgt.y) < 72) {
+          activePiece.tx = tgt.x;
+          activePiece.ty = tgt.y;
+          activePiece.locked = true;
+          tgt.filled = true;
+          activePiece = null;
+          const allDone = shapeTargets.every(tg => tg.filled);
+          playModeSound(0.5, allDone ? 1 : 0);
+          addRipple(tgt.x, tgt.y, tgt.color);
+          if (allDone) {
+            shapeClearTimer = 3.2;
+            recordCompletion(7);
+            for (let i = 0; i < 36; i++) {
+              const a = (i / 36) * Math.PI * 2;
+              droplets.push({
+                x: W * 0.5, y: H * 0.36,
+                vx: Math.cos(a) * (140 + Math.random() * 140),
+                vy: Math.sin(a) * (140 + Math.random() * 140),
+                r: 6 + Math.random() * 5,
+                life: 2.2,
+                color: PALETTE[i % PALETTE.length]
+              });
+            }
+          }
+        }
+      }
+    }
+  }
+
+  function handleTouchEnd() {
+    pathDragging = false;
+    if (activePiece && !activePiece.locked) {
+      activePiece.tx = activePiece.homeX;
+      activePiece.ty = activePiece.homeY;
+    }
+    activePiece = null;
+  }
+
+  canvas.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      const tc = e.changedTouches[i];
+      handleTouch(tc.clientX, tc.clientY, false);
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    if (e.changedTouches.length > 0) {
+      const tc = e.changedTouches[0];
+      handleTouch(tc.clientX, tc.clientY, true);
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchend', handleTouchEnd);
+  canvas.addEventListener('touchcancel', handleTouchEnd);
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') handleTouch(e.clientX, e.clientY, false);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'touch' && e.buttons > 0) handleTouch(e.clientX, e.clientY, true);
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'touch') handleTouchEnd();
+  });
+
+  // 2초 길게 눌러 나가기
+  let lockTimer = 0;
+  let lockStart = 0;
+  function cancelLock() {
+    if (lockTimer) cancelAnimationFrame(lockTimer);
+    lockTimer = 0;
+    lockProgress.style.width = '0%';
+  }
+  lockBtn.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    lockStart = performance.now();
+    function step() {
+      const p = Math.min(1, (performance.now() - lockStart) / 1800);
+      lockProgress.style.width = `${p * 100}%`;
+      if (p >= 1) {
+        cancelLock();
+        stopPlay();
+        return;
+      }
+      lockTimer = requestAnimationFrame(step);
+    }
+    lockTimer = requestAnimationFrame(step);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => lockBtn.addEventListener(ev, cancelLock));
+  sleepBack.addEventListener('click', stopPlay);
+
+  function startPlay() {
+    setupScreen.style.display = 'none';
+    playScreen.classList.add('active');
+    sleepOverlay.classList.remove('done');
+    resize();
+    initScene();
+    moonGlow = 0;
+
+    if (mode === 3 && soundOn) {
+      try {
+        rainAudio.currentTime = 0;
+        const p = rainAudio.play();
+        if (p && p.catch) p.catch(() => {});
+      } catch (_) {}
+    }
+
+    coplayBanner.textContent = BANNERS[mode];
+    coplayBanner.classList.remove('fade');
+    setTimeout(() => coplayBanner.classList.add('fade'), 4000);
+
+    totalMs = minutes * 60 * 1000;
+    startTime = performance.now();
+    lastFrameAt = startTime;
+    running = true;
+    t = 0;
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function stopPlay() {
+    running = false;
+    cancelAnimationFrame(rafId);
+    try { rainAudio.pause(); } catch (_) {}
+    playScreen.classList.remove('active');
+    setupScreen.style.display = 'flex';
+  }
+
+  startBtn.addEventListener('click', startPlay);
+
+  let lastSecShown = -1;
+  function loop(now) {
+    if (!running) return;
+    rafId = requestAnimationFrame(loop);
+    const dt = Math.min(0.05, Math.max(0.004, (now - lastFrameAt) / 1000));
+    lastFrameAt = now;
+    t += dt;
+
+    const elapsed = now - startTime;
+    const remain = Math.max(0, totalMs - elapsed);
+    const sec = Math.ceil(remain / 1000);
+    if (sec !== lastSecShown) {
+      lastSecShown = sec;
+      timerPill.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }
+
+    let dim = 1;
+    if (remain < 15000) dim = Math.max(0.08, remain / 15000);
+    if (remain <= 0) {
+      sleepOverlay.classList.add('done');
+      return;
+    }
+
+    ctx.fillStyle = theme === 'day' ? '#eaf4ff' : '#0a101d';
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = dim;
+
+    if (mode === 0) {
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        const b = bubbles[i];
+        if (b.r < b.targetR) b.r = Math.min(b.targetR, b.r + (b.targetR - b.r) * Math.min(1, 7 * dt) + 30 * dt);
+        const dir = bubbleDir % 3;
+        b.x += (b.vx + (dir === 0 ? Math.sin(t + i) * 14 : 0)) * dt;
+        b.y += (b.vy + (dir !== 0 ? Math.sin(t + i) * 14 : 0)) * dt;
+        if (dir === 0) {
+          if (b.x < b.r) b.x = b.r;
+          if (b.x > W - b.r) b.x = W - b.r;
+        }
+        if (b.y < -b.r * 1.5 || b.x < -b.r * 1.5 || b.x > W + b.r * 1.5) {
+          bubbles.splice(i, 1);
+          bubbles.push(spawnBubble(false));
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = b.color;
+        ctx.globalAlpha = 0.8 * dim;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.22, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.fill();
+      }
+      for (let i = poppingBubbles.length - 1; i >= 0; i--) {
+        const pb = poppingBubbles[i];
+        pb.r += (pb.maxR - pb.r) * Math.min(1, 10 * dt);
+        pb.alpha -= 3.6 * dt;
+        if (pb.alpha <= 0) { poppingBubbles.splice(i, 1); continue; }
+        ctx.globalAlpha = pb.alpha * 0.55 * dim;
+        ctx.beginPath();
+        ctx.arc(pb.x, pb.y, pb.r, 0, Math.PI * 2);
+        ctx.fillStyle = pb.color;
+        ctx.fill();
+      }
+      for (let i = droplets.length - 1; i >= 0; i--) {
+        const d = droplets[i];
+        const damp = Math.pow(0.08, dt);
+        d.vx *= damp;
+        d.vy *= damp;
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        d.life -= 1.25 * dt;
+        if (d.life <= 0) { droplets.splice(i, 1); continue; }
+        ctx.globalAlpha = d.life * dim;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r * d.life, 0, Math.PI * 2);
+        ctx.fillStyle = d.color;
+        ctx.fill();
+      }
+    } else if (mode === 1) {
+      cloudScale += (cloudTargetScale - cloudScale) * Math.min(1, 9 * dt);
+      const cxOffsets = [W * 0.5, W * 0.34, W * 0.66];
+      const cx = cxOffsets[cloudRound % 3];
+      const cy = H * 0.42 + Math.sin(t * 1.4) * 6;
+
+      if (cloudStage === 10) {
+        cloudStateTimer -= dt;
+        if (Math.random() < 34 * dt) {
+          cloudDrops.push({
+            x: cx + (Math.random() - 0.5) * 180,
+            y: cy + 38,
+            vy: 290 + Math.random() * 100,
+            len: 16 + Math.random() * 8
+          });
+        }
+        if (cloudStateTimer <= 0) {
+          cloudStage = 11;
+          cloudStateTimer = 3.6;
+        }
+      } else if (cloudStage === 11) {
+        cloudStateTimer -= dt;
+        if (cloudStateTimer <= 0) {
+          cloudStage = 0;
+          cloudRound++;
+          cloudTargetScale = 1;
+          cloudDrops.length = 0;
+        }
+      }
+
+      ctx.strokeStyle = '#60a5fa';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      for (let i = cloudDrops.length - 1; i >= 0; i--) {
+        const dr = cloudDrops[i];
+        dr.y += dr.vy * dt;
+        if (dr.y > H * 0.85) { cloudDrops.splice(i, 1); continue; }
+        ctx.globalAlpha = 0.72 * dim;
+        ctx.beginPath();
+        ctx.moveTo(dr.x, dr.y);
+        ctx.lineTo(dr.x - 3, dr.y + dr.len);
+        ctx.stroke();
+      }
+
+      if (cloudStage >= 10) {
+        const gy = H * 0.84;
+        [-70, 0, 70].forEach((ox, idx) => {
+          const fh = cloudStage === 11 ? (idx === 1 ? 64 : 48) : 30;
+          ctx.globalAlpha = 0.9 * dim;
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(cx + ox, gy);
+          ctx.lineTo(cx + ox, gy - fh);
+          ctx.stroke();
+          if (cloudStage === 11) {
+            ctx.fillStyle = ['#f472b6', '#fb7185', '#c084fc'][idx];
+            for (let p = 0; p < 5; p++) {
+              const pa = (p / 5) * Math.PI * 2 + t * 0.5;
+              ctx.beginPath();
+              ctx.arc(cx + ox + Math.cos(pa) * 14, gy - fh - 6 + Math.sin(pa) * 14, 8.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.arc(cx + ox, gy - fh - 6, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      }
+
+      if (cloudStage === 11) {
+        cloudSunBlend = Math.min(1, cloudSunBlend + 2.0 * dt);
+      } else {
+        cloudSunBlend = Math.max(0, cloudSunBlend - 2.6 * dt);
+      }
+
+      if (cloudSunBlend > 0.02) {
+        const sunR = 64 + Math.sin(t * 2.6) * 3;
+        // 화면 전체에 따뜻한 햇살 광채 + 회전 광선 8줄
+        ctx.globalAlpha = 0.14 * cloudSunBlend * dim;
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(W, H) * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.globalAlpha = 0.45 * cloudSunBlend * dim;
+        for (let ray = 0; ray < 8; ray++) {
+          const ra = (ray / 8) * Math.PI * 2 + t * 0.5;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(ra) * (sunR + 18), cy + Math.sin(ra) * (sunR + 18));
+          ctx.lineTo(cx + Math.cos(ra) * (sunR + 58), cy + Math.sin(ra) * (sunR + 58));
+          ctx.stroke();
+        }
+
+        ctx.globalAlpha = 0.35 * cloudSunBlend * dim;
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(cx, cy, sunR * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalAlpha = cloudSunBlend * dim;
+        ctx.beginPath();
+        ctx.arc(cx, cy, sunR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(cx - 18, cy - 4, 6, Math.PI, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx + 18, cy - 4, 6, Math.PI, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy + 6, 12, 0, Math.PI);
+        ctx.stroke();
+      }
+      if (cloudSunBlend < 0.98) {
+        const cAlpha = (1 - cloudSunBlend) * 0.96 * dim;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(cloudScale, cloudScale);
+        const dark = Math.min(1, cloudStage / 10);
+        const rC = Math.round(241 - dark * 85);
+        const gC = Math.round(245 - dark * 75);
+        const bC = Math.round(249 - dark * 55);
+        ctx.globalAlpha = cAlpha;
+        ctx.fillStyle = `rgb(${rC},${gC},${bC})`;
+        ctx.beginPath();
+        ctx.arc(0, 0, 38, 0, Math.PI * 2);
+        ctx.arc(-32, 10, 27, 0, Math.PI * 2);
+        ctx.arc(32, 10, 27, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#334155';
+        ctx.fillStyle = '#334155';
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        if (cloudStage === 0) {
+          ctx.beginPath();
+          ctx.arc(-13, 4, 2.5, 0, Math.PI * 2);
+          ctx.arc(13, 4, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(-13, 4, 4.5, Math.PI, 0);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(13, 4, 4.5, Math.PI, 0);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 9, 5.5, 0, Math.PI);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    } else if (mode === 2) {
+      const k = 1 - Math.exp(-3.5 * dt);
+      if (stars.length > 1) {
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.38)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          if (i === 0) ctx.moveTo(s.x, s.y);
+          else ctx.lineTo(s.x, s.y);
+        }
+        if (stars.length >= 14) ctx.closePath();
+        ctx.stroke();
+      }
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const ss = shootingStars[i];
+        ss.x += ss.vx * dt;
+        ss.y += ss.vy * dt;
+        ss.life -= dt;
+        if (ss.life <= 0) { shootingStars.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.min(1, ss.life) * dim;
+        ctx.strokeStyle = ss.color;
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(ss.x, ss.y);
+        ctx.lineTo(ss.x - ss.vx * 0.08, ss.y - ss.vy * 0.08);
+        ctx.stroke();
+      }
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        s.x += (s.tx - s.x) * k;
+        s.y += (s.ty - s.y) * k;
+        const tw = 0.78 + 0.22 * Math.sin(t * 3 + s.phase);
+        ctx.globalAlpha = tw * dim;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.fill();
+      }
+      for (let i = droplets.length - 1; i >= 0; i--) {
+        const d = droplets[i];
+        const damp = Math.pow(0.08, dt);
+        d.vx *= damp; d.vy *= damp;
+        d.x += d.vx * dt; d.y += d.vy * dt;
+        d.life -= 0.85 * dt;
+        if (d.life <= 0) { droplets.splice(i, 1); continue; }
+        ctx.globalAlpha = d.life * dim;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r * d.life, 0, Math.PI * 2);
+        ctx.fillStyle = d.color;
+        ctx.fill();
+      }
+      if (starBurstTimer > 0) {
+        starBurstTimer -= dt;
+        if (starBurstTimer <= 0) stars.length = 0;
+      }
+    } else if (mode === 3) {
+      moonGlow = Math.max(0, moonGlow - 0.5 * dt);
+      const cx = W * 0.5;
+      const cy = H * 0.46;
+      const isFull = moonFullTimer > 0;
+      if (isFull) {
+        moonFullTimer -= dt;
+        if (moonFullTimer <= 0) fireflies.length = 0;
+      }
+      const wave = (Math.sin(t * 0.8) + 1) * 0.5;
+      const boost = isFull ? 0.26 : (fireflies.length / 15) * 0.08;
+      const r = Math.min(W, H) * (0.14 + wave * 0.05 + moonGlow * 0.03 + boost);
+      if (isFull) {
+        ctx.globalAlpha = 0.12 * dim;
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(W, H) * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = (isFull ? 0.22 : 0.14) * dim;
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = (isFull ? 0.36 : 0.24) * dim;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.05, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = dim;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.62, 0, Math.PI * 2);
+      ctx.fillStyle = isFull ? '#fef08a' : '#fef3c7';
+      ctx.fill();
+
+      for (let i = 0; i < fireflies.length; i++) {
+        const f = fireflies[i];
+        f.angle += f.spd * dt;
+        const fx = cx + Math.cos(f.angle) * f.dist;
+        const fy = cy + Math.sin(f.angle) * f.dist;
+        ctx.globalAlpha = (0.7 + 0.3 * Math.sin(t * 4 + i)) * dim;
+        ctx.beginPath();
+        ctx.arc(fx, fy, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#fde047';
+        ctx.fill();
+      }
+    } else if (mode === 4) {
+      // 씨앗 꽃나무 키우기
+      seedGrowth += (seedStage - seedGrowth) * Math.min(1, 6.5 * dt);
+      const cx = W * 0.5;
+      const groundY = H * 0.76;
+
+      if (seedResetTimer > 0) {
+        seedResetTimer -= dt;
+        if (seedResetTimer <= 0) {
+          seedStage = 0;
+          seedRound++;
+          petals.length = 0;
+        }
+      }
+
+      // 부드러운 언덕 땅
+      ctx.globalAlpha = 0.85 * dim;
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.ellipse(cx, groundY + 12, 120, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 씨앗 (0단계일 때)
+      if (seedGrowth < 0.8) {
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath();
+        ctx.ellipse(cx, groundY - 4, 12, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 줄기 & 잎 & 꽃
+      if (seedGrowth > 0.1) {
+        const h = Math.min(240, seedGrowth * 24);
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 6 + seedGrowth * 0.8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx, groundY);
+        ctx.lineTo(cx, groundY - h);
+        ctx.stroke();
+
+        if (seedGrowth > 3.0) {
+          const leafS = Math.min(1.2, (seedGrowth - 3.0) / 3.0);
+          ctx.fillStyle = '#4ade80';
+          ctx.beginPath();
+          ctx.ellipse(cx - 24 * leafS, groundY - h * 0.52, 20 * leafS, 10 * leafS, -0.4, 0, Math.PI * 2);
+          ctx.ellipse(cx + 24 * leafS, groundY - h * 0.72, 20 * leafS, 10 * leafS, 0.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (seedGrowth > 6.0) {
+          const crownR = Math.min(82, (seedGrowth - 6.0) * 28);
+          const crownColors = ['#22c55e', '#10b981', '#f97316', '#38bdf8'];
+          ctx.fillStyle = crownColors[seedRound % 4];
+          ctx.beginPath();
+          ctx.arc(cx, groundY - h - 12, crownR, 0, Math.PI * 2);
+          ctx.arc(cx - crownR * 0.65, groundY - h + 8, crownR * 0.72, 0, Math.PI * 2);
+          ctx.arc(cx + crownR * 0.65, groundY - h + 8, crownR * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (seedGrowth > 8.2) {
+          const flS = Math.min(1.15, (seedGrowth - 8.2) / 1.8);
+          const spots = [[-36,-28],[34,-24],[0,-52],[-44,10],[40,12],[-14,-10],[18,-4]];
+          const flPalettes = [['#f472b6', '#fde047'], ['#fef08a', '#fb923c'], ['#fef08a', '#ef4444'], ['#ffffff', '#bae6fd']];
+          const fp = flPalettes[seedRound % 4];
+          for (let i = 0; i < spots.length; i++) {
+            ctx.fillStyle = fp[i % 2];
+            ctx.beginPath();
+            ctx.arc(cx + spots[i][0], groundY - h - 12 + spots[i][1], 11 * flS, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+      for (let i = petals.length - 1; i >= 0; i--) {
+        const p = petals[i];
+        p.x += (p.vx + Math.sin(t * 3 + i) * 18) * dt;
+        p.y += p.vy * dt;
+        p.life -= 0.45 * dt;
+        if (p.life <= 0) { petals.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.min(1, p.life) * dim;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (mode === 5) {
+      // 무지개 다리 놓기
+      rainbowProgress += ((rainbowSteps / 2) - rainbowProgress) * Math.min(1, 7 * dt);
+      const flipArc = (rainbowRound % 2 === 1);
+      const cx = W * 0.5;
+      const cy = flipArc ? H * 0.34 : H * 0.68;
+      const maxR = Math.min(W * 0.44, H * 0.38);
+
+      if (rainbowResetTimer > 0) {
+        rainbowResetTimer -= dt;
+        if (rainbowResetTimer <= 0) { rainbowSteps = 0; rainbowRound++; }
+      }
+
+      if (rainbowSteps >= 14) {
+        ctx.globalAlpha = (0.12 + 0.04 * Math.sin(t * 5)) * dim;
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(cx, flipArc ? cy + maxR * 0.4 : cy - maxR * 0.4, Math.max(W, H) * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 7; i++) {
+        const amt = Math.max(0, Math.min(1, rainbowProgress - i));
+        if (amt <= 0.01) continue;
+        const r = maxR - i * 16;
+        if (r < 20) continue;
+        ctx.globalAlpha = 0.9 * dim;
+        ctx.strokeStyle = RAINBOW_COLORS[i];
+        ctx.lineWidth = rainbowSteps >= 14 ? 14 : 12;
+        ctx.beginPath();
+        if (flipArc) {
+          ctx.arc(cx, cy, r, 0, Math.PI * amt);
+        } else {
+          ctx.arc(cx, cy, r, Math.PI, Math.PI + Math.PI * amt);
+        }
+        ctx.stroke();
+      }
+
+      if (rainbowProgress > 0.2) {
+        const clScale = Math.min(1, rainbowProgress / 7) * (rainbowSteps >= 14 ? 1.28 + Math.sin(t * 4) * 0.06 : 0.9);
+        const span = maxR - 48;
+        ctx.globalAlpha = 0.95 * dim;
+        ctx.fillStyle = '#f8fafc';
+        [-span, span].forEach(dx => {
+          ctx.save();
+          ctx.translate(cx + dx, cy + 4);
+          ctx.scale(clScale, clScale);
+          ctx.beginPath();
+          ctx.arc(0, 0, 26, 0, Math.PI * 2);
+          ctx.arc(-22, 8, 19, 0, Math.PI * 2);
+          ctx.arc(22, 8, 19, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      for (let i = droplets.length - 1; i >= 0; i--) {
+        const d = droplets[i];
+        d.x += (d.vx + Math.sin(t * 3 + i) * 20) * dt;
+        d.y += d.vy * dt;
+        d.life -= 0.45 * dt;
+        if (d.life <= 0) { droplets.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.min(1, d.life) * dim;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = d.color;
+        ctx.fill();
+      }
+    } else if (mode === 6) {
+      // 엄마 품 길 잇기
+      if (pathClearTimer > 0) {
+        pathClearTimer -= dt;
+        if (pathClearTimer <= 0) setupPathRound();
+      }
+      // 점선 전체 길
+      if (pathNodes.length > 1) {
+        ctx.save();
+        ctx.setLineDash([8, 10]);
+        ctx.strokeStyle = theme === 'day' ? 'rgba(100,116,139,0.35)' : 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        pathNodes.forEach((n, i) => i === 0 ? ctx.moveTo(n.x, n.y) : ctx.lineTo(n.x, n.y));
+        ctx.stroke();
+        ctx.restore();
+      }
+      const targetNode = pathNodes[pathReached];
+      if (targetNode) {
+        const k = Math.min(1, 13 * dt);
+        babyX += (targetNode.x - babyX) * k;
+        babyY += (targetNode.y - babyY) * k;
+      }
+      // 지나온 빛나는 길 (아기 좌표까지 부드럽게 연결)
+      if (pathNodes.length > 0 && (pathReached > 0 || Math.hypot(babyX - pathNodes[0].x, babyY - pathNodes[0].y) > 2)) {
+        ctx.strokeStyle = '#fda4af';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pathNodes[0].x, pathNodes[0].y);
+        for (let i = 1; i <= pathReached; i++) {
+          ctx.lineTo(pathNodes[i].x, pathNodes[i].y);
+        }
+        ctx.lineTo(babyX, babyY);
+        ctx.stroke();
+      }
+      // 웨이포인트 점
+      for (let i = 1; i < pathNodes.length - 1; i++) {
+        const n = pathNodes[i];
+        ctx.globalAlpha = (i <= pathReached ? 0.95 : 0.45) * dim;
+        ctx.fillStyle = i <= pathReached ? '#fb7185' : '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // 엄마 둥지 (끝점)
+      const mom = pathNodes[pathNodes.length - 1];
+      if (mom) {
+        ctx.globalAlpha = dim;
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.arc(mom.x, mom.y, pathClearTimer > 0 ? 34 + Math.sin(t * 6) * 3 : 28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(mom.x - 8, mom.y - 3, 4, Math.PI, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(mom.x + 8, mom.y - 3, 4, Math.PI, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(mom.x, mom.y + 4, 6, 0, Math.PI);
+        ctx.stroke();
+      }
+      // 아기 (부드럽게 보간된 위치)
+      if (pathNodes.length > 0 && pathClearTimer <= 0) {
+        ctx.globalAlpha = dim;
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(babyX, babyY, 22 + Math.sin(t * 4) * 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.arc(babyX - 6, babyY - 2, 2.5, 0, Math.PI * 2);
+        ctx.arc(babyX + 6, babyY - 2, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = droplets.length - 1; i >= 0; i--) {
+        const d = droplets[i];
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        d.vy += 120 * dt;
+        d.life -= 0.65 * dt;
+        if (d.life <= 0) { droplets.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.min(1, d.life) * dim;
+        ctx.fillStyle = d.color;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      // 도형 짝꿍 맞추기
+      if (shapeClearTimer > 0) {
+        shapeClearTimer -= dt;
+        if (shapeClearTimer <= 0) setupShapeRound();
+      }
+      function drawShape(type, x, y, r, strokeOnly, color, smile) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.beginPath();
+        if (type === 'circle') {
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+        } else if (type === 'square') {
+          ctx.rect(-r * 0.85, -r * 0.85, r * 1.7, r * 1.7);
+        } else if (type === 'triangle') {
+          ctx.moveTo(0, -r);
+          ctx.lineTo(r * 0.95, r * 0.8);
+          ctx.lineTo(-r * 0.95, r * 0.8);
+          ctx.closePath();
+        } else {
+          for (let k = 0; k < 10; k++) {
+            const rad = k % 2 === 0 ? r : r * 0.48;
+            const ang = (k / 10) * Math.PI * 2 - Math.PI / 2;
+            if (k === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+            else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+          }
+          ctx.closePath();
+        }
+        if (strokeOnly) {
+          ctx.setLineDash([6, 6]);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = color;
+          ctx.fill();
+          if (smile) {
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(-8, -2, 3.5, Math.PI, 0);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(8, -2, 3.5, Math.PI, 0);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, 4, 5, 0, Math.PI);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+      shapeTargets.forEach(tg => {
+        ctx.globalAlpha = 0.7 * dim;
+        drawShape(tg.type, tg.x, tg.y, 34, true, tg.color, false);
+      });
+      shapePieces.forEach(pc => {
+        if (pc !== activePiece) {
+          const k = Math.min(1, 15 * dt);
+          pc.x += (pc.tx - pc.x) * k;
+          pc.y += (pc.ty - pc.y) * k;
+        }
+        ctx.globalAlpha = dim;
+        drawShape(pc.type, pc.x, pc.y, pc.locked ? 34 : 32, false, pc.color, pc.locked);
+      });
+      for (let i = droplets.length - 1; i >= 0; i--) {
+        const d = droplets[i];
+        const damp = Math.pow(0.08, dt);
+        d.vx *= damp; d.vy *= damp;
+        d.x += d.vx * dt; d.y += d.vy * dt;
+        d.life -= 0.7 * dt;
+        if (d.life <= 0) { droplets.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.min(1, d.life) * dim;
+        ctx.fillStyle = d.color;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += 155 * dt;
+      rp.alpha *= Math.pow(0.06, dt);
+      if (rp.alpha < 0.03) { ripples.splice(i, 1); continue; }
+      ctx.globalAlpha = rp.alpha * dim;
+      ctx.strokeStyle = rp.color;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+})();
+</script>
+</body>
+</html>
