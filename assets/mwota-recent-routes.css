@@ -1,0 +1,32 @@
+/* 뭐타 — 자주 가는 길 블록 스타일 (index.html 인라인 <style>에서 분리) */
+/* ================= 자주 가는 길 — 출발·도착 카드 바로 아래, 추천 이동 방법 위 =================
+   · 방금 쓴 구간을 바로 눌러 쓰는 자리라 카드에 붙는 얇은 블록으로 두고, 빈 상태는 한 줄만 쓴다
+   · 작은 글씨는 --ink3(작은 캡션 · AA 4.5:1 이상)과 --ink2만 쓴다
+   · 목록은 기존 2열 카드 그리드 그대로 — 저장 키·상한(9개)·정렬·이름 바꾸기·삭제 동작은 바꾸지 않았다 */
+.savedblock{margin-top:10px;padding:12px 13px 13px;border-radius:18px}
+.savedblock .saved-h{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 8px;margin:0 2px 8px}
+.savedblock .saved-h h3{margin:0;font-size:calc(16.5px * var(--fs,1));font-weight:800;letter-spacing:-.02em;line-height:1.25;color:var(--ink)}
+/* 저장된 길이 있든 없든 항상 있는 '지금 구간 담기' — 제목 옆에 둔다 */
+.saved-quick{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 11px;
+  border-radius:999px;border:.5px solid var(--accent-line);background:var(--chip-bg);color:var(--accent-ink-2);
+  font-family:inherit;font-size:calc(11.5px * var(--fs,1));font-weight:800;letter-spacing:-.01em;white-space:nowrap;
+  cursor:pointer;-webkit-tap-highlight-color:transparent
+}
+.saved-quick:hover{background:var(--chip-bg2)}
+.saved-quick:active{transform:scale(.97)}
+.saved-quick[hidden]{display:none}
+.saved-cap{font-size:calc(11px * var(--fs,1));font-weight:700;color:var(--ink3);white-space:nowrap;letter-spacing:-.01em;margin-left:auto}
+.savedblock .saved-empty{padding:1px 2px 2px}
+.savedblock .saved-empty[hidden]{display:none}
+.savedblock .saved-empty p{margin:0;font-size:calc(12.5px * var(--fs,1));font-weight:600;line-height:1.45;letter-spacing:-.01em;color:var(--ink2);word-break:keep-all}
+/* 추가 버튼 — 카드 위에 얹힌 얇은 점선 버튼 */
+.savedblock .addroute{margin-top:9px;background:transparent;border-color:var(--accent-line);color:var(--accent-ink-2)}
+.savedblock .addroute:hover{background:var(--accent-bg);color:var(--accent-ink-2);border-color:var(--accent-line)}
+.savedblock .addroute[disabled]{background:transparent;border-color:var(--line2);color:var(--ink2)}
+html[data-mode="dark"] .savedblock .addroute:hover{background:rgba(255,255,255,.06)}
+/* 추가 패널 머리 — 좁은 폭에서 제목과 설명이 한 줄에 물리지 않게 세로로 두고,
+   아래 .ap-hint 와 같은 문장이 두 번 나오므로 힌트는 이 블록에서만 감춘다(동작 변화 없음) */
+.savedblock .ap-head{display:block}
+.savedblock .ap-sub{display:block;margin-top:3px;line-height:1.4}
+.savedblock .ap-hint{display:none}

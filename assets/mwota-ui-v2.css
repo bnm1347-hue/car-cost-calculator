@@ -1,0 +1,140 @@
+/* 뭐타 — UI 시안 2: 테마별 하늘 배경·유리 카드·절약 기록 (index.html 인라인 <style>에서 분리) */
+/* ================= 2026-12-03 UI 시안 2 — 테마별 하늘 배경 · 유리 카드 · 절약 기록 =================
+   · 배경: 테마 10색 각자의 아주 옅은 세로 그라데이션 + 같은 계열의 은은한 빛 번짐(구름)
+   · 카드: 반투명 유리 흰색 + 부드러운 그림자 + 22px 라운드
+   · 글자색(--ink·--ink2)은 기존 테마 값을 그대로 써서 대비를 유지한다 */
+
+/* --- 기본(뭐타 시그니처) — 하늘 → 민트 --- */
+:root{
+  --scene-a:#F5FBFF;--scene-b:#EFF9FC;--scene-c:#F3FBF4;
+  --glow-a:rgba(147,197,253,.42);--glow-b:rgba(134,239,172,.36);
+  --scene-ink:#0F6B7A;
+  --glass-card:rgba(255,255,255,.93);--glass-edge:rgba(255,255,255,.55);
+  --glass-shadow:0 1px 2px rgba(17,24,39,.035),0 14px 32px -22px rgba(31,74,104,.34);
+  --chip-bg:rgba(255,255,255,.66);--chip-bg2:rgba(240,251,247,.86);
+  --save-fill:var(--accent-grad);--save-ink:var(--on-accent);
+  --save-tile:rgba(255,255,255,.5);
+}
+html[data-theme="yellow"]{--scene-a:#FFFDF4;--scene-b:#FFF9E8;--scene-c:#FFF6E0;--glow-a:rgba(253,224,137,.44);--glow-b:rgba(255,238,190,.5);--scene-ink:#8A6118;--chip-bg:rgba(255,252,240,.72);--chip-bg2:rgba(255,250,232,.9)}
+html[data-theme="blue"]{--scene-a:#F5F9FF;--scene-b:#EFF5FE;--scene-c:#F2F8FF;--glow-a:rgba(158,197,253,.42);--glow-b:rgba(195,218,254,.5);--scene-ink:#2A5C9E;--chip-bg:rgba(246,250,255,.72);--chip-bg2:rgba(236,244,254,.9)}
+html[data-theme="green"]{--scene-a:#F4FBF7;--scene-b:#EEF8F1;--scene-c:#EAF7F0;--glow-a:rgba(151,226,183,.40);--glow-b:rgba(200,240,215,.5);--scene-ink:#2A7A54;--chip-bg:rgba(245,252,248,.72);--chip-bg2:rgba(233,247,239,.9)}
+html[data-theme="pink"]{--scene-a:#FFF8FC;--scene-b:#FFF1F8;--scene-c:#FFF0EA;--glow-a:rgba(247,180,206,.42);--glow-b:rgba(255,214,180,.44);--scene-ink:#A23A6B;--chip-bg:rgba(255,248,251,.72);--chip-bg2:rgba(253,233,242,.9)}
+html[data-theme="orange"]{--scene-a:#FFFBF5;--scene-b:#FFF6EC;--scene-c:#FFF1E2;--glow-a:rgba(251,199,156,.45);--glow-b:rgba(255,224,190,.5);--scene-ink:#A0521D;--chip-bg:rgba(255,250,244,.72);--chip-bg2:rgba(252,237,222,.9)}
+html[data-theme="purple"]{--scene-a:#FBF9FF;--scene-b:#F6F2FF;--scene-c:#F2EEFE;--glow-a:rgba(199,184,251,.40);--glow-b:rgba(214,204,255,.5);--scene-ink:#5C3FA0;--chip-bg:rgba(250,247,255,.72);--chip-bg2:rgba(240,234,254,.9)}
+html[data-theme="red"]{--scene-a:#FFF8F8;--scene-b:#FFF3F4;--scene-c:#FDEEF0;--glow-a:rgba(247,173,173,.38);--glow-b:rgba(255,214,214,.5);--scene-ink:#9E3636;--chip-bg:rgba(255,249,249,.72);--chip-bg2:rgba(252,232,232,.9)}
+html[data-theme="white"]{--scene-a:#F8F9FB;--scene-b:#F4F5F8;--scene-c:#F0F2F5;--glow-a:rgba(255,255,255,.72);--glow-b:rgba(226,232,240,.55);--scene-ink:#4B5563;--chip-bg:rgba(255,255,255,.74);--chip-bg2:rgba(244,245,247,.92)}
+html[data-theme="black"]{--scene-a:#F7F7F8;--scene-b:#F2F2F4;--scene-c:#EEEEF0;--glow-a:rgba(255,255,255,.72);--glow-b:rgba(224,224,228,.5);--scene-ink:#374151;--chip-bg:rgba(255,255,255,.74);--chip-bg2:rgba(243,243,245,.92)}
+
+/* --- 어두운 화면: 테마별 어두운 톤 --- */
+html[data-mode="dark"]{
+  --scene-a:#05090C;--scene-b:#061014;--scene-c:#06120F;
+  --glow-a:rgba(74,141,246,.16);--glow-b:rgba(45,212,191,.14);
+  --scene-ink:#7FE9C0;
+  --glass-card:rgba(30,30,32,.93);--glass-edge:rgba(255,255,255,.10);
+  --glass-shadow:0 1px 2px rgba(0,0,0,.55),0 18px 40px -26px rgba(0,0,0,.9);
+  --chip-bg:rgba(44,44,46,.72);--chip-bg2:rgba(52,64,64,.8);
+  --save-tile:rgba(255,255,255,.08);
+}
+html[data-mode="dark"][data-theme="yellow"]{--scene-a:#0A0803;--scene-b:#100D07;--scene-c:#14100A;--glow-a:rgba(251,227,142,.11);--glow-b:rgba(227,191,92,.08);--scene-ink:#FBE38E}
+html[data-mode="dark"][data-theme="blue"]{--scene-a:#050810;--scene-b:#070C16;--scene-c:#060B14;--glow-a:rgba(116,166,238,.15);--glow-b:rgba(158,197,253,.09);--scene-ink:#9EC5FD}
+html[data-mode="dark"][data-theme="green"]{--scene-a:#050A07;--scene-b:#07100B;--scene-c:#07120D;--glow-a:rgba(102,196,144,.13);--glow-b:rgba(151,226,183,.08);--scene-ink:#97E2B7}
+html[data-mode="dark"][data-theme="pink"]{--scene-a:#0C0509;--scene-b:#12060D;--scene-c:#160912;--glow-a:rgba(235,137,177,.13);--glow-b:rgba(255,214,180,.08);--scene-ink:#F7B4CE}
+html[data-mode="dark"][data-theme="orange"]{--scene-a:#0B0704;--scene-b:#120D07;--scene-c:#16100A;--glow-a:rgba(243,160,106,.13);--glow-b:rgba(251,199,156,.08);--scene-ink:#FBC79C}
+html[data-mode="dark"][data-theme="purple"]{--scene-a:#08050E;--scene-b:#0C0817;--scene-c:#0E0A1A;--glow-a:rgba(164,139,234,.15);--glow-b:rgba(199,184,251,.09);--scene-ink:#C7B8FB}
+html[data-mode="dark"][data-theme="red"]{--scene-a:#0B0505;--scene-b:#120707;--scene-c:#150808;--glow-a:rgba(235,128,128,.13);--glow-b:rgba(247,173,173,.08);--scene-ink:#F7ADAD}
+html[data-mode="dark"][data-theme="white"]{--scene-a:#07070A;--scene-b:#0A0B0E;--scene-c:#0C0D11;--glow-a:rgba(255,255,255,.07);--glow-b:rgba(255,255,255,.04);--scene-ink:#D1D5DB}
+html[data-mode="dark"][data-theme="black"]{--scene-a:#000000;--scene-b:#050506;--scene-c:#070708;--glow-a:rgba(255,255,255,.05);--glow-b:rgba(255,255,255,.03);--scene-ink:#9CA3AF}
+
+/* --- 페이지 배경: 옅은 세로 그라데이션 + 은은한 구름(빛 번짐) ---
+   html의 그라데이션은 body::before가 그려지지 않는 브라우저를 위한 안전판이다(색이 비슷하게 남는다). */
+html{background:linear-gradient(180deg,var(--scene-a) 0%,var(--scene-b) 46%,var(--scene-c) 100%)}
+body{background:transparent}
+/* 배경 그라데이션·구름은 스크롤과 함께 다시 칠하지 않도록 화면에 고정된 별도 레이어에 그린다.
+   body에 background-attachment:fixed로 두면 iOS가 스크롤 프레임마다 배경을 다시 그려 끊긴다. */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(120% 62% at 8% -8%,var(--glow-a) 0%,rgba(255,255,255,0) 60%),
+    radial-gradient(115% 58% at 96% 2%,var(--glow-b) 0%,rgba(255,255,255,0) 64%),
+    radial-gradient(90% 46% at 50% 104%,var(--glow-b) 0%,rgba(255,255,255,0) 70%),
+    linear-gradient(180deg,var(--scene-a) 0%,var(--scene-b) 46%,var(--scene-c) 100%);
+  transform:translateZ(0);backface-visibility:hidden;
+}
+html[data-mode="dark"] body::before{
+  background:
+    radial-gradient(120% 62% at 8% -8%,var(--glow-a) 0%,rgba(0,0,0,0) 60%),
+    radial-gradient(115% 58% at 96% 2%,var(--glow-b) 0%,rgba(0,0,0,0) 64%),
+    radial-gradient(90% 46% at 50% 104%,var(--glow-b) 0%,rgba(0,0,0,0) 70%),
+    linear-gradient(180deg,var(--scene-a) 0%,var(--scene-b) 46%,var(--scene-c) 100%);
+}
+
+/* --- 카드: 반투명 유리 흰색 · 22px 라운드 ---
+   스크롤되는 목록 안의 카드에는 backdrop-filter를 쓰지 않는다.
+   iOS·안드로이드 웹뷰에서 스크롤 영역 안 여러 장에 blur가 걸리면 프레임이 뚝뚝 떨어진다.
+   대신 거의 불투명한 흰색(93%)으로 같은 유리 느낌을 낸다. */
+.card,.appcard,.mapcard,.mapcard.rt-card,.reco-card,.hero,.trow,.cs-card,#chooseCard{
+  background:var(--glass-card);
+  border-color:var(--glass-edge);
+  box-shadow:var(--glass-shadow);
+}
+.card,.appcard,.mapcard,.mapcard.rt-card,.reco-card,#chooseCard{border-radius:22px}
+.reco-card{border-radius:20px}
+.mcard{background:var(--glass-card);border-color:var(--glass-edge)}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .card,.appcard,.mapcard,.mapcard.rt-card,.reco-card,.hero,.trow,.cs-card,#chooseCard,.mcard{background:var(--card)}
+}
+/* 카드 안의 입력칸·작은 블록은 글자가 또렷하도록 불투명하게 둔다 */
+.mapcard .rrow .iw input,.rt-in{background:transparent}
+/* 입력 카드는 뒤 그림이 비치지 않게 조금 더 불투명하게 */
+.mapcard.rt-card{background:rgba(255,255,255,.97)}
+html[data-mode="dark"] .mapcard.rt-card{background:rgba(28,28,30,.92)}
+
+/* --- 시트·팝업: 뒤 배경색이 비치지 않게 거의 불투명한 흰 유리 --- */
+.calsheet-panel,.sqpanel,.ressheet-panel{background:#FFFFFF}
+html[data-mode="dark"] .calsheet-panel,html[data-mode="dark"] .sqpanel,html[data-mode="dark"] .ressheet-panel{background:#1C1C1E}
+
+/* --- 칩·배지를 민트·하늘·크림 파스텔로 --- */
+.chip{background:var(--chip-bg);border-color:var(--glass-edge)}
+.chip.is-on{background:var(--chip-bg2);border-color:var(--accent-line)}
+.chip-stage{color:var(--ink3)}
+
+/* --- 어디로 헤더 뒤 — 아주 옅은 하늘·구름·다리·열차 --- */
+.rt-hero{position:relative}
+.rt-scene{position:relative;display:block;height:86px;margin:-6px -16px 2px;pointer-events:none;z-index:0;opacity:.16;color:var(--scene-ink);overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 74%,rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(180deg,#000 0%,#000 74%,rgba(0,0,0,0) 100%)}
+.rt-scene svg{display:block;width:100%;height:100%}
+.rt-path{stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rt-fill{fill:currentColor;opacity:.55}
+.rt-title,.rt-sub{position:relative;z-index:1}
+html[data-theme="white"] .rt-scene,html[data-theme="black"] .rt-scene{display:none}
+html[data-mode="dark"] .rt-scene{opacity:.13}
+
+/* ================= 절약 기록 — 내 계정 배너 + 통계 3칸 ================= */
+.savehero{
+  position:relative;overflow:hidden;border-radius:22px;padding:18px 16px 14px;
+  background:var(--save-fill,var(--accent-grad));color:var(--save-ink);
+  box-shadow:0 18px 34px -24px rgba(var(--accent-deep-rgb),.7);
+  border:.5px solid rgba(255,255,255,.4)
+}
+html[data-mode="dark"] .savehero{border-color:rgba(255,255,255,.14);box-shadow:0 18px 34px -24px rgba(0,0,0,.9)}
+.savehero-k{font-size:calc(12.5px * var(--fs,1));font-weight:800;letter-spacing:-.01em;opacity:.86}
+.savehero-num{margin-top:2px;font-size:calc(30px * var(--fs,1));font-weight:900;letter-spacing:-1.6px;line-height:1.15;font-variant-numeric:tabular-nums}
+.savehero-num.is-empty{font-size:calc(17px * var(--fs,1));font-weight:800;letter-spacing:-.4px;opacity:.8;padding:6px 0 2px}
+.savehero-sub{margin-top:4px;font-size:calc(11.5px * var(--fs,1));font-weight:700;line-height:1.5;opacity:.78;max-width:calc(100% - 78px)}
+.savehero-pig{position:absolute;right:8px;top:12px;width:66px;height:auto;pointer-events:none;filter:drop-shadow(0 8px 12px rgba(15,60,70,.18))}
+.savestats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:14px}
+.savestat{background:var(--save-tile);border:.5px solid rgba(255,255,255,.45);border-radius:14px;padding:8px 9px;min-width:0}
+html[data-mode="dark"] .savestat{border-color:rgba(255,255,255,.12)}
+.savestat span{display:block;font-size:calc(10.5px * var(--fs,1));font-weight:800;letter-spacing:-.01em;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.savestat b{display:block;margin-top:2px;font-size:calc(14px * var(--fs,1));font-weight:900;letter-spacing:-.4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.savestat b.is-empty{font-size:calc(11.5px * var(--fs,1));font-weight:800;opacity:.72;letter-spacing:-.01em}
+
+/* --- 뭐타 탭 절약 배너 (작게) --- */
+.saveband{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 12px 9px 10px;border-radius:16px;background:var(--accent-bg);border:.5px solid var(--accent-line)}
+.saveband[hidden]{display:none}
+.saveband-pig{width:40px;height:40px;flex:0 0 auto;object-fit:contain}
+.saveband-tx{min-width:0;flex:1 1 auto}
+.saveband-tx b{display:block;font-size:calc(13px * var(--fs,1));font-weight:800;color:var(--accent-ink-2);letter-spacing:-.02em;line-height:1.35}
+.saveband-tx em{display:block;font-style:normal;font-size:calc(11px * var(--fs,1));font-weight:600;color:var(--ink3);line-height:1.4;margin-top:1px}
+.saveband-coin{width:20px;height:20px;flex:0 0 auto;opacity:.9;object-fit:contain}

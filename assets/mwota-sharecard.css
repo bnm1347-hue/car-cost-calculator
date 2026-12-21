@@ -1,0 +1,14 @@
+/* 뭐타 — 이미지 공유 카드 미리보기 스타일 (index.html 인라인 <style>에서 분리) */
+/* ---------- 이미지 공유 카드 미리보기 ---------- */
+.sharecard-panel{max-width:404px}
+.sharecard-stage{display:flex;justify-content:center;align-items:center;margin-top:12px;padding:10px;border-radius:18px;background:var(--surface3);border:1px solid var(--line);min-height:120px}
+.sharecard-stage canvas{height:min(40svh,430px);width:auto;max-width:100%;border-radius:12px;display:block;box-shadow:0 12px 28px -18px rgba(17,24,39,.5)}
+.sharecard-ratio{margin-top:12px}
+.sharecard-ratio button{min-height:42px}
+.sharecard-note{margin:10px 2px 0;font-size:calc(12px * var(--fs,1));font-weight:700;color:var(--ink2);text-align:center;line-height:1.5}
+.sharecard-acts{display:grid;grid-template-columns:1fr .78fr;gap:8px;margin-top:12px}
+.sharecard-btn{min-height:50px;border-radius:15px;border:1px solid var(--line2);background:var(--surface3);color:var(--ink);font-family:inherit;font-size:calc(15px * var(--fs,1));font-weight:800;letter-spacing:-.02em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sharecard-btn.is-primary{background:var(--accent-fill,var(--accent));color:var(--on-accent);border-color:transparent;box-shadow:0 10px 22px -14px rgba(var(--accent-rgb),.9)}
+html[data-theme="white"] .sharecard-btn.is-primary{background:var(--accent-deep);color:#111827}
+.sharecard-btn:active{transform:scale(.99)}
+.sharecard-btn[disabled]{opacity:.55}

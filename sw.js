@@ -1,10 +1,10 @@
 /* 뭐타 — 서비스 워커
- * 앱 셸(index.html·manifest·아이콘·pwa.js)만 캐시하고, 지도 타일·외부 API는 건드리지 않습니다.
+ * 앱 셸(index.html·assets/mwota-* CSS/JS·manifest·아이콘·pwa.js)만 캐시하고, 지도 타일·외부 API는 건드리지 않습니다.
  * HTML은 캐시에 있으면 곧바로 그려 스플래시가 늦지 않게 하고, 뒤에서 새 HTML을 받아
  * 캐시를 갱신합니다(다음 실행부터 최신). 캐시가 없을 때만 네트워크를 기다립니다.
  * 배포하면 아래 VERSION을 올리면 이전 캐시가 지워지고 새 셸이 설치됩니다.
  */
-const VERSION = '2026-12-21-232';
+const VERSION = '2026-12-21-233';
 const CACHE = 'yeoga-shell-' + VERSION;
 const SHELL = [
   './',
@@ -13,6 +13,20 @@ const SHELL = [
   './pwa.js',
   './auth.js',
   './cloud.js',
+  /* index.html 에서 분리한 스타일·스크립트 — index.html 의 ?v= 와 같은 버전을 씁니다 */
+  './assets/mwota-splash.css?v=2026-12-21-233',
+  './assets/mwota-search.css?v=2026-12-21-233',
+  './assets/mwota-main.css?v=2026-12-21-233',
+  './assets/mwota-theme.css?v=2026-12-21-233',
+  './assets/mwota-ledger.css?v=2026-12-21-233',
+  './assets/mwota-motion.css?v=2026-12-21-233',
+  './assets/mwota-sharecard.css?v=2026-12-21-233',
+  './assets/mwota-ui-v2.css?v=2026-12-21-233',
+  './assets/mwota-recent-routes.css?v=2026-12-21-233',
+  './assets/mwota-boot-theme.js?v=2026-12-21-233',
+  './assets/mwota-dong-dict.js?v=2026-12-21-233',
+  './assets/mwota-engine.js?v=2026-12-21-233',
+  './assets/mwota-app.js?v=2026-12-21-233',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
