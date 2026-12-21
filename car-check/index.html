@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>정비체크 - 카센터 견적서 바가지 판별기</title>
-<meta name="description" content="카센터 견적서 6줄만 넣으면 3초 만에 적정·확인 필요·과다 의심을 알려 드려요. 내 차 다음 정비 시기와 지역별 실제 결제 금액 비교, 내 주변 정비소 전화번호까지 무료로.">
+<meta name="description" content="카센터 견적서 6줄만 넣으면 3초 만에 참고 범위 안·확인 필요·참고 범위 초과를 알려 드려요. 내 차 다음 정비 시기와 지역별 실제 결제 금액 비교, 내 주변 정비소 전화번호까지 무료로.">
 <meta name="keywords" content="카센터 견적, 바가지, 정비비, 엔진오일 가격, 브레이크 패드 가격, 공임, 정비 예약">
 <meta name="author" content="정비체크">
 <meta name="theme-color" content="#FFFFFF">
@@ -38,7 +38,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="정비체크">
 <meta property="og:title" content="정비체크 - 카센터 견적서 바가지 판별기">
-<meta property="og:description" content="견적서 6줄만 넣으면 3초 만에 적정·확인 필요·과다 의심을 알려 드려요. 내 차 다음 정비 시기와 지역별 실제 결제 금액 비교까지 한 화면에서.">
+<meta property="og:description" content="견적서 6줄만 넣으면 3초 만에 참고 범위 안·확인 필요·참고 범위 초과를 알려 드려요. 내 차 다음 정비 시기와 지역별 실제 결제 금액 비교까지 한 화면에서.">
 <meta property="og:image" content="https://bnm1347-hue.github.io/car-cost-calculator/car-check/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -47,7 +47,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="정비체크 - 카센터 견적서 바가지 판별기">
-<meta name="twitter:description" content="견적서 6줄만 넣으면 3초 만에 적정·확인 필요·과다 의심 판정. 내 차 소모품 주기와 지역별 실제 정비비도 함께.">
+<meta name="twitter:description" content="견적서 6줄만 넣으면 3초 만에 참고 범위 안·확인 필요·참고 범위 초과 판정. 내 차 소모품 주기와 지역별 실제 정비비도 함께.">
 <meta name="twitter:image" content="https://bnm1347-hue.github.io/car-cost-calculator/car-check/og.png">
 <style>
   :root{
@@ -455,6 +455,169 @@
 
   .src{display:grid; gap:6px; font-size:14px; color:var(--muted); letter-spacing:0; line-height:1.6}
   .src a{color:var(--ink-2); text-decoration:underline; text-underline-offset:2px; overflow-wrap:anywhere}
+  /* ── 시세 근거·업데이트 안내 접이식 블록 ── */
+  details.srcBox{background:var(--paper-2); border:1.5px solid var(--line); border-radius:12px; padding:0 13px; min-width:0}
+  details.srcBox summary{cursor:pointer; list-style:none; font-size:14.5px; font-weight:800; color:var(--ink);
+    padding:12px 0; min-height:44px; display:flex; align-items:center; gap:7px; word-break:keep-all}
+  details.srcBox summary::-webkit-details-marker{display:none}
+  details.srcBox summary small{font-family:var(--mono); font-size:11.5px; color:var(--muted); font-weight:700; margin-left:auto; flex:0 0 auto}
+  details.srcBox summary::after{content:'▾'; color:var(--muted); font-size:12px; flex:0 0 auto}
+  details.srcBox[open] summary::after{content:'▴'}
+  details.srcBox .srcBody{display:grid; gap:7px; padding:10px 0 12px; border-top:1px dashed var(--line-2);
+    font-size:13.5px; color:var(--ink-2); line-height:1.6; letter-spacing:0; word-break:keep-all}
+  details.srcBox .srcBody p{margin:0}
+  details.srcBox .srcBody b{color:var(--ink)}
+  /* ── OCR 검수 주의 배너 ── */
+  .ocrWarn{margin:0; padding:9px 11px; border-radius:10px; background:var(--red-soft); border:1.5px solid rgba(190,43,36,.30);
+    color:#8F1D18; font-size:13px; font-weight:800; line-height:1.5; letter-spacing:0; word-break:keep-all; flex:0 0 auto}
+  .ocrWarn b{font-weight:900}
+  /* ── 기록 백업·복원·삭제 ── */
+  .datactl{display:grid; gap:8px}
+  .datactl .row2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .datactl .go2{font-size:14px; padding:0 10px}
+  .datactl .go2.danger{color:var(--red); border-color:rgba(190,43,36,.35)}
+  /* ── 견적서 A/B 나란히 비교 ── */
+  .cmpbox{display:grid; gap:9px; padding-top:10px; border-top:1px dashed var(--line-2); min-width:0}
+  .cmpslots{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .cmpslot{background:var(--card); border:1.5px solid var(--line-2); border-radius:10px; padding:9px 10px; display:grid; gap:2px; min-width:0}
+  .cmpslot b{font-size:12.5px; color:var(--brand); font-weight:800}
+  .cmpslot .tot{font-family:var(--mono); font-size:15px; font-weight:700; color:var(--ink)}
+  .cmpslot small{font-size:11.5px; color:var(--muted); line-height:1.4; word-break:keep-all}
+  .cmpslot.empty .tot{color:var(--muted)}
+  .cmptable{width:100%; border-collapse:collapse; font-size:12.5px; table-layout:fixed; background:var(--card); border-radius:9px; overflow:hidden}
+  .cmptable th, .cmptable td{padding:7px 5px; border-bottom:1px solid var(--line); text-align:right; vertical-align:top; word-break:keep-all}
+  .cmptable th:first-child, .cmptable td:first-child{text-align:left; width:34%; overflow-wrap:anywhere}
+  .cmptable th{font-size:11px; color:var(--muted); font-weight:800; background:var(--paper-2)}
+  .cmptable .num{font-family:var(--mono); font-weight:700; font-size:12px; letter-spacing:-.03em}
+  .cmptable .num.na{color:var(--muted); font-weight:600}
+  .cmptable .dpos{color:var(--red)} .cmptable .dneg{color:var(--green)}
+  .badge-only{display:inline-block; font-size:10px; font-weight:800; padding:1px 5px; border-radius:4px; margin-top:2px; line-height:1.45}
+  .badge-only.a{background:var(--brand-grad); color:var(--brand-grad-ink)}
+  .badge-only.b{background:var(--amber-soft); color:var(--amber)}
+  .cmpTotals{display:grid; gap:4px; background:var(--paper-2); border-radius:9px; padding:9px 11px; font-size:13px; line-height:1.55; color:var(--ink-2)}
+  .cmpTotals b{color:var(--ink)}
+  /* ── 정비용어 쉬운말 사전 시트 ── */
+  .glossSheet{z-index:135}
+  .glossSheet .sheet-in{display:flex; flex-direction:column; gap:9px; max-height:90vh; max-height:90dvh; overflow:hidden; border-top:3px solid #4DA8FF}
+  .glossSheet .ocrHead h3{font-family:var(--sans); font-size:17px; font-weight:800; margin:0; letter-spacing:-.01em}
+  .glossSearch{width:100%; font:inherit; font-size:15px; padding:10px 12px; border-radius:10px; border:1.5px solid var(--line-2); background:var(--card); min-width:0; flex:0 0 auto}
+  .glossList{display:grid; gap:8px; overflow:auto; min-height:0; flex:1 1 auto; -webkit-overflow-scrolling:touch; align-content:start}
+  .glossItem{background:var(--paper-2); border:1.5px solid var(--line); border-radius:11px; padding:10px 12px; display:grid; gap:4px}
+  .glossItem b{font-size:15px; color:var(--ink)}
+  .glossItem .ez{font-size:14px; color:var(--ink-2); line-height:1.55; word-break:keep-all}
+  .glossItem .wh{font-size:12.5px; color:var(--muted); line-height:1.5; word-break:keep-all}
+  .glossItem .qk{font-size:12.5px; font-weight:700; color:var(--brand); line-height:1.5; word-break:keep-all}
+  .glossEmpty{font-size:13.5px; color:var(--muted); padding:10px 2px}
+  .glossSheet .sheet-in button.ghost{border:1.5px solid var(--line-2); background:var(--card); color:var(--ink-2)}
+  .glossSheet .sheet-in button.ocrX,.qcardSheet .sheet-in button.ocrX,.recSheet .sheet-in button.ocrX{border:0; background:var(--paper-2); width:36px; height:36px; min-height:0; padding:0; border-radius:999px; font-size:15px; flex:0 0 auto}
+  /* ── 정비소 질문 카드(전체화면 큰 글씨) ── */
+  .qcardSheet{z-index:136}
+  .qcardSheet .sheet-in{display:flex; flex-direction:column; gap:9px; max-height:92vh; max-height:92dvh; overflow:hidden; border-top:3px solid #4DA8FF}
+  .qcardSheet .ocrHead h3{font-family:var(--sans); font-size:17px; font-weight:800; margin:0; letter-spacing:-.01em}
+  .qcardSheet .ocrNote{margin:0; font-size:13px; color:var(--muted); line-height:1.5}
+  .qcardSheet .qcList{display:grid; gap:7px; overflow:auto; min-height:0; flex:1 1 auto}
+  .qcardSheet .qcRow{display:grid; grid-template-columns:auto minmax(0,1fr); gap:9px; align-items:center; background:var(--paper-2); border:1.5px solid var(--line); border-radius:10px; padding:9px 10px; font-size:14px; font-weight:700; line-height:1.45; cursor:pointer; word-break:keep-all}
+  .qcardSheet .qcRow input{width:22px; height:22px; accent-color:#34D399; flex:0 0 auto}
+  .qcardSheet .ocrActions button.ghost,.qcardSheet .ocrActions button.primary{border:1.5px solid var(--ink); background:var(--card); color:var(--ink); font-weight:800}
+  .qcardSheet .ocrActions button.primary{border:none; background:var(--brand-grad); color:var(--brand-grad-ink)}
+  .qfull{position:fixed; inset:0; z-index:150; background:#FFFFFF; display:none; flex-direction:column; padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom)); gap:12px}
+  .qfull.on{display:flex}
+  .qfull h3{margin:0; font-family:var(--sign); font-size:21px; letter-spacing:0; color:var(--brand)}
+  .qfull .qn{margin:0; font-size:13.5px; color:var(--muted); line-height:1.5}
+  .qfull .ql{flex:1 1 auto; overflow:auto; display:grid; gap:13px; align-content:start; padding:4px 0}
+  .qfull .qi{font-size:25px; font-weight:900; line-height:1.42; letter-spacing:-.02em; color:var(--ink); word-break:keep-all; padding:14px 15px; border-radius:14px; background:var(--paper-2); border:2px solid var(--line-2)}
+  .qfull .qbtns{display:grid; grid-template-columns:1fr 1fr; gap:9px; flex:0 0 auto}
+  .qfull .qbtns button{appearance:none; font:inherit; font-weight:800; font-size:16px; min-height:52px; border-radius:12px; border:1.5px solid var(--line-2); background:var(--card); color:var(--ink); cursor:pointer}
+  .qfull .qbtns button.primary{border:none; background:var(--brand-grad); color:var(--brand-grad-ink)}
+  .qfull .qbtns button.qclose{grid-column:1 / -1}
+  /* ── 정비기록 카드(인쇄·공유) 시트 ── */
+  .recSheet{z-index:137}
+  .recSheet .sheet-in{display:flex; flex-direction:column; gap:9px; max-height:92vh; max-height:92dvh; overflow:hidden; border-top:3px solid #4DA8FF}
+  .recSheet .ocrHead h3{font-family:var(--sans); font-size:17px; font-weight:800; margin:0; letter-spacing:-.01em}
+  .recSheet .rcScroll{overflow:auto; min-height:0; flex:1 1 auto; display:grid; gap:10px; align-content:start}
+  .recCard{background:var(--card); border:1.5px solid var(--line-2); border-radius:12px; padding:13px; display:grid; gap:8px; font-size:13.5px; line-height:1.55; color:var(--ink-2)}
+  .recCard h4{margin:0; font-size:16px; color:var(--ink)}
+  .recCard .rcSec{font-size:13px; font-weight:800; color:var(--brand); margin:6px 0 0; padding-top:7px; border-top:1px solid var(--line)}
+  .recCard .rcl{display:flex; justify-content:space-between; gap:8px; border-bottom:1px dashed var(--line); padding:4px 0}
+  .recCard .rcl b{color:var(--ink); font-weight:700; text-align:right}
+  .recCard ul{margin:0; padding-left:17px; display:grid; gap:3px}
+  .recCard .rcempty{color:var(--muted); font-size:13px; margin:0}
+  .recControls{display:grid; gap:8px}
+  .switch{display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:14px; font-weight:800; color:var(--ink); background:var(--paper-2); border-radius:10px; padding:9px 11px; cursor:pointer}
+  .switch input{width:22px; height:22px; accent-color:#34D399; flex:0 0 auto}
+  .recSheet .ocrActions .primary{border:none; background:linear-gradient(135deg,#4DA8FF 0%,#34D399 100%); color:#062B3A; font-weight:800}
+  .recSheet .ocrActions .ghost{border:1.5px solid var(--line-2); background:var(--card); color:var(--ink-2)}
+  /* ── 증상별 점검 질문 ── */
+  .sympChips{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+  .sympChips button{appearance:none; font:inherit; font-size:13px; font-weight:800; text-align:left; padding:10px 11px; border-radius:10px; border:1.5px solid var(--line-2); background:var(--card); color:var(--ink); cursor:pointer; min-height:46px; line-height:1.35; word-break:keep-all}
+  .sympChips button.on{background:var(--brand-grad); border-color:transparent; color:var(--brand-grad-ink)}
+  .sympOut{display:grid; gap:8px}
+  .sympOut[hidden]{display:none}
+  .sympOut .symNote{font-size:12.5px; color:var(--muted); line-height:1.5; margin:0}
+  .sympOut .symTitle{font-size:14px; font-weight:800; color:var(--ink); margin:0}
+  .sympOut ul{margin:0; padding-left:17px; display:grid; gap:5px; font-size:14px; line-height:1.55; color:var(--ink-2); word-break:keep-all}
+  .sympOut .symMsg{background:var(--paper-2); border-radius:9px; padding:10px 11px; font-size:14px; line-height:1.6; color:var(--ink); white-space:pre-wrap; word-break:keep-all}
+  .sympOut .symBtns{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  /* ── 보증·리콜 확인 메모 ── */
+  .wrBody{display:grid; gap:9px; padding:10px 0 12px; border-top:1px dashed var(--line-2)}
+  .wrBody .chk{display:flex; align-items:flex-start; gap:8px; font-size:14px; font-weight:700; line-height:1.45; color:var(--ink); cursor:pointer}
+  .wrBody .chk input{width:22px; height:22px; accent-color:#34D399; flex:0 0 auto; margin-top:1px}
+  .wrBody a.go2{text-decoration:none}
+  .wrSaved{font-size:12.5px; color:var(--green); font-weight:700; margin:0}
+  /* ── 주유 기록·실연비 ── */
+  .fuelStats{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+  .fuelStats .fs{background:var(--paper-2); border-radius:10px; padding:9px 10px; display:grid; gap:1px; min-width:0}
+  .fuelStats .fs b{font-size:11.5px; color:var(--muted); font-weight:800}
+  .fuelStats .fs span{font-family:var(--mono); font-size:16px; font-weight:700; color:var(--ink)}
+  .fuelStats .fs small{font-size:11px; color:var(--muted)}
+  .fuelList{display:grid; gap:6px}
+  .fuelRow{display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:6px; align-items:center; background:var(--card); border:1.5px solid var(--line); border-radius:10px; padding:8px 10px}
+  .fuelRow .fl{font-size:12.5px; color:var(--ink-2); line-height:1.45; min-width:0; word-break:keep-all}
+  .fuelRow .fl b{display:block; font-size:13.5px; color:var(--ink)}
+  .fuelRow .fv{font-family:var(--mono); font-size:13px; font-weight:700; color:var(--brand); text-align:right; white-space:nowrap}
+  .fuelRow .x{appearance:none; border:0; background:transparent; color:var(--red); font-size:18px; font-weight:800; width:32px; height:44px; cursor:pointer}
+  .fuelEmpty{font-size:13px; color:var(--muted); margin:0}
+  /* ── 차량 유지비 가계부 ── */
+  .costChart{background:var(--paper-2); border-radius:12px; padding:8px 6px 4px}
+  .costChart svg{display:block; width:100%; height:auto}
+  .costLegend{display:flex; gap:10px; flex-wrap:wrap; font-size:11.5px; color:var(--muted); padding:2px 6px 4px}
+  .costLegend i{display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px}
+  .costTotals{display:grid; gap:6px; font-size:13px; color:var(--ink-2); line-height:1.5}
+  .costTotals .ct{display:flex; justify-content:space-between; gap:8px; background:var(--paper-2); border-radius:9px; padding:8px 10px}
+  .costTotals .ct b{font-family:var(--mono); font-size:15px; color:var(--ink)}
+  .costBars{display:grid; gap:5px}
+  .costBars .cb{display:grid; grid-template-columns:52px minmax(0,1fr) auto; gap:7px; align-items:center; font-size:12px; color:var(--ink-2)}
+  .costBars .cb .tr{height:9px; border-radius:5px; background:var(--grey-soft); overflow:hidden}
+  .costBars .cb .tr i{display:block; height:100%; border-radius:5px}
+  .costBars .cb b{font-family:var(--mono); font-size:12px; color:var(--ink)}
+  .costList{display:grid; gap:6px}
+  .costRow{display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:7px; align-items:center; background:var(--card); border:1.5px solid var(--line); border-radius:10px; padding:7px 10px; font-size:12.5px; color:var(--ink-2)}
+  .costRow span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .costRow b{font-family:var(--mono); font-size:13px; color:var(--ink)}
+  .costRow button{appearance:none; border:0; background:transparent; color:var(--red); font-size:17px; width:32px; height:42px; cursor:pointer}
+  /* ── 운전자 비상 연락 카드 ── */
+  .emgTop{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .emgBig{text-decoration:none; display:grid; gap:1px; justify-items:center; padding:12px 8px; border-radius:13px; color:#fff; font-weight:800; border:none; min-height:70px}
+  .emgBig b{font-size:13px; font-weight:800}
+  .emgBig span{font-family:var(--mono); font-size:23px; font-weight:800; letter-spacing:-.02em}
+  .emgBig.police{background:linear-gradient(135deg,#3B82F6,#2563EB)}
+  .emgBig.fire{background:linear-gradient(135deg,#FB7185,#EF4444)}
+  .emgList{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+  .emgBtn{text-decoration:none; display:grid; gap:1px; background:var(--card); border:1.5px solid var(--line-2); border-radius:11px; padding:9px 10px; color:var(--ink); min-width:0; min-height:54px}
+  .emgBtn b{font-size:13px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .emgBtn span{font-family:var(--mono); font-size:14px; font-weight:700; color:var(--brand)}
+  .emgBtn.me{border-color:var(--brand); background:linear-gradient(180deg, rgba(77,168,255,.12), rgba(52,211,153,.10))}
+  .emgBtn.me b{color:var(--brand)}
+  /* ── 인쇄(PDF 저장) 전용 스타일 ── */
+  @media print{
+    body{background:#fff !important; padding:0 !important}
+    body > *:not(#recordSheet){display:none !important}
+    body > #recordSheet{display:block !important; position:static !important; background:#fff !important; padding:0 !important; inset:auto !important; z-index:auto !important}
+    #recordSheet > .sheet-in{display:block !important; max-height:none !important; width:100% !important; max-width:100% !important; border:0 !important; padding:0 !important; border-radius:0 !important; box-shadow:none !important; background:#fff !important}
+    #recordSheet .no-print{display:none !important}
+    #recordSheet .rcScroll{overflow:visible !important; display:block !important}
+    #recordSheet .recCard{border:1.5px solid #777 !important; border-radius:8px !important; page-break-inside:avoid}
+  }
   .pay{display:grid; gap:8px}
   .pay .tier{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 11px; border:1.5px solid var(--line); border-radius:9px; background:var(--paper-2)}
   .pay .tier b{font-size:15px}
@@ -958,9 +1121,116 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     <section class="slip">
       <div class="slip-head"><h2>정비소 말 믿기 전에</h2><div class="slip-no">이 앱이<br>하는 일</div></div>
       <div class="pad" style="display:grid; gap:9px">
-        <p class="note">견적서 금액만 넣으면 <b>표준 합계(부품+공임)</b>와 비교해 과다 청구를 짚어 드려요. 정비소 이름은 필요 없고, 부품값·공임을 나눠 적어 달라고 할 말까지 만들어 드립니다.</p>
+        <p class="note">견적서 금액만 넣으면 <b>참고 범위(부품+공임)</b>와 비교해 확인이 필요한 항목을 짚어 드려요. 정비소 이름은 필요 없고, 부품값·공임을 나눠 적어 달라고 할 말까지 만들어 드립니다.</p>
         <button class="go2 primary" id="homeToCheck" type="button">견적서 확인하러 가기</button>
         <button class="go2" id="homeToBook" type="button">가까운 정비소 찾기</button>
+      </div>
+    </section>
+
+    <!-- 기록 백업 · 복원 · 전체 삭제 -->
+    <section class="slip" id="backupCard">
+      <div class="slip-head"><h2>기록 백업·복원</h2><div class="slip-no">이 폰에만<br>저장된 기록</div></div>
+      <div class="pad" style="display:grid; gap:10px">
+        <p class="note" style="margin:0">내 차 정보·소모품 교체 기록·판독 내역·후기·정비 일정을 <b>JSON 파일 하나</b>로 내려받거나 되돌릴 수 있어요. 파일은 외부로 올라가지 않고 이 기기 안에서만 만들어요.</p>
+        <div class="datactl">
+          <div class="row2">
+            <button class="go2 primary" id="bkExport" type="button">기록 백업 (JSON)</button>
+            <button class="go2" id="bkImport" type="button">백업 복원</button>
+          </div>
+          <button class="go2 danger" id="bkClear" type="button">기록 전체 삭제</button>
+        </div>
+        <input type="file" id="bkFile" accept="application/json,.json" class="sr" aria-label="백업 JSON 파일 고르기">
+        <p class="note" id="bkStatus" style="margin:0"></p>
+      </div>
+    </section>
+
+    <!-- 정비기록 카드 (인쇄·PDF·공유) -->
+    <section class="slip" id="recordCard">
+      <div class="slip-head"><h2>정비기록 카드</h2><div class="slip-no">중고차 거래·보관용<br>인쇄 · PDF · 공유</div></div>
+      <div class="pad" style="display:grid; gap:10px">
+        <p class="note" style="margin:0">저장된 정비 이력을 한 장 요약 카드로 정리해 <b>인쇄·PDF 저장</b>하거나 공유할 수 있어요. 차량번호는 <b>차량번호 가리기</b>로 숨길 수 있어요.</p>
+        <button class="go2 primary" id="recCardOpen" type="button">기록 카드 열기 (인쇄 · PDF · 공유)</button>
+      </div>
+    </section>
+
+    <!-- 주유 기록·실연비 -->
+    <section class="slip" id="fuelCard">
+      <div class="slip-head"><h2>주유 기록·실연비</h2><div class="slip-no">이 폰에만<br>저장</div></div>
+      <div class="pad" style="display:grid; gap:10px">
+        <p class="note" style="margin:0">주유마다 <b>가득 채워 넣는다는 가정</b>으로, 이전 주유 시점 주행거리와 비교해 실연비(km/L)를 계산해요.</p>
+        <div class="f2">
+          <label class="fld"><span>주유 날짜</span><input id="fuDate" type="date"></label>
+          <label class="fld"><span>주유량 (L)</span><input id="fuLiters" class="mono" inputmode="decimal" placeholder="예: 40.5" autocomplete="off"></label>
+        </div>
+        <div class="f2">
+          <label class="fld"><span>결제 금액 (원)</span><input id="fuAmount" class="mono" inputmode="numeric" placeholder="예: 65,000" autocomplete="off"></label>
+          <label class="fld"><span>현재 주행거리 (km)</span><input id="fuOdo" class="mono" inputmode="numeric" placeholder="예: 123,456" autocomplete="off"></label>
+        </div>
+        <button class="go2 primary" id="fuAdd" type="button">주유 기록 추가</button>
+        <div class="fuelStats" id="fuelStats"></div>
+        <div class="fuelList" id="fuelList"></div>
+      </div>
+    </section>
+
+    <!-- 차량 유지비 가계부 -->
+    <section class="slip" id="costCard">
+      <div class="slip-head"><h2>차량 유지비 가계부</h2><div class="slip-no">최근 6개월<br>월별 합계</div></div>
+      <div class="pad" style="display:grid; gap:10px">
+        <p class="note" style="margin:0">정비 기록의 금액과 주유 기록은 자동으로 잡히고, 보험·세금·주차·통행료 같은 비용은 여기서 직접 넣어요.</p>
+        <div class="costChart" id="costChart"></div>
+        <div class="costTotals" id="costTotals"></div>
+        <div class="f2">
+          <label class="fld"><span>월</span><input id="coMonth" type="month"></label>
+          <label class="fld"><span>항목</span><select id="coCat"><option>보험</option><option>세금</option><option>주차</option><option>통행료</option><option>기타</option></select></label>
+        </div>
+        <div class="f2">
+          <label class="fld"><span>금액 (원)</span><input id="coAmount" class="mono" inputmode="numeric" placeholder="예: 30,000" autocomplete="off"></label>
+          <label class="fld"><span>메모 (선택)</span><input id="coMemo" maxlength="30" placeholder="예: 12월 자동차세" autocomplete="off"></label>
+        </div>
+        <button class="go2 primary" id="coAdd" type="button">유지비 항목 추가</button>
+        <div class="costList" id="costList"></div>
+      </div>
+    </section>
+
+    <!-- 운전자 비상 연락 카드 -->
+    <section class="slip" id="emergCard">
+      <div class="slip-head"><h2>운전자 비상 연락 카드</h2><div class="slip-no">큰 버튼으로<br>바로 전화</div></div>
+      <div class="pad" style="display:grid; gap:10px">
+        <div class="f2">
+          <label class="fld"><span>내 차 번호</span><input id="emCarNo" maxlength="15" placeholder="예: 123가 4567" autocomplete="off"></label>
+          <label class="fld"><span>가입 보험사</span><select id="emIns"><option value="">선택 안 함</option><option value="1588-5114">삼성화재</option><option value="1588-5656">현대해상</option><option value="1588-0100">DB손해보험</option><option value="1544-0114">KB손해보험</option><option value="1566-7711">메리츠화재</option><option value="1566-8000">한화손해보험</option><option value="1566-0300">캐롯손해보험</option><option value="1566-3000">하나손해보험</option><option value="1644-9000">농협손해보험</option><option value="1588-3344">롯데손해보험</option><option value="1688-1688">흥국화재</option></select></label>
+        </div>
+        <label class="fld"><span>긴급출동 번호 (직접 입력 가능)</span><input id="emPhone" class="mono" inputmode="tel" placeholder="보험사를 고르면 자동으로 채워져요" autocomplete="off"></label>
+        <p class="note" id="emSaved" style="margin:0"></p>
+        <div class="emgTop">
+          <a class="emgBig police" href="tel:112"><b>경찰 · 교통사고</b><span>112</span></a>
+          <a class="emgBig fire" href="tel:119"><b>구급 · 소방</b><span>119</span></a>
+        </div>
+        <div class="emgList" id="emgList"></div>
+        <p class="note" style="margin:0">보험사 대표번호는 각 사 고객센터·손해보험협회 안내 기준이에요. 긴급출동 전용 번호는 가입한 보험사 안내를 한 번 더 확인하세요.</p>
+      </div>
+    </section>
+
+    <!-- 보증·리콜 확인 메모 -->
+    <section class="slip" id="warrantyCard">
+      <div class="slip-head"><h2>보증·리콜 확인 메모</h2><div class="slip-no">내 차 기준<br>이 폰에만 저장</div></div>
+      <div class="pad">
+        <details class="srcBox" id="wrBox">
+          <summary>보증·리콜 확인 기록 열기 <small>차종·연식 메모</small></summary>
+          <div class="wrBody">
+            <p class="note" style="margin:0">공식 <b>국토교통부 자동차리콜센터(car.go.kr)</b>에서 내 차의 리콜 대상을 직접 조회해 보세요. 이 앱은 조회 결과를 대신 알려 드리지 않아요.</p>
+            <a class="go2" href="https://www.car.go.kr" target="_blank" rel="noopener">국토부 자동차리콜센터에서 내 차 조회 ↗</a>
+            <div class="f2">
+              <label class="fld"><span>차종 메모</span><input id="wrCar" maxlength="40" placeholder="예: 아반떼 CN7 2019년식" autocomplete="off"></label>
+              <label class="fld"><span>보증 만료일 (선택)</span><input id="wrEnd" type="date"></label>
+            </div>
+            <label class="chk"><input type="checkbox" id="wrChk1"><span>제조사 무상수리(보증수리) 조건 확인</span></label>
+            <label class="chk"><input type="checkbox" id="wrChk2"><span>리콜 대상 조회 완료 (car.go.kr)</span></label>
+            <label class="chk"><input type="checkbox" id="wrChk3"><span>일반 / 동력계통 보증 만료일 확인</span></label>
+            <label class="fld"><span>메모 (선택)</span><input id="wrMemo" maxlength="120" placeholder="예: 2027.08까지 파워트레인 5년 보증" autocomplete="off"></label>
+            <p class="note" id="wrSaved" style="margin:0"></p>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -1060,12 +1330,41 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
       </div>
     </section>
 
+    <!-- 정비용어 쉬운말 사전 -->
+    <section class="slip">
+      <div class="slip-head"><h2>정비용어 쉬운말 사전</h2><div class="slip-no">로어암·쇼바 등<br>쉽게 풀어 보기</div></div>
+      <div class="pad" style="display:grid; gap:9px">
+        <p class="note" style="margin:0">견적서에 낯선 용어가 나오면 검색해 보세요. <b>무슨 부품인지 / 왜 필요한지 / 정비소에 물어볼 질문</b>을 쉬운 말로 알려 드려요.</p>
+        <button class="go2" id="glossOpen" type="button"><svg class="ic" style="width:18px;height:18px" aria-hidden="true"><use href="#i-search"/></svg>정비용어 검색하기</button>
+      </div>
+    </section>
+
     <section class="slip" id="histCard" style="display:none">
       <div class="slip-head"><h2>최근 판독</h2><div class="slip-no">이 폰에만<br>저장</div></div>
       <div class="pad"><div class="hist" id="hist"></div></div>
     </section>
 
-    <p class="foot-note">표준 합계(부품+공임, 부가세 포함) = 국내 정비소 공개 표준 공임 및 순정부품 시세를 합친 참고 범위 (<b>2026년 12월 기준</b>).<br>차종·연식·지역·부품 등급에 따라 실제 견적은 달라질 수 있어요.</p>
+    <details class="srcBox" id="cmpCard">
+      <summary>견적서 A/B 나란히 비교 <small>2곳 견적</small></summary>
+      <div class="cmpbox">
+        <div class="cmpslots" id="cmpSlots"></div>
+        <button class="go2 primary" id="cmpRun" type="button">A · B 나란히 비교하기</button>
+        <p class="note" id="cmpHint" style="margin:0">판독 결과 화면의 <b>업체 A로 저장</b> · <b>업체 B로 저장</b>을 누르면 여기에 담겨요. 직접 입력한 견적도 판독한 뒤 저장할 수 있어요.</p>
+        <div id="cmpOut" class="cmpbox" style="display:none"></div>
+      </div>
+    </details>
+
+    <details class="srcBox" id="srcBoxInput">
+      <summary>시세 근거·업데이트 안내 <small>2026.12 기준</small></summary>
+      <div class="srcBody">
+        <p>· <b>기준일</b>: 2026년 12월. 국내 정비소 공개 표준 공임 및 순정부품·부품 시세 자료를 종합해 만든 <b>참고 범위</b>이며, 특정 업체의 표를 그대로 옮기지 않았어요.</p>
+        <p>· <b>금액 기준</b>: 부가세 포함, 부품값+공임 합계. <b>차종·연식·부품 등급·작업 난이도</b>에 따라 실제 현장 견적과 다를 수 있어요.</p>
+        <p>· <b>차급 한계</b>: 차급을 경차 / 준중형·중형 / 대형·SUV / 수입차 4그룹으로만 나눠 비교해요. 같은 그룹 안에서도 차종·트림·연식에 따라 부품값과 공임이 달라질 수 있어요.</p>
+        <p>· <b>판정 표현</b>: '참고 범위 안'은 제시 금액이 공개 시세 범위(상한의 115% 여유 포함) 안이라는 뜻이고, '참고 범위 초과'는 그 위로 넘었다는 뜻이에요. 바가지를 단정하지 않는 참고용 추정치예요.</p>
+        <p>· <b>업데이트</b>: 공개 공임·부품 시세가 바뀌면 화면의 기준일과 함께 범위를 갱신해요. 오래된 기준일이 보이면 최신 견적과 차이가 있을 수 있어요.</p>
+      </div>
+    </details>
+    <p class="foot-note">참고 범위(부품+공임, 부가세 포함)는 국내 정비소 공개 표준 공임 및 순정부품 시세를 합친 범위예요 (<b>2026년 12월 기준</b>).<br>차종·연식·지역·부품 등급에 따라 실제 견적은 달라질 수 있어요.</p>
     <p class="foot-note"><a href="privacy.html" style="color:inherit; text-decoration:underline; text-underline-offset:2px">개인정보 처리방침</a></p>
   </div>
 
@@ -1079,7 +1378,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
         <div class="slip-no" id="rMeta">—</div>
       </div>
       <div style="background:var(--paper-2); border:1px solid var(--line); border-radius:8px; padding:9px 12px; margin:0 14px 12px; font-size:12px; line-height:1.5; color:var(--muted)">
-        ※ 본 판독 결과는 공개된 표준 공임 및 주요 부품 시세(<b>2026년 12월 기준</b>)를 종합한 <b>참고용 추정치</b>입니다. 고른 부품 등급, 차량 연식, 부품 브랜드, 작업 난이도에 따라 현장 비용이 달라질 수 있습니다.
+        ※ 본 판독 결과는 공개된 표준 공임 및 주요 부품 시세(<b>2026년 12월 기준</b>)를 종합한 <b>참고용 추정치</b>입니다. 고른 부품 등급, 차량 연식, 부품 브랜드, 작업 난이도에 따라 현장 비용이 달라질 수 있으며, 차급을 4그룹(경차·준중형/중형·대형/SUV·수입차)으로만 나눠 비교하므로 같은 그룹 안에서도 차이가 날 수 있습니다.
       </div>
       <div class="verdict">
         <div class="stamp-row">
@@ -1087,18 +1386,18 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
           <div class="stamp-sub" id="stampSub">—</div>
         </div>
         <div class="big-save" id="saveBox">
-          <div class="lb" id="saveLabel">표준 합계 대비 절감 가능 추정치</div>
+          <div class="lb" id="saveLabel">참고 상한 대비 차액</div>
           <div class="v" id="save">0<u>원</u></div>
           <div class="d" id="saveDesc">—</div>
         </div>
         <div class="cmp">
           <div><b>제시 총액</b><span id="sumAsk">—</span></div>
-          <div><b id="sumStdLabel">표준 합계(부품+공임)</b><span id="sumStd">—</span></div>
+          <div><b id="sumStdLabel">참고 범위(부품+공임)</b><span id="sumStd">—</span></div>
         </div>
         <div class="bar" id="bar"><i class="std"></i><i class="over"></i></div>
         <div class="legend" id="gradeNote">—</div>
         <div class="legend" id="cmpNote" style="display:none"></div>
-        <div class="legend" id="barLegend"><span><i class="a"></i>표준 합계 상한</span><span><i class="b"></i>초과분(아낄 수 있는 돈)</span></div>
+        <div class="legend" id="barLegend"><span><i class="a"></i>참고 상한 (상한 +15% 여유)</span><span><i class="b"></i>참고 상한 대비 차액</span></div>
       </div>
     </section>
 
@@ -1113,7 +1412,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     </section>
 
     <section class="slip">
-      <div class="slip-head"><h2>항목 하나씩</h2><div class="slip-no"><i class="lvl g"></i>적정 · <i class="lvl y"></i>확인 · <i class="lvl r"></i>과다</div></div>
+      <div class="slip-head"><h2>항목 하나씩</h2><div class="slip-no"><i class="lvl g"></i>참고 범위 안 · <i class="lvl y"></i>확인 필요 · <i class="lvl r"></i>초과</div></div>
       <div class="pad" style="display:grid; gap:10px">
         <div class="rows" id="rows"></div>
         <p class="foot-note" id="rowsFoot" style="text-align:left"></p>
@@ -1140,17 +1439,26 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
       </div>
     </section>
 
-    <section class="slip">
-      <div class="slip-head"><h2>시세는 이렇게 만들었어요</h2><div class="slip-no">2026.12<br>기준</div></div>
-      <div class="pad src">
-        <p style="margin:0">· 국내 정비소 공개 표준 공임 및 순정부품 시세를 종합해 <b>자체 범위</b>로 정리했습니다 (<b>2026년 12월 기준</b>). 특정 업체의 표를 그대로 옮겨 오지 않았어요.</p>
-        <p style="margin:0">· 금액은 부가세 포함, 부품값+공임 합계의 통상 범위예요. 공식 서비스센터(제조사 직영·협력 정비망)는 이 범위의 위쪽을 넘기도 합니다.</p>
-        <p style="margin:0">· 부품 등급은 <b>순정</b>을 1로 보고, <b>OEM·호환</b>은 ×0.85, <b>사제</b>는 ×0.72로 기준 범위를 낮춰 비교합니다.</p>
-        <p style="margin:0">· 차종·연식·지역·부품 등급에 따라 실제 결제 금액은 달라질 수 있습니다.</p>
+    <details class="srcBox" id="srcBoxResult">
+      <summary>시세 근거·업데이트 안내 <small>2026.12 기준</small></summary>
+      <div class="srcBody">
+        <p>· <b>기준일</b>: 2026년 12월. 국내 정비소 공개 표준 공임 및 순정부품·부품 시세 자료를 종합해 <b>자체 참고 범위</b>로 정리했습니다. 특정 업체의 표를 그대로 옮겨 오지 않았어요.</p>
+        <p>· <b>금액 기준</b>: 부가세 포함, 부품값+공임 합계. 공식 서비스센터(제조사 직영·협력 정비망)는 이 범위의 위쪽을 넘기도 합니다.</p>
+        <p>· <b>부품 등급</b>: <b>순정</b>을 1로 보고, <b>OEM·호환</b>은 ×0.85, <b>사제</b>는 ×0.72로 기준 범위를 낮춰 비교합니다.</p>
+        <p>· <b>차급 한계</b>: 차급을 경차 / 준중형·중형 / 대형·SUV / 수입차 4그룹으로만 나눠 비교해요. 같은 그룹 안에서도 차종·트림·연식에 따라 부품값과 공임이 달라질 수 있어요.</p>
+        <p>· <b>판정 표현</b>: '참고 범위 안'은 제시 금액이 공개 시세 범위(상한의 115% 여유 포함) 안이라는 뜻이고, '참고 상한 대비 차액'은 그 상한(상한 +15% 여유)을 넘는 금액만 더한 값이에요.</p>
+        <p>· <b>업데이트</b>: 공개 공임·부품 시세가 바뀌면 화면의 기준일과 함께 범위를 갱신해요. 오래된 기준일이 보이면 최신 견적과 차이가 있을 수 있어요.</p>
       </div>
-    </section>
+    </details>
 
     <button class="go2" id="shareResult" type="button" style="margin-bottom:9px"><svg class="ic" style="width:18px;height:18px" aria-hidden="true"><use href="#i-share"/></svg>결과 공유</button>
+    <button class="go2" id="qcardOpen" type="button" style="margin-bottom:9px"><svg class="ic" style="width:18px;height:18px" aria-hidden="true"><use href="#i-pen"/></svg>정비소 질문 카드 (큰 글씨로 보여주기)</button>
+    <div class="datactl" style="margin-bottom:9px">
+      <div class="row2">
+        <button class="go2" id="saveAsA" type="button">업체 A로 저장</button>
+        <button class="go2" id="saveAsB" type="button">업체 B로 저장</button>
+      </div>
+    </div>
     <button class="go" id="again" type="button">다른 견적도 판독하기</button>
   </div>
   </div><!-- /paneCheck -->
@@ -1298,16 +1606,27 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
       </div>
     </section>
 
-    <section class="slip">
-      <div class="slip-head"><h2>다음 정비 알람</h2><div class="slip-no">미리 적어 두면<br>D-day 표시</div></div>
+    <!-- 증상별 점검 질문 -->
+    <section class="slip" id="sympCard">
+      <div class="slip-head"><h2>증상별 점검 질문</h2><div class="slip-no">정비소에 설명할<br>점검 체크리스트</div></div>
       <div class="pad" style="display:grid; gap:10px">
+        <p class="note" style="margin:0">요즘 느끼는 증상을 고르면 정비소에서 물어볼 점검 질문과 설명 문장을 만들어 드려요. <b>고장을 진단·확정하는 것이 아니라 점검을 요청하기 위한 도움말</b>이에요.</p>
+        <div class="sympChips" id="sympChips"></div>
+        <div class="sympOut" id="sympOut" hidden></div>
+      </div>
+    </section>
+
+    <section class="slip" id="remindCard">
+      <div class="slip-head"><h2>정비 일정 기록 (D-day)</h2><div class="slip-no">앱 안 D-day<br>푸시 알림 없음</div></div>
+      <div class="pad" style="display:grid; gap:10px">
+        <p class="note" style="margin:0">보내는 푸시·문자 알림은 없어요. 여기에 적어 두면 정한 날짜까지 남은 일수(D-day)를 이 앱 안에서 보여 드려요.</p>
         <label class="fld"><span>다음 정비 날짜</span><input id="rDate" type="date"></label>
         <div class="dday-box">
           <span>남은 기간 (D-day)</span>
           <div class="dday" id="rDday">—</div>
         </div>
         <label class="fld"><span>무엇을 하나요</span><input id="rMemo" placeholder="예: 엔진오일 교환 (1만km)" maxlength="120" autocomplete="off"></label>
-        <button class="go2" id="rSave" type="button">알람 기록 저장</button>
+        <button class="go2" id="rSave" type="button">일정 기록 저장</button>
       </div>
     </section>
   </div><!-- /paneBook -->
@@ -1339,6 +1658,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
       <h3 id="ocrSheetTitle">사진에서 찾은 항목</h3>
       <button class="ocrX" id="ocrSheetX" type="button" aria-label="닫기">✕</button>
     </div>
+    <p class="ocrWarn" id="ocrWarn"><b>⚠️ 주의</b> · 부품비·공임비 중복 합산이나 항목 오인식이 있을 수 있으니 적용 전 금액을 꼭 확인해 주세요.</p>
     <p class="ocrNote" id="ocrSheetNote"></p>
     <div class="ocrTips" id="ocrTips" hidden>
       <b>견적서에서 항목을 찾지 못했어요.</b><br>
@@ -1359,6 +1679,67 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
 </div>
 
 <datalist id="ocrItemList"></datalist>
+
+<!-- ════════ 정비용어 쉬운말 사전 시트 ════════ -->
+<div class="sheet glossSheet" id="glossSheet" role="dialog" aria-modal="true" aria-labelledby="glossTitle" aria-hidden="true">
+  <div class="sheet-in">
+    <div class="ocrHead">
+      <h3 id="glossTitle">정비용어 쉬운말 사전</h3>
+      <button class="ocrX" id="glossCloseX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <input class="glossSearch" id="glossQ" placeholder="용어 검색 (예: 로어암, 쇼바, 부동액)" autocomplete="off" aria-label="정비용어 검색">
+    <div class="glossList" id="glossList"></div>
+    <button class="ghost" id="glossClose" type="button">닫기</button>
+  </div>
+</div>
+
+<!-- ════════ 정비소 질문 카드: 고르기 시트 + 전체화면 큰 글씨 ════════ -->
+<div class="sheet qcardSheet" id="qcardSheet" role="dialog" aria-modal="true" aria-labelledby="qcardTitle" aria-hidden="true">
+  <div class="sheet-in">
+    <div class="ocrHead">
+      <h3 id="qcardTitle">정비소에 보여줄 질문 고르기</h3>
+      <button class="ocrX" id="qcardCloseX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="ocrNote">정비소에서 큰 글씨로 보여 주거나 복사해서 보내 보세요. 원하는 질문만 체크할 수 있어요.</p>
+    <div class="qcList" id="qcList"></div>
+    <div class="ocrActions">
+      <button class="primary" id="qcardShow" type="button">전체화면 큰 글씨로 보기</button>
+      <button class="ghost" id="qcardClose" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+<div class="qfull" id="qfull" role="dialog" aria-modal="true" aria-labelledby="qfullTitle">
+  <h3 id="qfullTitle">정비소 질문 카드</h3>
+  <p class="qn">이 화면을 정비사분께 그대로 보여 주세요.</p>
+  <div class="ql" id="qfullList"></div>
+  <div class="qbtns">
+    <button class="primary" id="qfullCopy" type="button">질문 복사</button>
+    <button id="qfullShare" type="button">공유</button>
+    <button class="qclose" id="qfullClose" type="button">닫기</button>
+  </div>
+</div>
+
+<!-- ════════ 정비기록 카드 (인쇄 · PDF · 공유) 시트 ════════ -->
+<div class="sheet recSheet" id="recordSheet" role="dialog" aria-modal="true" aria-labelledby="recSheetTitle" aria-hidden="true">
+  <div class="sheet-in">
+    <div class="ocrHead no-print">
+      <h3 id="recSheetTitle">정비기록 카드</h3>
+      <button class="ocrX" id="recSheetX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="rcScroll">
+      <div class="recControls no-print">
+        <label class="fld"><span>차량번호 (선택 · 카드에 표시)</span><input id="rcVehNo" maxlength="15" placeholder="예: 123가 4567" autocomplete="off"></label>
+        <label class="switch"><span>차량번호 가리기</span><input type="checkbox" id="rcMask" checked></label>
+      </div>
+      <div class="recCard" id="rcCard"></div>
+    </div>
+    <div class="ocrActions no-print">
+      <button class="primary" id="rcPrint" type="button">인쇄 / PDF 저장</button>
+      <button class="ghost" id="rcShare" type="button">공유 / 복사</button>
+      <button class="ghost" id="rcClose" type="button">닫기</button>
+    </div>
+  </div>
+</div>
 
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -1524,7 +1905,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     { id:'ac_gas_new', name:'에어컨 가스 (신냉매 R-1234yf)', chip:'신냉매 가스', need:'consumable',
       total:{A:[200000,230000],B:[210000,240000],C:[230000,270000],D:[280000,380000]},
       cycle:'바람이 시원하지 않을 때',
-      why:'2018년 이후 차는 신냉매(R-1234yf)라 충전값이 21~24만 원까지 정상입니다. 비싸 보여도 과다가 아닐 수 있어요.',
+      why:'2018년 이후 차는 신냉매(R-1234yf)라 충전값이 21~24만 원까지 정상입니다. 비싸 보여도 참고 범위 안일 수 있어요.',
       ask:'냉매 종류가 R-1234yf가 맞나요? 충전량과 누설 점검 결과를 알려 주세요.' },
 
     { id:'fuel_filter', name:'연료필터 (디젤)', chip:'연료필터', need:'consumable',
@@ -1636,7 +2017,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     { no:'②', cls:'B', title:'카센터 미션오일+플러싱', desc:'순환식에 세척·첨가제를 덧붙임',
       items:[ ['mission_cycle',240000], ['engine_flush',80000], ['fuel_add',30000],
               ['engine_coat',60000], ['brake_fluid',40000] ] },
-    { no:'③', cls:'C', title:'타이어+얼라인먼트', desc:'SUV 4본 + 정렬 · 사실 적정한 견적',
+    { no:'③', cls:'C', title:'타이어+얼라인먼트', desc:'SUV 4본 + 정렬 · 참고 범위 안 견적',
       items:[ ['tire_4',440000], ['align',60000], ['tire_rot',20000] ] }
   ];
 
@@ -1853,7 +2234,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     });
     var help = $('#gradeHelp');
     if (help){
-      help.innerHTML = '고른 등급의 부품값으로 <b>표준 합계</b>를 다시 계산해요. 순정은 그대로, OEM·호환은 ×0.85, 사제는 ×0.72 기준입니다. 견적서에 적힌 부품 등급을 모르면 순정(기본)으로 두세요.';
+      help.innerHTML = '고른 등급의 부품값으로 <b>참고 범위</b>를 다시 계산해요. 순정은 그대로, OEM·호환은 ×0.85, 사제는 ×0.72 기준입니다. 견적서에 적힌 부품 등급을 모르면 순정(기본)으로 두세요.';
     }
   }
 
@@ -1954,7 +2335,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
         var s = document.createElement('small');
         s.textContent = it.sales
           ? '영업성 항목 · 안 해도 됨'
-          : '표준 합계 ' + range(stdOf(it, state.cls)[0], stdOf(it, state.cls)[1]) + (it.alias ? ' · ' + it.alias : '');
+          : '참고 범위 ' + range(stdOf(it, state.cls)[0], stdOf(it, state.cls)[1]) + (it.alias ? ' · ' + it.alias : '');
         nm.appendChild(s);
       } else {
         var s2 = document.createElement('small');
@@ -2022,35 +2403,44 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     window.scrollTo({ top:0, behavior:'smooth' });
   }
 
-  /* ═══════════ 9. 판독 ═══════════ */
+  /* ═══════════ 9. 판독 ═══════════
+     판정과 차액 계산은 같은 경계를 쓴다 — 참고 범위 상한(hi)에 15% 여유를 둔 '참고 상한'(lim = hi × 1.15).
+       · price <= lim          → 참고 범위 안     (차액 0원)
+       · lim < price <= hi×1.6 → 확인 필요        (차액 = price - lim)
+       · price > hi×1.6        → 참고 범위 초과   (차액 = price - lim)
+     항목 배지와 '참고 상한 대비 차액'이 서로 어긋나지 않도록 이 함수 하나에서만 판단한다. */
+  var REF_HI_TOL = 1.15, REF_HI_BIG = 1.6;
+  function refLimit(hi){ return Math.round(hi * REF_HI_TOL); }
   function judge(it, clsId, price, gradeId){
     if (it.sales){
-      return { level:'r', label:'영업성', why: it.why };
+      return { level:'r', label:'영업성 항목', why: it.why };
     }
     var g = gradeOf(gradeId || state.grade);
     var r = stdOf(it, clsId, g.id);
-    var lo = r[0], hi = r[1];
+    var lo = r[0], hi = r[1], lim = refLimit(hi);
     var gen = stdOf(it, clsId, 'gen');        /* 순정 기준 상한 — 등급을 낮춰 고른 사람에게 ‘순정값이면 납득 가능’을 알아 두게 */
-    var over = price - hi;
+    var over = price - lim;
     var tag = g.id === 'gen' ? '' : ' (' + g.short + ' 부품 기준)';
     var withinGen = price <= gen[1];
     if (price < lo * 0.75){
-      return { level:'g', label:'적정 (많이 저렴)',
-        why:'표준 하한(' + won(lo) + '원)' + tag + '보다 크게 낮아요. '
+      return { level:'g', label:'참고 범위 아래 (많이 저렴)',
+        why:'참고 범위 하한(' + won(lo) + '원)' + tag + '보다 크게 낮아요. '
           + (g.id === 'gen' ? '사제 부품이거나 작업이 빠졌을 수 있으니' : '작업이 빠졌거나 더 저렴한 부품일 수 있으니')
           + ' 품번·작업 내용을 확인하세요.' };
     }
     if (price < lo){
-      return { level:'g', label:'적정',
-        why:'표준 범위(' + range(lo,hi) + ')' + tag + '의 아래쪽이에요. '
+      return { level:'g', label:'참고 범위 안',
+        why:'참고 범위(' + range(lo,hi) + ')' + tag + '의 아래쪽이에요. '
           + (g.id === 'gen' ? '사제 부품을 쓴 견적이면 흔한 가격입니다.' : '흔한 가격대입니다.') };
     }
-    if (price <= hi * 1.15){
-      return { level:'g', label:'적정', why:'표준 합계 ' + range(lo,hi) + tag + ' 안에 들어옵니다.' };
+    if (price <= lim){
+      return { level:'g', label:'참고 범위 안',
+        why:'참고 범위 ' + range(lo,hi) + tag + ' 안에 들어옵니다 (상한의 ' + Math.round(REF_HI_TOL * 100) + '% 여유 포함).' };
     }
-    if (price <= hi * 1.6){
+    if (price <= hi * REF_HI_BIG){
       return { level:'y', label:'확인 필요',
-        why:'표준 상한(' + won(hi) + '원)' + tag + '보다 ' + won(over) + '원 높아요. '
+        why:'참고 범위 상한(' + won(hi) + '원)' + tag + '보다 ' + won(price - hi) + '원 높아요. '
+          + '상한의 ' + Math.round(REF_HI_TOL * 100) + '%(' + won(lim) + '원)를 넘는 차액은 ' + won(over) + '원이에요. '
           + (g.id === 'gen'
               ? '순정부품·추가 작업 때문일 수 있으니'
               : (withinGen
@@ -2058,8 +2448,9 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
                   : '추가 작업이 붙었는지'))
           + ' 내역을 확인하세요.' };
     }
-    return { level:'r', label:'과다 의심',
-      why:'표준 상한(' + won(hi) + '원)' + tag + '의 ' + (Math.round(price/hi*10)/10) + '배예요. '
+    return { level:'r', label:'참고 범위 초과',
+      why:'참고 범위 상한(' + won(hi) + '원)' + tag + '의 ' + (Math.round(price/hi*10)/10) + '배예요. '
+        + '상한의 ' + Math.round(REF_HI_TOL * 100) + '%(' + won(lim) + '원)를 넘는 차액은 ' + won(over) + '원이에요. '
         + (g.id !== 'gen' && withinGen ? '순정 상한(' + won(gen[1]) + '원) 안이긴 하지만, ' : '')
         + '다른 정비소 견적을 한 곳 더 받아 보세요.' };
   }
@@ -2085,7 +2476,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     $('#err').classList.remove('on');
     var g = gradeOf(state.grade);   /* 부품 등급 (순정·OEM·호환·사제) */
 
-    var sumAsk = 0, sumStdHi = 0, sumStdLo = 0, save = 0, unknown = 0, unknownSum = 0;
+    var sumAsk = 0, sumStdHi = 0, sumStdLo = 0, sumLim = 0, save = 0, unknown = 0, unknownSum = 0;
     var salesCount = 0, salesSum = 0;
     var rows = priced.map(function(l){
       var it = l.dbId ? BYID[l.dbId] : null;
@@ -2096,14 +2487,15 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
                  why:'이 항목은 아직 시세 데이터가 없어요. 부품값과 공임을 따로 적어 달라고 하고, 2곳에 견적을 비교해 보세요.', stdLine:'비교할 시세 없음', cyc:'', save:0 };
       }
       var r = stdOf(it, state.cls);
-      if (!it.sales){ sumStdLo += r[0]; sumStdHi += r[1]; }   /* 영업성 항목은 표준 견적에 없는 항목 */
+      if (!it.sales){ sumStdLo += r[0]; sumStdHi += r[1]; sumLim += refLimit(r[1]); }   /* 영업성 항목은 표준 견적에 없는 항목 */
       else { salesCount++; salesSum += l.price; }
       var j = judge(it, state.cls, l.price);
-      var sv = it.sales ? l.price : Math.max(0, l.price - r[1]);
+      /* 차액은 판정과 같은 경계(참고 상한 = 상한 × 1.15)를 넘는 금액만 — '참고 범위 안'이면 차액 0원 */
+      var sv = it.sales ? l.price : Math.max(0, l.price - refLimit(r[1]));
       save += sv;
       var stdLine = it.sales
-        ? '권장 항목 아님 · ' + won(l.price) + '원은 안 내도 됨'
-        : '표준 합계 ' + range(r[0], r[1]) + (sv > 0 ? ' · ' + won(sv) + '원 초과' : '');
+        ? '표준 정비 항목 아님 · 참고 상한 대비 차액 ' + won(sv) + '원'
+        : '참고 범위 ' + range(r[0], r[1]) + ' · 기준 2026.12' + (sv > 0 ? ' · 참고 상한 대비 차액 ' + won(sv) + '원' : '');
       return { name:l.name, price:l.price, it:it, level:j.level, label:j.label, why:j.why,
                stdLine: stdLine, cyc: it.cycle || '', save:sv };
     });
@@ -2116,23 +2508,26 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     $('#rMeta').innerHTML = clsLabel(state.cls) + ' · ' + g.short + ' 부품 · ' + priced.length + '개 항목<br>' + stampDate();
 
     var stamp = $('#stamp'), sub = $('#stampSub');
-    var lvl = !comparable ? 'warn' : (rate <= 0.15 && salesCount === 0 ? 'ok' : rate <= 0.30 ? 'warn' : 'over');
+    /* 전체 판정도 항목 배지와 같은 기준 — 한 항목이라도 '참고 범위 초과'면 초과, '확인 필요'나 영업성 항목이 있으면 확인 필요 */
+    var hasOverRow = rows.some(function(r){ return r.level === 'r' && r.it && !r.it.sales; });
+    var hasWarnRow = rows.some(function(r){ return r.level === 'y' || (r.it && r.it.sales); });
+    var lvl = !comparable ? 'warn' : (hasOverRow ? 'over' : (hasWarnRow ? 'warn' : 'ok'));
     if (!comparable){
       stamp.className = 'stamp y';
-      stamp.textContent = '판정 보류';
+      stamp.textContent = '비교 보류';
       sub.textContent = '시세표에 없는 항목뿐이라 비교하지 못했어요. 아래 질문으로 내역을 먼저 받아 보세요.';
     } else if (lvl === 'ok'){
       stamp.className = 'stamp g';
-      stamp.textContent = '적정 범위';
-      sub.textContent = '표준 합계와 크게 다르지 않아요. 항목별로 한 번만 더 확인하세요.';
+      stamp.textContent = '참고 범위 안';
+      sub.textContent = '항목 모두가 공개 시세 참고 범위 안에 있어요. 그래도 부품값·공임 내역은 한 번 더 확인하세요.';
     } else if (lvl === 'warn'){
       stamp.className = 'stamp y';
       stamp.textContent = '확인 필요';
-      sub.textContent = salesCount > 0 ? '권장하지 않는 영업성 항목이나 비싼 항목이 섞여 있어요. 아래 질문으로 확인하세요.' : '일부 항목이 비쌉니다. 아래 질문으로 내역을 확인하세요.';
+      sub.textContent = salesCount > 0 ? '표준 정비 항목이 아닌 영업성 항목이나 참고 범위 상한을 넘는 항목이 있어요. 아래 질문으로 확인하세요.' : '참고 범위 상한을 넘는 항목이 있어요. 아래 질문으로 내역을 확인하세요.';
     } else {
       stamp.className = 'stamp r';
-      stamp.textContent = '과다 의심';
-      sub.textContent = '낼 필요 없는 돈이 꽤 보여요. 다른 정비소 견적도 비교해 보세요.';
+      stamp.textContent = '참고 범위 초과';
+      sub.textContent = '참고 범위 상한을 크게 넘는 항목이 있어요. 다른 정비소 견적도 비교해 보세요.';
     }
 
     $('#saveBox').className = 'big-save' + (lvl === 'over' ? '' : ' ' + lvl);
@@ -2144,23 +2539,23 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     } else {
       $('#save').style.display = '';
       $('#saveLabel').textContent = save === 0
-        ? '시세 초과 항목 없음 (적정)'
-        : (lvl === 'ok' ? '표준 안에서 아낄 수 있는 돈' : '표준 합계 대비 아낄 수 있는 돈');
+        ? '참고 상한 대비 차액 없음'
+        : '참고 상한 대비 차액';
       var sn = $('#saveNum');
       if (!sn){ $('#save').innerHTML = '<span id="saveNum"></span><u>원</u>'; sn = $('#saveNum'); }
       rollNum(sn, won(save));
       $('#saveDesc').textContent = save === 0
         ? (unknown
-          ? '시세표에 없는 ' + unknown + '개를 빼고 비교한 ' + money(judgedSum) + '는 표준 범위 안이에요.'
-          : '표준 합계 범위 안이에요. 이 견적은 그대로 진행해도 괜찮아 보입니다.')
+          ? '시세표에 없는 ' + unknown + '개를 빼고 비교한 ' + money(judgedSum) + '는 참고 범위 안이에요.'
+          : '항목 모두가 참고 범위 안에 들어와요. 그래도 부품값·공임 내역은 한 번 더 확인해 보세요.')
         : (unknown
           ? '비교한 금액의 ' + Math.round(rate*100) + '% · 시세표에 없는 ' + unknown + '개는 빼고 계산'
-          : '제시 총액의 ' + Math.round(rate*100) + '%');
+          : '제시 총액의 ' + Math.round(rate*100) + ' · 상한 +15% 여유를 넘는 금액만 셌어요');
     }
     var cnote = $('#cmpNote'), notes = [];
     if (unknown) notes.push('시세표에 없는 ' + unknown + '개(' + won(unknownSum) + '원)는 비교에서 뺐어요');
-    if (salesCount) notes.push('영업성 ' + salesCount + '개(' + won(salesSum) + '원)는 표준 견적에 없는 항목이라 전액 아낄 돈으로 셌어요');
-    if (save > 0 && comparable) notes.push('아낄 돈은 항목별로 표준 상한을 넘은 금액을 더한 값이에요');
+    if (salesCount) notes.push('영업성 ' + salesCount + '개(' + won(salesSum) + '원)는 표준 견적에 없는 항목이라 전액 차액으로 셌어요');
+    if (save > 0 && comparable) notes.push('차액은 항목별로 참고 범위 상한의 ' + Math.round(REF_HI_TOL * 100) + '%를 넘는 금액만 더한 값이에요');
     if (notes.length){
       cnote.style.display = '';
       cnote.textContent = '· ' + notes.join(' · ') + '.';
@@ -2171,14 +2566,15 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     rollNum($('#sumAsk'), money(sumAsk));
     $('#sumStd').textContent = sumStdHi ? (man(sumStdLo) + '만~' + money(sumStdHi)) : '—';
     var sl = $('#sumStdLabel');
-    if (sl) sl.textContent = '표준 합계 · ' + g.short;
+    if (sl) sl.textContent = '참고 범위 · ' + g.short + ' 부품';
     var gn = $('#gradeNote');
     if (gn){
       gn.textContent = '· 부품 등급: ' + g.label + ' — ' + g.note + ' · 기준 시점 2026년 12월.';
     }
 
     var askKnown = Math.max(0, sumAsk - unknownSum);
-    var barStd = askKnown ? Math.min(100, sumStdHi / Math.max(askKnown, sumStdHi) * 100) : 0;
+    var barRef = sumLim + salesSum;   /* 참고 상한(+15% 여유)까지 + 영업성 금액 = 차액이 0이 되는 경계 */
+    var barStd = askKnown ? Math.min(100, barRef / Math.max(askKnown, barRef) * 100) : 0;
     if (comparable){
       $('#bar').innerHTML = '<i class="std" style="width:' + barStd + '%"></i><i class="over" style="width:' + (100 - barStd) + '%"></i>';
     } else {
@@ -2239,7 +2635,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     });
     lastResult = { rows:rows, asks:asks, total:sumAsk, save:save, grade:g.id,
       cmpLabel:($('#stamp') ? $('#stamp').textContent : '판정'),
-      comparable:comparable, sumStdLo:sumStdLo, sumStdHi:sumStdHi,
+      comparable:comparable, sumStdLo:sumStdLo, sumStdHi:sumStdHi, sumLim:sumLim,
       unknown:unknown, unknownSum:unknownSum, salesCount:salesCount };
     sessSet(K_GRADE, g.id);
 
@@ -2320,9 +2716,9 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     out.push('· 차급: ' + clsLabel(state.cls) + ' · 부품: ' + g.label);
     out.push('· 제시 총액: ' + won(L.total || 0) + '원');
     if (L.comparable && L.sumStdHi){
-      out.push('· 표준 합계(' + g.short + ' 부품): ' + man(L.sumStdLo) + '만~' + man(L.sumStdHi) + '만 원');
+      out.push('· 참고 범위(' + g.short + ' 부품): ' + man(L.sumStdLo) + '만~' + man(L.sumStdHi) + '만 원');
     }
-    if (L.save > 0) out.push('· 아낄 수 있는 돈: ' + won(L.save) + '원');
+    if (L.save > 0) out.push('· 참고 상한 대비 차액: ' + won(L.save) + '원');
     if (L.unknown) out.push('· 시세표에 없는 항목 ' + L.unknown + '개는 비교에서 뺐어요');
     out.push('');
     out.push('[항목]');
@@ -2394,7 +2790,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
       var when = (d.getMonth()+1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
       b.innerHTML = '<span class="l"></span><span class="r"></span>';
       b.querySelector('.l').textContent = when + ' · ' + clsLabel(h.cls) + ' · ' + won(h.total) + '원';
-      b.querySelector('.r').textContent = h.save ? ('아낄 ' + man(h.save) + '만') : '적정';
+      b.querySelector('.r').textContent = h.save ? ('차액 ' + man(h.save) + '만') : '범위 안';
       b.addEventListener('click', function(){
         state.cls = h.cls || 'B';
         state.grade = gradeOf(h.g).id;
@@ -2691,7 +3087,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
       } else if (path === 'remind'){
         var date0 = String(body.date || '').slice(0, 10);
         var memo0 = String(body.memo || '').trim().slice(0, 120);
-        if (!date0 && !memo0) return fail('알림 날짜나 메모를 적어 주세요');
+        if (!date0 && !memo0) return fail('일정 날짜나 메모를 적어 주세요');
         var rem = { date: date0, memo: memo0 };
         lsSet(K_REM, rem);
         resolve({ ok:true, remind: rem });
@@ -4063,7 +4459,8 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     { id:'brake_pad_f',  km:40000, mon:0,   ev:'3만~5만km (패드 3mm 이하 교체)' },
     { id:'brake_fluid',  km:45000, mon:24,  ev:'2년 또는 4만~5만km' },
     { id:'mission_drain',km:80000, mon:0,   ev:'6만~10만km' },
-    { id:'coolant',      km:200000,mon:120, ev:'신차 최초 10년/20만km, 그 뒤 2년/4만km' },
+    /* coolant: 신차 최초 20만km / 120개월(firstKm·firstMon) → 교체 기록이 생기면 이후 4만km / 24개월(km·mon)로 계산 */
+    { id:'coolant',      km:40000, mon:24,  firstKm:200000, firstMon:120, ev:'신차 최초 10년/20만km, 그 뒤 2년/4만km' },
     { id:'battery',      km:0,     mon:48,  ev:'3~5년 (시동성·경고등)' },
     { id:'spark_plug',   km:80000, mon:0,   ev:'일반 4만km / 백금·이리듐 8만~16만km' },
     { id:'tire_rot',     km:10000, mon:0,   ev:'1만km마다' },
@@ -4127,14 +4524,47 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     return ['A','B','C','D'].indexOf(c) >= 0 ? c : 'B';
   }
 
-  /* 한 항목의 남은 km·개월과 우선순위 */
+  /* 한 항목의 남은 km·개월과 우선순위
+     · 교체 기록이 있으면 그 시점 + 주기(km/mon)로 다음 교체를 계산한다.
+     · 기록이 없고 최초 주기(firstKm/firstMon)가 있는 항목(냉각수)은
+       신차 출고 시점(0km · 연식의 1월 1일)부터 최초 주기로 계산한다. */
   function partStatus(p){
     var rec = PARTS[p.id];
+    var hasRec = !!(rec && (rec.km || rec.date));
     var odo = (MYCAR && MYCAR.odometer) || 0;
-    if (!rec || (!rec.km && !rec.date)){
-      return { cls:'n', badge:'확인 필요', badgeCls:'', urgency:350, meter:null, color:'var(--grey)',
-        line:'' };
+
+    if (!hasRec){
+      if (!(p.firstKm || p.firstMon)){
+        return { cls:'n', badge:'기록 없음', badgeCls:'', urgency:350, meter:null, color:'var(--grey)', line:'' };
+      }
+      var fBits = [], fRemKm = null, fRemMon = null, fRatio = 0;
+      if (p.firstKm && odo){
+        fRemKm = p.firstKm - odo;
+        fRatio = Math.max(fRatio, odo / p.firstKm);
+        fBits.push(fRemKm >= 0
+          ? '신차 최초 ' + won(p.firstKm) + 'km까지 ' + won(fRemKm) + 'km 남았어요'
+          : '신차 최초 ' + won(p.firstKm) + 'km를 ' + won(-fRemKm) + 'km 넘었어요');
+      }
+      var fYear = MYCAR && /^\d{4}$/.test(String(MYCAR.year || '')) ? String(MYCAR.year) : '';
+      if (p.firstMon && fYear){
+        var fStart = fYear + '-01-01';
+        var fUsed = monthDiff(fStart);
+        if (fUsed !== null){
+          fRemMon = p.firstMon - fUsed;
+          fRatio = Math.max(fRatio, fUsed / p.firstMon);
+          var fNx = dateAddMonths(fStart, p.firstMon).replace(/-/g, '.');
+          fBits.push(fRemMon > 0
+            ? fNx + '까지 ' + fRemMon + '개월 남았어요'
+            : fNx + ' 기준을 ' + (-fRemMon) + '개월 넘었어요');
+        }
+      }
+      if (!fBits.length){
+        return { cls:'n', badge:'신차 최초 기준', badgeCls:'', urgency:350, meter:null, color:'var(--grey)',
+          line:'교체 기록 없음 · 신차 최초 ' + (p.firstKm ? won(p.firstKm) + 'km' : '') + (p.firstKm && p.firstMon ? ' / ' : '') + (p.firstMon ? p.firstMon + '개월' : '') + ' 기준 — 내 차 주행거리·연식을 넣으면 남은 양을 계산해요' };
+      }
+      return finishStatus(fBits, '신차 최초 기준(교체 기록 없음)', fRemKm, fRemMon, fRatio, p.firstKm, p.firstMon);
     }
+
     var last = [];
     if (rec.km) last.push(won(rec.km) + 'km');
     if (rec.date) last.push(String(rec.date).replace(/-/g, '.'));
@@ -4157,6 +4587,13 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
           : nx + ' 기준을 ' + (-remMon) + '개월 넘었어요');
       }
     }
+    if (!odo && p.km && rec.km){
+      bits.push('내 차 주행거리를 넣으면 남은 km도 계산해요');
+    }
+    return finishStatus(bits, last.length ? '마지막 ' + last.join(' · ') + '에 교체' : '', remKm, remMon, ratio, p.km, p.mon);
+  }
+
+  function finishStatus(bits, prefix, remKm, remMon, ratio, kmCycle, monCycle){
     var over = (remKm !== null && remKm <= 0) || (remMon !== null && remMon <= 0);
     var soon = !over && ((remKm !== null && remKm <= 1000) || (remMon !== null && remMon <= 1));
     var badge, cls, badgeCls, urgency;
@@ -4164,16 +4601,12 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     else if (soon){ badge = '곧 있어요'; cls = 's'; badgeCls = 'y'; urgency = 700 + ratio; }
     else {
       cls = 'g'; badgeCls = 'g'; urgency = 100 + ratio * 400;
-      if (remKm !== null && remMon !== null){
-        badge = (remKm / p.km <= remMon / p.mon) ? 'D-' + won(remKm) + 'km' : 'D-' + remMon + '개월';
+      if (remKm !== null && remMon !== null && kmCycle && monCycle){
+        badge = (remKm / kmCycle <= remMon / monCycle) ? 'D-' + won(remKm) + 'km' : 'D-' + remMon + '개월';
       } else if (remKm !== null) badge = 'D-' + won(remKm) + 'km';
       else badge = 'D-' + remMon + '개월';
     }
-    var meta = (last.length ? '마지막 ' + last.join(' · ') + '에 교체' : '')
-      + (bits.length ? (last.length ? ' · ' : '') + bits[0] : '');
-    if (!odo && p.km && rec.km){
-      meta += (meta ? ' · ' : '') + '내 차 주행거리를 넣으면 남은 km도 계산해요';
-    }
+    var meta = (prefix || '') + (bits.length ? (prefix ? ' · ' : '') + bits.join(' · ') : '');
     return { cls:cls, badge:badge, badgeCls:badgeCls, urgency:urgency,
       meter: Math.max(0, Math.min(100, Math.round(ratio * 100))),
       color: over ? 'var(--red)' : soon ? 'var(--amber)' : 'var(--green)',
@@ -4239,6 +4672,9 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     var it = BYID[p.id];
     var d = document.createElement('div');
     d.className = 'rec ' + st.cls;
+    d.id = 'rec_' + pref + '_' + p.id;
+    d.setAttribute('data-part', p.id);
+    d.setAttribute('data-mode', PARTS[p.id] && (PARTS[p.id].km || PARTS[p.id].date) ? 'after-change' : (p.firstKm ? 'first-cycle' : 'none'));
 
     var t = document.createElement('div'); t.className = 't';
     var nm = document.createElement('span'); nm.className = 'nm';
@@ -4250,7 +4686,12 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
 
     var sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = st.line;
     if (st.line) d.appendChild(sub);
-    var ev = document.createElement('div'); ev.className = 'ev'; ev.textContent = '권장 주기 · ' + p.ev;
+    var ev = document.createElement('div'); ev.className = 'ev';
+    ev.textContent = '권장 주기 · ' + (p.firstKm
+      ? (PARTS[p.id] && (PARTS[p.id].km || PARTS[p.id].date)
+          ? '교체 후 ' + won(p.km) + 'km / ' + p.mon + '개월 · 신차 최초 ' + won(p.firstKm) + 'km / ' + p.firstMon + '개월'
+          : '신차 최초 ' + won(p.firstKm) + 'km / ' + p.firstMon + '개월 · 교체 기록을 넣으면 그 뒤 ' + won(p.km) + 'km / ' + p.mon + '개월로 계산')
+      : p.ev);
     d.appendChild(ev);
 
     if (st.meter !== null){
@@ -4310,7 +4751,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
         + '를 등록하면 남은 km까지 계산해 순서를 다시 잡아요. 지금은 기록이 없는 항목부터 보여 드려요.';
     } else if (topUnknown){
       hint.style.display = '';
-      hint.textContent = '기록이 없는 항목은 ‘확인 필요’로 두었어요. 마지막 교체 때를 넣으면 남은 km로 순서를 다시 잡아요.';
+      hint.textContent = '기록이 없는 항목은 ‘기록 없음’으로 두었어요. 마지막 교체 때를 넣으면 남은 km로 순서를 다시 잡아요.';
     } else {
       hint.style.display = 'none';
     }
@@ -4399,7 +4840,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     if (top.id && BYID[top.id] && !BYID[top.id].sales){
       var st = stdOf(BYID[top.id], myCls());
       var mine = document.createElement('div'); mine.className = 'mine';
-      mine.textContent = '내 차(' + clsLabel(myCls()) + ' · ' + gradeOf(state.grade).short + ' 부품) 표준 합계 ' + range(st[0], st[1]) + ' 안이면 적정';
+      mine.textContent = '내 차(' + clsLabel(myCls()) + ' · ' + gradeOf(state.grade).short + ' 부품) 참고 범위 ' + range(st[0], st[1]) + ' 안이면 참고 범위 안';
       wrap.appendChild(mine);
     }
 
@@ -4455,6 +4896,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     renderRecs();
     renderMonth();
     renderIssue();
+    if ($('#fuelStats')) { renderFuel(); renderCosts(); }
   }
 
   function openCarForm(){
@@ -4627,6 +5069,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
   window.addEventListener('popstate', function(){
     var top = NAV.pop();
     if (!top){                       /* 우리가 쌓은 기록이 아닌 곳으로 갔을 때 */
+      if (closeAuxSheets()) return;
       if (closeOcrSheet()) return;
       if (regionSheetOpen()){ closeRegionSheet(true); return; }
       if (closeSheetEl()) return;
@@ -4731,7 +5174,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     b.innerHTML = '<b></b><small></small>';
     b.children[0].textContent = '‘' + m.name + '’ 항목으로 넣기';
     b.children[1].textContent = (m.sales ? '권장 항목 아님 · 부품값 포함 통상 ' + range(r[0], r[1])
-      : '표준 합계 ' + range(r[0], r[1]) + (m.alias ? ' · ' + m.alias : ''));
+      : '참고 범위 ' + range(r[0], r[1]) + (m.alias ? ' · ' + m.alias : ''));
     b.addEventListener('click', function(){
       $('#cName').value = m.name;
       $('#cAdd').click();
@@ -4842,7 +5285,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     apiJson('remind', { date: date, memo: memo }).then(function(d){
       REMIND = d.remind;
       paintDday();
-      toast('다음 정비 알람을 기록했어요');
+      toast('정비 일정을 기록했어요');
     }).catch(function(err){ toast(err.message || '저장하지 못했어요'); });
   });
 
@@ -5337,6 +5780,875 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     if (inp){ inp.value = ''; inp.click(); }
   });
 
+  /* ═══════════ 14.9 기록 백업·복원·전체 삭제 ═══════════
+     localStorage에만 있는 내 기록(내 차·소모품 교체·판독 내역·후기·일정·비교·메모)을
+     JSON 파일 하나로 내려받고 되돌린다. 외부 서버로 보내지 않는다(0원). */
+  var BK_APP = 'carcheck', BK_VER = 1;
+  function bkIsKey(k){
+    return /^mcheck\.(mycar|history|used|reviews|votes|bookings|remind|compare|warranty|vehno|rcmask|qcardSel|fuel|costs|emergency|part\.)/.test(k);
+  }
+  function bkCollect(){
+    var store = {};
+    try{
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (k && bkIsKey(k)) store[k] = localStorage.getItem(k);
+      }
+    }catch(e){}
+    Object.keys(MEM).forEach(function(k){ if (bkIsKey(k) && !(k in store)) store[k] = JSON.stringify(MEM[k]); });
+    return store;
+  }
+  function bkExport(){
+    var payload = { app: BK_APP, version: BK_VER, exportedAt: new Date().toISOString(), storage: bkCollect() };
+    var txt = JSON.stringify(payload, null, 2);
+    var cnt = Object.keys(payload.storage).length;
+    var name = '정비체크-기록백업-' + todayISO2() + '.json';
+    try{
+      var blob = new Blob([txt], { type:'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.rel = 'noopener';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ try{ document.body.removeChild(a); URL.revokeObjectURL(url); }catch(e){} }, 1200);
+      var st = $('#bkStatus'); if (st) st.textContent = '백업 파일 "' + name + '"을 내려받았어요 · 저장 항목 ' + cnt + '개 · ' + won(txt.length) + '자';
+      toast('기록 백업 파일을 내려받았어요');
+    }catch(e){
+      toast('백업 파일을 만들지 못했어요');
+    }
+  }
+  function bkApply(obj){
+    if (!obj || obj.app !== BK_APP || !obj.storage || typeof obj.storage !== 'object'){
+      toast('정비체크 백업 파일이 아니에요'); return false;
+    }
+    var store = obj.storage;
+    var good = Object.keys(store).filter(function(k){ return bkIsKey(k) && typeof store[k] === 'string'; });
+    if (!good.length){ toast('복원할 기록이 들어 있지 않아요'); return false; }
+    try{
+      var old = [];
+      for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (k && bkIsKey(k)) old.push(k); }
+      old.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+    }catch(e){}
+    Object.keys(MEM).forEach(function(k){ if (bkIsKey(k)) delete MEM[k]; });
+    var n = 0;
+    good.forEach(function(k){ try{ localStorage.setItem(k, store[k]); n++; }catch(e){} });
+    var st = $('#bkStatus');
+    if (st) st.textContent = '"' + (obj.exportedAt ? String(obj.exportedAt).slice(0, 10) : '이전') + '" 백업에서 ' + n + '개 항목을 되돌려요…';
+    toast('백업 기록 ' + n + '개를 복원했어요');
+    setTimeout(function(){ location.reload(); }, 650);
+    return true;
+  }
+  function bkClear(){
+    var ok = false;
+    try{ ok = window.confirm('이 기기에 저장된 정비 기록을 모두 삭제할까요?\n\n내 차 정보 · 소모품 교체 기록 · 판독 내역 · 후기 · 정비 일정 · 비교 · 메모가 지워지고 되돌릴 수 없어요.'); }
+    catch(e){ ok = true; }
+    if (!ok) return;
+    try{
+      var del = [];
+      for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (k && k.indexOf('mcheck.') === 0) del.push(k); }
+      del.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+      var sdel = [];
+      for (var j = 0; j < sessionStorage.length; j++){ var sk = sessionStorage.key(j); if (sk && sk.indexOf('mcheck.') === 0) sdel.push(sk); }
+      sdel.forEach(function(sk){ try{ sessionStorage.removeItem(sk); }catch(e){} });
+    }catch(e){}
+    Object.keys(MEM).forEach(function(k){ if (k.indexOf('mcheck.') === 0) delete MEM[k]; });
+    toast('저장된 기록을 모두 삭제했어요');
+    setTimeout(function(){ location.reload(); }, 650);
+  }
+
+  function escHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; });
+  }
+
+  /* ═══════════ 14.10 견적서 A/B 나란히 비교 ═══════════ */
+  var K_CMP = 'mcheck.compare';
+  function cmpGet(){ var c = lsGet(K_CMP, null); return (c && typeof c === 'object') ? c : {}; }
+  function cmpSaveSlot(slot){
+    if (!lastResult){ toast('먼저 견적을 판독해 주세요'); return; }
+    var c = cmpGet();
+    var items = (lastResult.rows || []).filter(function(r){ return r.price > 0; }).map(function(r){
+      return { d: (r.it && r.it.id) || null, n: r.name, p: r.price };
+    });
+    c[slot] = { at: Date.now(), cls: state.cls, grade: state.grade, total: lastResult.total || 0, save: lastResult.save || 0, items: items };
+    lsSet(K_CMP, c);
+    renderCmpSlots();
+    toast('업체 ' + slot + '로 저장했어요. ' + (slot === 'A' ? 'B' : 'A') + ' 견적도 저장한 뒤 비교해 보세요');
+  }
+  function renderCmpSlots(){
+    var box = $('#cmpSlots'); if (!box) return;
+    var c = cmpGet(); box.innerHTML = '';
+    ['A','B'].forEach(function(k){
+      var s = c[k];
+      var d = document.createElement('div');
+      d.className = 'cmpslot' + (s ? '' : ' empty');
+      d.id = 'cmpSlot' + k;
+      d.innerHTML = '<b>업체 ' + k + '</b><span class="tot"></span><small></small>';
+      d.querySelector('.tot').textContent = s ? won(s.total) + '원' : '비어 있음';
+      d.querySelector('small').textContent = s
+        ? (clsLabel(s.cls) + ' · ' + gradeOf(s.grade).short + ' 부품 · 항목 ' + (s.items || []).length + '개 · ' + new Date(s.at).toLocaleDateString('ko-KR'))
+        : '판독 결과에서 ‘업체 ' + k + '로 저장’을 누르세요';
+      box.appendChild(d);
+    });
+    var out = $('#cmpOut');
+    if (out && out.style.display !== 'none') renderCmpCompare();
+  }
+  function cmpKeyOf(it){ return it.d ? ('d:' + it.d) : ('n:' + normTerm(it.n)); }
+  function cmpTextData(){
+    var c = cmpGet();
+    if (!c.A || !c.B) return null;
+    var map = {}, order = [];
+    function add(side, list){
+      (list || []).forEach(function(it){
+        var k = cmpKeyOf(it);
+        if (!map[k]){ map[k] = { name: it.n, d: it.d, a: null, b: null }; order.push(k); }
+        map[k][side] = it.p;
+      });
+    }
+    add('a', c.A.items); add('b', c.B.items);
+    return { A: c.A, B: c.B, rows: order.map(function(k){ return map[k]; }), diff: (c.B.total || 0) - (c.A.total || 0) };
+  }
+  function renderCmpCompare(){
+    var out = $('#cmpOut'); if (!out) return;
+    var D = cmpTextData();
+    if (!D){
+      out.style.display = '';
+      out.innerHTML = '<p class="note" style="margin:0">A와 B 두 견적을 모두 저장해야 비교표가 나와요.</p>';
+      return;
+    }
+    var head = '<tr><th>항목</th><th>업체 A</th><th>업체 B</th><th>차이 (B−A)</th></tr>';
+    var rows = D.rows.map(function(r){
+      var a = r.a, b = r.b, diff = (a != null && b != null) ? (b - a) : null;
+      var note = '';
+      if (a != null && b == null) note = '<br><span class="badge-only a">A에만 포함</span>';
+      if (b != null && a == null) note = '<br><span class="badge-only b">B에만 포함</span>';
+      var cls = diff === null ? '' : (diff > 0 ? ' dpos' : (diff < 0 ? ' dneg' : ''));
+      return '<tr data-key="' + escHtml(r.d || r.name) + '"><td>' + escHtml(r.name) + note + '</td>'
+        + '<td class="num' + (a == null ? ' na' : '') + '">' + (a == null ? '—' : won(a)) + '</td>'
+        + '<td class="num' + (b == null ? ' na' : '') + '">' + (b == null ? '—' : won(b)) + '</td>'
+        + '<td class="num' + cls + '">' + (diff === null ? '—' : ((diff > 0 ? '+' : '') + won(diff))) + '</td></tr>';
+    }).join('');
+    var dTot = D.diff;
+    out.style.display = '';
+    out.innerHTML = '<table class="cmptable" id="cmpTable">' + head + rows + '</table>'
+      + '<div class="cmpTotals" id="cmpTotals">'
+      + '<div>총액 차이 (B−A): <b class="' + (dTot > 0 ? 'dpos' : (dTot < 0 ? 'dneg' : '')) + '">' + (dTot > 0 ? '+' : '') + won(dTot) + '원</b></div>'
+      + '<div>· 업체 A <b>' + won(D.A.total) + '원</b> → 업체 B <b>' + won(D.B.total) + '원</b></div>'
+      + '<div>· 금액은 각 견적서의 부품+공임 합계 기준이고, ‘A에만 포함’·‘B에만 포함’은 한쪽 견적에만 있는 항목이에요.</div>'
+      + '</div>';
+  }
+
+  /* ═══════════ 14.11 정비용어 쉬운말 사전 ═══════════ */
+  var GLOSS = [
+    { t:'로어암', a:'컨트롤 암 · 하위 암', ez:'바퀴와 차체 바닥을 연결하는 삼각형 뼈대 같은 부품이에요.', wh:'바퀴를 제자리에 잡아 줘서, 고무 부싱이 닳으면 덜컹거림·쏠림이 생겨요.', q:'로어암 부싱이 닳았는지 사진이나 유격을 보여 주세요. 암 전체 교체인지 부싱만 교체인지도 알려 주세요.' },
+    { t:'브레이크액 에어빼기', a:'에어 블리딩 · 브레이크 오일 교환', ez:'브레이크 오일 회로에 들어간 공기를 빼내는 작업이에요.', wh:'공기가 들어가면 페달이 푹 들어가고 제동력이 떨어져요. 보통 2년 또는 4~5만km마다 오일을 바꿀 때 같이 해요.', q:'브레이크 오일 수분 함량(%)과 에어빼기 여부를 확인해 주세요. 공임과 오일값을 나눠 적어 주세요.' },
+    { t:'얼라인먼트', a:'차륜정렬 · 4륜정렬', ez:'바퀴의 각도(토·캠버)를 바르게 맞추는 작업이에요.', wh:'쏠림이나 한쪽만 닳는 편마모가 있을 때 필요해요. 정기 항목은 아니고 타이어 교체 때 같이 권하는 경우가 많아요.', q:'정렬 측정값(토·캠버)이 규격을 벗어났는지 수치로 보여 주세요.' },
+    { t:'점화코일', a:'이그니션 코일', ez:'스파크 플러그에 불꽃을 보내는 코일이에요.', wh:'고장 나면 엔진이 떨리거나 실화 코드가 떠요. 실화 코드가 없으면 급하지 않아요.', q:'실화(misfire) 진단 코드가 잡혔나요? 어느 실린더인지 알려 주세요.' },
+    { t:'등속조인트', a:'CV 조인트 · 반축 조인트', ez:'바퀴에 회전을 전달하는 축의 관절 부분이에요.', wh:'방수 고무 부츠가 찢어지면 그리스가 빠져 소리가 나고, 심하면 교체가 필요해요.', q:'등속조인트 부츠가 찢어졌는지 사진으로 보여 주세요. 좌우 어느 쪽인지도 알려 주세요.' },
+    { t:'엔진마운트', a:'엔진 고무 · 미션 마운트', ez:'엔진과 차체를 연결해 진동을 잡아 주는 고무 받침이에요.', wh:'닳으면 공회전 때 떨림이나 시동·변속 충격이 커져요.', q:'어느 마운트(엔진·미션·좌우)가 닳았는지 상태 사진과 함께 알려 주세요.' },
+    { t:'인젝터', a:'인젝터 세척 · 연료 인젝터', ez:'연료를 엔진 안으로 안개처럼 뿌려 주는 부품이에요.', wh:'막히면 시동 지연·출력 저하·연비 저하가 생겨요. 세척으로 될지 교체가 필요할지는 증상과 측정값으로 판단해요.', q:'인젝터 세척이 정말 필요한 증상(실화·노킹·출력 저하)이 있나요? 세척값과 교체값을 각각 알려 주세요.' },
+    { t:'스로틀바디', a:'스로틀 바디 · 스로틀바디 세척', ez:'페달과 엔진 사이에서 공기 양을 조절하는 밸브예요.', wh:'카본이 끼면 공회전이 불안정할 수 있어요. 오류 코드가 없으면 정기적으로 할 필요는 적어요.', q:'스로틀바디 카본 상태를 보여 주세요. 공회전 불안정이나 코드가 있을 때 꼭 필요한 작업인가요?' },
+    { t:'워터펌프', a:'물펌프', ez:'냉각수를 엔진 안으로 돌려 보내는 펌프예요.', wh:'누수나 베어링 소리가 나면 교체해요. 보통 타이밍 벨트·체인 작업 때 같이 해요.', q:'누수 흔적이나 소리를 확인한 근거를 보여 주세요. 타이밍 작업과 같이 해야 하는 건가요?' },
+    { t:'오일팬', a:'석유팬 · 오일팬 코팅', ez:'엔진 맨 아래에서 오일을 담아 두는 팬이에요.', wh:'찌그러지거나 누수가 있을 때 교체·판금을 해요. “오일팬 코팅”은 보통 별도 영업성 항목이에요.', q:'오일팬 누수·찌그러짐 사진을 보여 주세요. 코팅이 아니라 교체나 판금이 필요한 상태인가요?' },
+    { t:'타이밍체인', a:'타이밍 벨트 · 텐셔너', ez:'엔진의 피스톤과 밸브 움직임을 맞춰 주는 체인(또는 벨트)이에요.', wh:'늘어나거나 소리가 나면 엔진에 큰 문제가 생길 수 있어서 주기 확인이 중요해요.', q:'타이밍 체인(벨트) 교체 주기와 현재 상태(소음·장력)를 확인해 주세요. 롤러·텐셔너도 포함인가요?' },
+    { t:'쇼바', a:'쇼크업소버 · 현가장치', ez:'충격을 흡수해 주는 서스펜션 부품이에요.', wh:'누유되거나 차가 출렁이면 교체가 필요해요. 보통 좌우 한 쌍으로 바꿔요.', q:'쇼바 누유 상태 사진을 보여 주세요. 앞뒤·좌우 중 어디이며 한 쌍 교체값인가요?' },
+    { t:'부동액', a:'냉각수 · 라디에이터액', ez:'엔진 열을 식히는 액체예요.', wh:'신차는 최초 10년 또는 20만km, 그 뒤에는 2년 또는 4만km 주기인 경우가 많아요. 보충만 하면 될 때도 있어요.', q:'설명서 기준 최초 교체가 10년인데, 지금 교체가 필요한 이유를 설명해 주세요. 보충으로 되나요?' },
+    { t:'디퍼렌셜 오일', a:'데후오일 · LSD 오일', ez:'바퀴로 힘을 나눠 주는 기어 장치 안의 오일이에요.', wh:'주행거리가 쌓이면 교환하지만, 차종마다 주기가 달라요.', q:'제 차 설명서의 디퍼렌셜 오일 교체 주기를 확인해 주세요. LSD용 오일인가요?' },
+    { t:'파워스티어링', a:'핸들 오일 · MDPS', ez:'핸들을 가볍게 돌려 주는 장치예요.', wh:'요즘 차는 대부분 전동식(MDPS)이라 오일이 없어요. 유압식일 때만 오일을 점검해요.', q:'제 차가 유압식인가요, 전동식인가요? 유압식이면 오일 양과 누유를 확인해 주세요.' },
+    { t:'브레이크 패드', a:'패드 · 앞패드 · 뒤패드', ez:'바퀴 디스크를 눌러 멈추게 하는 소모품이에요.', wh:'두께 3mm 이하이거나 경고등이 켜지면 교체해요. 보통 3~5만km가 기준이에요.', q:'패드 두께가 몇 mm 남았는지 사진으로 보여 주세요. 디스크는 연마로 되는지 교체인지도 알려 주세요.' },
+    { t:'브레이크 디스크', a:'로터 · 디스크', ez:'패드가 맞닿아 마찰하는 원판이에요.', wh:'패드 2회 교체마다, 또는 두께가 한계 이하로 닳았을 때 바꿔요. 흔들림이 없으면 패드만으로 충분할 때가 많아요.', q:'디스크 두께 측정값과 한계치를 보여 주세요. 연마로 가능한 상태인가요?' },
+    { t:'미션오일', a:'변속기 오일 · ATF · 순환식', ez:'변속기(미션) 안에서 기어를 보호하는 오일이에요.', wh:'드레인은 40~60%만 바뀌고, 순환식은 거의 전체를 바꿔요. 주기는 대개 6~10만km예요.', q:'드레인인가요, 순환식인가요? 오일 규격과 사용량(리터)을 명세서에 적어 주세요.' },
+    { t:'산소센서', a:'O2 센서 · 람다센서', ez:'배기가스 속 산소 양을 재는 센서예요.', wh:'고장 코드가 뜨면 연비가 나빠지거나 배출가스 검사에 문제가 생겨요.', q:'산소센서 오류 코드와 측정값을 보여 주세요. 상류·하류 중 어느 센서인가요?' },
+    { t:'촉매', a:'촉매변환기 · 삼원촉매', ez:'배기가스의 유해 성분을 줄여 주는 장치예요.', wh:'고장이 나면 배출가스 검사에 걸리고 출력이 떨어져요. 센서 오류와 같이 확인해야 해요.', q:'촉매 효율 코드가 잡혔나요? 산소센서 문제와 구분해서 확인해 주세요.' },
+    { t:'클러치', a:'클러치 디스크 · 릴리스 베어링', ez:'수동변속기에서 동력을 끊었다 이어 주는 부품이에요.', wh:'미끄러짐이나 소리가 나면 교체해요. 보통 세트(디스크+커버+베어링)로 바꿔요.', q:'클러치 세트 구성(디스크·커버·릴리스 베어링)인지, 플라이휠 가공도 포함인가요?' },
+    { t:'휠밸런스', a:'타이어 밸런스 · 평형', ez:'바퀴 무게를 고르게 맞추는 작업이에요.', wh:'타이어 교체·위치교환 때 같이 해요. 따로 받으면 보통 개당 5천~1만 원대예요.', q:'휠밸런스와 폐타이어 처리비가 타이어 교체값에 포함인가요?' },
+    { t:'에어컨 증발기', a:'증발기 세척 · 에바', ez:'에어컨 바람을 차갑게 만드는 부품이에요.', wh:'냄새가 나면 보통은 필터 교체로 해결돼요. 세척은 필터를 먼저 바꿔 보고 결정해도 늦지 않아요.', q:'필터를 먼저 교체하고 냄새를 봐도 될까요? 세척은 그 뒤에 결정하겠습니다.' },
+    { t:'오일 쿨러', a:'오일쿨러 · 워터 쿨러', ez:'엔진오일 온도를 잡아 주는 열교환기예요.', wh:'냉각수와 오일이 섞이면 교체가 필요해요. 누수 흔적이 있을 때 확인해요.', q:'냉각수에 오일이 섞였는지, 누수 흔적이 있는지 확인해 주세요.' },
+    { t:'하체 방청', a:'하체 코팅 · 언더코팅', ez:'차 밑바닥의 녹을 막으려고 코팅하는 작업이에요.', wh:'신차에는 이미 방청이 되어 있어요. 겨울 염화칼슘 지역의 노후차가 아니라면 급하지 않아요.', q:'하체 부식 상태를 사진으로 먼저 보여 주세요. 그 상태에서 꼭 필요한 작업인지 설명해 주세요.' },
+    { t:'엔진 플러싱', a:'속때 세척 · 내부 세척', ez:'엔진 안에 남은 오일 때를 씻어내는 작업이에요.', wh:'제조사 정기점검표에 없는 항목이에요. 슬러지가 심한 중고차가 아니라면 통상 필요하지 않아요.', q:'이 작업이 제 차 설명서 정기점검표에 있는 항목인가요? 없으면 오늘은 빼 주세요.' },
+    { t:'연료첨가제', a:'인젝터 클리너 · 첨가제', ez:'연료에 섞어 엔진을 청소한다는 제품이에요.', wh:'제조사는 대체로 권장하지 않아요. 정비소에서 즉석으로 넣을 항목은 아니에요.', q:'이 첨가제가 제조사 인증 제품인가요? 영수증에 제품명과 용량을 적어 주세요.' }
+  ];
+  /* 기존 시세표 27개 항목 중 사전에 없는 항목도 쉬운말로 함께 보여 준다 */
+  var GLOSS_ALL = (function(){
+    var covered = { brake_pad_f:1, brake_pad_r:1, brake_disc:1, mission_drain:1, coolant:1, engine_flush:1, fuel_add:1, undercoat:1, ac_clean:1 };
+    var arr = GLOSS.slice();
+    DB.forEach(function(it){
+      if (covered[it.id]) return;
+      arr.push({ t: it.name, a: (it.alias || it.chip || ''), ez: it.why,
+        wh: '권장 주기 — ' + it.cycle + (it.sales ? ' · 영업성 항목(표준 정비 항목 아님)' : ''), q: it.ask || '' });
+    });
+    return arr;
+  })();
+  function renderGloss(){
+    var box = $('#glossList'); if (!box) return;
+    var q = normTerm(($('#glossQ') && $('#glossQ').value) || '');
+    var list = GLOSS_ALL.filter(function(g){
+      if (!q) return true;
+      return normTerm(g.t + ' ' + (g.a || '') + ' ' + g.ez + ' ' + (g.wh || '')).indexOf(q) >= 0;
+    });
+    box.innerHTML = '';
+    if (!list.length){
+      var e = document.createElement('div'); e.className = 'glossEmpty';
+      e.textContent = '‘' + ($('#glossQ').value || '') + '’에 맞는 용어를 찾지 못했어요. 다른 말로 검색해 보세요.';
+      box.appendChild(e);
+      return;
+    }
+    list.forEach(function(g){
+      var d = document.createElement('div'); d.className = 'glossItem';
+      d.innerHTML = '<b></b><div class="ez"></div><div class="wh"></div><div class="qk"></div>';
+      d.querySelector('b').textContent = g.t + (g.a ? ' (' + g.a + ')' : '');
+      d.querySelector('.ez').textContent = g.ez;
+      d.querySelector('.wh').textContent = '왜 필요할까요 · ' + (g.wh || '');
+      d.querySelector('.qk').textContent = g.q ? '물어볼 질문 · ' + g.q : '';
+      box.appendChild(d);
+    });
+  }
+  function openGloss(){
+    var s = $('#glossSheet'); if (!s) return;
+    s.classList.add('on'); s.setAttribute('aria-hidden', 'false');
+    renderGloss();
+    setTimeout(function(){ var q = $('#glossQ'); if (q) q.focus(); }, 60);
+  }
+  function closeGloss(){
+    var s = $('#glossSheet'); if (!s) return false;
+    if (!s.classList.contains('on')) return false;
+    s.classList.remove('on'); s.setAttribute('aria-hidden', 'true'); return true;
+  }
+
+  /* ═══════════ 14.12 정비소에 보여줄 질문 카드(전체화면 큰 글씨) ═══════════ */
+  var K_QCSEL = 'mcheck.qcardSel';
+  var QC_ITEMS = [
+    '교체 이유와 마모 상태를 보여 주세요.',
+    '부품값과 공임을 나눠 적어 주세요.',
+    '기존 부품 돌려주실 수 있나요?',
+    '작업 전에 총액과 추가 비용을 먼저 알려 주세요.',
+    '순정 / OEM·호환 / 사제 중 어떤 부품인지 알려 주세요.',
+    '이 작업이 설명서 정기점검표에 있는 항목인가요?',
+    '추가로 권하는 작업은 오늘은 빼고 다시 계산해 주세요.',
+    '부품 품번과 작업 내용을 명세서에 적어 주세요.'
+  ];
+  function qcSelected(){
+    var saved = lsGet(K_QCSEL, null);
+    var sel = [];
+    QC_ITEMS.forEach(function(t, i){
+      if (Array.isArray(saved)) sel[i] = saved[i] !== false;
+      else sel[i] = true;
+    });
+    return sel;
+  }
+  function qcRender(){
+    var box = $('#qcList'); if (!box) return;
+    var sel = qcSelected();
+    box.innerHTML = '';
+    QC_ITEMS.forEach(function(t, i){
+      var lab = document.createElement('label'); lab.className = 'qcRow';
+      lab.innerHTML = '<input type="checkbox"><span></span>';
+      var cb = lab.querySelector('input');
+      cb.checked = !!sel[i]; cb.setAttribute('data-qi', String(i));
+      lab.querySelector('span').textContent = t;
+      cb.addEventListener('change', function(){
+        var cur = qcSelected(); cur[i] = cb.checked; lsSet(K_QCSEL, cur);
+      });
+      box.appendChild(lab);
+    });
+  }
+  function qcOpen(){
+    var s = $('#qcardSheet'); if (!s) return;
+    qcRender();
+    s.classList.add('on'); s.setAttribute('aria-hidden', 'false');
+  }
+  function qcClose(){
+    var s = $('#qcardSheet'); if (!s) return false;
+    if (!s.classList.contains('on')) return false;
+    s.classList.remove('on'); s.setAttribute('aria-hidden', 'true'); return true;
+  }
+  function qfullOpen(){
+    var sel = qcSelected();
+    var picked = QC_ITEMS.filter(function(t, i){ return sel[i]; });
+    if (!picked.length){ toast('질문을 하나 이상 체크해 주세요'); return; }
+    var box = $('#qfullList'); box.innerHTML = '';
+    picked.forEach(function(t){
+      var d = document.createElement('div'); d.className = 'qi'; d.textContent = t; box.appendChild(d);
+    });
+    qcClose();
+    $('#qfull').classList.add('on');
+    $('#qfull').__picked = picked;
+  }
+  function qfullClose(){
+    var el = $('#qfull'); if (!el) return false;
+    if (!el.classList.contains('on')) return;
+    el.classList.remove('on');
+    return true;
+  }
+  function qfullText(){
+    var picked = ($('#qfull') && $('#qfull').__picked) || [];
+    return '정비소에 질문드립니다.\n' + picked.map(function(t, i){ return (i + 1) + '. ' + t; }).join('\n');
+  }
+  function qfullShare(){
+    var txt = qfullText();
+    if (navigator.share){
+      try{
+        navigator.share({ title:'정비소 질문 카드', text: txt }).catch(function(err){
+          if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) return;
+          copyPlain(txt, '질문을 복사했어요');
+        });
+        return;
+      }catch(e){}
+    }
+    copyPlain(txt, '질문을 복사했어요');
+  }
+
+  /* ═══════════ 14.13 중고차 정비기록 카드(인쇄·PDF·공유) ═══════════ */
+  var K_VEHNO = 'mcheck.vehno', K_RCMASK = 'mcheck.rcmask';
+  function rcMaskOn(){
+    var v = lsGet(K_RCMASK, null);
+    return v === null ? true : !!v;
+  }
+  function rcMaskVeh(v){
+    v = String(v || '').trim();
+    if (!v) return '';
+    return v.replace(/[0-9]/g, '*');
+  }
+  function rcData(){
+    var now = new Date();
+    var me = MYCAR || {};
+    var recs = [];
+    PERIODS.forEach(function(p){
+      var r = PARTS[p.id];
+      if (!r || (!r.km && !r.date)) return;
+      var it = BYID[p.id];
+      recs.push({ name: it ? it.chip : p.id, km: r.km || 0, date: r.date || '', amount: r.amount || 0 });
+    });
+    recs.sort(function(a, b){ return (b.km || 0) - (a.km || 0) || String(b.date).localeCompare(String(a.date)); });
+    var hist = [];
+    try{ hist = JSON.parse(localStorage.getItem(K_HIST) || '[]'); }catch(e){ hist = []; }
+    if (!Array.isArray(hist)) hist = [];
+    var wr = lsGet('mcheck.warranty', null);
+    return { me: me, recs: recs, hist: hist.slice(0, 6), remind: REMIND, wr: (wr && typeof wr === 'object') ? wr : null, today: ymd(now) };
+  }
+  function renderRecordCard(){
+    var box = $('#rcCard'); if (!box) return;
+    var D = rcData();
+    var veh = lsGet(K_VEHNO, '');
+    var mask = rcMaskOn();
+    var me = D.me;
+    var html = '';
+    html += '<h4>내 차 정비기록 카드</h4>';
+    html += '<div class="rcl"><span>기준일</span><b>' + D.today.replace(/-/g, '.') + '</b></div>';
+    html += '<div class="rcl"><span>차종</span><b>' + escHtml(me.name || '등록 전') + (me.year ? ' · ' + escHtml(me.year) + '년식' : '') + '</b></div>';
+    html += '<div class="rcl"><span>주행거리</span><b>' + (me.odometer ? won(me.odometer) + 'km' : '—') + '</b></div>';
+    if (veh){
+      html += '<div class="rcl"><span>차량번호</span><b>' + escHtml(mask ? rcMaskVeh(veh) : veh) + (mask ? ' (가림)' : '') + '</b></div>';
+    } else if (mask){
+      html += '<div class="rcl"><span>차량번호</span><b>입력 안 함</b></div>';
+    }
+    html += '<div class="rcSec">소모품 교체 기록 (' + D.recs.length + '건)</div>';
+    if (D.recs.length){
+      html += '<ul>' + D.recs.map(function(r){
+        return '<li>' + escHtml(r.name) + ' — ' + (r.km ? won(r.km) + 'km' : (r.date ? escHtml(r.date) : '')) + (r.date && r.km ? ' · ' + escHtml(r.date) : '') + (r.amount ? ' · ' + won(r.amount) + '원' : '') + '</li>';
+      }).join('') + '</ul>';
+    } else {
+      html += '<p class="rcempty">저장된 교체 기록이 없어요.</p>';
+    }
+    html += '<div class="rcSec">견적 판독 내역 (' + D.hist.length + '건)</div>';
+    if (D.hist.length){
+      html += '<ul>' + D.hist.map(function(h){
+        var d = new Date(h.t);
+        var when = isNaN(d.getTime()) ? '' : ((d.getMonth()+1) + '/' + d.getDate());
+        return '<li>' + escHtml(when) + ' · ' + escHtml(clsLabel(h.cls)) + ' · ' + won(h.total) + '원' + (h.save ? ' · 차액 ' + won(h.save) + '원' : '') + '</li>';
+      }).join('') + '</ul>';
+    } else {
+      html += '<p class="rcempty">저장된 판독 내역이 없어요.</p>';
+    }
+    if (D.remind && (D.remind.date || D.remind.memo)){
+      html += '<div class="rcSec">정비 일정 기록</div>';
+      html += '<div class="rcl"><span>다음 정비</span><b>' + escHtml(D.remind.date || '—') + (D.remind.memo ? ' · ' + escHtml(D.remind.memo) : '') + '</b></div>';
+    }
+    if (D.wr && (D.wr.car || D.wr.end || D.wr.memo || D.wr.c1 || D.wr.c2 || D.wr.c3)){
+      html += '<div class="rcSec">보증·리콜 확인 메모</div>';
+      if (D.wr.car) html += '<div class="rcl"><span>차종 메모</span><b>' + escHtml(D.wr.car) + '</b></div>';
+      if (D.wr.end) html += '<div class="rcl"><span>보증 만료일</span><b>' + escHtml(D.wr.end) + '</b></div>';
+      var ck = [];
+      if (D.wr.c1) ck.push('제조사 무상수리 확인');
+      if (D.wr.c2) ck.push('리콜 대상 조회 완료');
+      if (D.wr.c3) ck.push('일반/동력계통 보증 만료일 확인');
+      if (ck.length) html += '<div class="rcl"><span>확인 체크</span><b>' + escHtml(ck.join(' · ')) + '</b></div>';
+      if (D.wr.memo) html += '<div class="rcl"><span>메모</span><b>' + escHtml(D.wr.memo) + '</b></div>';
+    }
+    html += '<p class="rcempty" style="margin-top:4px">※ 정비체크에서 이 기기에 저장된 기록을 요약한 참고용 자료예요. 실제 정비 내역은 정비명세서로 확인해 주세요.</p>';
+    box.innerHTML = html;
+  }
+  function rcText(){
+    var D = rcData();
+    var veh = lsGet(K_VEHNO, '');
+    var mask = rcMaskOn();
+    var me = D.me;
+    var out = ['[정비체크] 내 차 정비기록 카드', '· 기준일: ' + D.today,
+      '· 차종: ' + (me.name || '등록 전') + (me.year ? ' (' + me.year + '년식)' : ''),
+      '· 주행거리: ' + (me.odometer ? won(me.odometer) + 'km' : '—')];
+    if (veh) out.push('· 차량번호: ' + (mask ? rcMaskVeh(veh) + ' (가림)' : veh));
+    out.push('', '[소모품 교체 기록 ' + D.recs.length + '건]');
+    if (D.recs.length) D.recs.forEach(function(r){
+      out.push('· ' + r.name + ' — ' + (r.km ? won(r.km) + 'km' : '') + (r.date ? (r.km ? ' · ' : '') + r.date : '') + (r.amount ? ' · ' + won(r.amount) + '원' : ''));
+    }); else out.push('· 없음');
+    out.push('', '[견적 판독 내역 ' + D.hist.length + '건]');
+    if (D.hist.length) D.hist.forEach(function(h){
+      var d = new Date(h.t);
+      out.push('· ' + (isNaN(d.getTime()) ? '' : ((d.getMonth()+1) + '/' + d.getDate())) + ' · ' + clsLabel(h.cls) + ' · ' + won(h.total) + '원' + (h.save ? ' · 차액 ' + won(h.save) + '원' : ''));
+    }); else out.push('· 없음');
+    if (D.remind && (D.remind.date || D.remind.memo)) out.push('', '[정비 일정] ' + (D.remind.date || '') + (D.remind.memo ? ' · ' + D.remind.memo : ''));
+    out.push('', '※ 정비체크에서 이 기기에 저장된 기록을 요약한 참고용 자료예요.');
+    return out.join('\n');
+  }
+  function rcOpen(){
+    var s = $('#recordSheet'); if (!s) return;
+    $('#rcVehNo').value = lsGet(K_VEHNO, '') || '';
+    $('#rcMask').checked = rcMaskOn();
+    renderRecordCard();
+    s.classList.add('on'); s.setAttribute('aria-hidden', 'false');
+  }
+  function rcClose(){
+    var s = $('#recordSheet'); if (!s) return false;
+    if (!s.classList.contains('on')) return false;
+    s.classList.remove('on'); s.setAttribute('aria-hidden', 'true'); return true;
+  }
+  function rcShare(){
+    var txt = rcText();
+    if (navigator.share){
+      try{
+        navigator.share({ title:'내 차 정비기록 카드', text: txt }).catch(function(err){
+          if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) return;
+          copyPlain(txt, '기록 카드를 복사했어요');
+        });
+        return;
+      }catch(e){}
+    }
+    copyPlain(txt, '기록 카드를 복사했어요');
+  }
+
+  /* ═══════════ 14.14 증상별 점검 질문 ═══════════ */
+  var SYMPTOMS = [
+    { id:'brake', label:'브레이크 밟을 때 소리·떨림',
+      checks:['소리가 나는 조건(서행·정차 직전·내리막)과 좌우 방향 확인','브레이크 패드 두께와 디스크 상태를 사진으로 확인','디스크 연마로 되는지, 패드 교체만으로 되는지 확인','교체 후 소음이 계속되는지 시운전으로 확인'],
+      ask:'브레이크를 밟을 때 소리/떨림이 있어요. 어느 바퀴인지와 패드 두께·디스크 상태를 사진으로 먼저 보여 주세요.' },
+    { id:'start', label:'시동이 늦게 걸림',
+      checks:['배터리 SOH·CCA 측정값 확인','연료 압력과 점화플러그·점화코일 실화 코드 확인','크랭크각·캠축 센서 오류 코드 확인','시동 지연이 추울 때·더울 때 언제 생기는지 메모'],
+      ask:'시동이 늦게 걸리는 증상이 있어요. 배터리 측정값과 실화·센서 오류 코드부터 확인해 주세요.' },
+    { id:'steer', label:'핸들 떨림·쏠림',
+      checks:['타이어 공기압과 마모 상태 확인','휠밸런스·타이어 위치교환 상태 확인','얼라인먼트(토·캠버) 측정값 확인','떨림이 나는 속도와 구간 메모'],
+      ask:'주행 중 핸들이 떨리거나 한쪽으로 쏠려요. 타이어 상태와 정렬 측정값(토·캠버)을 먼저 보여 주세요.' },
+    { id:'ac', label:'에어컨 미지근·냄새',
+      checks:['냉매 종류(R134a / R-1234yf)와 충전량 확인','누설 점검 결과 확인','캐빈(에어컨) 필터 상태와 교체 여부 확인','증발기 세척은 필터 교체 후 냄새가 남을 때 결정'],
+      ask:'에어컨 바람이 미지근하거나 냄새가 나요. 누설 점검 결과와 냉매 충전량을 먼저 보여 주세요.' },
+    { id:'jerk', label:'주행 중 꿀렁거림',
+      checks:['실화(misfire) 코드와 점화계통 상태 확인','등속조인트·타이어 편마모 확인','미션오일 상태·변속 충격 확인','증상이 나는 속도·가속·감속 조건 메모'],
+      ask:'주행 중 꿀렁거리는 느낌이 있어요. 진단 코드를 먼저 확인하고, 타이어·등속조인트도 같이 봐 주세요.' },
+    { id:'warn', label:'냉각수·엔진 경고등',
+      checks:['냉각수 수위·누수 흔적과 냉각팬 작동 확인','엔진 오류 코드(스캐너) 확인','워터펌프·라디에이터 누수 여부 확인','경고등이 켜진 시점과 차량 상태 메모'],
+      ask:'냉각수/엔진 경고등이 떴어요. 오류 코드와 누수 흔적, 냉각수 수위를 먼저 확인해 주세요.' }
+  ];
+  var SYMP_SEL = '';
+  function renderSympChips(){
+    var box = $('#sympChips'); if (!box) return;
+    box.innerHTML = '';
+    SYMPTOMS.forEach(function(s){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chipS' + (SYMP_SEL === s.id ? ' on' : '');
+      b.id = 'symp_' + s.id;
+      b.setAttribute('aria-pressed', SYMP_SEL === s.id ? 'true' : 'false');
+      b.textContent = s.label;
+      b.addEventListener('click', function(){
+        SYMP_SEL = (SYMP_SEL === s.id) ? '' : s.id;
+        renderSympChips(); renderSympOut();
+      });
+      box.appendChild(b);
+    });
+  }
+  function sympText(s){
+    return '증상: ' + s.label + '\n\n' + s.ask + '\n\n점검 체크리스트\n' + s.checks.map(function(c, i){ return (i + 1) + '. ' + c; }).join('\n') + '\n\n※ 고장 진단을 확정하는 내용이 아니라 점검을 요청하기 위한 질문입니다.';
+  }
+  function renderSympOut(){
+    var box = $('#sympOut'); if (!box) return;
+    var s = null;
+    SYMPTOMS.forEach(function(x){ if (x.id === SYMP_SEL) s = x; });
+    if (!s){ box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '';
+    var note = document.createElement('p'); note.className = 'symNote';
+    note.textContent = '※ 고장 진단을 확정하는 것이 아니에요. 정비소에 점검을 요청할 때 이 체크리스트와 문장을 그대로 보여 주세요.';
+    box.appendChild(note);
+    var t = document.createElement('p'); t.className = 'symTitle'; t.textContent = '점검 체크리스트 · ' + s.label; box.appendChild(t);
+    var ul = document.createElement('ul');
+    s.checks.forEach(function(c){ var li = document.createElement('li'); li.textContent = c; ul.appendChild(li); });
+    box.appendChild(ul);
+    var msg = document.createElement('div'); msg.className = 'symMsg'; msg.textContent = s.ask; box.appendChild(msg);
+    var btns = document.createElement('div'); btns.className = 'symBtns';
+    var bCopy = document.createElement('button'); bCopy.type = 'button'; bCopy.className = 'go2'; bCopy.id = 'sympCopy'; bCopy.textContent = '문장·체크리스트 복사';
+    bCopy.addEventListener('click', function(){ copyText(sympText(s), '점검 질문을 복사했어요'); });
+    var bShare = document.createElement('button'); bShare.type = 'button'; bShare.className = 'go2'; bShare.id = 'sympShare'; bShare.textContent = '공유';
+    bShare.addEventListener('click', function(){
+      var txt = sympText(s);
+      if (navigator.share){ try{ navigator.share({ title:'증상별 점검 질문', text: txt }).catch(function(err){ if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) return; copyPlain(txt, '점검 질문을 복사했어요'); }); return; }catch(e){} }
+      copyPlain(txt, '점검 질문을 복사했어요');
+    });
+    btns.appendChild(bCopy); btns.appendChild(bShare);
+    box.appendChild(btns);
+  }
+
+  /* ═══════════ 14.15 보증·리콜 확인 메모(로컬 저장) ═══════════ */
+  var K_WARR = 'mcheck.warranty';
+  function wrGet(){ var w = lsGet(K_WARR, null); return (w && typeof w === 'object') ? w : null; }
+  function wrPaintSaved(){
+    var w = wrGet(); var el = $('#wrSaved'); if (!el) return;
+    if (w && w.at){
+      var d = new Date(w.at);
+      el.textContent = '✓ 이 폰에 저장됨 · ' + (d.getMonth()+1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    } else el.textContent = '';
+  }
+  function wrLoad(){
+    var w = wrGet() || {};
+    if ($('#wrCar')) $('#wrCar').value = w.car || '';
+    if ($('#wrEnd')) $('#wrEnd').value = w.end || '';
+    if ($('#wrChk1')) $('#wrChk1').checked = !!w.c1;
+    if ($('#wrChk2')) $('#wrChk2').checked = !!w.c2;
+    if ($('#wrChk3')) $('#wrChk3').checked = !!w.c3;
+    if ($('#wrMemo')) $('#wrMemo').value = w.memo || '';
+    wrPaintSaved();
+  }
+  function wrSave(){
+    var w = { car: $('#wrCar').value.trim(), end: $('#wrEnd').value || '',
+      c1: !!$('#wrChk1').checked, c2: !!$('#wrChk2').checked, c3: !!$('#wrChk3').checked,
+      memo: $('#wrMemo').value.trim(), at: Date.now() };
+    if (!w.car && !w.end && !w.c1 && !w.c2 && !w.c3 && !w.memo){ lsDel(K_WARR); wrPaintSaved(); return; }
+    lsSet(K_WARR, w); wrPaintSaved();
+  }
+
+  /* ═══════════ 14.15b 주유 기록·실연비 ═══════════ */
+  var K_FUEL = 'mcheck.fuel';
+  function fuelGet(){ var a = lsGet(K_FUEL, []); return Array.isArray(a) ? a : []; }
+  function fuelSet(a){ lsSet(K_FUEL, a); }
+  function fuelSorted(){
+    return fuelGet().slice().sort(function(a, b){ return (Number(a.odo) || 0) - (Number(b.odo) || 0) || String(a.date || '').localeCompare(String(b.date || '')); });
+  }
+  function fmtNum(v){ v = Number(v) || 0; return String(Math.round(v * 100) / 100); }
+  function fmtK(v){ return (Math.round(v * 10) / 10).toFixed(1); }
+  function fuelMetrics(){
+    var arr = fuelSorted();
+    var rows = arr.map(function(r, i){
+      var prev = i > 0 ? arr[i - 1] : null;
+      var kml = null, dist = null;
+      if (prev && Number(r.odo) > Number(prev.odo) && Number(r.liters) > 0){
+        dist = Number(r.odo) - Number(prev.odo);
+        kml = dist / Number(r.liters);
+      }
+      var unit = Number(r.liters) > 0 ? Number(r.amount) / Number(r.liters) : null;
+      return { r: r, prev: prev, dist: dist, kml: kml, unit: unit };
+    });
+    var withK = rows.filter(function(x){ return x.kml !== null; });
+    var avgK = withK.length ? withK.reduce(function(a, x){ return a + x.kml; }, 0) / withK.length : null;
+    var lastK = withK.length ? withK[withK.length - 1].kml : null;
+    var ym = todayISO2().slice(0, 7);
+    var monthSum = arr.reduce(function(a, r){ return a + ((String(r.date || '').slice(0, 7) === ym) ? (Number(r.amount) || 0) : 0); }, 0);
+    return { rows: rows, withK: withK, avgK: avgK, lastK: lastK, monthSum: monthSum };
+  }
+  function renderFuel(){
+    var stats = $('#fuelStats'), list = $('#fuelList');
+    if (!stats || !list) return;
+    var M = fuelMetrics();
+    stats.innerHTML = '';
+    function fs(lb, val, sub){
+      var d = document.createElement('div'); d.className = 'fs';
+      d.innerHTML = '<b></b><span></span><small></small>';
+      d.querySelector('b').textContent = lb;
+      d.querySelector('span').textContent = val;
+      if (sub) d.querySelector('small').textContent = sub; else d.querySelector('small').remove();
+      stats.appendChild(d);
+    }
+    fs('최근 실연비', M.lastK !== null ? fmtK(M.lastK) + ' km/L' : '—', M.withK.length ? '평균 ' + fmtK(M.avgK) + ' km/L' : '2회 이상 기록하면 계산돼요');
+    fs('이번 달 유류비', M.monthSum ? won(M.monthSum) + '원' : '0원', M.rows.length ? '총 ' + M.rows.length + '회 기록' : '기록 없음');
+    list.innerHTML = '';
+    if (!M.rows.length){
+      var e = document.createElement('p'); e.className = 'fuelEmpty';
+      e.textContent = '아직 주유 기록이 없어요. 날짜·주유량·금액·주행거리를 넣으면 실연비를 계산해 드려요.';
+      list.appendChild(e); return;
+    }
+    M.rows.slice().reverse().forEach(function(x){
+      var r = x.r;
+      var row = document.createElement('div'); row.className = 'fuelRow';
+      row.innerHTML = '<div class="fl"><b></b><span></span></div><div class="fv"></div><button class="x" type="button" aria-label="주유 기록 지우기">×</button>';
+      row.querySelector('b').textContent = (r.date || '') + ' · ' + fmtNum(r.liters) + 'L · ' + won(r.amount) + '원';
+      row.querySelector('.fl span').textContent = won(r.odo) + 'km' + (x.unit ? ' · ' + won(Math.round(x.unit)) + '원/L' : '') + (x.dist ? ' · ' + won(x.dist) + 'km 주행' : '');
+      row.querySelector('.fv').textContent = x.kml !== null ? fmtK(x.kml) + ' km/L' : '첫 기록';
+      row.querySelector('.x').addEventListener('click', function(){
+        fuelSet(fuelGet().filter(function(y){ return y.id !== r.id; }));
+        renderFuel(); renderCosts();
+        toast('주유 기록을 지웠어요');
+      });
+      list.appendChild(row);
+    });
+  }
+  function addFuel(){
+    var date = $('#fuDate').value;
+    var liters = parseFloat(String($('#fuLiters').value || '').replace(/[^0-9.]/g, ''));
+    var amount = parseMoney($('#fuAmount').value);
+    var odo = parseMoney($('#fuOdo').value);
+    if (!date){ toast('주유 날짜를 골라 주세요'); return; }
+    if (!(liters > 0) || liters > 500){ toast('주유량(L)을 확인해 주세요'); return; }
+    if (!(amount > 0)){ toast('결제 금액을 넣어 주세요'); return; }
+    if (!(odo > 0)){ toast('현재 주행거리를 넣어 주세요'); return; }
+    var arr = fuelGet();
+    var maxOdo = arr.reduce(function(m, r){ return Math.max(m, Number(r.odo) || 0); }, 0);
+    if (maxOdo && odo < maxOdo){ toast('주행거리가 이전 기록(' + won(maxOdo) + 'km)보다 작아요'); return; }
+    arr.push({ id: Date.now(), date: date, liters: Math.round(liters * 100) / 100, amount: Math.round(amount), odo: Math.round(odo) });
+    fuelSet(arr);
+    $('#fuLiters').value = ''; $('#fuAmount').value = ''; $('#fuOdo').value = '';
+    renderFuel(); renderCosts();
+    toast('주유 기록을 추가했어요');
+  }
+
+  /* ═══════════ 14.15c 차량 유지비 가계부(월별 SVG 막대 그래프) ═══════════ */
+  var K_COSTS = 'mcheck.costs';
+  function costsGet(){ var a = lsGet(K_COSTS, []); return Array.isArray(a) ? a : []; }
+  function costMonths(n){
+    var now = new Date(), arr = [];
+    for (var i = n - 1; i >= 0; i--){
+      var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      arr.push(d.getFullYear() + '-' + pad2(d.getMonth() + 1));
+    }
+    return arr;
+  }
+  function costMonthData(){
+    var months = costMonths(6), map = {};
+    months.forEach(function(m){ map[m] = { m: m, repair: 0, fuel: 0, etc: 0 }; });
+    PERIODS.forEach(function(p){
+      var r = PARTS[p.id]; if (!r) return;
+      var m = String(r.date || '').slice(0, 7);
+      if (map[m] && r.amount) map[m].repair += Number(r.amount) || 0;
+    });
+    fuelGet().forEach(function(f){
+      var m = String(f.date || '').slice(0, 7);
+      if (map[m]) map[m].fuel += Number(f.amount) || 0;
+    });
+    costsGet().forEach(function(c){
+      var m = String(c.month || '').slice(0, 7);
+      if (map[m]) map[m].etc += Number(c.amount) || 0;
+    });
+    return months.map(function(m){ return map[m]; });
+  }
+  function renderCostChart(rows){
+    var box = $('#costChart'); if (!box) return;
+    var W = 340, H = 188, padL = 8, padR = 8, top = 18, bottom = 26;
+    var cw = W - padL - padR, ch = H - top - bottom;
+    var max = 0;
+    rows.forEach(function(r){ max = Math.max(max, r.repair + r.fuel + r.etc); });
+    if (!max) max = 1;
+    var step = cw / rows.length, bw = Math.min(34, step - 12);
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 6개월 월별 차량 유지비 막대 그래프">';
+    for (var g = 1; g <= 3; g++){
+      var gy = top + ch - (ch * g / 3);
+      svg += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="rgba(0,0,0,.07)" stroke-width="1"/>';
+    }
+    svg += '<line x1="' + padL + '" y1="' + (top + ch) + '" x2="' + (W - padR) + '" y2="' + (top + ch) + '" stroke="rgba(0,0,0,.18)" stroke-width="1"/>';
+    rows.forEach(function(r, i){
+      var x = padL + step * i + (step - bw) / 2;
+      var tot = r.repair + r.fuel + r.etc;
+      var yBase = top + ch;
+      var segs = [ ['#4DA8FF', r.repair], ['#34D399', r.fuel], ['#F59E0B', r.etc] ];
+      segs.forEach(function(sg){
+        if (!(sg[1] > 0)) return;
+        var h = Math.max(2, ch * sg[1] / max);
+        yBase -= h;
+        svg += '<rect x="' + x.toFixed(1) + '" y="' + yBase.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="' + sg[0] + '"/>';
+      });
+      if (tot > 0){
+        svg += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + Math.max(11, yBase - 5).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#3D556B" font-family="sans-serif">' + (tot >= 10000 ? man(tot) + '만' : won(tot)) + '</text>';
+      }
+      svg += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#6B7280" font-family="sans-serif">' + (Number(r.m.slice(5, 7)) + '월') + '</text>';
+    });
+    svg += '</svg>';
+    svg += '<div class="costLegend"><span><i style="background:#4DA8FF"></i>정비비</span><span><i style="background:#34D399"></i>주유비</span><span><i style="background:#F59E0B"></i>직접 입력(보험·세금 등)</span><span style="margin-left:auto">단위: 원</span></div>';
+    box.innerHTML = svg;
+  }
+  function renderCosts(){
+    var rows = costMonthData();
+    renderCostChart(rows);
+    var tot = { repair: 0, fuel: 0, etc: 0 };
+    rows.forEach(function(r){ tot.repair += r.repair; tot.fuel += r.fuel; tot.etc += r.etc; });
+    var all = tot.repair + tot.fuel + tot.etc;
+    var cur = rows[rows.length - 1] || { repair:0, fuel:0, etc:0, m:'' };
+    var curTot = cur.repair + cur.fuel + cur.etc;
+    var box = $('#costTotals'); if (!box) return;
+    var html = '';
+    html += '<div class="ct"><span>이번 달 (' + Number(cur.m.slice(5, 7)) + '월) 합계</span><b>' + won(curTot) + '원</b></div>';
+    html += '<div class="ct"><span>최근 6개월 총합</span><b>' + won(all) + '원</b></div>';
+    html += '<div class="costBars">';
+    [ ['정비비', tot.repair, '#4DA8FF'], ['주유비', tot.fuel, '#34D399'], ['직접 입력', tot.etc, '#F59E0B'] ].forEach(function(it){
+      var pct = all ? Math.round(it[1] / all * 100) : 0;
+      html += '<div class="cb"><span>' + it[0] + '</span><div class="tr"><i style="width:' + pct + '%; background:' + it[2] + '"></i></div><b>' + won(it[1]) + '원 · ' + pct + '%</b></div>';
+    });
+    html += '</div>';
+    box.innerHTML = html;
+    var list = $('#costList'); if (!list) return;
+    list.innerHTML = '';
+    var cs = costsGet().slice().sort(function(a, b){ return String(b.month).localeCompare(String(a.month)) || (b.id - a.id); });
+    if (!cs.length){ var e = document.createElement('p'); e.className = 'fuelEmpty'; e.textContent = '직접 입력한 항목이 없어요.'; list.appendChild(e); return; }
+    cs.slice(0, 12).forEach(function(c){
+      var row = document.createElement('div'); row.className = 'costRow';
+      row.innerHTML = '<span></span><b></b><button type="button" aria-label="유지비 항목 지우기">×</button>';
+      row.querySelector('span').textContent = c.month + ' · ' + c.cat + (c.memo ? ' · ' + c.memo : '');
+      row.querySelector('b').textContent = won(c.amount) + '원';
+      row.querySelector('button').addEventListener('click', function(){
+        lsSet(K_COSTS, costsGet().filter(function(x){ return x.id !== c.id; }));
+        renderCosts(); toast('유지비 항목을 지웠어요');
+      });
+      list.appendChild(row);
+    });
+  }
+  function addCost(){
+    var month = $('#coMonth').value;
+    var amount = parseMoney($('#coAmount').value);
+    if (!month){ toast('월을 골라 주세요'); return; }
+    if (!(amount > 0)){ toast('금액을 넣어 주세요'); return; }
+    var arr = costsGet();
+    arr.push({ id: Date.now(), month: month, cat: $('#coCat').value || '기타', amount: Math.round(amount), memo: $('#coMemo').value.trim() });
+    lsSet(K_COSTS, arr);
+    $('#coAmount').value = ''; $('#coMemo').value = '';
+    renderCosts();
+    toast('유지비 항목을 추가했어요');
+  }
+
+  /* ═══════════ 14.15d 운전자 비상 연락 카드 ═══════════ */
+  var K_EMERG = 'mcheck.emergency';
+  var INSURERS = [
+    ['삼성화재', '1588-5114'], ['현대해상', '1588-5656'], ['DB손해보험', '1588-0100'],
+    ['KB손해보험', '1544-0114'], ['메리츠화재', '1566-7711'], ['한화손해보험', '1566-8000'],
+    ['캐롯손해보험', '1566-0300'], ['하나손해보험', '1566-3000'], ['농협손해보험', '1644-9000'],
+    ['롯데손해보험', '1588-3344'], ['흥국화재', '1688-1688']
+  ];
+  function emGet(){ var e = lsGet(K_EMERG, null); return (e && typeof e === 'object') ? e : { carNo:'', ins:'', phone:'' }; }
+  function telHref(v){ return 'tel:' + String(v || '').replace(/[^0-9+]/g, ''); }
+  function renderEmergList(e){
+    var box = $('#emgList'); if (!box) return;
+    e = e || emGet();
+    var ins = e.ins || '';
+    var phone = e.phone || ins;
+    var insName = '';
+    INSURERS.forEach(function(x){ if (x[1] === ins || x[1] === phone) insName = x[0]; });
+    box.innerHTML = '';
+    if (phone){
+      var a = document.createElement('a');
+      a.className = 'emgBtn me'; a.href = telHref(phone); a.id = 'emgMy';
+      a.innerHTML = '<b></b><span></span>';
+      a.querySelector('b').textContent = '내 긴급출동' + (insName ? ' · ' + insName : '');
+      a.querySelector('span').textContent = phone;
+      box.appendChild(a);
+    }
+    INSURERS.forEach(function(x){
+      var a = document.createElement('a');
+      a.className = 'emgBtn'; a.href = telHref(x[1]);
+      a.innerHTML = '<b></b><span></span>';
+      a.querySelector('b').textContent = x[0];
+      a.querySelector('span').textContent = x[1];
+      box.appendChild(a);
+    });
+  }
+  function emSave(){
+    var e = { carNo: $('#emCarNo').value.trim(), ins: $('#emIns').value, phone: $('#emPhone').value.trim(), at: Date.now() };
+    lsSet(K_EMERG, e);
+    var el = $('#emSaved'); if (el) el.textContent = (e.carNo || e.ins || e.phone) ? '✓ 이 폰에 저장됨' : '';
+    renderEmergList(e);
+  }
+
+  /* ═══════════ 14.16 새 기능 버튼 연결 ═══════════ */
+  function closeAuxSheets(){
+    if (qfullClose()) return true;
+    if (qcClose()) return true;
+    if (closeGloss()) return true;
+    if (rcClose()) return true;
+    return false;
+  }
+  (function(){
+    function on(sel, ev, fn){ var el = $(sel); if (el) el.addEventListener(ev, fn); }
+    /* 백업·복원·삭제 */
+    on('#bkExport', 'click', bkExport);
+    on('#bkImport', 'click', function(){ var f = $('#bkFile'); if (f){ f.value = ''; f.click(); } });
+    on('#bkFile', 'change', function(){
+      var f = this.files && this.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function(){
+        var obj = null;
+        try{ obj = JSON.parse(String(rd.result || '')); }catch(err){ obj = null; }
+        if (!obj){ toast('백업 파일을 읽지 못했어요 (JSON 형식이 아니에요)'); return; }
+        bkApply(obj);
+      };
+      rd.onerror = function(){ toast('백업 파일을 읽지 못했어요'); };
+      rd.readAsText(f);
+    });
+    on('#bkClear', 'click', bkClear);
+    /* A/B 비교 */
+    on('#cmpRun', 'click', renderCmpCompare);
+    on('#saveAsA', 'click', function(){ cmpSaveSlot('A'); });
+    on('#saveAsB', 'click', function(){ cmpSaveSlot('B'); });
+    /* 용어 사전 */
+    on('#glossOpen', 'click', openGloss);
+    on('#glossClose', 'click', closeGloss);
+    on('#glossCloseX', 'click', closeGloss);
+    on('#glossQ', 'input', renderGloss);
+    on('#glossSheet', 'click', function(e){ if (e.target === this) closeGloss(); });
+    /* 질문 카드 */
+    on('#qcardOpen', 'click', qcOpen);
+    on('#qcardClose', 'click', qcClose);
+    on('#qcardCloseX', 'click', qcClose);
+    on('#qcardSheet', 'click', function(e){ if (e.target === this) qcClose(); });
+    on('#qcardShow', 'click', qfullOpen);
+    on('#qfullCopy', 'click', function(){ copyText(qfullText(), '질문을 복사했어요'); });
+    on('#qfullShare', 'click', qfullShare);
+    on('#qfullClose', 'click', function(){ qfullClose(); qcOpen(); });
+    /* 기록 카드 */
+    on('#recCardOpen', 'click', rcOpen);
+    on('#rcClose', 'click', rcClose);
+    on('#recSheetX', 'click', rcClose);
+    on('#recordSheet', 'click', function(e){ if (e.target === this) rcClose(); });
+    on('#rcPrint', 'click', function(){ try{ window.print(); }catch(e){} });
+    on('#rcShare', 'click', rcShare);
+    on('#rcVehNo', 'input', function(){ lsSet(K_VEHNO, this.value.trim()); renderRecordCard(); });
+    on('#rcMask', 'change', function(){ lsSet(K_RCMASK, !!this.checked); renderRecordCard(); });
+    /* 증상별 점검 */
+    renderSympChips();
+    /* 보증·리콜 메모 */
+    wrLoad();
+    ['#wrCar', '#wrEnd', '#wrMemo'].forEach(function(s){ on(s, 'input', wrSave); on(s, 'change', wrSave); });
+    ['#wrChk1', '#wrChk2', '#wrChk3'].forEach(function(s){ on(s, 'change', wrSave); });
+    /* 주유 기록 */
+    var fuDate = $('#fuDate'); if (fuDate && !fuDate.value) fuDate.value = todayISO2();
+    on('#fuAdd', 'click', addFuel);
+    on('#fuAmount', 'input', function(){ var v = parseMoney(this.value); this.value = (v && v > 0) ? won(v) : ''; });
+    on('#fuOdo', 'input', function(){ var v = parseMoney(this.value); this.value = (v && v > 0) ? won(v) : ''; });
+    on('#fuLiters', 'input', function(){ this.value = this.value.replace(/[^0-9.]/g, '').slice(0, 6); });
+    /* 유지비 가계부 */
+    var coMonth = $('#coMonth'); if (coMonth && !coMonth.value) coMonth.value = todayISO2().slice(0, 7);
+    on('#coAdd', 'click', addCost);
+    on('#coAmount', 'input', function(){ var v = parseMoney(this.value); this.value = (v && v > 0) ? won(v) : ''; });
+    /* 비상 연락 카드 */
+    var ee = emGet();
+    if ($('#emCarNo')) $('#emCarNo').value = ee.carNo || '';
+    if ($('#emIns')) $('#emIns').value = ee.ins || '';
+    if ($('#emPhone')) $('#emPhone').value = ee.phone || '';
+    if ($('#emSaved')) $('#emSaved').textContent = (ee.carNo || ee.ins || ee.phone) ? '✓ 이 폰에 저장됨' : '';
+    renderEmergList(ee);
+    on('#emIns', 'change', function(){
+      var ph = $('#emPhone');
+      if (this.value && ph && (!ph.value || INSURERS.some(function(x){ return x[1] === ph.value; }))) ph.value = this.value;
+      emSave();
+    });
+    ['#emCarNo', '#emPhone'].forEach(function(s){ on(s, 'input', emSave); });
+    /* 첫 렌더 */
+    renderFuel();
+    renderCosts();
+    /* 열고 닫기 외 ESC */
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' || e.keyCode === 27){ closeAuxSheets(); }
+    });
+  })();
+
   /* ═══════════ 15.5 세션 스냅샷 — 같은 세션이면 보던 화면·입력을 이어 쓴다 ═══════════ */
   function sesSnapNow(){
     try{
@@ -5402,6 +6714,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
   renderChips();
   renderLines();
   renderHist();
+  renderCmpSlots();
   renderHome();
 
   paintDday();
