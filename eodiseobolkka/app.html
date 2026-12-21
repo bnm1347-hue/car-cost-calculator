@@ -593,6 +593,102 @@
     .catbtn[data-loading="1"] .ic{animation:none}
     .cta:active{transform:none}
   }
+
+  /* ── 약속 일시 (날짜·시간) — 터치 44px ── */
+  .whennote{font-size:12px; color:var(--muted); font-weight:500}
+  .whencard{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; padding:7px 9px}
+  .whenfield{display:flex; align-items:center; gap:7px; min-width:0; min-height:44px; padding:0 10px;
+    border-radius:12px; background:var(--fill); color:var(--muted); font-size:12px; font-weight:700}
+  .whenfield span{flex:0 0 auto; white-space:nowrap}
+  .whenfield input{flex:1; min-width:0; font-size:16px; font-weight:600; color:var(--ink); background:transparent;
+    padding:6px 0; min-height:44px; line-height:1.2; letter-spacing:-.01em}
+
+  /* ── 최근 약속 · 즐겨찾기 ── */
+  .saves{display:grid; gap:7px; min-width:0}
+  .save-line{display:flex; align-items:center; gap:8px; min-width:0}
+  .save-line[hidden]{display:none}
+  .slabel{flex:0 0 auto; font-size:12px; font-weight:700; color:var(--muted); padding-left:3px}
+  .schips{display:flex; gap:6px; overflow-x:auto; min-width:0; flex:1; padding:2px 0; scrollbar-width:none;
+    -webkit-overflow-scrolling:touch}
+  .schips::-webkit-scrollbar{display:none}
+  .schip{flex:0 0 auto; display:inline-flex; align-items:center; min-height:36px; padding:0 12px; border:1px solid var(--sep);
+    border-radius:999px; background:var(--card); color:var(--ink-2); font:inherit; font-size:12.5px; font-weight:700;
+    letter-spacing:-.01em; white-space:nowrap; cursor:pointer}
+  .schip:active{background:var(--fill)}
+  .favchip{display:inline-flex; align-items:center; flex:0 0 auto; border:1px solid var(--accent-line);
+    border-radius:999px; background:var(--accent-soft); overflow:hidden}
+  .favchip button{border:0; background:transparent; color:var(--accent-ink); font:inherit; font-size:12.5px; font-weight:700;
+    min-height:36px; padding:0 4px 0 12px; cursor:pointer; white-space:nowrap; max-width:190px; overflow:hidden; text-overflow:ellipsis}
+  .favchip .favdel{color:var(--muted); padding:0 9px 0 3px; min-width:32px; display:grid; place-items:center}
+  .favchip .favdel .ic{width:11px; height:11px; stroke-width:2.4}
+  .favopen{justify-self:start; display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 14px;
+    border:1px solid var(--sep); border-radius:999px; background:var(--card); color:var(--accent-ink);
+    font:inherit; font-size:12.5px; font-weight:700; cursor:pointer}
+  .favopen .ic{width:13px; height:13px}
+  .favopen:active{background:var(--fill)}
+  .favform{background:var(--fill); border-radius:13px; padding:4px 4px 4px 12px; gap:6px}
+  .favform input{flex:1; min-width:0; font-size:16px; font-weight:600; min-height:44px; color:var(--ink)}
+  .favform button{flex:0 0 auto; min-height:40px; padding:0 12px; border:0; border-radius:10px; font:inherit;
+    font-size:12.5px; font-weight:700; cursor:pointer; background:var(--card); color:var(--muted)}
+  .favform button.pri{background:var(--grad); color:var(--on-grad)}
+
+  /* ── 이동 수단 토글 — 이름 줄 오른쪽 ── */
+  .ptop{display:flex; align-items:center; gap:6px; min-width:0}
+  .ptop .name-in{flex:1; min-width:0}
+  .modeseg{flex:0 0 auto; display:inline-flex; padding:2px; gap:2px; border-radius:9px; background:var(--fill)}
+  .modeseg button{min-height:28px; padding:0 8px; border:0; border-radius:7px; background:transparent;
+    color:var(--muted); font:inherit; font-size:12px; font-weight:700; letter-spacing:-.02em; cursor:pointer; white-space:nowrap}
+  .modeseg button[aria-pressed="true"]{background:var(--card); color:var(--brand); box-shadow:var(--shadow-seg)}
+  .modeseg button[data-mode="car"][aria-pressed="true"]{color:var(--accent-ink)}
+
+  /* ── 결과 배지 — 약속 날짜 날씨 · 시간대 혼잡도 ── */
+  .hero-badges{display:grid; gap:6px; margin:5px 0 0}
+  .hero-badges:empty{display:none}
+  .badgeline{display:flex; align-items:center; flex-wrap:wrap; gap:5px; min-width:0}
+  .pbadge{display:inline-flex; align-items:center; gap:5px; min-height:26px; padding:0 9px; border-radius:9px;
+    font-size:12px; font-weight:700; letter-spacing:-.01em}
+  .pbadge.wx{background:var(--accent-soft); color:var(--accent-ink)}
+  .pbadge.wx.wet{background:#EEF4FF; color:#2F5FA8}
+  .pbadge.wx.in{background:var(--warn-bg); color:var(--warn-ink)}
+  .pbadge.cg-free{background:var(--brand-soft); color:var(--mint-ink)}
+  .pbadge.cg-mid{background:var(--accent-soft); color:var(--accent-ink)}
+  .pbadge.cg-busy{background:var(--warn-bg); color:var(--warn-ink)}
+  .pbadge.ref{background:var(--fill); color:var(--muted); font-weight:600}
+  .congbox{display:grid; gap:3px}
+  .congbox[hidden]{display:none}
+  .hintline{margin:0; font-size:12px; color:var(--muted); line-height:1.45; padding-left:2px}
+
+  /* ── 장소 영업시간·예약 확인 링크 ── */
+  .pinfo{display:inline-flex; align-items:center; gap:5px; align-self:start; min-height:38px; padding:0 6px 0 2px;
+    color:var(--accent-ink); font-size:12.5px; font-weight:700; text-decoration:none; letter-spacing:-.01em}
+  .pinfo .ic{width:12px; height:12px; stroke-width:2.3}
+  .pinfo:active{opacity:.65}
+
+  /* ── 결과 행 이동 수단 표시 ── */
+  .mmode{font-size:12px; font-weight:700; padding:2px 7px; border-radius:99px; background:var(--fill); color:var(--muted);
+    white-space:nowrap; flex:0 0 auto}
+  .mmode.car{background:var(--accent-soft); color:var(--accent-ink)}
+  .tripinfo{font-size:12px; color:var(--muted); font-weight:500; line-height:1.4; margin-top:-3px; padding-left:29px}
+
+  /* ── 계산 기준 선택 (드롭다운) ── */
+  .whenfield.basisrow{grid-column:1/-1; border-top:1px solid var(--sep); border-radius:0; margin-top:0; padding-top:2px}
+  .whenfield select{flex:1; min-width:0; border:0; background:transparent; color:var(--ink); font:inherit;
+    font-size:16px; font-weight:600; min-height:44px; width:100%; outline:0; letter-spacing:-.01em}
+
+  /* ── 이 동네 제외 · 제외됨 복원 칩 ── */
+  .herotools{display:flex; justify-content:flex-end; margin-top:2px}
+  .exbtn{min-height:34px; padding:0 12px; border:1px solid var(--sep); border-radius:999px; background:var(--card);
+    color:var(--muted); font:inherit; font-size:12px; font-weight:700; cursor:pointer}
+  .exbtn:active{background:var(--fill); color:var(--ink-2)}
+  .exbar{display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:8px 10px; border-radius:13px;
+    background:var(--fill); border:1px solid var(--sep)}
+  .exlab{font-size:12px; font-weight:700; color:var(--muted); margin-right:2px}
+  .exchip{display:inline-flex; align-items:center; gap:2px; min-height:32px; padding:0 4px 0 11px; border-radius:999px;
+    background:var(--card); border:1px solid var(--sep); color:var(--ink-2); font-size:12.5px; font-weight:700}
+  .exchip .exdel{width:28px; height:28px; border:0; border-radius:50%; background:transparent; color:var(--muted);
+    display:grid; place-items:center; cursor:pointer; padding:0}
+  .exchip .exdel .ic{width:11px; height:11px; stroke-width:2.4}
+  .exchip .exdel:active{background:var(--fill-strong); color:var(--ink)}
 </style>
 </head>
 <body>
@@ -673,6 +769,25 @@
       <div class="psug" id="psug" role="listbox" aria-label="출발지 후보" hidden></div>
     </section>
 
+    <section class="grp" aria-label="약속 일시">
+      <div class="glabel">
+        <b>약속 일시</b>
+        <span class="whennote">날씨·혼잡도 기준</span>
+      </div>
+      <div class="card whencard">
+        <label class="whenfield"><span>날짜</span><input type="date" id="apdate" aria-label="약속 날짜"></label>
+        <label class="whenfield"><span>시간</span><input type="time" id="aptime" aria-label="약속 시간"></label>
+        <label class="whenfield basisrow"><span>계산 기준</span>
+          <select id="basis" aria-label="계산 기준">
+            <option value="fair">가장 공평하게 (편차 최소)</option>
+            <option value="avg">평균 최소</option>
+            <option value="max">최장 시간 최소</option>
+            <option value="transfer">환승 적은 곳</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
     <section class="grp" aria-label="중간 지점 찾기">
       <div class="pinchip" id="pinchip" hidden>
         <i class="ic-tile mint xs" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></i>
@@ -684,6 +799,23 @@
         <i class="ic-tile glass xs" aria-hidden="true"><svg class="ic"><use href="#i-route"/></svg></i>
         <span class="go">공평한 중간 지점 찾기</span>
       </button>
+    </section>
+
+    <section class="saves" id="saves" aria-label="최근 약속과 즐겨찾기">
+      <div class="save-line" id="recline" hidden>
+        <span class="slabel">최근 약속</span>
+        <div class="schips" id="recchips"></div>
+      </div>
+      <div class="save-line" id="favline" hidden>
+        <span class="slabel">즐겨찾기</span>
+        <div class="schips" id="favchips"></div>
+      </div>
+      <div class="save-line favform" id="favform" hidden>
+        <input type="text" id="favname" maxlength="20" placeholder="즐겨찾기 이름" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="즐겨찾기 이름">
+        <button type="button" class="pri" id="favok">저장</button>
+        <button type="button" id="favcancel">취소</button>
+      </div>
+      <button type="button" class="favopen" id="favopen"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>즐겨찾기 저장</button>
     </section>
   </div>
 
@@ -723,6 +855,7 @@
     <p class="sheet-hint" id="sheethint">아래 문구를 <b>복사하기</b>로 담아 단톡방에 붙여넣으세요.</p>
     <div class="sheet-actions">
       <button class="btn2 primary" id="sheetcopy" type="button">복사하기</button>
+      <button class="btn2" id="sheetlink" type="button">링크만 복사</button>
       <button class="btn2" id="sheetclose2" type="button">닫기</button>
     </div>
   </div>
@@ -742,6 +875,17 @@
     { key: '술집', icon: 'i-bar', label: '술집', group: '' },
     { key: '놀거리', icon: 'i-fun', label: '놀거리', group: 'AT4' }
   ];
+  /* 계산 기준 — 0원 정렬 규칙. 후보 순위를 정하는 방법만 바꿔고 계산 엔진은 그대로 */
+  var BASES = [
+    { key: 'fair', label: '가장 공평하게', short: '가장 공평' },
+    { key: 'avg', label: '평균 최소', short: '평균 최소' },
+    { key: 'max', label: '최장 시간 최소', short: '최장 최소' },
+    { key: 'transfer', label: '환승 적은 곳', short: '환승 적음' }
+  ];
+  function basisMeta(key) {
+    for (var i = 0; i < BASES.length; i++) if (BASES[i].key === key) return BASES[i];
+    return BASES[0];
+  }
 
   var STATIONS = [{"name":"강남역","lat":37.497928,"lng":127.027583,"city":"서울","lines":"2호선·신분당선"},{"name":"역삼역","lat":37.500786,"lng":127.036886,"city":"서울","lines":"2호선"},{"name":"선릉역","lat":37.50445,"lng":127.048986,"city":"서울","lines":"분당선·2호선"},{"name":"삼성역","lat":37.508872,"lng":127.063186,"city":"서울","lines":"2호선"},{"name":"교대역","lat":37.493611,"lng":127.013611,"city":"서울","lines":"2호선·3호선"},{"name":"서초역","lat":37.491944,"lng":127.008056,"city":"서울","lines":"2호선"},{"name":"양재역","lat":37.484444,"lng":127.033889,"city":"서울","lines":"3호선·신분당선"},{"name":"신논현역","lat":37.504444,"lng":127.024444,"city":"서울","lines":"9호선·신분당선"},{"name":"논현역","lat":37.511111,"lng":127.021389,"city":"서울","lines":"7호선·신분당선"},{"name":"고속터미널역","lat":37.505939,"lng":127.004469,"city":"서울","lines":"7호선·9호선·3호선"},{"name":"반포역","lat":37.508056,"lng":127.011667,"city":"서울","lines":"7호선"},{"name":"이수역","lat":37.487769,"lng":126.982039,"city":"서울","lines":"7호선"},{"name":"사당역","lat":37.4765,"lng":126.981611,"city":"서울","lines":"2호선·4호선"},{"name":"방배역","lat":37.481389,"lng":126.997778,"city":"서울","lines":"2호선"},{"name":"낙성대역","lat":37.476944,"lng":126.963889,"city":"서울","lines":"2호선"},{"name":"서울대입구역","lat":37.481111,"lng":126.952778,"city":"서울","lines":"2호선"},{"name":"잠실역","lat":37.513333,"lng":127.100278,"city":"서울","lines":"2호선·8호선"},{"name":"종합운동장역","lat":37.511111,"lng":127.073611,"city":"서울","lines":"2호선·9호선"},{"name":"홍대입구역","lat":37.556667,"lng":126.923611,"city":"서울","lines":"경의선·2호선"},{"name":"합정역","lat":37.549167,"lng":126.913611,"city":"서울","lines":"2호선·6호선"},{"name":"신촌역","lat":37.555278,"lng":126.936944,"city":"서울","lines":"2호선"},{"name":"이대역","lat":37.556667,"lng":126.945833,"city":"서울","lines":"2호선"},{"name":"공덕역","lat":37.543056,"lng":126.951111,"city":"서울","lines":"경의선·6호선·5호선"},{"name":"애오개역","lat":37.553444,"lng":126.956667,"city":"서울","lines":"5호선"},{"name":"마포역","lat":37.539722,"lng":126.946111,"city":"서울","lines":"5호선"},{"name":"여의도역","lat":37.521667,"lng":126.924167,"city":"서울","lines":"9호선·5호선"},{"name":"영등포역","lat":37.515556,"lng":126.907778,"city":"서울","lines":"경부선"},{"name":"신도림역","lat":37.509167,"lng":126.891111,"city":"서울","lines":"경부선·2호선·1호선"},{"name":"구로디지털단지역","lat":37.485278,"lng":126.901389,"city":"서울","lines":"2호선"},{"name":"대림역","lat":37.493333,"lng":126.895,"city":"서울","lines":"2호선·7호선"},{"name":"서울역","lat":37.5558,"lng":126.972,"city":"서울","lines":"1호선·4호선"},{"name":"시청역","lat":37.564722,"lng":126.976944,"city":"서울","lines":"1호선·2호선"},{"name":"광화문역","lat":37.571583,"lng":126.976583,"city":"서울","lines":"5호선"},{"name":"종각역","lat":37.570278,"lng":126.983056,"city":"서울","lines":"1호선"},{"name":"을지로입구역","lat":37.566111,"lng":126.9825,"city":"서울","lines":"2호선"},{"name":"명동역","lat":37.560939,"lng":126.986661,"city":"서울","lines":"4호선"},{"name":"성수역","lat":37.544444,"lng":127.056111,"city":"서울","lines":"2호선"},{"name":"건대입구역","lat":37.540372,"lng":127.069276,"city":"서울","lines":"2호선·7호선"},{"name":"왕십리역","lat":37.56131,"lng":127.038632,"city":"서울","lines":"분당선·2호선·5호선"},{"name":"압구정로데오역","lat":37.52763,"lng":127.04063,"city":"서울","lines":"분당선"},{"name":"청담역","lat":37.519167,"lng":127.051944,"city":"서울","lines":"7호선"},{"name":"성신여대입구역","lat":37.5926,"lng":127.016369,"city":"서울","lines":"4호선"},{"name":"혜화역","lat":37.582281,"lng":127.001869,"city":"서울","lines":"4호선"},{"name":"동대문역사문화공원역","lat":37.565,"lng":127.007778,"city":"서울","lines":"2호선·4호선·5호선"},{"name":"동대문역","lat":37.570556,"lng":127.008333,"city":"서울","lines":"1호선·4호선"},{"name":"청량리역","lat":37.58059,"lng":127.04823,"city":"서울","lines":"1호선"},{"name":"용산역","lat":37.52989,"lng":126.964775,"city":"서울","lines":"1호선·경의선"},{"name":"노량진역","lat":37.513623,"lng":126.941569,"city":"서울","lines":"9호선"},{"name":"신사역","lat":37.51621,"lng":127.01975,"city":"서울","lines":"3호선·신분당선"},{"name":"압구정역","lat":37.527419,"lng":127.028331,"city":"서울","lines":"3호선"},{"name":"신림역","lat":37.484167,"lng":126.929722,"city":"서울","lines":"2호선"},{"name":"당산역","lat":37.534444,"lng":126.902222,"city":"서울","lines":"2호선·9호선"},{"name":"목동역","lat":37.526056,"lng":126.864833,"city":"서울","lines":"5호선"},{"name":"김포공항역","lat":37.5625,"lng":126.800833,"city":"서울","lines":"김포골드라인·9호선·5호선"},{"name":"디지털미디어시티역","lat":37.576539,"lng":126.901319,"city":"서울","lines":"경의선·6호선"},{"name":"홍제역","lat":37.589,"lng":126.9438,"city":"서울","lines":"3호선"},{"name":"종로3가역","lat":37.57,"lng":126.991667,"city":"서울","lines":"1호선·3호선·5호선"},{"name":"창동역","lat":37.6525,"lng":127.046944,"city":"서울","lines":"4호선"},{"name":"노원역","lat":37.656369,"lng":127.06345,"city":"서울","lines":"7호선·4호선"},{"name":"천호역","lat":37.538517,"lng":127.123767,"city":"서울","lines":"5호선·8호선"},{"name":"강동역","lat":37.535833,"lng":127.132222,"city":"서울","lines":"5호선"},{"name":"잠실나루역","lat":37.520278,"lng":127.103889,"city":"서울","lines":"2호선"},{"name":"어린이대공원역","lat":37.547778,"lng":127.074444,"city":"서울","lines":"7호선"},{"name":"신당역","lat":37.565556,"lng":127.019444,"city":"서울","lines":"2호선·6호선"},{"name":"약수역","lat":37.554061,"lng":127.010161,"city":"서울","lines":"3호선·6호선"},{"name":"금호역","lat":37.547989,"lng":127.016,"city":"서울","lines":"3호선"},{"name":"옥수역","lat":37.540611,"lng":127.018881,"city":"서울","lines":"3호선"},{"name":"삼각지역","lat":37.535511,"lng":126.973931,"city":"서울","lines":"4호선·6호선"},{"name":"이촌역","lat":37.522539,"lng":126.973161,"city":"서울","lines":"4호선"},{"name":"한남역","lat":37.529131,"lng":127.008097,"city":"서울","lines":"경의선"},{"name":"외대앞역","lat":37.595,"lng":127.062778,"city":"서울","lines":"1호선"},{"name":"회기역","lat":37.589167,"lng":127.057222,"city":"서울","lines":"1호선"},{"name":"석계역","lat":37.614722,"lng":127.065278,"city":"서울","lines":"6호선·1호선"},{"name":"군자역","lat":37.557222,"lng":127.079444,"city":"서울","lines":"7호선·5호선"},{"name":"판교역","lat":37.394762,"lng":127.111137,"city":"경기 성남","lines":"경강선·신분당선"},{"name":"정자역","lat":37.366278,"lng":127.108122,"city":"경기 성남","lines":"분당선·신분당선"},{"name":"미금역","lat":37.349978,"lng":127.10895,"city":"경기 성남","lines":"분당선"},{"name":"서현역","lat":37.385117,"lng":127.123294,"city":"경기 성남","lines":"분당선"},{"name":"야탑역","lat":37.411339,"lng":127.128686,"city":"경기 성남","lines":"분당선"},{"name":"기흥역","lat":37.275297,"lng":127.115967,"city":"경기 용인","lines":"분당선"},{"name":"수원역","lat":37.266111,"lng":126.999722,"city":"경기 수원","lines":"1호선·수인분당선·KTX·ITX"},{"name":"광교중앙역","lat":37.288483,"lng":127.051646,"city":"경기 수원","lines":"신분당선"},{"name":"부평역","lat":37.489553,"lng":126.724072,"city":"인천","lines":"경인선·1호선"},{"name":"인천시청역","lat":37.457611,"lng":126.701568,"city":"인천","lines":"인천1호선·인천2호선"},{"name":"인천역","lat":37.475833,"lng":126.616944,"city":"인천","lines":"경인선·1호선·수인선"},{"name":"송내역","lat":37.487592,"lng":126.7528,"city":"경기 부천","lines":"경인선·1호선"},{"name":"안산역","lat":37.327089,"lng":126.78845,"city":"경기 안산","lines":"4호선"},{"name":"일산역","lat":37.682342,"lng":126.769547,"city":"경기 고양","lines":"경의선"},{"name":"평촌역","lat":37.394346,"lng":126.96388,"city":"경기 안양","lines":"4호선"},{"name":"범계역","lat":37.38965,"lng":126.950614,"city":"경기 안양","lines":"4호선"},{"name":"서면역","lat":35.157778,"lng":129.059167,"city":"부산","lines":"1호선·2호선"},{"name":"부산역","lat":35.115531,"lng":129.039819,"city":"부산","lines":"1호선"},{"name":"해운대역","lat":35.163667,"lng":129.158889,"city":"부산","lines":"2호선"},{"name":"광안역","lat":35.1579,"lng":129.113169,"city":"부산","lines":"2호선"},{"name":"사상역","lat":35.162485,"lng":128.984562,"city":"부산","lines":"2호선"},{"name":"연산역","lat":35.1861,"lng":129.082,"city":"부산","lines":"1호선·3호선"},{"name":"동래역","lat":35.2054,"lng":129.078,"city":"부산","lines":"1호선·4호선"},{"name":"덕천역","lat":35.2101,"lng":129.005,"city":"부산","lines":"2호선·3호선"},{"name":"남포역","lat":35.097883,"lng":129.034663,"city":"부산","lines":"1호선"},{"name":"하단역","lat":35.1061,"lng":128.9668,"city":"부산","lines":"1호선"},{"name":"명지국제신도시","lat":35.0954,"lng":128.9062,"city":"부산 강서","lines":"중간 상권"},{"name":"수영역","lat":35.1673,"lng":129.115,"city":"부산","lines":"2호선·3호선"},{"name":"벡스코역","lat":35.168611,"lng":129.138889,"city":"부산","lines":"2호선"},{"name":"부산대역","lat":35.2299,"lng":129.089,"city":"부산","lines":"1호선"},{"name":"노포역","lat":35.2836,"lng":129.095,"city":"부산","lines":"1호선"},{"name":"창원중앙역","lat":35.242268,"lng":128.701863,"city":"경남 창원","lines":"경전선"},{"name":"창원역","lat":35.25884,"lng":128.608532,"city":"경남 창원","lines":"경전선"},{"name":"마산역","lat":35.235897,"lng":128.577275,"city":"경남 창원","lines":"경전선"},{"name":"진해역","lat":35.1534,"lng":128.66,"city":"경남 창원","lines":"진해선"},{"name":"김해시청역","lat":35.227071,"lng":128.889634,"city":"경남 김해","lines":"부산김해경전철"},{"name":"진주역","lat":35.15,"lng":128.118056,"city":"경남 진주","lines":"경전선"},{"name":"동대구역","lat":35.879722,"lng":128.629217,"city":"대구","lines":"KTX·경부선"},{"name":"반월당역","lat":35.864722,"lng":128.593333,"city":"대구","lines":"1호선·2호선"},{"name":"중앙로역","lat":35.870988,"lng":128.594024,"city":"대구","lines":"1호선"},{"name":"대구역","lat":35.8765,"lng":128.597,"city":"대구","lines":"1호선"},{"name":"경대병원역","lat":35.863056,"lng":128.603333,"city":"대구","lines":"2호선"},{"name":"대전역","lat":36.331894,"lng":127.434522,"city":"대전","lines":"KTX·경부선"},{"name":"유성온천역","lat":36.3537,"lng":127.341,"city":"대전","lines":"1호선"},{"name":"서대전역","lat":36.322475,"lng":127.403294,"city":"대전","lines":"호남선"},{"name":"광주송정역","lat":35.1374,"lng":126.791,"city":"광주","lines":"1호선·KTX·호남선"},{"name":"금남로4가역","lat":35.1509,"lng":126.914,"city":"광주","lines":"1호선"},{"name":"상무역","lat":35.1467,"lng":126.849,"city":"광주","lines":"1호선"},{"name":"전주역","lat":35.8498,"lng":127.1618,"city":"전북 전주","lines":"전라선"}];
   var EXTRA_ALIASES = {"서울":"서울역","홍대":"홍대입구역","건대":"건대입구역","구디":"구로디지털단지역","강남":"강남역","판교":"판교역","서면":"서면역","해운대":"해운대역","광안리":"광안역","남포동":"남포역","대학로":"혜화역","가로수길":"신사역","샤로수길":"서울대입구역","DMC":"디지털미디어시티역","디엠씨":"디지털미디어시티역","마산":"마산역","창원":"창원역","창원중앙":"창원중앙역","진해":"진해역","김해":"김해시청역","김해시청":"김해시청역","진주":"진주역","전주":"전주역","하단":"하단역","명지":"명지국제신도시","명지동":"명지국제신도시","수원":"수원역","일산":"일산역","부평":"부평역","안산":"안산역","광교":"광교중앙역","광교중앙":"광교중앙역","동대구":"동대구역","터미널":"고속터미널역","고속터미널":"고속터미널역","압구정로데오":"압구정로데오역","인천":"인천시청역","인천시청":"인천시청역","구월":"인천시청역"};
@@ -771,6 +915,9 @@
       { name: '민수', place: '판교역' }
     ],
     category: '카페',
+    basis: 'fair',
+    excluded: [],
+    wx: null,
     pin: null,
     data: null,
     sample: true,
@@ -784,6 +931,88 @@
   };
 
   var $ = function (id) { return document.getElementById(id); };
+
+  /* ══════════ 약속 일시 · 최근 약속/즐겨찾기 저장(0원 · localStorage) ══════════ */
+  var FAV_KEY = 'eodiseo.favorites.v1', REC_KEY = 'eodiseo.recent.v1';
+  var FAV_MAX = 10, REC_MAX = 5;
+  var FAVS = [], RECENTS = [];
+  var WXSEQ = 0;
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function dateStr(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function todayStr() { return dateStr(new Date()); }
+  function defaultTimeStr() {
+    var d = new Date();
+    var h = d.getHours();
+    if (d.getMinutes() > 0) h = Math.min(23, h + 1);   // 다음 정각
+    return pad2(h) + ':00';
+  }
+  function parseDateStr(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  function parseTimeStr(s) {
+    var m = /^(\d{1,2}):(\d{2})/.exec(String(s || ''));
+    return m ? (+m[1]) * 60 + (+m[2]) : null;
+  }
+  function dateDiffDays(s) {
+    var d = parseDateStr(s);
+    if (!d) return NaN;
+    var t = parseDateStr(todayStr());
+    return Math.round((d - t) / 86400000);
+  }
+  function dowOf(s) {
+    var d = parseDateStr(s);
+    return d ? d.getDay() : new Date().getDay();
+  }
+  function normPerson(p, i) {
+    return {
+      name: String((p && p.name) || '').trim().slice(0, 14) || ('친구' + ((i || 0) + 1)),
+      place: String((p && p.place) || '').trim().slice(0, 40),
+      mode: p && p.mode === 'car' ? 'car' : 'transit'
+    };
+  }
+  function validSaveItem(x) {
+    return !!(x && Array.isArray(x.people) && x.people.length >= 2 &&
+      x.people.every(function (p) { return p && String(p.place || '').trim(); }));
+  }
+  function loadSaves() {
+    try {
+      var f = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+      FAVS = Array.isArray(f) ? f.filter(validSaveItem).slice(0, FAV_MAX) : [];
+    } catch (e) { FAVS = []; }
+    try {
+      var r = JSON.parse(localStorage.getItem(REC_KEY) || '[]');
+      RECENTS = Array.isArray(r) ? r.filter(validSaveItem).slice(0, REC_MAX) : [];
+    } catch (e) { RECENTS = []; }
+  }
+  function saveFavs() { try { localStorage.setItem(FAV_KEY, JSON.stringify(FAVS.slice(0, FAV_MAX))); } catch (e) {} }
+  function saveRecents() { try { localStorage.setItem(REC_KEY, JSON.stringify(RECENTS.slice(0, REC_MAX))); } catch (e) {} }
+  function shortPlace(p) {
+    var s = String(p || '').trim().replace(/\s+/g, ' ');
+    var parts = s.split(' ');
+    if (parts.length > 1) s = parts[parts.length - 1];
+    return s.replace(/역$/, '') || s;
+  }
+  function deriveLabel(people, stationName) {
+    var places = (people || []).map(function (p) { return shortPlace(p.place); }).filter(Boolean);
+    var left = places.slice(0, 2).join('·');
+    if (places.length > 2) left += ' 외 ' + (places.length - 2);
+    var st = String(stationName || '').replace(/역$/, '');
+    return (left + (st ? ' → ' + st : '')).slice(0, 26);
+  }
+  function saveSnapKey(people, category) {
+    return (people || []).map(function (p) { return String(p.name || '').trim() + '=' + String(p.place || '').trim(); }).join('|') + '@' + (category || '');
+  }
+  function filledPeople() {
+    return S.people.map(function (p, i) { return normPerson(p, i); }).filter(function (p) { return p.place; });
+  }
+  function currentStationName() {
+    return (S.data && S.data.ok && !S.sample && S.data.station) ? S.data.station.name : '';
+  }
+
+  S.apptDate = todayStr();
+  S.apptTime = defaultTimeStr();
 
   /* ══════════ 아이콘 (SVG 스프라이트) ══════════
      본문·버튼·카드의 이모지를 없애고 화이트 타일 위 블루→민트 그라데이션 SVG 로 그린다. */
@@ -1013,7 +1242,9 @@
     if (GCACHE[srcIdx]) return GCACHE[srcIdx];
     var TOT = SUB.total, adj = SUB.adj, LN = SUB.lines, i;
     var dist = new Float64Array(TOT), tr = new Int16Array(TOT);
+    var prev = new Int32Array(TOT);
     for (i = 0; i < TOT; i++) dist[i] = Infinity;
+    for (i = 0; i < TOT; i++) prev[i] = -1;
     var hT = [], hR = [], hS = [];
     function push(t, r, s) {
       var k = hT.length;
@@ -1055,11 +1286,11 @@
       for (var e2 = 0; e2 < es.length; e2++) {
         var nx = es[e2][0], nt = cur[0] + es[e2][1], nr = cur[1] + es[e2][2];
         if (nt < dist[nx] || (nt === dist[nx] && nr < tr[nx])) {
-          dist[nx] = nt; tr[nx] = nr; push(nt, nr, nx);
+          dist[nx] = nt; tr[nx] = nr; prev[nx] = cs; push(nt, nr, nx);
         }
       }
     }
-    var tree = { dist: dist, tr: tr };
+    var tree = { dist: dist, tr: tr, prev: prev };
     GCACHE[srcIdx] = tree;
     return tree;
   }
@@ -1070,10 +1301,23 @@
       var s = idx * LN + li, d = tree.dist[s];
       if (!isFinite(d)) continue;
       if (!best || d < best.minutes || (d === best.minutes && tree.tr[s] < best.transfers)) {
-        best = { minutes: d, transfers: tree.tr[s] };
+        best = { minutes: d, transfers: tree.tr[s], state: s };
       }
     }
     return best;
+  }
+
+  /* 지나온 상태를 되짚어 실제로 탄 노선 이름을 출발 → 도착 순으로 — 예: ['2호선', '신분당선'] */
+  function subPathLines(tree, state) {
+    if (!SUB) SUB = buildSubGraph();
+    var LN = SUB.lines, names = (SUBWAY && SUBWAY.l) || [], out = [], s = state, guard = 0;
+    while (s >= 0 && guard++ < 300) {
+      var raw = String(names[s % LN] || '');
+      var nm = raw.indexOf('|') >= 0 ? raw.split('|')[1] : raw;
+      if (nm && out[0] !== nm) out.unshift(nm);
+      s = tree.prev ? tree.prev[s] : -1;
+    }
+    return out;
   }
 
   /* 좌표 주변의 그래프 역 — 그래프에 붙은 역만 고른다 */
@@ -1116,35 +1360,66 @@
           total = accessMin(f.km) + r.minutes + accessMin(t.km);
           tr = r.transfers;
         }
-        if (!best || total < best.minutes) best = { minutes: total, transfers: tr, metro: metro };
+        if (!best || total < best.minutes) {
+          best = { minutes: total, transfers: tr, metro: metro, tree: tree, state: r ? r.state : -1 };
+        }
       }
+    }
+    if (best && best.metro && best.state >= 0) {
+      best.lines = subPathLines(best.tree, best.state);
+    } else if (best) {
+      best.lines = [];
     }
     return best;
   }
 
-  /* 한 사람 이동 시간 — 지하철 그래프가 닿으면 그 시간, 아니면 직선거리 근사로.
+  /* 0원 자차 시간 근사 — 직선거리 × 도로 우회 1.28배, 구간별 속도, 주차·출차 4분, 평일 출퇴근 피크 18% 가산.
+     외부 교통 API 호출 0건. 실제 도로·신호·주차 사정에 따라 달라지는 예상치다. */
+  var CAR_ROAD = 1.28, CAR_PARK = 4, CAR_PEAK = 1.18;
+  function carPeak() {
+    var dow = dowOf(S.apptDate);
+    if (dow === 0 || dow === 6) return false;
+    var hm = parseTimeStr(S.apptTime);
+    if (hm == null) return false;
+    return (hm >= 450 && hm <= 570) || (hm >= 1050 && hm <= 1200);
+  }
+  function carTime(o, cand) {
+    var straight = haversine(o.lat, o.lng, cand.lat, cand.lng);
+    var km = Math.round(straight * 10) / 10;
+    if (straight < 0.4) return { minutes: 0, method: 'same', km: 0, mode: 'car', transfers: 0, lines: [] };
+    var road = straight * CAR_ROAD;
+    var speed = road < 5 ? 22 : (road < 25 ? 34 : 68);
+    var drive = road / speed * 60;
+    var peak = carPeak();
+    if (peak) drive *= CAR_PEAK;
+    var mins = Math.max(1, Math.round(drive + CAR_PARK));
+    return { minutes: mins, method: 'car', km: km, road: Math.round(road * 10) / 10, peak: peak, mode: 'car', transfers: 0, lines: [] };
+  }
+
+  /* 한 사람 이동 시간 — 자차면 carTime, 대중교통이면 아래 기존 지하철 그래프/직선 근사 그대로.
      그래프 시간이 직선거리 근사보다 크게 돌아가는 경우(예: 창원→김해를 부산 경유로 도는 길)는
      그 뱅 도는 길이 아니라 직선거리 근사를 쓴다 — 전국 커버리지와 상식적인 시간을 함께 지킨다. */
   function transitTime(o, cand) {
+    if (o && o.mode === 'car') return carTime(o, cand);
     var straight = haversine(o.lat, o.lng, cand.lat, cand.lng);
     var km = Math.round(straight * 10) / 10;
-    if (straight < 0.4) return { minutes: 0, method: 'same', km: 0 };
+    if (straight < 0.4) return { minutes: 0, method: 'same', km: 0, transfers: 0, lines: [] };
     var est = estimateMinutes(effKm(o, cand));
     var g = subwayTrip(o.lat, o.lng, cand.lat, cand.lng);
     if (g && g.minutes > 0 && g.minutes <= est * 1.6 + 10) {
       return {
         minutes: Math.max(1, Math.round(g.minutes)),
         method: g.metro ? 'graph' : 'access',
-        transfers: g.transfers || 0, km: km
+        transfers: g.transfers || 0, lines: g.lines || [], km: km
       };
     }
-    return { minutes: est, method: 'estimate', km: km };
+    return { minutes: est, method: 'estimate', km: km, transfers: 0, lines: [] };
   }
 
   var KR_BOX = [33.0, 39.0, 124.0, 132.0];
 
   /* 콘솔에서 계산 엔진을 바로 확인할 수 있게 (사용자 데이터 없음) */
-  if (typeof window !== 'undefined') window.EODI = { trip: subwayTrip, time: transitTime };
+  if (typeof window !== 'undefined') window.EODI = { trip: subwayTrip, time: transitTime, car: carTime, pathLines: subPathLines };
 
   function inKorea(lat, lng) {
     return KR_BOX[0] <= lat && lat <= KR_BOX[1] && KR_BOX[2] <= lng && lng <= KR_BOX[3];
@@ -1707,22 +1982,38 @@
           });
           cands.push(area);
         }
+        /* 이번 세션에서 사용자가 「이 동네 제외」한 후보는 뺀다 */
+        var excl = S.excluded || [];
+        if (excl.length) {
+          cands = cands.filter(function (cd) {
+            return !excl.some(function (x) { return haversine(x.lat, x.lng, cd.lat, cd.lng) < 0.2; });
+          });
+        }
         var scored = cands.map(function (cd) {
-          /* 후보 점수도 지하철 그래프 시간으로 — 직선거리만 보던 1위 왜곡을 줄인다.
+          /* 후보 점수도 선택한 이동 수단(대중교통·자차)의 시간으로 — 직선거리만 보던 1위 왜곡을 줄인다.
              화면에 보이는 '편차'(가장 먼 사람 - 가장 가까운 사람)를 크게 보고,
              가장 먼 사람의 시간을 함께 본다 — 한 사람만 0분인 곳이 1위가 되지 않게. */
-          var mins = origins.map(function (o) { return transitTime(o, cd).minutes; });
+          var trips = origins.map(function (o) { return transitTime(o, cd); });
+          var mins = trips.map(function (t) { return t.minutes; });
           var worst = Math.max.apply(null, mins);
           var least = Math.min.apply(null, mins);
           var mean = mins.reduce(function (a, b) { return a + b; }, 0) / mins.length;
+          var trSum = trips.reduce(function (a, t) { return a + (t.transfers || 0); }, 0);
+          var trMax = trips.reduce(function (a, t) { return Math.max(a, t.transfers || 0); }, 0);
           var lines = linesOf(cd.lines).length;
           return {
-            c: cd, worst: worst, least: least, mean: mean,
+            c: cd, worst: worst, least: least, mean: mean, trSum: trSum, trMax: trMax,
             score: 0.6 * (worst - least) + 0.4 * worst + 0.1 * mean - 0.4 * Math.min(lines, 4)
           };
         });
+        /* 계산 기준별 정렬 — 바꿀 때마다 새로운 순위 1·2·3을 매긴다(0원 정적 규칙) */
         scored.sort(function (a, b) {
-          return (a.score - b.score) || (a.worst - b.worst);
+          var d = 0;
+          if (S.basis === 'avg') d = (a.mean - b.mean) || (a.worst - b.worst) || (a.least - b.least);
+          else if (S.basis === 'max') d = (a.worst - b.worst) || (a.mean - b.mean) || (a.least - b.least);
+          else if (S.basis === 'transfer') d = (a.trSum - b.trSum) || (a.trMax - b.trMax) || (a.score - b.score);
+          else d = (a.score - b.score) || (a.worst - b.worst);
+          return d || (a.score - b.score) || (a.worst - b.worst);
         });
         return {
           picks: scored.slice(0, 3).map(function (x) { return x.c; }),
@@ -1932,6 +2223,271 @@
     return round5(st.lng) + ',' + round5(st.lat);
   }
 
+  /* ══════════ 약속 날씨 (Open-Meteo · 무료·키 없음 · 0원) ══════════ */
+  var WMO = {
+    0: ['맑음', 'clear'], 1: ['대체로 맑음', 'clear'], 2: ['구름 조금', 'cloud'], 3: ['흐림', 'cloud'],
+    45: ['안개', 'cloud'], 48: ['안개', 'cloud'],
+    51: ['이슬비', 'rain'], 53: ['이슬비', 'rain'], 55: ['이슬비', 'rain'], 56: ['어는 이슬비', 'rain'], 57: ['어는 이슬비', 'rain'],
+    61: ['비', 'rain'], 63: ['비', 'rain'], 65: ['비', 'rain'], 66: ['어는 비', 'rain'], 67: ['어는 비', 'rain'],
+    71: ['눈', 'snow'], 73: ['눈', 'snow'], 75: ['눈', 'snow'], 77: ['눈', 'snow'],
+    80: ['소나기', 'rain'], 81: ['소나기', 'rain'], 82: ['소나기', 'rain'], 85: ['눈 소나기', 'snow'], 86: ['눈 소나기', 'snow'],
+    95: ['뇌우', 'rain'], 96: ['뇌우', 'rain'], 99: ['뇌우', 'rain']
+  };
+  function wxInfo(code) {
+    var x = WMO[code] || ['흐림', 'cloud'];
+    return { label: x[0], kind: x[1] };
+  }
+  function wxKeyOf(st, date) {
+    return (st && isFinite(st.lat) && isFinite(st.lng) ? round5(st.lat) + ',' + round5(st.lng) : '') + '|' + date;
+  }
+  /* 약속 날짜 기준 날씨 — 무료 Open-Meteo. 범위 밖(지난 날·16일 초과)이거나 실패하면 조용히 숨긴다(에러창 금지). */
+  function requestWeather(st) {
+    if (!st || !isFinite(st.lat) || !isFinite(st.lng)) { S.wx = null; fillWeather(); return; }
+    var date = S.apptDate || todayStr();
+    var key = wxKeyOf(st, date);
+    if (S.wx && S.wx.key === key && S.wx.status !== 'hide') { fillWeather(); return; }
+    var diff = dateDiffDays(date);
+    if (!(diff >= 0 && diff <= 15)) {
+      S.wx = { key: key, status: 'hide' };
+      fillWeather();
+      return;
+    }
+    var seq = ++WXSEQ;
+    S.wx = { key: key, status: 'loading' };
+    fillWeather();
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + round5(st.lat) + '&longitude=' + round5(st.lng) +
+      '&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+      '&timezone=Asia%2FSeoul&start_date=' + date + '&end_date=' + date;
+    fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (seq !== WXSEQ) return;
+      var dy = j && j.daily;
+      var i = dy && dy.time ? dy.time.indexOf(date) : -1;
+      if (i < 0) i = 0;
+      var code = dy && dy.weathercode ? Number(dy.weathercode[i]) : NaN;
+      var tmax = dy && dy.temperature_2m_max ? Number(dy.temperature_2m_max[i]) : NaN;
+      var tmin = dy && dy.temperature_2m_min ? Number(dy.temperature_2m_min[i]) : NaN;
+      var probRaw = dy && dy.precipitation_probability_max ? dy.precipitation_probability_max[i] : null;
+      var prob = probRaw == null ? NaN : Number(probRaw);
+      if (!isFinite(code) || !isFinite(tmax) || !isFinite(tmin)) {
+        S.wx = { key: key, status: 'hide' }; fillWeather(); return;
+      }
+      S.wx = { key: key, status: 'ok', date: date, code: code, tmax: tmax, tmin: tmin, prob: isFinite(prob) ? prob : null };
+      fillWeather();
+    }).catch(function () {
+      if (seq !== WXSEQ) return;
+      S.wx = { key: key, status: 'hide' };
+      fillWeather();
+    });
+  }
+  function weatherParts() {
+    var wx = S.wx;
+    if (!wx || wx.status !== 'ok') return null;
+    var info = wxInfo(wx.code);
+    var label = wx.date.slice(5, 7) + '/' + wx.date.slice(8, 10) + ' · ' + info.label +
+      ' ' + Math.round(wx.tmin) + '~' + Math.round(wx.tmax) + '℃';
+    if (wx.prob != null) label += ' · 강수 ' + Math.round(wx.prob) + '%';
+    var wet = info.kind === 'rain' || info.kind === 'snow' || (wx.prob != null && wx.prob >= 50);
+    return { info: info, label: label, wet: wet, prob: wx.prob };
+  }
+  function paintWeatherInto(row) {
+    if (!row) return;
+    row.textContent = '';
+    var w = weatherParts();
+    if (!w) { row.hidden = true; return; }
+    row.hidden = false;
+    row.appendChild(el('span', 'pbadge wx' + (w.wet ? ' wet' : ''), w.label));
+    if (w.wet) row.appendChild(el('span', 'pbadge wx in', '실내(카페·맛집) 위주 추천'));
+    else if (w.info.kind === 'clear' && !(w.prob != null && w.prob >= 30)) row.appendChild(el('span', 'pbadge wx', '산책·야외 좋아요'));
+  }
+  function fillWeather() {
+    paintWeatherInto($('wxrow'));
+  }
+
+  /* ══════════ 시간대 혼잡도 안내 — 정적 규칙(0원) · 실시간 아님 ══════════
+     실시간 혼잡도 API는 쓰지 않는다. 약속 시각(평일/주말)·환승 노선 수·혼잡 환승역 여부만 본다. */
+  var CONGEST_HOT = {
+    '강남': 2, '신도림': 2, '홍대입구': 2, '고속터미널': 2, '사당': 2, '잠실': 2, '교대': 2,
+    '종로3가': 2, '왕십리': 2, '서울': 2, '용산': 2, '서면': 2, '연산': 2, '수영': 2, '동래': 2,
+    '가산디지털단지': 2, '건대입구': 2, '동대문역사문화공원': 2, '공덕': 2,
+    '선릉': 1, '여의도': 1, '삼성': 1, '충무로': 1, '합정': 1
+  };
+  function congInfo(d) {
+    var st = d.station || {};
+    var hm = parseTimeStr(S.apptTime);
+    if (hm == null) hm = 12 * 60;
+    var dow = dowOf(S.apptDate);
+    var weekend = dow === 0 || dow === 6;
+    var nm = String(st.name || '').replace(/\s+/g, '').replace(/역$/, '');
+    var hot = CONGEST_HOT[nm] || 0;
+    var nLines = linesOf(st.lines).length;
+    var maxTr = 0;
+    (d.times || []).forEach(function (t) { if ((t.transfers || 0) > maxTr) maxTr = t.transfers || 0; });
+    var isPeak = false, peakName = '';
+    if (!weekend) {
+      if (hm >= 450 && hm <= 570) { isPeak = true; peakName = '출근'; }
+      else if (hm >= 1050 && hm <= 1200) { isPeak = true; peakName = '퇴근'; }
+    }
+    if (!weekend && isPeak) {
+      if (hot >= 2 || nLines >= 3 || maxTr >= 2) {
+        return { cls: 'cg-busy', label: '혼잡 예상 · ' + peakName + ' 피크',
+          tip: '평일 ' + peakName + ' 시간대 환승역 혼잡 예상 · 30분 늦추면 여유로워요' };
+      }
+      return { cls: 'cg-mid', label: '보통 · ' + peakName + ' 피크',
+        tip: '평일 ' + peakName + ' 시간대예요 · 30분 옮기면 한결 여유로워요' };
+    }
+    if (weekend) {
+      if (hm >= 720 && hm < 1080 && (hot >= 2 || maxTr >= 2)) {
+        return { cls: 'cg-mid', label: '보통 · 주말 오후',
+          tip: '주말 오후 유동이 많은 곳이에요 · 1시간 이르게 잡으면 여유로워요' };
+      }
+      if (hm >= 720 && hm < 1080 && (hot === 1 || nLines >= 2)) {
+        return { cls: 'cg-mid', label: '보통 · 주말 낮', tip: '주말 낮 시간대 · 조금만 시간을 비켜 잡으면 한산해요' };
+      }
+      return { cls: 'cg-free', label: '여유', tip: '주말 ' + (hm < 720 ? '오전' : '저녁') + ' 시간대라 비교적 한산해요' };
+    }
+    if (hot >= 2 && hm >= 660 && hm <= 1260) {
+      return { cls: 'cg-mid', label: '보통 · 환승 중심지',
+        tip: nm + '은 낮에도 사람이 많은 환승역이에요 · 시간을 조금 비켜 보세요' };
+    }
+    if (hm >= 1260 || hm < 420) {
+      return { cls: 'cg-free', label: '여유', tip: '늦은 밤·이른 아침 시간대라 비교적 한산해요' };
+    }
+    return { cls: 'cg-free', label: '여유', tip: '이 시간대는 비교적 여유로워요' };
+  }
+  function paintCongestionInto(box, d) {
+    if (!box) return;
+    box.textContent = '';
+    if (!d || !d.ok) { box.hidden = true; return; }
+    box.hidden = false;
+    var c = congInfo(d);
+    var line = el('div', 'badgeline');
+    line.appendChild(el('span', 'pbadge ' + c.cls, c.label));
+    line.appendChild(el('span', 'pbadge ref', '시간대 기준 참고 · 실시간 아님'));
+    box.appendChild(line);
+    box.appendChild(el('p', 'hintline', c.tip));
+  }
+  function fillCongestion() {
+    paintCongestionInto($('congbox'), S.data);
+  }
+  /* 약속 날짜·시간을 바꿨을 때 — 자차 이용자가 있으면 시간 가산이 바뀌니 다시 계산, 아니면 배지만 갱신 */
+  function onWhenChange() {
+    if (!(S.data && S.data.ok)) return;
+    var hasCar = S.people.some(function (p) { return p.mode === 'car'; });
+    if (hasCar && !S.busy) {
+      compute({ soft: true });
+    } else {
+      S.wx = null;
+      requestWeather(S.data.station);
+      fillCongestion();
+    }
+  }
+
+  /* ══════════ 최근 약속 · 즐겨찾기 UI ══════════ */
+  function renderSaves() {
+    var recline = $('recline'), rec = $('recchips');
+    if (rec) {
+      rec.textContent = '';
+      RECENTS.forEach(function (item) {
+        var label = deriveLabel(item.people, item.station || '');
+        var b = el('button', 'schip', label);
+        b.type = 'button';
+        b.setAttribute('aria-label', '최근 약속 ' + label + ' 불러오기');
+        b.addEventListener('click', function () { applySave(item, '최근 약속을 불러왔어요'); });
+        rec.appendChild(b);
+      });
+    }
+    if (recline) recline.hidden = !RECENTS.length;
+
+    var favline = $('favline'), fav = $('favchips');
+    if (fav) {
+      fav.textContent = '';
+      FAVS.forEach(function (item, i) {
+        var label = item.name || deriveLabel(item.people, item.station || '');
+        var chip = el('span', 'favchip');
+        var b = el('button', null, label);
+        b.type = 'button';
+        b.setAttribute('aria-label', '즐겨찾기 ' + label + ' 불러오기');
+        b.addEventListener('click', function () { applySave(item, '즐겨찾기를 불러왔어요'); });
+        var x = el('button', 'favdel');
+        x.type = 'button';
+        x.innerHTML = iconHtml('l-close', 11, true);
+        x.setAttribute('aria-label', label + ' 삭제');
+        x.addEventListener('click', function (ev) { ev.stopPropagation(); removeFav(i); });
+        chip.appendChild(b);
+        chip.appendChild(x);
+        fav.appendChild(chip);
+      });
+    }
+    if (favline) favline.hidden = !FAVS.length;
+  }
+  function applySave(item, msg) {
+    if (!validSaveItem(item)) return;
+    S.people = item.people.slice(0, MAX).map(function (p, i) { return normPerson(p, i); });
+    if (CATS.some(function (c) { return c.key === item.category; })) S.category = item.category;
+    S.pin = null;
+    S.example = false;
+    S.sample = false;
+    S.selected = null;
+    S.placesShown = 0;
+    updateExhint();
+    updatePin();
+    renderPeople();
+    save();
+    if (msg) toast(msg);
+    compute({ focusResults: true });
+  }
+  function removeFav(i) {
+    if (i < 0 || i >= FAVS.length) return;
+    FAVS.splice(i, 1);
+    saveFavs();
+    renderSaves();
+    toast('즐겨찾기를 삭제했어요');
+  }
+  function openFavForm() {
+    var ppl = filledPeople();
+    if (ppl.length < 2) { toast('출발하는 곳을 두 곳 이상 적어 주세요'); return; }
+    var form = $('favform'), inp = $('favname');
+    if (!form || !inp) return;
+    inp.value = deriveLabel(S.people, currentStationName());
+    form.hidden = false;
+    try { inp.focus(); inp.select(); } catch (e) {}
+  }
+  function closeFavForm() {
+    var form = $('favform');
+    if (form) form.hidden = true;
+  }
+  function commitFav() {
+    var ppl = filledPeople();
+    if (ppl.length < 2) { toast('출발하는 곳을 두 곳 이상 적어 주세요'); closeFavForm(); return; }
+    var inp = $('favname');
+    var name = String((inp && inp.value) || '').trim().slice(0, 20) || deriveLabel(ppl, currentStationName());
+    var item = {
+      id: Date.now().toString(36),
+      name: name,
+      people: ppl.map(function (p, i) { return normPerson(p, i); }),
+      category: S.category,
+      station: currentStationName(),
+      at: Date.now()
+    };
+    FAVS = [item].concat(FAVS.filter(function (x) { return String(x.name || '') !== name; })).slice(0, FAV_MAX);
+    saveFavs();
+    closeFavForm();
+    renderSaves();
+    toast('즐겨찾기에 저장했어요');
+  }
+  function pushRecent(people, category, stationName) {
+    var clean = (people || []).map(function (p, i) { return normPerson(p, i); });
+    if (clean.length < 2) return;
+    var key = saveSnapKey(clean, category);
+    var item = { people: clean, category: category, station: stationName || '', at: Date.now() };
+    RECENTS = [item].concat(RECENTS.filter(function (x) { return saveSnapKey(x.people, x.category) !== key; })).slice(0, REC_MAX);
+    saveRecents();
+    renderSaves();
+  }
+
   /* ══════════ 계산 ══════════ */
   /* 계산마다 reqId 를 새로 발급한다. 비동기 응답(주소·SW8·장소)이 돌아왔을 때
      그 사이 새 계산이 시작됐거나(reqId 불일치) 입력이 바뀌었으면 결과를 버린다. */
@@ -1951,7 +2507,7 @@
     var sig = inputSig();
     if (S.busy && sig === runningSig) { toast('계산 중이에요'); return Promise.resolve(); }
     var people = S.people.map(function (p, i) {
-      return { name: (p.name || '').trim() || ('친구' + (i + 1)), place: (p.place || '').trim() };
+      return { name: (p.name || '').trim() || ('친구' + (i + 1)), place: (p.place || '').trim(), mode: p.mode === 'car' ? 'car' : 'transit' };
     }).filter(function (p) { return p.place; });
 
     if (people.length < 2) {
@@ -1971,7 +2527,7 @@
     var notes = [];
 
     /* 카테고리 칩만 바뀌면 출발지 풀이·후보는 그대로 — 이미 찾아 둔 값을 다시 찾지 않는다 */
-    var okey = people.map(function (p) { return p.name + '=' + p.place; }).join('|');
+    var okey = people.map(function (p) { return p.name + '=' + p.place + '/' + p.mode; }).join('|');
     var reuse = (OCACHE.key === okey && (Date.now() - OCACHE.at) < ORIGIN_TTL) ? OCACHE : null;
     /* 카카오가 막힌 동안 찾은 「못 찾음」 캐시는 재사용하지 않는다 —
        지도가 이제 준비됐거나 준비되는 중이면 다시 찾아야 하고, 그대로 쓰면 영영 못 찾는다 */
@@ -2071,7 +2627,8 @@
           place: ambIdx[i] ? (c.name + (c.city ? ' · ' + c.city : '')) : e.person.place,
           lat: c.lat, lng: c.lng,
           label: c.name, lines: c.lines || '', city: c.city || '', kind: c.kind,
-          origin_name: c.name
+          origin_name: c.name,
+          mode: e.person.mode === 'car' ? 'car' : 'transit'
         };
       });
 
@@ -2083,15 +2640,30 @@
           return res;
         });
       return candStep.then(function (res) {
-        var picks = res.picks;
-        if (pin) picks = withPin(picks, pin);
+        var picks = (res.picks || []).slice();
+        /* 후보를 눌러 보는 것은 「그 후보를 자세히 보기」 — 추천 순위(1·2·3순위)는 그대로 둔다.
+           핀은 원래 순위 자리의 후보를 고를 뿐, 배열을 재정렬하거나 1순위로 바꾸지 않는다. */
+        var selIdx = 0;
+        if (pin) {
+          selIdx = -1;
+          for (var pi = 0; pi < picks.length; pi++) {
+            if (haversine(picks[pi].lat, picks[pi].lng, pin.lat, pin.lng) < 0.2) { selIdx = pi; break; }
+          }
+          if (selIdx < 0) {
+            picks = [pin].concat(picks.filter(function (p) { return haversine(p.lat, p.lng, pin.lat, pin.lng) > 0.2; })).slice(0, 3);
+            selIdx = 0;
+          }
+        }
         if (!picks.length) {
           if (stale()) return;
-          S.data = { ok: false, message: '주변에서 중간 지점을 찾지 못했어요.' };
+          S.data = S.excluded && S.excluded.length
+            ? { ok: false, message: '제외한 곳을 빼면 남는 후보가 없어요.', sub: '위의 「제외됨」 칩을 눌러 복원하면 다시 추천해 드려요.' }
+            : { ok: false, message: '주변에서 중간 지점을 찾지 못했어요.' };
           renderResults();
           return;
         }
-        var main = picks[0];
+        var main = picks[selIdx];
+        var mainRank = selIdx + 1;
         var cat = catMeta(S.category);
 
         return fetchPlaces(main, cat).then(function (found) {
@@ -2099,12 +2671,14 @@
           var times = origins.map(function (o) {
             var tt = transitTime(o, main);
             if (tt.method === 'same') {
-              return { name: o.name, place: o.place, minutes: 0, method: 'same', km: 0, line: '', lat: o.lat, lng: o.lng };
+              return { name: o.name, place: o.place, minutes: 0, method: 'same', km: 0, line: '', lat: o.lat, lng: o.lng,
+                mode: o.mode, transfers: 0, lines: [] };
             }
             return {
               name: o.name, place: o.place, minutes: tt.minutes,
               method: tt.method, transfers: tt.transfers || 0, km: tt.km, line: '',
-              lat: o.lat, lng: o.lng
+              lines: tt.lines || [], road: tt.road || 0, peak: !!tt.peak,
+              lat: o.lat, lng: o.lng, mode: o.mode
             };
           });
 
@@ -2132,6 +2706,10 @@
           notes.push(graphUsed
             ? '이동 시간은 내장 지하철 노선·환승을 반영한 예상치예요(도보·대기 포함). 정확한 시간은 각자 이름 옆 「네이버 · 카카오 · 티맵」으로 확인하세요.'
             : '이동 시간은 낮 약속 기준 예상치(직선거리 → 환승·대기 포함 근사)예요. 정확한 시간은 각자 이름 옆 「네이버 · 카카오 · 티맵」으로 확인하세요.');
+          if (origins.some(function (o) { return o.mode === 'car'; })) {
+            notes.push('자차 시간은 직선거리×도로 우회 1.28배로 도심 22·중거리 34·장거리 68km/h, 주차·출차 4분을 더한 예상치예요' +
+              (carPeak() ? ' (평일 출퇴근 피크 18% 가산)' : '') + '. 실제 도로·주차 사정에 따라 달라질 수 있어요.');
+          }
           if (areaLike(main)) {
             notes.push('가까운 지하철역이 없어 ' + main.name + ' 동네 중심을 중간 지점으로 잡았어요.' +
               (picks.length > 1 ? ' 근처 역으로 바꾸려면 「다른 후보」를 누르세요.' : ''));
@@ -2167,6 +2745,8 @@
           S.data = {
             ok: true,
             sample: sample,
+            rank: mainRank,
+            basis: S.basis,
             category: cat.key,
             category_label: cat.label,
             station: {
@@ -2182,6 +2762,8 @@
             places: places,
             notes: notes
           };
+          requestWeather(S.data.station);
+          if (!sample) pushRecent(people, cat.key, main.name);
           renderResults();
           /* 보강(썸네일·블로그 인기)은 뒤에서 — 이미 뜬 목록에만 조용히 얹는다 */
           watchEnrich(found.enrich, PLACES_VIEW);
@@ -2220,13 +2802,65 @@
     });
   }
 
-  /* 핀(다른 후보)을 1순위로, 나머지 후보를 뒤에 — 같은 곳은 뺀다 */
-  function withPin(picks, pin) {
-    var out = [pin];
-    (picks || []).forEach(function (p) {
-      if (haversine(p.lat, p.lng, pin.lat, pin.lng) > 0.2) out.push(p);
+  /* 이 동네 제외 — 현재 세션에서만 후보를 빼고 자동 재계산한다(0원). 상단 복원 칩으로 되돌린다. */
+  function excludeCandidate(st) {
+    if (!st) return;
+    if (S.busy) { toast('계산 중이에요 — 잠시 뒤 다시 눌러 주세요'); return; }
+    S.excluded = (S.excluded || []).concat([{ name: st.name, lat: st.lat, lng: st.lng }]);
+    if (S.pin && haversine(S.pin.lat, S.pin.lng, st.lat, st.lng) < 0.2) { S.pin = null; updatePin(); }
+    OCACHE.picks = null;
+    toast(st.name + '을(를) 제외했어요');
+    compute({ soft: true });
+  }
+  function restoreExcluded(i) {
+    if (!S.excluded || i < 0 || i >= S.excluded.length) return;
+    if (S.busy) { toast('계산 중이에요 — 잠시 뒤 다시 눌러 주세요'); return; }
+    var x = S.excluded.splice(i, 1)[0];
+    OCACHE.picks = null;
+    toast(x.name + '을(를) 다시 넣었어요');
+    compute({ soft: true });
+  }
+  function clearExcluded() {
+    if (!S.excluded || !S.excluded.length) return false;
+    S.excluded = [];
+    return true;
+  }
+  function renderExcludedBar() {
+    if (!S.excluded || !S.excluded.length) return null;
+    var bar = el('div', 'exbar');
+    bar.setAttribute('role', 'status');
+    bar.appendChild(el('span', 'exlab', '제외됨'));
+    S.excluded.forEach(function (x, i) {
+      var chip = el('span', 'exchip');
+      chip.appendChild(el('span', null, x.name));
+      var b = el('button', 'exdel');
+      b.type = 'button';
+      b.innerHTML = iconHtml('l-close', 11, true);
+      b.setAttribute('aria-label', x.name + ' 제외 복원');
+      b.addEventListener('click', function () { restoreExcluded(i); });
+      chip.appendChild(b);
+      bar.appendChild(chip);
     });
-    return out.slice(0, 3);
+    return bar;
+  }
+
+  /* 계산 기준 변경 — 기준 자체가 바뀐 재계산이므로 새 순위를 매긴다. 핀은 풀고 후보를 다시 고른다. */
+  function changeBasis(key) {
+    if (!BASES.some(function (b) { return b.key === key; })) return;
+    if (S.basis === key) return;
+    var sel = $('basis');
+    if (S.busy) {
+      toast('계산 중이에요 — 잠시 뒤 다시 골라 주세요');
+      if (sel) sel.value = S.basis;
+      return;
+    }
+    S.basis = key;
+    try { localStorage.setItem('eodiseo.basis.v1', key); } catch (e) {}
+    S.pin = null;
+    updatePin();
+    OCACHE.picks = null;   // 후보 순위를 새 기준으로 다시 매긴다
+    if (sel && sel.value !== key) sel.value = key;
+    if (S.data && S.data.ok) compute({ soft: true });
   }
 
   function setBusy(v, soft) {
@@ -2359,13 +2993,18 @@
 
   function renderHero(d) {
     var st = d.station || {};
+    var rk = d.rank || 1;
     var card = el('section', 'card hero');
-    card.setAttribute('aria-label', '1순위 추천 중간 지점');
+    card.setAttribute('aria-label', rk + '순위 추천 중간 지점');
 
     var top = el('div', 'hero-top');
     var rankline = el('div', 'rankline');
     var isArea = areaLike(st);
-    rankline.appendChild(el('span', 'rank-badge', isArea ? '1위 · 동네 중심' : '1위 · 가장 공평'));
+    var bmeta = basisMeta(d.basis || S.basis);
+    var rankTxt;
+    if (rk === 1) rankTxt = isArea ? '1순위 · 동네 중심' : '1순위 · ' + bmeta.short;
+    else rankTxt = rk + '순위 · 내가 고른 후보';
+    rankline.appendChild(el('span', 'rank-badge', rankTxt));
     rankline.appendChild(el('span', 'tag', d.sample ? '예시 결과' : '방금 계산'));
     top.appendChild(rankline);
 
@@ -2383,19 +3022,44 @@
     }
     if (meta.length) top.appendChild(el('p', 'station-meta', meta.join(' · ')));
 
+    /* 약속 날짜 날씨 · 시간대 혼잡도 — 컴팩트 배지 */
+    var badges = el('div', 'hero-badges');
+    var wxrow = el('div', 'badgeline');
+    wxrow.id = 'wxrow';
+    wxrow.setAttribute('aria-live', 'polite');
+    wxrow.hidden = true;
+    paintWeatherInto(wxrow);
+    badges.appendChild(wxrow);
+    var congbox = el('div', 'congbox');
+    congbox.id = 'congbox';
+    paintCongestionInto(congbox, d);
+    badges.appendChild(congbox);
+    top.appendChild(badges);
+
+    /* 이 동네 제외 — 상세 카드에서 작게, 누르면 세션 제외 후 자동 재계산 */
+    var tools = el('div', 'herotools');
+    var exb = el('button', 'exbtn');
+    exb.type = 'button';
+    exb.textContent = '이 동네 제외';
+    exb.setAttribute('aria-label', (st.name || '이곳') + ' 후보에서 제외하고 다시 찾기');
+    exb.addEventListener('click', function () { excludeCandidate(st); });
+    tools.appendChild(exb);
+    top.appendChild(tools);
+
     var fair = d.fairness;
     var nearEqual = !!(fair && fair.spread <= 3);
     if (fair) {
       var stats = el('div', 'stats');
-      var s1 = el('div', 'stat hi');
-      s1.appendChild(el('b', 'mono', fair.spread + '분'));
-      s1.appendChild(el('span', null, '편차'));
+      stats.setAttribute('aria-label', '최단 ' + fair.min + '분, 최장 ' + fair.max + '분, 차이 ' + fair.spread + '분');
+      var s1 = el('div', 'stat');
+      s1.appendChild(el('b', 'mono', fair.min + '분'));
+      s1.appendChild(el('span', null, '최단'));
       var s2 = el('div', 'stat');
-      s2.appendChild(el('b', 'mono', fair.avg + '분'));
-      s2.appendChild(el('span', null, '평균'));
-      var s3 = el('div', 'stat');
-      s3.appendChild(el('b', 'mono', fair.max + '분'));
-      s3.appendChild(el('span', null, '가장 먼'));
+      s2.appendChild(el('b', 'mono', fair.max + '분'));
+      s2.appendChild(el('span', null, '최장'));
+      var s3 = el('div', 'stat hi');
+      s3.appendChild(el('b', 'mono', fair.spread + '분'));
+      s3.appendChild(el('span', null, '차이'));
       stats.append(s1, s2, s3);
       top.appendChild(stats);
     }
@@ -2408,11 +3072,12 @@
         : '예상 이동시간 기준으로 고른 후보예요'));
 
       var bars = el('div', 'bars');
-      var vals = times.map(function (t) { return t.minutes || 0; });
+      var vals = times.map(function (t) { return Math.round(t.minutes || 0); });
       var maxMin = Math.max.apply(null, vals.concat([1]));
       var minMin = Math.min.apply(null, vals);
       times.forEach(function (t) {
         var row = el('div', 'bar-row' + (times.length > 1 && t.minutes === maxMin ? ' lead' : ''));
+        var isCar = t.mode === 'car';
 
         var head = el('div', 'bar-head');
         var av = el('span', 'bav');
@@ -2425,23 +3090,45 @@
           head.appendChild(pl);
         }
 
+        /* 이동 수단 표시 — 분 옆에 작게 */
+        var mm = el('span', 'mmode' + (isCar ? ' car' : ''), isCar ? '자차' : '대중교통');
+        mm.title = isCar
+          ? '자차 예상치 — 직선거리×도로 우회 1.28배, 구간별 22·34·68km/h, 주차 4분' + (t.peak ? ', 평일 피크 18% 가산' : '')
+          : '대중교통 예상치 — 지하철 노선·환승·도보·대기 기준';
+        head.appendChild(mm);
+
         var mins = el('span', 'mins' + (t.method === 'same' ? '' : ' mins-est'));
         if (t.method === 'same') {
           mins.appendChild(el('b', null, '여기'));
         } else {
-          mins.appendChild(el('b', null, '≈' + t.minutes));
+          mins.appendChild(el('b', null, '≈' + Math.round(t.minutes)));
           mins.appendChild(el('em', null, '분'));
-          mins.title = (t.method === 'graph'
-            ? '예상 시간 — 지하철 노선·환승 ' + (t.transfers ? t.transfers + '회' : '0회') + ' 반영(도보·대기 포함)'
-            : (t.method === 'access'
-              ? '예상 시간 — 역까지 도보 접근 포함'
-              : '예상 시간 — 직선거리·환승 대기 근사'));
+          mins.title = (t.method === 'car'
+            ? '자차 예상 시간 — 도로 우회·주차 4분 포함(시간대에 따라 달라질 수 있어요)'
+            : (t.method === 'graph'
+              ? '예상 시간 — 지하철 노선·환승 ' + (t.transfers ? t.transfers + '회' : '0회') + ' 반영(도보·대기 포함)'
+              : (t.method === 'access'
+                ? '예상 시간 — 역까지 도보 접근 포함'
+                : '예상 시간 — 직선거리·환승 대기 근사')));
           if (!nearEqual && times.length > 1 && t.minutes > minMin) {
             mins.appendChild(el('span', 'plus', '+' + (t.minutes - minMin) + '분'));
           }
         }
         head.appendChild(mins);
         row.appendChild(head);
+
+        /* 이동 수단 + 환승 횟수 · 노선명 한 줄 요약 */
+        var info = '';
+        if (t.method === 'car') {
+          info = '자차 · 주차 4분 포함' + (t.peak ? ' · 평일 피크 18% 가산' : '') + (t.road ? ' · 도로 약 ' + t.road + 'km' : '');
+        } else if (t.method === 'graph') {
+          info = '환승 ' + (t.transfers || 0) + '회' + (t.lines && t.lines.length ? ' · ' + t.lines.join(' → ') : '');
+        } else if (t.method === 'access') {
+          info = '환승 ' + (t.transfers || 0) + '회 · 역 접근 포함';
+        } else if (t.method === 'estimate') {
+          info = '대중교통 · 직선거리 기준 예상';
+        }
+        if (info) row.appendChild(el('div', 'tripinfo', info));
 
         var line = el('div', 'bar-line');
         var track = el('div', 'bar-track');
@@ -2453,7 +3140,7 @@
 
         /* 이 사람 → 중간 지점 길찾기 — 이미 그 자리에 있으면 띄우지 않는다 */
         if (t.method !== 'same') {
-          row.appendChild(dirLinks({ name: t.name, place: t.place, lat: t.lat, lng: t.lng }, st));
+          row.appendChild(dirLinks({ name: t.name, place: t.place, lat: t.lat, lng: t.lng, mode: t.mode }, st));
         }
 
         bars.appendChild(row);
@@ -2485,25 +3172,26 @@
 
     var wrap = el('div', 'cands');
     ranks.forEach(function (r) {
-      var cur = (r.rank === 1);
+      var cur = (r.rank === (d.rank || 1));
       var b = el('button', 'cand');
       b.type = 'button';
       b.setAttribute('aria-current', String(cur));
-      b.setAttribute('aria-label', r.rank + '위 ' + r.name +
-        (cur ? ' — 지도 보기' : ' — 이 곳 기준으로 다시 찾기'));
+      b.setAttribute('aria-label', r.rank + '순위 ' + r.name +
+        (cur ? ' — 지도 보기' : ' — 이 후보 자세히 보기'));
 
       var th = el('div', 'thumb');
       th.appendChild(el('b', null, String(r.rank)));
-      th.appendChild(el('i', null, '위'));
+      th.appendChild(el('i', null, '순위'));
       b.appendChild(th);
       b.appendChild(el('span', 'cname', r.name));
       var meta = el('span', 'cmeta');
-      meta.innerHTML = '편차 ' + r.estimate_spread + '분<br>' +
+      meta.innerHTML = '차이 ' + r.estimate_spread + '분<br>' +
         (r.estimate_spread <= 3 ? '거의 같아요' : '최대 ' + r.estimate_max + '분');
       b.appendChild(meta);
 
       b.addEventListener('click', function () {
         if (cur) { focusMainMap(); return; }
+        /* 그 후보를 자세히 볼 뿐, 순위 번호(1·2·3순위)는 그대로 둔다 */
         S.pin = {
           kind: r.kind, name: r.name, lines: r.lines || '', city: r.city || '',
           lat: r.lat, lng: r.lng, weight: 0, maps_url: r.maps_url
@@ -2528,11 +3216,39 @@
     }
   }
   /* ══════════ 길찾기 — 네이버지도 · 카카오맵 · 티맵 ══════════
-     휴대폰에서는 설치된 지도 앱을 먼저 깨우고, 900ms 안에 앱으로 넘어가지
-     않았으면(미설치·PC·인앱 브라우저 차단) 웹 길찾기로 폴백한다.
+     휴대폰에서는 설치된 지도 앱을 먼저 깨우고, 약 1.4초 안에 앱으로 넘어가지
+     않았으면(미설치) 해당 OS 스토어 다운로드로 보낸다. 앱이 열리면 타이머를 취소한다.
      PC에서는 네이버·카카오가 웹 길찾기를 새 창으로 열고, 티맵은 안내만 한다. */
-  var IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+  var IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') ||
+    (/Macintosh/i.test(navigator.userAgent || '') && navigator.maxTouchPoints > 1);
   var NMAP_APP = 'bnm1347.eodiseobolkka';
+
+  /* OS 갈래 — 앱 미설치 시 스토어로 보낼 때 쓴다. iPadOS 13+ 는 Macintosh 로 올 수 있어 터치 수로 가른다. */
+  function osKind() {
+    var ua = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+    if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return 'ios';
+    return 'other';
+  }
+  var STORE_URLS = {
+    naver: {
+      ios: 'https://apps.apple.com/kr/app/id311867728',
+      android: 'https://play.google.com/store/apps/details?id=com.nhn.android.nmap'
+    },
+    kakao: {
+      ios: 'https://apps.apple.com/kr/app/id304608425',
+      android: 'https://play.google.com/store/apps/details?id=net.daum.android.map'
+    },
+    tmap: {
+      ios: 'https://apps.apple.com/kr/app/id431589174',
+      android: 'https://play.google.com/store/apps/details?id=com.skt.tmap.ku'
+    }
+  };
+  function storeUrl(key) {
+    var os = osKind();
+    return (STORE_URLS[key] && (os === 'ios' || os === 'android')) ? STORE_URLS[key][os] : null;
+  }
 
   function naverWebUrl(o, st) {
     return 'https://map.naver.com/p/directions/' +
@@ -2540,8 +3256,20 @@
       '/' + st.lng.toFixed(6) + ',' + st.lat.toFixed(6) + ',' + encodeURIComponent(st.name) + ',,' +
       '/-/transit';
   }
+  function naverCarWebUrl(o, st) {
+    return 'https://map.naver.com/p/directions/' +
+      o.lng.toFixed(6) + ',' + o.lat.toFixed(6) + ',' + encodeURIComponent(o.place) + ',,' +
+      '/' + st.lng.toFixed(6) + ',' + st.lat.toFixed(6) + ',' + encodeURIComponent(st.name) + ',,' +
+      '/-/car';
+  }
   function naverAppUrl(o, st) {
     return 'nmap://route/public?slat=' + o.lat.toFixed(6) + '&slng=' + o.lng.toFixed(6) +
+      '&sname=' + encodeURIComponent(o.place) +
+      '&dlat=' + st.lat.toFixed(6) + '&dlng=' + st.lng.toFixed(6) +
+      '&dname=' + encodeURIComponent(st.name) + '&appname=' + NMAP_APP;
+  }
+  function naverCarAppUrl(o, st) {
+    return 'nmap://route/car?slat=' + o.lat.toFixed(6) + '&slng=' + o.lng.toFixed(6) +
       '&sname=' + encodeURIComponent(o.place) +
       '&dlat=' + st.lat.toFixed(6) + '&dlng=' + st.lng.toFixed(6) +
       '&dname=' + encodeURIComponent(st.name) + '&appname=' + NMAP_APP;
@@ -2551,9 +3279,18 @@
       o.lat.toFixed(6) + ',' + o.lng.toFixed(6) + '/to/' +
       encodeURIComponent(st.name) + ',' + st.lat.toFixed(6) + ',' + st.lng.toFixed(6);
   }
+  function kakaoCarWebUrl(o, st) {
+    return 'https://map.kakao.com/link/by/car/' + encodeURIComponent(o.place) + ',' +
+      o.lat.toFixed(6) + ',' + o.lng.toFixed(6) + '/' +
+      encodeURIComponent(st.name) + ',' + st.lat.toFixed(6) + ',' + st.lng.toFixed(6);
+  }
   function kakaoAppUrl(o, st) {
     return 'kakaomap://route?sp=' + o.lat.toFixed(6) + ',' + o.lng.toFixed(6) +
       '&ep=' + st.lat.toFixed(6) + ',' + st.lng.toFixed(6) + '&by=PUBLICTRANSIT';
+  }
+  function kakaoCarAppUrl(o, st) {
+    return 'kakaomap://route?sp=' + o.lat.toFixed(6) + ',' + o.lng.toFixed(6) +
+      '&ep=' + st.lat.toFixed(6) + ',' + st.lng.toFixed(6) + '&by=car';
   }
   function tmapAppUrl(o, st) {
     return 'tmap://route?startname=' + encodeURIComponent(o.place) +
@@ -2566,38 +3303,58 @@
     return 'tmap://route?goalname=' + encodeURIComponent(p.name) +
       '&goalx=' + Number(p.lng).toFixed(6) + '&goaly=' + Number(p.lat).toFixed(6);
   }
+  /* 장소 카드 → 네이버지도·카카오맵 앱 스킴(마커 표시) */
+  function naverPlaceAppUrl(p) {
+    return 'nmap://place?lat=' + Number(p.lat).toFixed(6) + '&lng=' + Number(p.lng).toFixed(6) +
+      '&name=' + encodeURIComponent(p.name) + '&appname=' + NMAP_APP;
+  }
+  function kakaoPlaceAppUrl(p) {
+    if (p.id) return 'kakaomap://place?id=' + encodeURIComponent(p.id);
+    return 'kakaomap://look?p=' + Number(p.lat).toFixed(6) + ',' + Number(p.lng).toFixed(6);
+  }
 
-  /* 앱 스킴을 먼저 열고, 화면이 앱으로 넘어가지 않았을 때만 웹으로 넘긴다 */
-  function openAppFirst(appUrl, webUrl, failMsg) {
-    var left = false;
-    var mark = function () { left = true; };
+  /* 앱 스킴을 먼저 열고, 약 1.4초 안에 앱이 열리지 않으면
+     모바일은 스토어, 스토어 링크가 없으면 웹으로 넘긴다. 앱이 열리면 타이머를 반드시 취소. */
+  var APP_WAIT_MS = 1400;
+  function openAppFirst(appUrl, webUrl, failMsg, storeLink) {
+    var left = false, timer = null;
     var off = function () {
       document.removeEventListener('visibilitychange', mark);
       window.removeEventListener('pagehide', mark);
       window.removeEventListener('blur', mark);
     };
+    var mark = function () {
+      left = true;
+      if (timer) { clearTimeout(timer); timer = null; }
+      off();
+    };
     document.addEventListener('visibilitychange', mark);
     window.addEventListener('pagehide', mark);
     window.addEventListener('blur', mark);
+    if (storeLink) toast('앱이 없으면 스토어로 이동해요');
     try { window.location.href = appUrl; } catch (e) { /* 미설치 */ }
-    setTimeout(function () {
+    timer = setTimeout(function () {
+      timer = null;
       off();
-      if (left || document.hidden) return;   // 앱이 열렸다 — 웹으로 넘기지 않는다
-      if (webUrl) { window.location.href = webUrl; return; }
+      if (left || document.hidden) return;   // 앱이 열렸다 — 넘기지 않는다
+      var next = storeLink || webUrl;
+      if (next) { window.location.href = next; return; }
       if (failMsg) toast(failMsg);
-    }, 900);
+    }, APP_WAIT_MS);
   }
 
-  /* 한 사람 → 중간 지점 길찾기 칩 3개 */
+  /* 한 사람 → 중간 지점 길찾기 칩 3개 — 자차 이용자는 자동차 경로로 연다 */
   function dirLinks(o, st) {
     var box = el('div', 'dirlinks');
+    var isCar = !!(o && o.mode === 'car');
 
-    function chip(label, appUrl, webUrl, failMsg, mapName) {
+    function chip(label, appUrl, webUrl, failMsg, mapName, storeKey) {
       var a = el('a', 'dirchip', label);
       a.href = webUrl || appUrl;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
-      a.setAttribute('aria-label', (o.name || o.place) + ' → ' + st.name + ' ' + mapName + ' 길찾기');
+      a.setAttribute('aria-label', (o.name || o.place) + ' → ' + st.name + ' ' + mapName + (isCar ? ' 자동차' : '') + ' 길찾기');
+      if (isCar) a.title = '자동차 길찾기로 열려요';
       a.addEventListener('click', function (ev) {
         if (!IS_MOBILE) {
           /* PC — 웹 길찾기는 새 창으로, 티맵만 안내 */
@@ -2605,20 +3362,28 @@
           return;
         }
         ev.preventDefault();
-        openAppFirst(appUrl, webUrl, failMsg);
+        openAppFirst(appUrl, webUrl, failMsg, storeUrl(storeKey));
       });
       box.appendChild(a);
     }
 
-    chip('네이버', naverAppUrl(o, st), naverWebUrl(o, st), null, '네이버지도');
-    chip('카카오', kakaoAppUrl(o, st), kakaoWebUrl(o, st), null, '카카오맵');
-    chip('티맵', tmapAppUrl(o, st), null, '티맵 앱이 설치되어 있어야 열려요', '티맵');
+    chip('네이버', isCar ? naverCarAppUrl(o, st) : naverAppUrl(o, st),
+      isCar ? naverCarWebUrl(o, st) : naverWebUrl(o, st), null, '네이버지도', 'naver');
+    chip('카카오', isCar ? kakaoCarAppUrl(o, st) : kakaoAppUrl(o, st),
+      isCar ? kakaoCarWebUrl(o, st) : kakaoWebUrl(o, st), null, '카카오맵', 'kakao');
+    chip('티맵', tmapAppUrl(o, st), null, '티맵 앱이 설치되어 있어야 열려요', '티맵', 'tmap');
     return box;
   }
 
   /* 콘솔에서 길찾기 스킴을 확인할 수 있게 (사용자 데이터 없음) */
   if (typeof window !== 'undefined') {
-    window.EODI.links = { naver: naverAppUrl, kakao: kakaoAppUrl, tmap: tmapAppUrl, tmapPlace: tmapPlaceUrl };
+    window.EODI.links = {
+      naver: naverAppUrl, naverCar: naverCarAppUrl, naverCarWeb: naverCarWebUrl,
+      kakao: kakaoAppUrl, kakaoCar: kakaoCarAppUrl, kakaoCarWeb: kakaoCarWebUrl,
+      tmap: tmapAppUrl, tmapPlace: tmapPlaceUrl,
+      naverPlace: naverPlaceAppUrl, kakaoPlace: kakaoPlaceAppUrl,
+      store: storeUrl, os: osKind
+    };
   }
 
   function placeIconId(p) {
@@ -2799,26 +3564,39 @@
       row.appendChild(main);
 
       var links = el('div', 'plinks');
-      var k = el('a', null, '카카오맵');
-      k.href = p.kakao_url; k.target = '_blank'; k.rel = 'noopener';
-      var n = el('a', null, '네이버지도');
-      n.href = p.naver_url; n.target = '_blank'; n.rel = 'noopener';
-      /* 티맵 — 휴대폰은 앱 스킴, PC·미설치(900ms 내 전환 없음)는 안내 토스트 */
-      var t = el('a', null, '티맵');
-      t.href = tmapPlaceUrl(p);
-      t.target = '_blank'; t.rel = 'noopener';
-      t.setAttribute('aria-label', p.name + ' 티맵으로 길찾기');
-      t.addEventListener('click', function (ev) {
-        if (!IS_MOBILE) {
+      /* 지도 앱 버튼 — 휴대폰은 앱 스킴을 먼저 열고, 미설치면 약 1.4초 뒤 해당 OS 스토어로 보낸다 */
+      function mapBtn(label, appUrl, webUrl, storeKey, failMsg, aria) {
+        var a = el('a', null, label);
+        a.href = webUrl || appUrl;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.setAttribute('aria-label', aria);
+        a.addEventListener('click', function (ev) {
+          if (!IS_MOBILE) {
+            if (!webUrl) { ev.preventDefault(); if (failMsg) toast(failMsg); }
+            return;
+          }
           ev.preventDefault();
-          toast('티맵 앱이 설치되어 있어야 열려요');
-          return;
-        }
-        ev.preventDefault();
-        openAppFirst(tmapPlaceUrl(p), null, '티맵 앱이 설치되어 있어야 열려요');
-      });
+          openAppFirst(appUrl, webUrl, failMsg, storeUrl(storeKey));
+        });
+        return a;
+      }
+      var k = mapBtn('카카오맵', kakaoPlaceAppUrl(p), p.kakao_url, 'kakao', null, p.name + ' 카카오맵으로 보기');
+      var n = mapBtn('네이버지도', naverPlaceAppUrl(p), p.naver_url, 'naver', null, p.name + ' 네이버지도로 보기');
+      var t = mapBtn('티맵', tmapPlaceUrl(p), null, 'tmap', '티맵 앱이 설치되어 있어야 열려요', p.name + ' 티맵으로 길찾기');
       links.append(k, n, t);
       row.appendChild(links);
+
+      /* 영업시간·예약·웨이팅·단체석은 카카오 로컬 API가 주지 않는다 —
+         임의 수치·가짜 태그 없이 네이버 플레이스 검색으로 바로 연결한다. */
+      var info = el('a', 'pinfo');
+      info.href = 'https://map.naver.com/p/search/' + encodeURIComponent(p.name + ' ' + (d.station.name || ''));
+      info.target = '_blank';
+      info.rel = 'noopener';
+      info.setAttribute('aria-label', p.name + ' 영업시간·예약·웨이팅·단체석 확인');
+      info.appendChild(document.createTextNode('영업시간·예약 보기'));
+      info.appendChild(iconSvg('l-arrow', 12, true));
+      row.appendChild(info);
 
       return row;
     }
@@ -2948,6 +3726,8 @@
     if (!d.ok) {
       host.appendChild(notice(d.message || '중간 지점을 찾지 못했어요.',
         d.sub || (d.unresolved && d.unresolved.length ? '못 찾은 곳: ' + d.unresolved.join(', ') : '')));
+      var exb0 = renderExcludedBar();
+      if (exb0) host.appendChild(exb0);
       syncChips();
       updateActionBar();
       return;
@@ -2963,6 +3743,10 @@
         '못 찾은 출발지(' + d.unresolved.join(', ') + ')는 빼고 ' + cnt + '명 기준으로 계산했어요.'));
       host.appendChild(wb);
     }
+
+    /* 이번 세션에서 제외한 동네 — 원클릭으로 복원 */
+    var exbar = renderExcludedBar();
+    if (exbar) host.appendChild(exbar);
 
     host.appendChild(renderMapCard(d));
     host.appendChild(renderHero(d));
@@ -3182,25 +3966,71 @@
     toast(p.name + ' 위치를 지도에 띄웠어요');
   }
 
-  /* ══════════ 공유 문구 · 복사 ══════════ */
+  /* ══════════ 공유 문구 · 공유 링크 · 복사 ══════════ */
+  /* 공유 링크 — 멤버 이름·출발지·이동수단·카테고리·계산 기준·약속 날짜/시간을 담아 결과를 그대로 재현 */
+  function buildShareUrl() {
+    var ppl = filledPeople();
+    var q = [];
+    function add(k, v) { q.push(encodeURIComponent(k) + '=' + encodeURIComponent(v)); }
+    add('people', ppl.map(function (p) { return p.name + ':' + p.place; }).join('|'));
+    add('mode', ppl.map(function (p) { return p.mode === 'car' ? 'car' : 'transit'; }).join(','));
+    add('category', S.category);
+    add('basis', S.basis);
+    add('date', S.apptDate || todayStr());
+    add('time', S.apptTime || '');
+    return SITE_URL + '?' + q.join('&');
+  }
+  /* ?people=...&mode=...&category=...&basis=...&date=...&time=... — 공유 링크로 들어오면 입력칸을 채우고 바로 계산 */
+  function parseShareLink() {
+    var q;
+    try { q = new URLSearchParams(location.search || ''); } catch (e) { return false; }
+    var pp = q.get('people');
+    if (!pp) return false;
+    var names = String(pp).split('|');
+    var modes = String(q.get('mode') || '').split(',');
+    var list = [];
+    names.forEach(function (seg) {
+      var ix = seg.indexOf(':');
+      var nm = ix >= 0 ? seg.slice(0, ix) : '';
+      var pl = ix >= 0 ? seg.slice(ix + 1) : seg;
+      nm = nm.trim(); pl = pl.trim();
+      if (!pl) return;
+      list.push(normPerson({ name: nm, place: pl, mode: String(modes[list.length] || '').trim() === 'car' ? 'car' : 'transit' }, list.length));
+    });
+    if (list.length < 2) return false;
+    S.people = list.slice(0, MAX);
+    var cat = q.get('category');
+    if (cat && CATS.some(function (c) { return c.key === cat; })) S.category = cat;
+    var bs = q.get('basis');
+    if (bs && BASES.some(function (b) { return b.key === bs; })) S.basis = bs;
+    var dd = q.get('date');
+    if (dd && /^\d{4}-\d{2}-\d{2}$/.test(dd)) S.apptDate = dd;
+    var tt = q.get('time');
+    if (tt && /^\d{1,2}:\d{2}$/.test(tt)) S.apptTime = tt;
+    S.example = false;
+    S.sample = false;
+    S.pin = null;
+    return true;
+  }
+
   function buildShare(d) {
     var st = d.station || {};
     var lines = [];
     lines.push('어디서볼까 — ' + (d.category_label || '모임') + ' 약속 중간 지점');
-    lines.push('· ' + st.name + (!areaLike(st) && st.lines ? ' (' + st.lines + ')' : '') +
+    lines.push('· ' + (d.rank > 1 ? d.rank + '순위 ' : '') + st.name + (!areaLike(st) && st.lines ? ' (' + st.lines + ')' : '') +
       (areaLike(st) ? ' 동네 중심' : '') + (st.city ? ' · ' + st.city : ''));
     (d.times || []).forEach(function (t) {
       if (t.method === 'same') { lines.push('· ' + t.name + ' 여기'); return; }
-      lines.push('· ' + t.name + ' 약 ' + t.minutes + '분 (예상)');
+      lines.push('· ' + t.name + ' 약 ' + Math.round(t.minutes) + '분 (' + (t.mode === 'car' ? '자차' : '대중교통') + ' 예상)');
     });
-    if (d.fairness) lines.push('· 편차 ' + d.fairness.spread + '분 · 평균 ' + d.fairness.avg + '분');
+    if (d.fairness) lines.push('· 최단 ' + d.fairness.min + '분 · 최장 ' + d.fairness.max + '분 · 차이 ' + d.fairness.spread + '분');
     if ((d.places || []).length) {
       lines.push('· ' + (d.category_label || '주변') + ': ' + d.places.slice(0, 3).map(function (p) {
         return p.name + (p.distance ? '(도보 ' + walkMin(p.distance) + '분)' : '');
       }).join(', ') + (d.places.length > 3 ? ' 외 ' + (d.places.length - 3) + '곳' : ''));
     }
     if (st.maps_url) lines.push('· 지도: ' + st.maps_url);
-    lines.push('· ' + SITE_URL);
+    lines.push('· 같이 보기: ' + buildShareUrl());
     return lines.join('\n');
   }
 
@@ -3211,8 +4041,10 @@
     var meta = $('sheetmeta');
     if (meta) {
       var st = (S.data && S.data.station) || {};
+      var rk = (S.data && S.data.rank) || 1;
       meta.textContent = (st.name || '') +
-        (S.data && areaLike(st) ? ' 동네 중심' : ' · 가장 공평');
+        (S.data && areaLike(st) ? ' 동네 중심' : '') +
+        (S.data && S.data.ok ? (rk > 1 ? ' · ' + rk + '순위' : ' · 가장 공평') : '');
     }
     sheet.hidden = false;
     var hint = $('sheethint');
@@ -3293,6 +4125,7 @@
     try {
       localStorage.setItem('eodiseo.people.v1', JSON.stringify(S.people.slice(0, MAX)));
       localStorage.setItem('eodiseo.category.v1', S.category);
+      localStorage.setItem('eodiseo.basis.v1', S.basis);
     } catch (e) { /* 무해 */ }
   }
 
@@ -3301,16 +4134,13 @@
     try {
       var p = JSON.parse(localStorage.getItem('eodiseo.people.v1') || 'null');
       if (Array.isArray(p) && p.length >= 2) {
-        S.people = p.slice(0, MAX).map(function (x, i) {
-          return {
-            name: String(x.name || '').slice(0, 14) || ('친구' + (i + 1)),
-            place: String(x.place || '').slice(0, 40)
-          };
-        });
+        S.people = p.slice(0, MAX).map(function (x, i) { return normPerson(x, i); });
         changed = true;
       }
       var c = localStorage.getItem('eodiseo.category.v1');
-      if (c && CATS.some(function (k) { return k.key === c; })) { S.category = c; changed = true; }
+      if (c && CATS.some(function (k) { return k.key === c; })) S.category = c;
+      var b = localStorage.getItem('eodiseo.basis.v1');
+      if (b && BASES.some(function (k) { return k.key === b; })) S.basis = b;
     } catch (e) { /* 기본값 */ }
     return changed;
   }
@@ -3365,6 +4195,7 @@
         S.people[i].place = place.value;
         if (S.example) { S.example = false; updateExhint(); }
         dropPin();
+        clearExcluded();
         clearTimeout(place._t);
         place._t = setTimeout(save, 400);
         placeSugOpen(place);
@@ -3402,7 +4233,36 @@
         if (ev.key === 'Enter') { ev.preventDefault(); place.focus(); }
       });
 
-      fields.append(name, place);
+      /* 이동 수단 토글 — 사람마다 대중교통 / 자차 */
+      var curMode = p.mode === 'car' ? 'car' : 'transit';
+      var ptop = el('div', 'ptop');
+      ptop.appendChild(name);
+      var seg = el('div', 'modeseg');
+      seg.setAttribute('role', 'group');
+      seg.setAttribute('aria-label', (p.name || ((i + 1) + '번째 사람')) + ' 이동 수단');
+      [['transit', '대중교통'], ['car', '자차']].forEach(function (m) {
+        var mb = el('button', null, m[1]);
+        mb.type = 'button';
+        mb.dataset.mode = m[0];
+        mb.setAttribute('aria-pressed', String(curMode === m[0]));
+        mb.setAttribute('aria-label', (p.name || ((i + 1) + '번째 사람')) + ' ' + m[1] + '로 이동');
+        mb.addEventListener('click', function () {
+          if ((S.people[i].mode === 'car' ? 'car' : 'transit') === m[0]) return;
+          if (S.busy) { toast('계산 중이에요 — 잠시 뒤 다시 골라 주세요'); return; }
+          S.people[i].mode = m[0];
+          Array.prototype.forEach.call(seg.children, function (c) {
+            c.setAttribute('aria-pressed', String(c.dataset.mode === m[0]));
+          });
+          save();
+          S.pin = null;
+          updatePin();
+          if (S.data && S.data.ok) compute({ soft: true });
+        });
+        seg.appendChild(mb);
+      });
+      ptop.appendChild(seg);
+
+      fields.append(ptop, place);
 
       var del = document.createElement('button');
       del.className = 'del';
@@ -3415,6 +4275,7 @@
         S.example = false;
         updateExhint();
         dropPin();
+        clearExcluded();
         renderPeople();
         save();
       });
@@ -3576,6 +4437,7 @@
       S.people[idx].place = c.value;
       if (S.example) { S.example = false; updateExhint(); }
       dropPin();
+      clearExcluded();
       save();
     }
     placeSugHide();
@@ -3608,6 +4470,7 @@
     S.example = false;
     S.sample = false;
     S.pin = null;
+    S.excluded = [];
     S.data = null;
     S.counts = {};
     S.countsKey = '';
@@ -3654,17 +4517,41 @@
   /* ══════════ 시작 ══════════ */
   function boot() {
     BOOTED = true;
+    loadSaves();
     var restored = restore();
+    if (parseShareLink()) restored = true;   // 공유 링크 ?people=... 가 있으면 그 값으로 바로 계산
+    var ad = $('apdate'), at = $('aptime'), bs = $('basis');
+    if (ad) ad.value = S.apptDate;
+    if (at) at.value = S.apptTime;
+    if (bs) bs.value = S.basis;
     renderPeople();
     updateExhint();
     updatePin();
+    renderSaves();
+
+    if (ad) ad.addEventListener('change', function () { if (ad.value) { S.apptDate = ad.value; onWhenChange(); } });
+    if (at) at.addEventListener('change', function () { if (at.value) { S.apptTime = at.value; onWhenChange(); } });
+    if (bs) bs.addEventListener('change', function () { changeBasis(bs.value); });
+    $('favopen').addEventListener('click', openFavForm);
+    $('favok').addEventListener('click', commitFav);
+    $('favcancel').addEventListener('click', closeFavForm);
+    $('favname').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); commitFav(); }
+      else if (ev.key === 'Escape') { ev.preventDefault(); closeFavForm(); }
+    });
+    $('sheetlink').addEventListener('click', function () {
+      copyText(buildShareUrl(), function (ok) {
+        toast(ok ? '공유 링크를 복사했어요' : '길게 눌러 직접 복사해 주세요');
+      });
+    });
 
     $('add').addEventListener('click', function () {
       if (S.people.length >= MAX) return;
-      S.people.push({ name: '친구' + (S.people.length + 1), place: '' });
+      S.people.push({ name: '친구' + (S.people.length + 1), place: '', mode: 'transit' });
       S.example = false;
       updateExhint();
       dropPin();
+      clearExcluded();
       renderPeople();
       save();
       var inputs = document.querySelectorAll('.place-in');
