@@ -1330,6 +1330,7 @@ function exCellStatus(ex, sym){
   if(lastWs && nowMs()-lastWs < 30000) return ['live','실시간'];
   const px = S.px[ex][sym];
   if(px && nowMs()-px.ts < 10*60e3) return ['rest','REST'];
+  if(ex==='upbit' && S.upbitRestBackoff > nowMs()) return ['lim','제한됨'];
   const w = S.ws[ex];
   if(w && w.status==='limited') return ['lim','제한됨'];
   return ['wait','대기'];
