@@ -17,7 +17,7 @@
 })();
 </script>
 <title>어디서볼까 — 약속 노선도 · 공평한 중간 지점</title>
-<meta name="description" content="사람마다 출발역이나 동네만 적으면, 다 같이 공평한 중간 역과 그 근처 맛집·카페를 찾아 드려요. 카카오맵 지도와 단톡방 공유 문구까지.">
+<meta name="description" content="사람마다 출발역이나 동네만 적으면, 다 같이 공평한 중간 역과 그 근처 맛집·카페를 찾아 드려요. 카카오맵 지도와 공유 링크까지.">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -831,18 +831,18 @@
 
 <div class="actionbar" id="actionbar" hidden>
   <div class="actionbar-in">
-    <button class="abtn primary" id="actshare" type="button"><i class="ic-tile glass xs" aria-hidden="true"><svg class="ic"><use href="#i-share"/></svg></i>단톡방에 공유</button>
+    <button class="abtn primary" id="actshare" type="button"><i class="ic-tile glass xs" aria-hidden="true"><svg class="ic"><use href="#i-share"/></svg></i>공유</button>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="sheet" id="sheet" hidden>
-  <div class="sheet-card" role="dialog" aria-modal="true" aria-label="단톡방 공유 문구">
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-label="공유 문구">
     <div class="sheet-head">
       <span class="brandmark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M17.6 19.6h6c7.5 0 6.5 12.4 12.9 12.4" stroke="url(#eodiGrad)" stroke-width="3.6" stroke-linecap="round"/><path d="M17.6 44.4h6c7.5 0 6.5-12.4 12.9-12.4" stroke="url(#eodiGrad)" stroke-width="3.6" stroke-linecap="round"/><circle cx="13.1" cy="19.6" r="3.9" fill="url(#eodiGrad)"/><circle cx="13.1" cy="44.4" r="3.9" fill="url(#eodiGrad)"/><circle cx="46" cy="32" r="13.4" fill="#34D399"/><path d="M46 24.3c-3.3 0-5.9 2.7-5.9 5.9 0 4.6 5.9 10.8 5.9 10.8s5.9-6.2 5.9-10.8c0-3.2-2.6-5.9-5.9-5.9Z" fill="#FFFFFF"/><circle cx="46" cy="30.2" r="2.15" fill="#34D399"/></svg></span>
       <div class="sheet-titles">
         <b>어디서볼까</b>
-        <span id="sheetmeta">단톡방 공유 문구</span>
+        <span id="sheetmeta">공유 문구</span>
       </div>
       <button class="xbtn" id="sheetclose" type="button" aria-label="닫기"><svg class="ic ln"><use href="#l-close"/></svg></button>
     </div>
@@ -852,10 +852,9 @@
         <pre class="share-text" id="sharetext"></pre>
       </div>
     </div>
-    <p class="sheet-hint" id="sheethint">아래 문구를 <b>복사하기</b>로 담아 단톡방에 붙여넣으세요.</p>
+    <p class="sheet-hint" id="sheethint">아래 문구를 <b>복사하기</b>로 담아 붙여넣으세요.</p>
     <div class="sheet-actions">
       <button class="btn2 primary" id="sheetcopy" type="button">복사하기</button>
-      <button class="btn2" id="sheetlink" type="button">링크만 복사</button>
       <button class="btn2" id="sheetclose2" type="button">닫기</button>
     </div>
   </div>
@@ -4013,7 +4012,7 @@
     return true;
   }
 
-  function buildShare(d) {
+  function buildShare(d, opts) {
     var st = d.station || {};
     var lines = [];
     lines.push('어디서볼까 — ' + (d.category_label || '모임') + ' 약속 중간 지점');
@@ -4030,8 +4029,36 @@
       }).join(', ') + (d.places.length > 3 ? ' 외 ' + (d.places.length - 3) + '곳' : ''));
     }
     if (st.maps_url) lines.push('· 지도: ' + st.maps_url);
-    lines.push('· 같이 보기: ' + buildShareUrl());
+    if (!opts || !opts.noUrl) lines.push('· 같이 보기: ' + buildShareUrl());
     return lines.join('\n');
+  }
+
+  /* 공유 버튼 — 지원 기기(iOS Safari·Android Chrome)는 네이티브 공유 시트(navigator.share),
+     미지원(데스크톱 등)은 문구+링크 복사로 폴백. 사용자가 시트를 닫는 AbortError는 조용히 넘긴다. */
+  function shareOut(btn) {
+    if (!(S.data && S.data.ok)) return;
+    var url = buildShareUrl();
+    var fullText = buildShare(S.data);
+    if (navigator.share) {
+      var text = buildShare(S.data, { noUrl: true });
+      try {
+        var p = navigator.share({ title: '어디서볼까 — 중간 지점 추천', text: text, url: url });
+        if (p && p.then) {
+          p.then(function () {
+            toast('공유했어요');
+          }, function (err) {
+            if (err && err.name === 'AbortError') return;   // 사용자가 취소 — 안내 없음
+            copyText(fullText, function (ok) {
+              toast(ok ? '공유 링크와 문구를 복사했어요' : '길게 눌러 직접 복사해 주세요');
+            });
+          });
+        }
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    showShare(fullText, btn);
   }
 
   function showShare(text, opener) {
@@ -4048,9 +4075,9 @@
     }
     sheet.hidden = false;
     var hint = $('sheethint');
-    hint.innerHTML = '아래 문구를 <b>복사하기</b>로 담아 단톡방에 붙여넣으세요.';
+    hint.innerHTML = '아래 문구를 <b>복사하기</b>로 담아 붙여넣으세요.';
     copyText(text, function (ok) {
-      if (ok) toast('공유 문구를 복사했어요');
+      if (ok) toast('공유 링크와 문구를 복사했어요');
     });
     requestAnimationFrame(function () {
       var b = $('sheetcopy');
@@ -4539,11 +4566,6 @@
       if (ev.key === 'Enter') { ev.preventDefault(); commitFav(); }
       else if (ev.key === 'Escape') { ev.preventDefault(); closeFavForm(); }
     });
-    $('sheetlink').addEventListener('click', function () {
-      copyText(buildShareUrl(), function (ok) {
-        toast(ok ? '공유 링크를 복사했어요' : '길게 눌러 직접 복사해 주세요');
-      });
-    });
 
     $('add').addEventListener('click', function () {
       if (S.people.length >= MAX) return;
@@ -4560,9 +4582,7 @@
     });
     $('go').addEventListener('click', function () { compute({ focusResults: true }); });
     $('clearplaces').addEventListener('click', clearPlaces);
-    $('actshare').addEventListener('click', function () {
-      if (S.data && S.data.ok) showShare(buildShare(S.data), $('actshare'));
-    });
+    $('actshare').addEventListener('click', function () { shareOut($('actshare')); });
     $('pinclear').addEventListener('click', function () {
       S.pin = null;
       updatePin();
