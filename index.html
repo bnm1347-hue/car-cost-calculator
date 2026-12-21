@@ -311,7 +311,7 @@ main{display:block;padding-top:12px}
 /* ---------- 하단 알약 탭 (앱 스타일) ---------- */
 .tabbar{
   position:fixed;left:50%;transform:translateX(-50%);
-  bottom:calc(10px + env(safe-area-inset-bottom));
+  bottom:calc(10px + env(safe-area-inset-bottom, 0px));
   width:calc(100% - 24px);max-width:540px;z-index:60;
   display:flex;gap:3px;padding:6px;
   background:rgba(255,255,255,.96);
@@ -3257,7 +3257,9 @@ html[data-mode="dark"] .calpop-today{background:var(--accent-fill,var(--accent))
    디자인·색은 그대로 두고 움직임만. prefers-reduced-motion: reduce 에서는 이 블록 자체가 꺼진다. */
 @media (prefers-reduced-motion: no-preference){
   /* ① 슬라이딩 알약 — 하단 탭·세그먼트 선택 표시가 툭 바뀌지 않고 미끄러지듯 */
-  .tabbar.has-slide,.seg.has-slide{position:relative}
+  /* 하단 탭바는 슬라이딩 알약이 붙어도 뷰포트에 고정(fixed) — relative로 덮으면 문서 흐름 안으로 떨어져 내려간다 */
+  .tabbar.has-slide{position:fixed;left:50%;right:auto;bottom:calc(10px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%)}
+  .seg.has-slide{position:relative}
   .has-slide > .slide-pill{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:999px;
     background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);
     transform:translateZ(0);will-change:transform;
