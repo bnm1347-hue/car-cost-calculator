@@ -162,6 +162,16 @@
      별명은 회색·가는 글씨로 두어 출발지(검정 16px)와 위계를 유지한다. */
   .name-in{font-size:16px; font-weight:500; color:var(--muted); letter-spacing:0; line-height:1.15}
   .place-in{font-size:16px; font-weight:400; color:var(--ink); padding-bottom:3px}
+  /* 찾기 첫 번째 행 — 출발지 입력칸 옆 작은 「내 위치」 버튼(라인 GPS 아이콘) */
+  .placewrap{display:flex; align-items:center; gap:6px; min-width:0}
+  .placewrap .place-in{flex:1 1 auto; min-width:0}
+  .geobtn{flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; min-height:32px; padding:0 9px; margin-bottom:2px;
+    border:1px solid var(--accent-line); border-radius:999px; background:var(--accent-soft); color:var(--accent-ink);
+    font:inherit; font-size:11.5px; font-weight:800; letter-spacing:-.01em; cursor:pointer; white-space:nowrap;
+    touch-action:manipulation}
+  .geobtn .ic{width:13px; height:13px; stroke-width:2.1}
+  .geobtn:active{background:var(--fill-strong)}
+  .geobtn[data-busy="1"]{opacity:.65; animation:catpulse 1s ease-in-out infinite}
   /* 출발지 후보 — 입력칸 바로 아래에 뜨는 목록(역·동네). 모바일 키보드 위에서도 고를 수 있게. */
   .psug{position:fixed; z-index:80; background:var(--card); border:1px solid var(--sep);
     border-radius:14px; box-shadow:0 14px 34px rgba(15,23,42,.16); overflow-y:auto;
@@ -709,6 +719,20 @@
     white-space:nowrap; flex:0 0 auto}
   .mmode.car{background:var(--accent-soft); color:var(--accent-ink)}
   .tripinfo{font-size:12px; color:var(--muted); font-weight:500; line-height:1.4; margin-top:-3px; padding-left:29px}
+  /* 자차 실측(카카오모빌리티 도로 기준) vs 추정 배지 */
+  .livebadge{display:inline-flex; align-items:center; font-size:10.5px; font-weight:800; letter-spacing:-.01em;
+    padding:2px 6px; border-radius:6px; line-height:1.25; flex:0 0 auto; white-space:nowrap}
+  .livebadge.live{background:var(--brand-soft); color:var(--mint-ink); border:1px solid var(--brand-line)}
+  .livebadge.est{background:var(--fill); color:var(--muted); border:1px solid var(--sep)}
+  .mins.mins-live b{color:var(--ink); font-weight:800}
+  .cand .candlive{display:inline-block; margin-top:3px; font-size:10.5px; font-weight:800; padding:1px 5px; border-radius:5px;
+    background:var(--brand-soft); color:var(--mint-ink); border:1px solid var(--brand-line)}
+  .cand .candlive.est{background:var(--fill); color:var(--muted); border-color:var(--sep)}
+  /* 친구 목록 서버 동기화 상태 줄 */
+  .sync-line{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:11px;
+    background:var(--fill); color:var(--muted); font-size:12px; line-height:1.45}
+  .sync-line b{color:var(--ink-2); font-weight:700}
+  .sync-line .mbtn{min-height:30px; padding:0 9px; font-size:11.5px; border-radius:9px; flex:0 0 auto}
 
   /* ── 계산 기준 선택 (드롭다운) ── */
   .whenfield.basisrow{grid-column:1/-1; border-top:1px solid var(--sep); border-radius:0; margin-top:0; padding-top:2px}
@@ -972,6 +996,7 @@
 <symbol id="l-arrow" viewBox="0 0 24 24"><path d="M4.4 12h15M13.4 6l6 6-6 6"/></symbol>
 <symbol id="l-check" viewBox="0 0 24 24"><path d="M4.8 12.6l4.6 4.6L19.2 7"/></symbol>
 <symbol id="l-walk" viewBox="0 0 24 24"><circle cx="13.2" cy="4" r="2"/><path d="M12.2 8.2 9.4 13.6l3 1.2-1.4 5.8M12.2 8.2l3.6 1.8 1.8 3.2M12.4 14.8l3.4 5.8"/></symbol>
+<symbol id="l-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 3.2v3.2M12 17.6v3.2M3.2 12h3.2M17.6 12h3.2"/><circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none"/></symbol>
 </svg>
 <div class="splash" id="splash" role="status" aria-label="어디서볼까 시작 화면">
   <div class="sp-in">
@@ -1239,7 +1264,7 @@
         <div class="me-facts" id="inviteFacts"></div>
       </div>
     </div>
-    <p class="me-notice">지금은 서버 없는 0원 저장이라 <b>링크를 연 쪽 기기에 등록</b>돼요. 서로 한 번씩 공유하면 양쪽에 저장되고, 추후 실시간 양방향 친구 수락은 서버 연결 시 확장 가능해요.</p>
+    <p class="me-notice"><b>친구로 등록하면 두 기기의 친구 목록에 함께 저장돼요.</b> 비밀번호·이메일 없이 이 기기의 랜덤 토큰만 써요. 서버에 연결이 안 되면 링크를 연 기기에만 저장돼요.</p>
     <div class="sheet-actions">
       <button class="btn2 primary" id="inviteRegister" type="button">친구로 등록</button>
       <button class="btn2" id="inviteClose2" type="button">닫기</button>
@@ -1337,6 +1362,130 @@
   var LOGIN_MODE = 'transit', FRIEND_SHEET_MODE = 'transit';
   var PENDING_INVITE = null;
 
+  /* ══════════ 친구 초대·양방향 동기화 — Cloudflare Worker(eodiseo-sync) + KV ══════════
+     비밀번호·실명·이메일 없이 이 기기의 랜덤 토큰(ownerId)과 닉네임·출발지·이동수단만 주고받는다.
+     서버가 막히거나 오프라인이면 기존 localStorage 링크(?invite=<base64>) 방식으로 조용히 폴백한다. */
+  var SYNC_URL = 'https://eodiseo-sync.bnm1347-hue.workers.dev';
+  var OWNER_KEY = 'eodiseo.owner.v1';
+  var SYNC = { ownerId: '', state: 'idle', at: 0, busy: false, lastInvite: '' };
+
+  /* 이 기기의 랜덤 토큰 — 로그인 없이 '같은 기기'를 알아보는 용도(개인정보 아님) */
+  function getOwnerId() {
+    if (SYNC.ownerId) return SYNC.ownerId;
+    var v = '';
+    try { v = localStorage.getItem(OWNER_KEY) || ''; } catch (e) { v = ''; }
+    if (!/^[A-Za-z0-9_-]{8,64}$/.test(v)) {
+      v = 'g';
+      try {
+        if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+          v = 'u' + crypto.randomUUID().replace(/-/g, '');
+        } else if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+          var a = new Uint8Array(16); crypto.getRandomValues(a);
+          for (var i = 0; i < a.length; i++) v += (a[i] < 16 ? '0' : '') + a[i].toString(16);
+        } else {
+          for (var j = 0; j < 8; j++) v += Math.floor(Math.random() * 1e9).toString(36);
+        }
+      } catch (e) { for (var k = 0; k < 8; k++) v += Math.floor(Math.random() * 1e9).toString(36); }
+      try { localStorage.setItem(OWNER_KEY, v); } catch (e2) { /* 무해 */ }
+    }
+    SYNC.ownerId = v;
+    return v;
+  }
+  /* Worker JSON 호출 — 실패·시간 초과·오프라인은 null (호출 쪽이 폴백) */
+  function syncReq(path, method, body, timeoutMs) {
+    if (typeof fetch !== 'function') return Promise.resolve(null);
+    var ctrl = null, timer = null;
+    try { if (typeof AbortController === 'function') ctrl = new AbortController(); } catch (e) { ctrl = null; }
+    if (ctrl && typeof setTimeout === 'function') {
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, timeoutMs || 7000);
+    }
+    var opt = { method: method || 'GET', headers: { 'Accept': 'application/json' } };
+    if (ctrl) opt.signal = ctrl.signal;
+    if (body !== undefined && body !== null) {
+      opt.headers['Content-Type'] = 'application/json';
+      opt.body = JSON.stringify(body);
+    }
+    try {
+      return fetch(SYNC_URL + path, opt).then(function (r) {
+        return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j }; },
+                             function () { return { ok: r.ok, status: r.status, body: null }; });
+      }).then(function (res) {
+        if (timer && typeof clearTimeout === 'function') clearTimeout(timer);
+        return res;
+      })['catch'](function () {
+        if (timer && typeof clearTimeout === 'function') clearTimeout(timer);
+        return null;
+      });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  /* 내가 보낼 프로필 — 닉네임·기본 출발지·좌표·이동수단 + 기기 토큰 */
+  function profilePayload() {
+    return {
+      ownerId: getOwnerId(),
+      name: String(PROFILE.name || '나').trim().slice(0, 14) || '나',
+      station: String(PROFILE.place || '').trim().slice(0, 40),
+      lat: (typeof PROFILE.lat === 'number' && isFinite(PROFILE.lat)) ? PROFILE.lat : null,
+      lng: (typeof PROFILE.lng === 'number' && isFinite(PROFILE.lng)) ? PROFILE.lng : null,
+      mode: normMode(PROFILE.mode)
+    };
+  }
+  /* 서버가 준 친구({ownerId,name,station,lat,lng,mode})를 기기 목록에 합친다(ownerId 기준 중복 폄) */
+  function upsertServerFriend(sf) {
+    if (!sf || !/^[A-Za-z0-9_-]{8,64}$/.test(String(sf.ownerId || ''))) return null;
+    var name = String(sf.name || '').trim().slice(0, 14);
+    var place = String(sf.station || sf.place || '').trim().slice(0, 40);
+    if (!name || !place) return null;
+    var id = 'sv_' + String(sf.ownerId).slice(0, 40);
+    for (var i = 0; i < FRIENDS.length; i++) {
+      if (FRIENDS[i].ownerId === sf.ownerId || FRIENDS[i].id === id) {
+        FRIENDS[i].name = name; FRIENDS[i].place = place; FRIENDS[i].mode = normMode(sf.mode);
+        FRIENDS[i].ownerId = sf.ownerId; FRIENDS[i].server = true; FRIENDS[i].at = +sf.at || FRIENDS[i].at || Date.now();
+        return FRIENDS[i];
+      }
+    }
+    var item = { id: id, name: name, place: place, mode: normMode(sf.mode), at: +sf.at || Date.now(), ownerId: sf.ownerId, server: true };
+    FRIENDS = [item].concat(FRIENDS).slice(0, FRIEND_MAX);
+    return item;
+  }
+  /* 내 기기 토큰의 친구 목록을 서버(KV)에서 받아 합친다 */
+  function syncFriendsFromServer(opts) {
+    opts = opts || {};
+    if (SYNC.busy) return Promise.resolve(false);
+    SYNC.busy = true;
+    SYNC.state = 'syncing';
+    if (!opts.silent && $('meFriends')) renderMeFriends();
+    var oid = getOwnerId();
+    return syncReq('/friends?ownerId=' + encodeURIComponent(oid), 'GET', null, opts.timeout || 6000).then(function (res) {
+      SYNC.busy = false;
+      var ok = !!(res && res.ok && res.body && res.body.ok && Array.isArray(res.body.friends));
+      if (!ok) {
+        SYNC.state = 'offline';
+        if (!opts.silent) toast('서버에 연결하지 못했어요 — 이 기기에 저장된 친구 목록을 그대로 보여 드려요');
+        if ($('meFriends')) renderMeFriends();
+        return false;
+      }
+      var changed = false, before = FRIENDS.length;
+      res.body.friends.forEach(function (sf) { upsertServerFriend(sf); });
+      var ids = {};
+      res.body.friends.forEach(function (sf) { if (sf && sf.ownerId) ids[String(sf.ownerId)] = 1; });
+      FRIENDS = FRIENDS.filter(function (f) { return !f.server || ids[String(f.ownerId)]; });
+      if (FRIENDS.length !== before) changed = true;
+      SYNC.state = 'ok'; SYNC.at = Date.now();
+      if (changed) saveFriends();
+      renderFriendsAll();
+      if (!opts.silent) toast('친구 목록을 서버에서 새로 받았어요' + (FRIENDS.length ? ' (' + FRIENDS.length + '명)' : ''));
+      return true;
+    });
+  }
+  function syncTimeText(at) {
+    if (!at) return '';
+    var d = Math.max(0, Math.round((Date.now() - at) / 1000));
+    if (d < 10) return '방금';
+    if (d < 60) return d + '초 전';
+    if (d < 3600) return Math.round(d / 60) + '분 전';
+    return Math.round(d / 3600) + '시간 전';
+  }
+
   function normMode(m) { return m === 'car' ? 'car' : 'transit'; }
   function modeLabel(m) { return m === 'car' ? '자차' : '대중교통'; }
   function loadProfile() {
@@ -1409,10 +1558,14 @@
     try {
       var f = JSON.parse(localStorage.getItem(FRIENDS_KEY) || '[]');
       FRIENDS = Array.isArray(f) ? f.filter(validFriend).map(function (x, i) {
-        return {
+        var o = {
           id: String(x.id || ('f' + i)), name: String(x.name).trim().slice(0, 14),
           place: String(x.place).trim().slice(0, 40), mode: normMode(x.mode), at: +x.at || 0
         };
+        if (x.ownerId && /^[A-Za-z0-9_-]{8,64}$/.test(String(x.ownerId))) {
+          o.ownerId = String(x.ownerId); o.server = !!x.server;
+        }
+        return o;
       }).slice(0, FRIEND_MAX) : [];
     } catch (e) { FRIENDS = []; }
   }
@@ -1454,10 +1607,15 @@
     return { ok: true, friend: item };
   }
   function removeFriend(id) {
+    var target = findFriend(id);
     var before = FRIENDS.length;
     FRIENDS = FRIENDS.filter(function (x) { return x.id !== id; });
     if (FRIENDS.length === before) return;
     saveFriends(); renderFriendsAll();
+    /* 서버에서 받은 친구면 서버 목록에서도 지운다 — 실패해도 이 기기에서는 이미 지워졌고 다음 동기화에서 정리된다 */
+    if (target && target.server && target.ownerId) {
+      syncReq('/friends?ownerId=' + encodeURIComponent(getOwnerId()) + '&friendId=' + encodeURIComponent(target.ownerId), 'DELETE', null, 5000);
+    }
     toast('친구를 삭제했어요');
   }
   function renderFriendsAll() {
@@ -1924,6 +2082,113 @@
     return { minutes: mins, method: 'car', km: km, road: Math.round(road * 10) / 10, peak: peak, mode: 'car', transfers: 0, lines: [] };
   }
 
+  /* ── 자차 실측 — 카카오모빌리티 길찾기 중계(motta-navi Worker, 「뭐타」와 같은 Worker·키) ──
+     자차로 설정된 사람 × 상위 3개 후보 역의 실제 도로 시간·거리를 병렬 조회한다.
+     같은 (출발 → 후보) 쌍은 메모리 + sessionStorage(30분)에 캐시해 무료 한도(하루 1만건)를 아낀다(중복 호출 0).
+     실패·한도 초과·지연이면 조용히 기존 평균속도 추정치(carTime)로 폴백하고 화면에는 「추정」 배지를 붙인다. */
+  var NAVI_WORKER = 'https://motta-navi.bnm1347-hue.workers.dev/directions';
+  var NAVI_CACHE_KEY = 'eodiseo.navi.v1';
+  var NAVI_TTL = 30 * 60 * 1000;        /* 30분 — 실시간 교통이라 30분 뒤 다시 조회(Worker Cache API 5분) */
+  var NAVI_TIMEOUT = 5500;              /* 5.5초 넘으면 폴백 */
+  var NAVI_MEM = null;                  /* { pairKey: { km, meters, sec, driveMin, at } } */
+
+  function naviPairKey(o, c) {
+    return Number(o.lng).toFixed(4) + ',' + Number(o.lat).toFixed(4) + '>' +
+           Number(c.lng).toFixed(4) + ',' + Number(c.lat).toFixed(4);
+  }
+  function naviStoreLoad() {
+    if (NAVI_MEM) return NAVI_MEM;
+    NAVI_MEM = {};
+    try {
+      var raw = sessionStorage.getItem(NAVI_CACHE_KEY);
+      if (raw) {
+        var j = JSON.parse(raw);
+        if (j && typeof j === 'object') {
+          var now = Date.now();
+          for (var k in j) {
+            if (!Object.prototype.hasOwnProperty.call(j, k)) continue;
+            var v = j[k];
+            if (v && typeof v.at === 'number' && (now - v.at) < 6 * 60 * 60 * 1000 && v.meters > 0 && v.sec > 0) NAVI_MEM[k] = v;
+          }
+        }
+      }
+    } catch (e) { NAVI_MEM = {}; }
+    return NAVI_MEM;
+  }
+  function naviStoreSave() {
+    try {
+      var m = naviStoreLoad(), keys = Object.keys(m);
+      if (keys.length > 60) {
+        keys.sort(function (a, b) { return (m[a].at || 0) - (m[b].at || 0); });
+        while (keys.length > 60) { delete m[keys.shift()]; }
+      }
+      sessionStorage.setItem(NAVI_CACHE_KEY, JSON.stringify(m));
+    } catch (e) { /* 무해 */ }
+  }
+  function naviCacheGet(o, c) {
+    var v = naviStoreLoad()[naviPairKey(o, c)];
+    if (!v || !(v.meters > 0) || !(v.sec > 0)) return null;
+    if ((Date.now() - (+v.at || 0)) >= NAVI_TTL) return null;
+    return v;
+  }
+  function naviCachePut(o, c, v) {
+    var m = naviStoreLoad();
+    m[naviPairKey(o, c)] = v;
+    naviStoreSave();
+  }
+  function naviFetchOne(o, c) {
+    /* 캐시 먼저 — 같은 쌍이면 Worker 를 부르지 않는다(중복 호출 0) */
+    var hit = naviCacheGet(o, c);
+    if (hit) return Promise.resolve(hit);
+    if (typeof fetch !== 'function') return Promise.resolve(null);
+    var straight = haversine(o.lat, o.lng, c.lat, c.lng);
+    if (!(straight >= 0.4)) return Promise.resolve(null);      /* 이미 그 자리면 조회하지 않는다 */
+    var url = NAVI_WORKER + '?origin=' + Number(o.lng).toFixed(5) + ',' + Number(o.lat).toFixed(5) +
+              '&destination=' + Number(c.lng).toFixed(5) + ',' + Number(c.lat).toFixed(5);
+    var ctrl = null, timer = null;
+    try { if (typeof AbortController === 'function') ctrl = new AbortController(); } catch (e) { ctrl = null; }
+    if (ctrl && typeof setTimeout === 'function') {
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, NAVI_TIMEOUT);
+    }
+    var opt = ctrl ? { signal: ctrl.signal } : undefined;
+    try {
+      return fetch(url, opt).then(function (r) { return r.json(); }).then(function (j) {
+        if (timer && typeof clearTimeout === 'function') clearTimeout(timer);
+        if (!j || !j.ok || !(j.distance > 0) || !(j.duration > 0)) return null;
+        var meters = Math.round(j.distance);
+        var sec = Math.round(j.duration);
+        var v = {
+          km: Math.round(meters / 100) / 10,           /* 0.1km 단위 */
+          meters: meters,
+          sec: sec,
+          driveMin: Math.max(1, Math.round(sec / 60)), /* 카카오 주행시간(실시간 교통 반영) */
+          at: Date.now()
+        };
+        naviCachePut(o, c, v);
+        return v;
+      })['catch'](function () {
+        if (timer && typeof clearTimeout === 'function') clearTimeout(timer);
+        return null;                                    /* 실패·한도 초과·지연 → 추정치 폴백 */
+      });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  /* 자차인 사람 × 상위 3개 후보를 병렬 조회 — 결과는 origins 순서에 맞춘 [originIdx][pickIdx] (없으면 null) */
+  function naviLookupPicks(origins, picks) {
+    var out = origins.map(function () { return picks.map(function () { return null; }); });
+    var jobs = [];
+    origins.forEach(function (o, oi) {
+      if (!o || o.mode !== 'car') return;
+      picks.forEach(function (c, ci) {
+        if (!c || !isFinite(c.lat) || !isFinite(c.lng)) return;
+        var hit = naviCacheGet(o, c);
+        if (hit) { out[oi][ci] = hit; return; }
+        jobs.push(naviFetchOne(o, c).then(function (v) { if (v) out[oi][ci] = v; }));
+      });
+    });
+    if (!jobs.length) return Promise.resolve(out);
+    return Promise.all(jobs).then(function () { return out; });
+  }
+
   /* 한 사람 이동 시간 — 자차면 carTime, 대중교통이면 아래 기존 지하철 그래프/직선 근사 그대로.
      그래프 시간이 직선거리 근사보다 크게 돌아가는 경우(예: 창원→김해를 부산 경유로 도는 길)는
      그 뱅 도는 길이 아니라 직선거리 근사를 쓴다 — 전국 커버리지와 상식적인 시간을 함께 지킨다. */
@@ -2164,6 +2429,110 @@
   }
 
   /* ══════════ 출발지 → 좌표 ══════════ */
+  /* ── 내 위치(GPS) → 첫 번째 사람(나) 칸에 가장 가까운 내장 역/동네 이름과 좌표를 채운다 ──
+     실제 좌표는 sessionStorage 에 잠시 기억해, 이름이 같은 다른 동네나 역 중심으로 느슨해지지 않게 한다. */
+  var GEO_BUSY = false, GPS_FIX = null, GEO_FIX_KEY = 'eodiseo.gps.v1';
+  function gpsFixGet() {
+    if (GPS_FIX) return GPS_FIX;
+    try {
+      var j = JSON.parse(sessionStorage.getItem(GEO_FIX_KEY) || 'null');
+      if (j && j.place && typeof j.lat === 'number' && typeof j.lng === 'number' && isFinite(j.lat) && isFinite(j.lng)) {
+        if ((Date.now() - (+j.at || 0)) < 6 * 60 * 60 * 1000) { GPS_FIX = j; return GPS_FIX; }
+      }
+    } catch (e) { /* 무해 */ }
+    return null;
+  }
+  function gpsFixSet(fix) {
+    GPS_FIX = fix || null;
+    try {
+      if (fix) sessionStorage.setItem(GEO_FIX_KEY, JSON.stringify(fix));
+      else sessionStorage.removeItem(GEO_FIX_KEY);
+    } catch (e) { /* 무해 */ }
+  }
+  function geoSetBusy(btn, on) {
+    GEO_BUSY = !!on;
+    if (!btn) { try { btn = $('geoBtn'); } catch (e) { btn = null; } }
+    if (!btn) return;
+    btn.dataset.busy = on ? '1' : '0';
+    btn.disabled = !!on;
+    btn.setAttribute('aria-busy', on ? 'true' : 'false');
+    var lab = btn.querySelector('span');
+    if (lab) lab.textContent = on ? '찾는 중…' : '내 위치';
+  }
+  function geoErrMsg(err) {
+    var code = err && err.code;
+    if (code === 1) return '위치 권한이 꺼져 있어요 — 브라우저·앱 설정에서 위치를 허용해 주세요';
+    if (code === 2) return '위치를 확인할 수 없어요 — 잠시 뒤 다시 눌러 주세요';
+    if (code === 3) return '위치 확인이 늦어지고 있어요 — 잠시 뒤 다시 눌러 주세요';
+    return '내 위치를 가져오지 못했어요 — 출발지를 직접 적어 주세요';
+  }
+  function nearestDongOf(lat, lng) {
+    var best = null, bestKm = Infinity;
+    for (var i = 0; i < DONGS.length; i++) {
+      var r = DONGS[i];
+      if (!r) continue;
+      var km = haversine(lat, lng, r[2], r[3]);
+      if (km < bestKm) { bestKm = km; best = r; }
+    }
+    return best ? { name: String(best[0]), city: String(best[1]), lat: best[2], lng: best[3], km: bestKm } : null;
+  }
+  function useMyLocation(btn) {
+    if (GEO_BUSY) return;
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      toast('이 브라우저에서는 내 위치를 쓸 수 없어요 — 출발지를 직접 적어 주세요');
+      return;
+    }
+    if (S.busy) { toast('계산 중이에요 — 잠시 뒤 다시 눌러 주세요'); return; }
+    geoSetBusy(btn, true);
+    var settled = false;
+    function done() { if (settled) return; settled = true; geoSetBusy(btn, false); }
+    function onOk(pos) {
+      var lat = pos && pos.coords ? +pos.coords.latitude : NaN;
+      var lng = pos && pos.coords ? +pos.coords.longitude : NaN;
+      if (!isFinite(lat) || !isFinite(lng) || !inKorea(lat, lng)) {
+        done();
+        toast('국내 위치로 확인되지 않았어요 — 출발지를 직접 적어 주세요');
+        return;
+      }
+      var st = nearest(lat, lng, 1)[0];
+      var dg = nearestDongOf(lat, lng);
+      var label = '';
+      if (st && st.km <= 1.5) {
+        label = st.st.name;                         /* 가까운 내장 역 */
+      } else if (dg && dg.km <= 6) {
+        label = dg.city + ' ' + dg.name;            /* 가까운 내장 동네(전국 6,882곳) */
+      } else if (st && st.km <= 4) {
+        label = st.st.name;
+      } else {
+        label = '내 위치';
+      }
+      gpsFixSet({ place: label, lat: lat, lng: lng, at: Date.now() });
+      if (!S.people.length) S.people.push({ name: '나', place: '', mode: 'transit' });
+      S.people[0].place = label;
+      if (!String(S.people[0].name || '').trim()) S.people[0].name = '나';
+      if (S.example) S.example = false;
+      updateExhint();
+      dropPin();
+      clearExcluded();
+      placeSugHide();
+      renderPeople();
+      save();
+      done();
+      toast('내 위치로 「' + label + '」을(를) 채웠어요' + (st && st.km <= 1.5 ? '' : ' — 출발지가 맞는지 확인해 보세요'));
+      /* 예시 결과(샘플)일 때는 바로 계산하지 않는다 — 방금 채운 이름을 확인할 수 있게 */
+      if (S.data && S.data.ok && !S.sample) compute({ soft: true });
+    }
+    try {
+      navigator.geolocation.getCurrentPosition(onOk, function (err) {
+        done();
+        toast(geoErrMsg(err));
+      }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+    } catch (e) {
+      done();
+      toast('내 위치를 가져오지 못했어요 — 출발지를 직접 적어 주세요');
+    }
+  }
+
   function candFromStation(st) {
     return {
       kind: 'station', name: st.name, lines: st.lines || '', city: st.city || '',
@@ -2181,6 +2550,14 @@
 
   /* 사전에 없는 이름: ①동네 사전 ②주소(동·읍·면) 검색 ③장소 키워드 ④OSM */
   function resolveOrigin(place) {
+    /* 「내 위치」로 채운 출발지는 이름이 같아도 방금 받은 GPS 좌표를 그대로 쓴다 */
+    var fix = gpsFixGet();
+    if (fix && String(place || '').trim() === fix.place) {
+      return Promise.resolve({
+        fixed: { kind: 'gps', name: fix.place, lines: '', city: '', lat: fix.lat, lng: fix.lng, weight: 0, gps: true },
+        cands: [], total: 1, via: 'gps'
+      });
+    }
     var st = lookup(place);
     if (st) return Promise.resolve({ fixed: candFromStation(st), cands: [], via: 'station' });
 
@@ -3204,17 +3581,31 @@
         var mainRank = selIdx + 1;
         var cat = catMeta(S.category);
 
-        return fetchPlaces(main, cat).then(function (found) {
+        /* 자차인 사람 × 상위 3개 후보를 카카오모빌리티 실측 도로 시간·거리로 병렬 조회(캐시 히트는 호출 0).
+           장소 조회와 동시에 출발하고, 실패·지연이면 null → 아래에서 기존 추정치로 폴백한다. */
+        var naviStep = naviLookupPicks(origins, picks);
+        return Promise.all([fetchPlaces(main, cat), naviStep]).then(function (all) {
+          var found = all[0], naviRes = all[1];
           var places = found.list;
-          var times = origins.map(function (o) {
+          var times = origins.map(function (o, oi) {
             var tt = transitTime(o, main);
             if (tt.method === 'same') {
               return { name: o.name, place: o.place, minutes: 0, method: 'same', km: 0, line: '', lat: o.lat, lng: o.lng,
                 mode: o.mode, transfers: 0, lines: [] };
             }
+            var nv = (naviRes && naviRes[oi] && naviRes[oi][selIdx]) || null;
+            if (o.mode === 'car' && nv) {
+              /* 실측 — 카카오모빌리티 도로 거리·실시간 교통 반영 주행시간 + 주차·출차 4분 */
+              return {
+                name: o.name, place: o.place, minutes: Math.max(1, nv.driveMin + CAR_PARK),
+                method: 'car', live: true, transfers: 0, km: nv.km, line: '',
+                lines: [], road: nv.km, meters: nv.meters, drive_min: nv.driveMin,
+                peak: false, lat: o.lat, lng: o.lng, mode: o.mode
+              };
+            }
             return {
               name: o.name, place: o.place, minutes: tt.minutes,
-              method: tt.method, transfers: tt.transfers || 0, km: tt.km, line: '',
+              method: tt.method, live: false, transfers: tt.transfers || 0, km: tt.km, line: '',
               lines: tt.lines || [], road: tt.road || 0, peak: !!tt.peak,
               lat: o.lat, lng: o.lng, mode: o.mode
             };
@@ -3230,23 +3621,40 @@
 
           var c0 = centroid(origins);
           var ranks = picks.map(function (p, i) {
-            var est = origins.map(function (o) { return transitTime(o, p).minutes; });
+            var liveAny = false, estAny = false;
+            var est = origins.map(function (o, oi) {
+              if (o.mode === 'car') {
+                var nv = (naviRes && naviRes[oi] && naviRes[oi][i]) || null;
+                if (nv) { liveAny = true; return Math.max(1, nv.driveMin + CAR_PARK); }
+                estAny = true;
+              }
+              return transitTime(o, p).minutes;
+            });
             return {
               rank: i + 1, name: p.name, lines: p.lines || '', city: p.city || '',
               kind: p.kind, lat: p.lat, lng: p.lng, maps_url: p.maps_url,
               km_from_center: Math.round(haversine(c0.lat, c0.lng, p.lat, p.lng) * 10) / 10,
+              live: liveAny, est: estAny,
               estimate_spread: Math.max.apply(null, est) - Math.min.apply(null, est),
               estimate_max: Math.max.apply(null, est)
             };
           });
 
           var graphUsed = times.some(function (t) { return t.method === 'graph'; });
+          var liveUsed = times.some(function (t) { return t.method === 'car' && !!t.live; });
           notes.push(graphUsed
             ? '이동 시간은 내장 지하철 노선·환승을 반영한 예상치예요(도보·대기 포함). 정확한 시간은 각자 이름 옆 「네이버 · 카카오 · 티맵」으로 확인하세요.'
             : '이동 시간은 낮 약속 기준 예상치(직선거리 → 환승·대기 포함 근사)예요. 정확한 시간은 각자 이름 옆 「네이버 · 카카오 · 티맵」으로 확인하세요.');
-          if (origins.some(function (o) { return o.mode === 'car'; })) {
-            notes.push('자차 시간은 직선거리×도로 우회 1.28배로 도심 22·중거리 34·장거리 68km/h, 주차·출차 4분을 더한 예상치예요' +
-              (carPeak() ? ' (평일 출퇴근 피크 18% 가산)' : '') + '. 실제 도로·주차 사정에 따라 달라질 수 있어요.');
+          var carTimes = times.filter(function (t) { return t.mode === 'car' && t.method !== 'same'; });
+          if (carTimes.length) {
+            var liveCnt = carTimes.filter(function (t) { return !!t.live; }).length;
+            if (liveCnt) {
+              notes.push('「실측」 자차 시간·거리는 카카오모빌리티 길찾기(실시간 교통 반영) 도로 기준에 주차·출차 4분을 더한 값이에요.' +
+                (liveCnt < carTimes.length ? ' 일부는 실측 조회에 실패해 기존 예상치(「추정」 배지)로 보여 드려요.' : ''));
+            } else {
+              notes.push('자차 시간은 직선거리×도로 우회 1.28배로 도심 22·중거리 34·장거리 68km/h, 주차·출차 4분을 더한 예상치예요' +
+                (carPeak() ? ' (평일 출퇴근 피크 18% 가산)' : '') + '. 실제 도로·주차 사정에 따라 달라질 수 있어요.');
+            }
           }
           if (areaLike(main)) {
             notes.push('가까운 지하철역이 없어 ' + main.name + ' 동네 중심을 중간 지점으로 잡았어요.' +
@@ -3294,6 +3702,7 @@
             ranks: ranks,
             times: times,
             graphUsed: graphUsed,
+            liveUsed: liveUsed,
             origins: origins,
             unresolved: unresolved.map(function (e) { return e.person.place; }),
             fairness: fairness,
@@ -3496,6 +3905,7 @@
         });
       } else if (tab === 'me') {
         renderMe();
+        if (Date.now() - (SYNC.at || 0) > 15000) syncFriendsFromServer({ silent: true });
         requestAnimationFrame(function () { refreshPills($('paneMe')); });
       } else {
         renderFriendPick();
@@ -3781,9 +4191,11 @@
 
     var times = d.times || [];
     if (times.length) {
-      card.appendChild(el('p', 'basis-note', d.graphUsed
-        ? '노선·환승을 반영해 고른 예상 후보예요'
-        : '예상 이동시간 기준으로 고른 후보예요'));
+      card.appendChild(el('p', 'basis-note', d.liveUsed
+        ? '자차는 카카오모빌리티 도로 실측 시간·거리 기준이에요'
+        : (d.graphUsed
+          ? '노선·환승을 반영해 고른 예상 후보예요'
+          : '예상 이동시간 기준으로 고른 후보예요')));
 
       var bars = el('div', 'bars');
       var vals = times.map(function (t) { return Math.round(t.minutes || 0); });
@@ -3807,11 +4219,22 @@
         /* 이동 수단 표시 — 분 옆에 작게 */
         var mm = el('span', 'mmode' + (isCar ? ' car' : ''), isCar ? '자차' : '대중교통');
         mm.title = isCar
-          ? '자차 예상치 — 직선거리×도로 우회 1.28배, 구간별 22·34·68km/h, 주차 4분' + (t.peak ? ', 평일 피크 18% 가산' : '')
+          ? (t.live
+            ? '자차 실측 — 카카오모빌리티 길찾기 도로 기준(실시간 교통 반영 · 주차 4분 포함)'
+            : '자차 예상치 — 직선거리×도로 우회 1.28배, 구간별 22·34·68km/h, 주차 4분' + (t.peak ? ', 평일 피크 18% 가산' : ''))
           : '대중교통 예상치 — 지하철 노선·환승·도보·대기 기준';
         head.appendChild(mm);
 
-        var mins = el('span', 'mins' + (t.method === 'same' ? '' : ' mins-est'));
+        /* 자차 사람에게만 작게 — 실측(카카오모빌리티 도로 기준) vs 추정(폴백) 배지 */
+        if (isCar && t.method !== 'same') {
+          var lb = el('span', 'livebadge ' + (t.live ? 'live' : 'est'), t.live ? '실측' : '추정');
+          lb.title = t.live
+            ? '카카오모빌리티 길찾기 도로 기준 실측 — 실시간 교통 반영 주행시간 + 주차 4분'
+            : '실측 조회에 실패해 기존 평균속도 추정치로 계산했어요';
+          head.appendChild(lb);
+        }
+
+        var mins = el('span', 'mins' + (t.method === 'same' ? '' : (t.live ? ' mins-live' : ' mins-est')));
         if (t.method === 'same') {
           mins.appendChild(el('b', null, '여기'));
         } else {
@@ -3820,11 +4243,13 @@
           var mb = el('b', null, '');
           mb.setAttribute('aria-hidden', 'true');
           mins.appendChild(mb);
-          rollNumber(mb, mval, '≈', '');
+          rollNumber(mb, mval, t.live ? '' : '≈', '');
           mins.appendChild(el('em', null, '분'));
-          mins.appendChild(el('span', 'eodi-sr', '약 ' + mval + '분'));
+          mins.appendChild(el('span', 'eodi-sr', (t.live ? '실측 ' : '약 ') + mval + '분'));
           mins.title = (t.method === 'car'
-            ? '자차 예상 시간 — 도로 우회·주차 4분 포함(시간대에 따라 달라질 수 있어요)'
+            ? (t.live
+              ? '자차 실측 시간 — 카카오모빌리티 도로 주행 ' + (t.drive_min || 0) + '분 + 주차 4분(실시간 교통 반영)'
+              : '자차 예상 시간 — 도로 우회·주차 4분 포함(시간대에 따라 달라질 수 있어요)')
             : (t.method === 'graph'
               ? '예상 시간 — 지하철 노선·환승 ' + (t.transfers ? t.transfers + '회' : '0회') + ' 반영(도보·대기 포함)'
               : (t.method === 'access'
@@ -3840,7 +4265,12 @@
         /* 이동 수단 + 환승 횟수 · 노선명 한 줄 요약 */
         var info = '';
         if (t.method === 'car') {
-          info = '자차 · 주차 4분 포함' + (t.peak ? ' · 평일 피크 18% 가산' : '') + (t.road ? ' · 도로 약 ' + t.road + 'km' : '');
+          if (t.live) {
+            info = '자차 실측 · 카카오모빌리티 도로 ' + (t.road ? t.road + 'km' : '') +
+              (t.drive_min ? ' · 주행 ' + t.drive_min + '분' : '') + ' + 주차 4분';
+          } else {
+            info = '자차 추정 · 주차 4분 포함' + (t.peak ? ' · 평일 피크 18% 가산' : '') + (t.road ? ' · 도로 약 ' + t.road + 'km' : '');
+          }
         } else if (t.method === 'graph') {
           info = '환승 ' + (t.transfers || 0) + '회' + (t.lines && t.lines.length ? ' · ' + t.lines.join(' → ') : '');
         } else if (t.method === 'access') {
@@ -3906,7 +4336,8 @@
       b.appendChild(el('span', 'cname', r.name));
       var meta = el('span', 'cmeta');
       meta.innerHTML = '차이 ' + r.estimate_spread + '분<br>' +
-        (r.estimate_spread <= 3 ? '거의 같아요' : '최대 ' + r.estimate_max + '분');
+        (r.estimate_spread <= 3 ? '거의 같아요' : '최대 ' + r.estimate_max + '분') +
+        (r.live ? '<br><span class="candlive">실측</span>' : (r.est ? '<br><span class="candlive est">추정</span>' : ''));
       b.appendChild(meta);
 
       b.addEventListener('click', function () {
@@ -4754,7 +5185,8 @@
       (areaLike(st) ? ' 동네 중심' : '') + (st.city ? ' · ' + st.city : ''));
     (d.times || []).forEach(function (t) {
       if (t.method === 'same') { lines.push('· ' + t.name + ' 여기'); return; }
-      lines.push('· ' + t.name + ' 약 ' + Math.round(t.minutes) + '분 (' + (t.mode === 'car' ? '자차' : '대중교통') + ' 예상)');
+      lines.push('· ' + t.name + ' ' + (t.live ? '' : '약 ') + Math.round(t.minutes) + '분 (' +
+        (t.mode === 'car' ? (t.live ? '자차 실측' : '자차 예상') : '대중교통 예상') + ')');
     });
     if (d.fairness) lines.push('· 최단 ' + d.fairness.min + '분 · 최장 ' + d.fairness.max + '분 · 차이 ' + d.fairness.spread + '분');
     if ((d.places || []).length) {
@@ -5075,7 +5507,22 @@
       });
       ptop.appendChild(seg);
 
-      fields.append(ptop, place);
+      if (i === 0) {
+        /* 첫 번째 행(나) — 출발지 입력칸 옆 작은 「내 위치」 버튼 */
+        var pwrap = el('div', 'placewrap');
+        pwrap.appendChild(place);
+        var geo = el('button', 'geobtn');
+        geo.type = 'button';
+        geo.id = 'geoBtn';
+        geo.dataset.busy = '0';
+        geo.setAttribute('aria-label', '내 위치(GPS)로 출발지 채우기');
+        geo.innerHTML = '<svg class="ic ln" aria-hidden="true"><use href="#l-locate"/></svg><span>내 위치</span>';
+        geo.addEventListener('click', function () { useMyLocation(geo); });
+        pwrap.appendChild(geo);
+        fields.append(ptop, pwrap);
+      } else {
+        fields.append(ptop, place);
+      }
 
       var del = document.createElement('button');
       del.className = 'del';
@@ -5662,6 +6109,8 @@
   function closeLoginSheet() {
     var s = $('meSheet'); if (s) s.hidden = true;
     placeSugHide();
+    /* 친구 초대를 수락하다 프로필을 만들던 중이었으면 초대 시트로 돌아간다 */
+    if (PENDING_INVITE && $('inviteSheet') && $('inviteSheet').hidden) openInviteSheet(PENDING_INVITE);
   }
   function syncLoginMode() {
     var seg = $('loginMode'); if (!seg) return;
@@ -5683,7 +6132,7 @@
     saveProfile();
     syncMeDraft();
     applyProfileToMe(true);
-    closeLoginSheet();
+    closeLoginSheet();   /* 초대 수락 중이었으면 closeLoginSheet 가 초대 시트를 다시 연다 */
     renderMe();
     toast(name + '님, 프로필을 저장했어요 — 「찾기」 첫 칸에 채워 뒀어요');
   }
@@ -5750,12 +6199,19 @@
   }
   function renderMeFriends() {
     var host = $('meFriends'); if (!host) return;
+    var syncTxt = SYNC.state === 'ok'
+      ? '<b>서버 동기화됨</b> · 양방향 친구 목록' + (SYNC.at ? ' · ' + syncTimeText(SYNC.at) : '')
+      : (SYNC.state === 'syncing' ? '<b>서버에서 친구 목록을 받는 중…</b>'
+      : (SYNC.state === 'offline' ? '<b>오프라인</b> — 이 기기에만 저장된 목록이에요'
+      : '<b>기기 토큰</b>으로 친구 목록을 서버와 맞춰요'));
     var html = '<div class="me-card-head"><h2><i class="ic-tile" aria-hidden="true"><svg class="ic ln"><use href="#l-user"/></svg></i>내 친구</h2>' +
       '<span class="me-badge">' + FRIENDS.length + '명</span></div>' +
       '<div class="me-actions me-fr-actions">' +
         '<button class="mbtn pri" type="button" id="friendAddOpen"><svg class="ic ln" aria-hidden="true"><use href="#l-plus"/></svg>친구 추가</button>' +
         '<button class="mbtn soft" type="button" id="meInviteShare"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>초대 링크 공유</button>' +
-      '</div>';
+      '</div>' +
+      '<div class="sync-line"><span id="meFriendsSyncState">' + syncTxt + '</span>' +
+        '<button class="mbtn sm" type="button" id="meFriendsSync">새로고침</button></div>';
     if (FRIEND_FORM.open) {
       html += '<div class="friend-form" id="friendForm">' +
         '<p class="friend-form-title">' + (FRIEND_FORM.editId ? '친구 편집' : '친구 직접 추가') + '</p>' +
@@ -5777,7 +6233,8 @@
         html += '<div class="friend-card" data-fid="' + escapeHtml(f.id) + '">' +
           '<span class="friend-av" aria-hidden="true"><svg class="ic ln"><use href="#l-user"/></svg></span>' +
           '<div class="friend-mid"><b class="friend-name">' + escapeHtml(f.name) + '</b>' +
-          '<div class="friend-meta"><span>' + escapeHtml(f.place) + '</span><span class="me-badge ' + (f.mode === 'car' ? 'car' : 'transit') + '">' + modeLabel(f.mode) + '</span></div></div>' +
+          '<div class="friend-meta"><span>' + escapeHtml(f.place) + '</span><span class="me-badge ' + (f.mode === 'car' ? 'car' : 'transit') + '">' + modeLabel(f.mode) + '</span>' +
+          (f.server ? '<span class="me-badge on">서버 동기화</span>' : '') + '</div></div>' +
           '<div class="friend-ops"><button class="mbtn sm" type="button" data-fedit="' + escapeHtml(f.id) + '" aria-label="' + escapeHtml(f.name) + ' 편집"><svg class="ic ln" aria-hidden="true"><use href="#l-edit"/></svg></button>' +
           '<button class="mbtn sm danger" type="button" data-fdel="' + escapeHtml(f.id) + '" aria-label="' + escapeHtml(f.name) + ' 삭제"><svg class="ic ln" aria-hidden="true"><use href="#l-trash"/></svg></button></div>' +
           '<button class="mbtn soft sm friend-add" type="button" data-fadd="' + escapeHtml(f.id) + '">약속에 넣기</button>' +
@@ -5785,7 +6242,7 @@
       });
       html += '</div>';
     }
-    html += '<p class="me-notice">지금은 서버 없는 0원 저장이라 <b>링크를 연 쪽 기기에 등록</b>돼요. 서로 한 번씩 공유하면 양쪽에 저장되고, 추후 실시간 양방향 친구 수락은 서버 연결 시 확장 가능해요.</p>';
+    html += '<p class="me-notice"><b>초대 링크를 받은 친구가 수락하면 두 기기의 친구 목록에 함께 저장돼요.</b> 비밀번호·이메일 없이 이 기기의 랜덤 토큰만 써요. 서버에 연결이 안 되면 예전처럼 링크를 연 기기에만 저장돼요.</p>';
     host.innerHTML = html;
     var addOpen = $('friendAddOpen');
     if (addOpen) addOpen.addEventListener('click', function () {
@@ -5798,6 +6255,7 @@
       var n1 = $('frName'); if (n1) { try { n1.scrollIntoView({ block: 'center' }); n1.focus(); } catch (e) {} }
     });
     var inv = $('meInviteShare'); if (inv) inv.addEventListener('click', shareInvite);
+    var syb = $('meFriendsSync'); if (syb) syb.addEventListener('click', function () { syncFriendsFromServer({}); });
     var frName = $('frName'), frPlace = $('frPlace'), frMode = $('frMode');
     if (frName) {
       frName.addEventListener('input', function () { FRIEND_FORM.name = frName.value; });
@@ -5922,15 +6380,8 @@
     }
     return SITE_URL + '?invite=' + b64urlEncode(JSON.stringify(payload));
   }
-  function shareInvite() {
-    if (!PROFILE.loggedIn || !PROFILE.place) {
-      toast('먼저 간편 로그인으로 닉네임과 기본 출발지를 정해 주세요');
-      openLoginSheet('login');
-      return;
-    }
-    var url = buildInviteUrl();
-    if (!url) return;
-    var text = '어디서볼까에서 같이 약속 잡아요! ' + (PROFILE.name || '나') + '의 출발지는 ' + PROFILE.place + ' (' + modeLabel(PROFILE.mode) + ')예요.';
+  function shareInviteUrl(url, text) {
+    SYNC.lastInvite = url;
     if (navigator.share) {
       try {
         var p = navigator.share({ title: '어디서볼까 — 친구 초대', text: text, url: url });
@@ -5945,33 +6396,88 @@
     }
     copyText(url, function (ok) { toast(ok ? '친구 초대 링크를 복사했어요' : '길게 눌러 직접 복사해 주세요'); });
   }
+  function shareInvite() {
+    if (!PROFILE.loggedIn || !PROFILE.place) {
+      toast('먼저 간편 로그인으로 닉네임과 기본 출발지를 정해 주세요');
+      openLoginSheet('login');
+      return;
+    }
+    var text = '어디서볼까에서 같이 약속 잡아요! ' + (PROFILE.name || '나') + '의 출발지는 ' + PROFILE.place + ' (' + modeLabel(PROFILE.mode) + ')예요.';
+    toast('초대 링크를 만드는 중이에요');
+    syncReq('/invite/create', 'POST', profilePayload(), 7000).then(function (res) {
+      var url = '';
+      if (res && res.ok && res.body && res.body.ok && res.body.inviteId) {
+        /* 서버 초대 — 상대가 수락하면 양쪽 친구 목록(KV)에 함께 등록된다 */
+        url = SITE_URL + '?invite=' + encodeURIComponent(res.body.inviteId);
+      } else {
+        /* 서버 오류·오프라인 → 기존 0원 링크(단방향) 폴백 */
+        url = buildInviteUrl();
+        if (url) toast('서버에 연결하지 못해 이 기기 전용 초대 링크로 만들었어요');
+      }
+      if (!url) return;
+      shareInviteUrl(url, text);
+    });
+  }
+  function parseLegacyInvite(j) {
+    if (!j || typeof j !== 'object') return null;
+    var name = String(j.n || j.name || '').trim().slice(0, 14);
+    var place = String(j.p || j.place || '').trim().slice(0, 40);
+    if (!name || !place) return null;
+    var out = { name: name, place: place, mode: normMode(j.m || j.mode), server: false };
+    if (typeof j.la === 'number' && isFinite(j.la) && typeof j.ln === 'number' && isFinite(j.ln)) { out.lat = j.la; out.lng = j.ln; }
+    return out;
+  }
   function parseInviteParam() {
     var q;
     try { q = new URLSearchParams(location.search || ''); } catch (e) { return null; }
     var raw = q.get('invite');
     if (!raw) return null;
-    try {
-      var j = JSON.parse(b64urlDecode(raw));
-      if (!j || typeof j !== 'object') return null;
-      var name = String(j.n || j.name || '').trim().slice(0, 14);
-      var place = String(j.p || j.place || '').trim().slice(0, 40);
-      if (!name || !place) return null;
-      var out = { name: name, place: place, mode: normMode(j.m || j.mode) };
-      if (typeof j.la === 'number' && isFinite(j.la) && typeof j.ln === 'number' && isFinite(j.ln)) { out.lat = j.la; out.lng = j.ln; }
-      return out;
-    } catch (e) { return null; }
+    /* 1) 예전 0원 링크 — Base64URL 안에 JSON {n,p,m,la,ln} 이 들어 있으면 그대로 쓴다 */
+    if (raw.length > 44) {
+      try { var leg = parseLegacyInvite(JSON.parse(b64urlDecode(raw))); if (leg) return leg; } catch (e) { /* 서버 초대 ID */ }
+    }
+    /* 2) 서버 초대 ID — 짧은 랜덤 토큰 [A-Za-z0-9_-] */
+    if (/^[A-Za-z0-9_-]{8,40}$/.test(raw)) {
+      try { var leg2 = parseLegacyInvite(JSON.parse(b64urlDecode(raw))); if (leg2) return leg2; } catch (e2) { /* 서버 초대 ID */ }
+      return { inviteId: raw, server: true, name: '', place: '', mode: 'transit' };
+    }
+    try { return parseLegacyInvite(JSON.parse(b64urlDecode(raw))); } catch (e3) { return null; }
+  }
+  function paintInviteSheet(inv) {
+    var head = $('inviteHeadline'), facts = $('inviteFacts');
+    if (head) head.textContent = (inv.name || '친구') + '님이 친구 초대를 보냈어요';
+    if (facts) {
+      facts.innerHTML = (inv.place ? '<span class="me-badge"><svg class="ic ln" aria-hidden="true"><use href="#l-pin"/></svg>' + escapeHtml(inv.place) + '</span>' : '') +
+        '<span class="me-badge ' + (inv.mode === 'car' ? 'car' : 'transit') + '">' + modeLabel(inv.mode) + '</span>';
+    }
   }
   function openInviteSheet(inv) {
     var sheet = $('inviteSheet'); if (!sheet || !inv) return;
     PENDING_INVITE = inv;
-    var head = $('inviteHeadline'), facts = $('inviteFacts');
-    if (head) head.textContent = inv.name + '님이 친구 초대를 보냈어요';
-    if (facts) {
-      facts.innerHTML = '<span class="me-badge"><svg class="ic ln" aria-hidden="true"><use href="#l-pin"/></svg>' + escapeHtml(inv.place) + '</span>' +
-        '<span class="me-badge ' + (inv.mode === 'car' ? 'car' : 'transit') + '">' + modeLabel(inv.mode) + '</span>';
-    }
     S.lastFocus = document.activeElement;
     sheet.hidden = false;
+    if (inv.server) {
+      /* 서버 초대 — 보낸 사람 정보를 먼저 확인한다(실패해도 수락 버튼은 남긴다) */
+      var head = $('inviteHeadline'), facts = $('inviteFacts');
+      if (head) head.textContent = '친구 초대를 확인하는 중이에요…';
+      if (facts) facts.innerHTML = '';
+      syncReq('/invite?id=' + encodeURIComponent(inv.inviteId), 'GET', null, 6000).then(function (res) {
+        if (PENDING_INVITE !== inv) return;
+        var j = res && res.ok ? res.body : null;
+        if (j && j.ok && j.invite) {
+          inv.name = String(j.invite.name || '').slice(0, 14);
+          inv.place = String(j.invite.station || '').slice(0, 40);
+          inv.mode = normMode(j.invite.mode);
+          if (typeof j.invite.lat === 'number' && typeof j.invite.lng === 'number') { inv.lat = j.invite.lat; inv.lng = j.invite.lng; }
+          paintInviteSheet(inv);
+        } else {
+          if (head) head.textContent = '초대 정보를 불러오지 못했어요';
+          if (facts) facts.innerHTML = '<span class="me-badge">서버에 연결되면 다시 확인할 수 있어요</span>';
+        }
+      });
+      return;
+    }
+    paintInviteSheet(inv);
   }
   function closeInviteSheet() {
     var s = $('inviteSheet'); if (s) s.hidden = true;
@@ -5987,13 +6493,55 @@
   }
   function registerInvite() {
     var inv = PENDING_INVITE;
+    if (!inv) return;
+    if (inv.server) {
+      if (!PROFILE.loggedIn || !PROFILE.name || !PROFILE.place) {
+        /* 수락하려면 내 닉네임·출발지가 필요 — 초대 시트를 잠시 감추고 로그인 시트를 먼저 띄운다.
+           저장하거나 취소해서 로그인 시트를 닫으면 closeLoginSheet 가 초대 시트를 다시 연다. */
+        toast('내 닉네임과 출발지를 먼저 정해 주세요');
+        closeInviteSheet();
+        openLoginSheet('login');
+        return;
+      }
+      if (inv._busy) return;
+      inv._busy = true;
+      var btn = $('inviteRegister'); if (btn) btn.disabled = true;
+      syncReq('/invite/accept', 'POST', { inviteId: inv.inviteId, friend: profilePayload() }, 8000).then(function (res) {
+        inv._busy = false;
+        if (btn) btn.disabled = false;
+        if (PENDING_INVITE !== inv) return;
+        var j = res && res.ok ? res.body : null;
+        if (!res || !j || !j.ok) {
+          var err = (j && j.error) || '';
+          if (err === 'self') toast('내가 보낸 초대는 내가 받을 수 없어요');
+          else if (err === 'not_found' || err === 'expired') toast('만료됐거나 찾을 수 없는 초대 링크예요');
+          else if (err === 'bad_owner' || err === 'bad_profile') toast('기기 정보를 확인하지 못했어요');
+          else toast('서버에 연결하지 못했어요 — 잠시 뒤 다시 눌러 주세요');
+          return;
+        }
+        var other = j.friend || j.inviter || null;
+        removeInviteParam();
+        closeInviteSheet();
+        PENDING_INVITE = null;
+        var added = other ? upsertServerFriend(other) : null;
+        if (added) {
+          SYNC.state = 'ok'; SYNC.at = Date.now();
+          saveFriends(); renderFriendsAll();
+          toast(added.name + '님을 친구로 등록했어요 — 두 기기의 친구 목록에 함께 저장됐어요');
+        } else {
+          toast('친구로 등록했어요');
+        }
+        if ($('meFriends')) renderMe();
+      });
+      return;
+    }
+    /* 예전 0원 링크 — 링크를 연 이 기기에만 등록(단방향 폴백) */
     removeInviteParam();
     closeInviteSheet();
     PENDING_INVITE = null;
-    if (!inv) return;
-    var res = addFriend(inv);
-    if (res.ok) toast(inv.name + '님을 친구로 등록했어요 — 「내 정보 > 내 친구」에서 볼 수 있어요');
-    else if (res.reason === 'dup') toast(inv.name + '님은 이미 친구로 등록되어 있어요');
+    var res2 = addFriend(inv);
+    if (res2.ok) toast(inv.name + '님을 친구로 등록했어요 — 「내 정보 > 내 친구」에서 볼 수 있어요');
+    else if (res2.reason === 'dup') toast(inv.name + '님은 이미 친구로 등록되어 있어요');
     else toast('초대 정보를 읽을 수 없어요');
     renderFriendPick();
     if ($('meFriends')) renderMe();
@@ -6172,7 +6720,10 @@
     try {
       [PROFILE_KEY, PREFS_KEY, FRIENDS_KEY, FAV_KEY, REC_KEY].forEach(function (k) { localStorage.removeItem(k); });
       sessionStorage.removeItem(SES_KEY);
+      sessionStorage.removeItem(NAVI_CACHE_KEY);
+      sessionStorage.removeItem(GEO_FIX_KEY);
     } catch (e) { /* 무해 */ }
+    NAVI_MEM = null; SYNC.state = 'idle'; SYNC.at = 0; SYNC.lastInvite = ''; GPS_FIX = null;
     PROFILE = { loggedIn: false, name: '', email: '', place: '', mode: 'transit', freq: [], lat: null, lng: null, at: 0 };
     PREFS = { basis: 'fair', category: '카페', reduceMotion: false };
     FRIENDS = []; FAVS = []; RECENTS = [];
@@ -6213,8 +6764,8 @@
       '</div>' +
       '<div class="me-appinfo">' +
         '<div><b>어디서볼까 v' + APP_VERSION + '</b> · 0원 구조</div>' +
-        '<div>날씨는 <b>Open-Meteo</b> 무료 API를 쓰고, 입력·프로필·친구·설정은 <b>이 기기 localStorage</b>에만 저장돼요. 광고·유료 결제 없음.</div>' +
-        '<div>지하철 시간은 내장 노선 그래프로 기기 안에서 계산해 외부 경로 조회 비용도 0원이에요.</div>' +
+        '<div>날씨는 <b>Open-Meteo</b> 무료 API를 쓰고, 입력·프로필·설정은 <b>이 기기 localStorage</b>에 저장돼요. 친구 목록은 <b>Cloudflare Worker+KV(무료)</b>로 기기 간 양방향 동기화돼요(비밀번호·이메일 없이 랜덤 기기 토큰만).</div>' +
+        '<div>지하철 시간은 내장 노선 그래프로 기기 안에서 계산하고, 자차는 카카오모빌리티 길찾기(무료 하루 1만건)로 실측 도로 시간·거리를 받아요(실패하면 추정치).</div>' +
       '</div>';
     var ex = $('meExport'); if (ex) ex.addEventListener('click', exportData);
     var ib = $('meImportBtn'); if (ib) ib.addEventListener('click', function () { var inp = $('meImport'); if (inp) inp.click(); });
@@ -6431,6 +6982,9 @@
     var inv = parseInviteParam();
     if (inv) openInviteSheet(inv);
 
+    /* 내 기기 토큰의 친구 목록을 서버(KV)와 맞춘다 — 실패하면 기기 저장 목록 그대로 */
+    setTimeout(function () { try { syncFriendsFromServer({ silent: true }); } catch (e) { /* 무해 */ } }, 350);
+
     if (restored && S.data && S.data.ok) {
       /* 같은 세션에서 돌아왔다 — 마지막 결과까지 그대로 복원 */
       S.sample = !!S.data.sample;
@@ -6452,6 +7006,10 @@
     profile: function () { return PROFILE; },
     prefs: function () { return PREFS; },
     renderMe: renderMe, inviteUrl: buildInviteUrl,
+    lastInviteUrl: function () { return SYNC.lastInvite || ''; },
+    syncFriends: syncFriendsFromServer, ownerId: getOwnerId, useMyLocation: useMyLocation,
+    syncState: function () { return { state: SYNC.state, at: SYNC.at, busy: SYNC.busy }; },
+    naviCacheKey: NAVI_CACHE_KEY,
     req: function () { return { reqId: REQ, run: RUN, runningSig: runningSig }; }, inputSig: inputSig };
 })();
 </script>
