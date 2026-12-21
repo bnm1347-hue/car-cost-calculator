@@ -432,19 +432,20 @@
   .pane-in-r{animation:paneInR .28s cubic-bezier(.22,1,.36,1)}
   .pane-in-l{animation:paneInL .28s cubic-bezier(.22,1,.36,1)}
 
-  /* ── 하단 탭 바 — 찾기 / 결과 (화이트 글래스 + 슬라이딩 알약) ── */
+  /* ── 하단 탭 바 — 찾기 / 결과 / 내 정보 (화이트 글래스 + 슬라이딩 알약) ── */
   .tabbar{position:fixed; left:0; right:0; bottom:0; z-index:34;
     background:var(--bar-glass);
     -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%);
     border-top:1px solid var(--sep); padding:6px 14px calc(6px + env(safe-area-inset-bottom))}
-  .tabbar-in{position:relative; max-width:420px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:4px;
+  .tabbar-in{position:relative; max-width:420px; margin:0 auto; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:4px;
     padding:4px; border-radius:22px; background:var(--fill)}
   .tabbtn{position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
-    min-height:52px; padding:0 8px; border:0; border-radius:18px; background:transparent; cursor:pointer;
-    color:var(--muted); font:inherit; font-size:12.5px; font-weight:700; letter-spacing:-.01em}
+    min-height:52px; padding:0 4px; border:0; border-radius:18px; background:transparent; cursor:pointer;
+    color:var(--muted); font:inherit; font-size:12.5px; font-weight:700; letter-spacing:-.01em; min-width:0}
   .tabbtn .ic{width:22px; height:22px; stroke-width:1.9; transition:color .16s ease, transform .3s cubic-bezier(.34, 1.56, .64, 1)}
   .tabbtn[aria-selected="true"]{color:var(--accent-ink)}
   .tabbtn[data-tab="result"][aria-selected="true"]{color:var(--brand)}
+  .tabbtn[data-tab="me"][aria-selected="true"]{color:var(--brand)}
   .tabbar-in .eo-pill{border-radius:18px; box-shadow:inset 0 0 0 1px rgba(77,168,255,.26);
     background:linear-gradient(135deg, rgba(77,168,255,.17) 0%, rgba(52,211,153,.17) 100%)}
   .tabbar-in.has-pill .tabbtn[aria-selected="true"]{background:transparent}
@@ -484,14 +485,14 @@
   .mk.dim{border-color:var(--est-line); color:var(--muted); font-weight:600; background:#fff}
   .mk .mkstar{display:inline-block; width:9px; height:9px; vertical-align:-1px}
 
-  /* 토스트 */
-  .toast{position:fixed; left:50%; transform:translate(-50%, 20px); bottom:calc(84px + env(safe-area-inset-bottom));
+  /* 토스트 — 주요 버튼(하단 CTA·탭 바·공유 바)을 가리지 않게 화면 위쪽에 띄운다 */
+  .toast{position:fixed; left:50%; transform:translate(-50%, -14px); top:calc(16px + env(safe-area-inset-top)); bottom:auto;
     background:var(--toast-bg); color:var(--toast-ink); font-size:13px; font-weight:600; padding:11px 18px;
     border-radius:99px; box-shadow:var(--shadow-toast); opacity:0; pointer-events:none;
-    transition:opacity .18s, transform .18s; z-index:45; max-width:88vw; text-align:center;
+    transition:opacity .18s, transform .18s; z-index:70; max-width:88vw; text-align:center;
     -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
   .toast[data-show="1"]{opacity:1; transform:translate(-50%,0)}
-  body.has-bar .toast{bottom:calc(148px + env(safe-area-inset-bottom))}
+  body.has-bar .toast{top:calc(16px + env(safe-area-inset-top)); bottom:auto}
 
   /* 공유 시트 — 바텀 시트 */
   .sheet{position:fixed; inset:0; z-index:40; display:flex; align-items:flex-end; justify-content:center;
@@ -770,6 +771,177 @@
     .pane-in-r, .pane-in-l{animation:none !important}
     button, a, .eo-pill, .catbtn, .cand, .place-main, .cta, .modeseg button{transition:none !important}
   }
+  /* 앱 내 「모션 줄이기」 토글 — OS 설정과 별개로 같은 규칙을 적용한다 */
+  html[data-reduce-motion="1"]{scroll-behavior:auto}
+  html[data-reduce-motion="1"] *, html[data-reduce-motion="1"] *::before, html[data-reduce-motion="1"] *::after{
+    animation-duration:.001ms !important; animation-delay:0s !important; animation-iteration-count:1 !important;
+    transition-duration:.001ms !important; transition-delay:0s !important; scroll-behavior:auto !important}
+  html[data-reduce-motion="1"] .sk::after{animation:none !important; opacity:0; display:none}
+  html[data-reduce-motion="1"] .spin{animation:sp 1.8s linear infinite !important}
+  html[data-reduce-motion="1"] .eo-rise, html[data-reduce-motion="1"] .pane-in-r, html[data-reduce-motion="1"] .pane-in-l{animation:none !important}
+  html[data-reduce-motion="1"] .eo-pill{transition:none !important}
+
+  /* ══════════ 내 정보 화면 (3번째 탭) ══════════ */
+  .me{display:grid; gap:14px; min-width:0}
+  .me-card{background:var(--card); border:1px solid var(--sep); border-radius:var(--r);
+    box-shadow:var(--shadow-card); padding:16px; display:grid; gap:12px; min-width:0}
+  .me-card-head{display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0}
+  .me-card-head h2{margin:0; font-size:16px; font-weight:800; letter-spacing:-.025em; display:flex; align-items:center; gap:8px; min-width:0}
+  .me-card-head .ic-tile{width:28px; height:28px; border-radius:9px}
+  .me-card-head .ic-tile .ic{width:15px; height:15px}
+  .me-sub{margin:0; font-size:12.5px; color:var(--muted); line-height:1.5}
+  .me-sub b{color:var(--ink-2); font-weight:700}
+  .me-acc{display:grid; gap:12px}
+  .me-acc-top{display:grid; grid-template-columns:52px minmax(0,1fr); gap:12px; align-items:center}
+  .me-av{width:52px; height:52px; border-radius:50%; background:var(--grad-soft); color:var(--accent-ink);
+    display:grid; place-items:center; border:1px solid rgba(77,168,255,.2); flex:0 0 auto}
+  .me-av .ic{width:26px; height:26px}
+  .me-name{font-size:19px; font-weight:800; letter-spacing:-.03em; margin:0; line-height:1.25; overflow-wrap:anywhere}
+  .me-id{font-size:12.5px; color:var(--muted); margin:2px 0 0; overflow-wrap:anywhere; line-height:1.45}
+  .me-badge{display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:800; letter-spacing:-.01em;
+    border-radius:99px; padding:3px 10px; background:var(--fill); color:var(--muted); line-height:1.35}
+  .me-badge.on{background:var(--brand-soft); color:var(--mint-ink)}
+  .me-badge.guest{background:var(--fill); color:var(--muted)}
+  .me-badge.car{background:var(--accent-soft); color:var(--accent-ink)}
+  .me-badge.transit{background:var(--brand-soft); color:var(--mint-ink)}
+  .me-badge .ic{width:12px; height:12px}
+  .me-facts{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+  .me-actions{display:flex; flex-wrap:wrap; gap:8px}
+  .mbtn{display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 16px;
+    border:1px solid var(--sep); border-radius:13px; background:var(--card); color:var(--ink-2);
+    font:inherit; font-size:14px; font-weight:700; letter-spacing:-.02em; cursor:pointer; white-space:nowrap}
+  .mbtn:active{background:var(--fill)}
+  .mbtn .ic{width:15px; height:15px}
+  .mbtn.pri{background:var(--grad); border-color:transparent; color:var(--on-grad); font-weight:800;
+    box-shadow:0 14px 26px -18px rgba(29,140,190,.9)}
+  .mbtn.soft{background:var(--accent-soft); border-color:transparent; color:var(--accent-ink)}
+  .mbtn.danger{color:#B42318; background:#FFF4F2; border-color:#FAD7D2}
+  .mbtn.sm{min-height:38px; padding:0 12px; font-size:12.5px; border-radius:11px}
+  .mbtn.grow{flex:1 1 auto}
+  .mbtn[disabled]{opacity:.5; cursor:default}
+  .me-fr-actions .mbtn{flex:1 1 0; min-width:0; padding:0 8px}
+  .me-form{display:grid; gap:9px}
+  .me-field{display:grid; gap:4px; min-width:0}
+  .me-field > span{font-size:12px; font-weight:700; color:var(--muted); padding-left:2px}
+  .me-in{width:100%; min-height:46px; padding:0 12px; border:1px solid var(--sep); border-radius:12px;
+    background:var(--fill); color:var(--ink); font:inherit; font-size:16px; font-weight:600; letter-spacing:-.01em; outline:0}
+  .me-in:focus{border-color:var(--accent-line); background:var(--card); box-shadow:0 0 0 3px rgba(77,168,255,.12)}
+  .me-in::placeholder{color:var(--muted); font-weight:400; opacity:.85}
+  .me-seg{display:inline-flex; width:100%; padding:3px; gap:3px; border-radius:12px; background:var(--fill)}
+  .me-seg button{flex:1; min-height:40px; border:0; border-radius:9px; background:transparent; color:var(--muted);
+    font:inherit; font-size:13.5px; font-weight:700; cursor:pointer}
+  .me-seg button[aria-pressed="true"]{background:var(--card); color:var(--brand); box-shadow:var(--shadow-seg)}
+  .me-seg button[data-mode="car"][aria-pressed="true"]{color:var(--accent-ink)}
+  .me-tags{display:flex; flex-wrap:wrap; gap:6px; min-height:4px}
+  .me-tag{display:inline-flex; align-items:center; gap:2px; min-height:34px; padding:0 4px 0 12px; border-radius:999px;
+    background:var(--accent-soft); border:1px solid var(--accent-line); color:var(--accent-ink); font-size:12.5px; font-weight:700}
+  .me-tag > button.tgpick{display:inline-flex; align-items:center; border:0; background:transparent; color:inherit; font:inherit;
+    font-size:12.5px; font-weight:700; min-height:32px; padding:0; cursor:pointer}
+  .me-tag .tgdel{width:28px; height:28px; border:0; border-radius:50%; background:transparent; color:var(--muted);
+    display:grid; place-items:center; cursor:pointer; padding:0}
+  .me-tag .tgdel .ic{width:11px; height:11px}
+  .me-tag-add{display:flex; gap:6px; align-items:center}
+  .me-tag-add .me-in{flex:1; min-width:0; min-height:44px; font-size:15px}
+  .me-tag-add .mbtn{flex:0 0 auto; min-height:44px}
+  .me-notice{font-size:12px; color:var(--muted); line-height:1.55; padding:10px 12px; background:var(--fill); border-radius:12px; margin:0}
+  .me-notice b{color:var(--ink-2); font-weight:700}
+  .me-subhead{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:2px}
+  .me-subhead b{font-size:13px; font-weight:800; color:var(--ink-2); letter-spacing:-.02em}
+  .me-subhead span{font-size:12px; color:var(--muted); font-weight:600}
+  .friend-list{display:grid; gap:8px}
+  .friend-card{display:grid; grid-template-columns:38px minmax(0,1fr) auto; gap:8px 10px; align-items:center;
+    padding:11px; border:1px solid var(--sep); border-radius:14px; background:var(--paper-2)}
+  .friend-av{width:38px; height:38px; border-radius:50%; background:var(--grad-soft); color:var(--accent-ink);
+    display:grid; place-items:center; flex:0 0 auto}
+  .friend-av .ic{width:19px; height:19px}
+  .friend-mid{min-width:0; display:grid; gap:2px}
+  .friend-name{font-size:14.5px; font-weight:800; letter-spacing:-.02em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .friend-meta{display:flex; align-items:center; gap:5px; font-size:12px; color:var(--muted); min-width:0; flex-wrap:wrap}
+  .friend-ops{display:flex; align-items:center; gap:4px}
+  .friend-ops .mbtn{padding:0 10px}
+  .friend-add{grid-column:1 / -1}
+  .friend-empty{padding:14px; border-radius:14px; background:var(--fill); color:var(--muted); font-size:12.5px; text-align:center; line-height:1.5}
+  .friend-form{padding:12px; border-radius:14px; background:var(--fill); display:grid; gap:9px}
+  .friend-form .me-in{background:var(--card)}
+  .friend-form-title{font-size:13px; font-weight:800; color:var(--ink-2); margin:0}
+  .msave-group{display:grid; gap:6px}
+  .msave-list{display:grid; gap:7px}
+  .msave{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center;
+    padding:10px 10px 10px 12px; border:1px solid var(--sep); border-radius:13px; background:var(--paper-2)}
+  .msave-mid{min-width:0; display:grid; gap:2px}
+  .msave-name{font-size:13.5px; font-weight:800; letter-spacing:-.02em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .msave-meta{font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .msave-ops{display:flex; gap:4px}
+  .msave-ops .mbtn{padding:0 10px}
+  .msave-empty{font-size:12.5px; color:var(--muted); padding:12px; border-radius:12px; background:var(--fill); line-height:1.55}
+  .msave-empty b{color:var(--ink-2); font-weight:700}
+  .pref-row{display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:44px}
+  .pref-row b{font-size:13.5px; font-weight:700}
+  .pref-row small{display:block; font-size:12px; color:var(--muted); font-weight:400; margin-top:1px; line-height:1.4}
+  .pref-sel{min-height:44px; padding:0 10px; border:1px solid var(--sep); border-radius:11px; background:var(--fill);
+    color:var(--ink); font:inherit; font-size:14px; font-weight:600; min-width:0; max-width:56%}
+  .switch{position:relative; width:50px; height:30px; flex:0 0 auto; border-radius:99px; border:0; padding:0; cursor:pointer;
+    background:var(--fill-strong)}
+  .switch::after{content:''; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 3px rgba(15,23,42,.22); transition:transform .22s cubic-bezier(.22,1,.36,1)}
+  .switch[aria-checked="true"]{background:var(--grad)}
+  .switch[aria-checked="true"]::after{transform:translateX(20px)}
+  .pref-cat{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; padding:3px; border-radius:12px; background:var(--fill)}
+  .pref-cat button{min-height:40px; border:0; border-radius:9px; background:transparent; color:var(--ink-2);
+    font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px; padding:0 3px; min-width:0}
+  .pref-cat button[aria-pressed="true"]{background:var(--card); color:var(--brand); box-shadow:var(--shadow-seg)}
+  .pref-cat button .ic{width:14px; height:14px}
+  .me-appinfo{display:grid; gap:4px; font-size:12px; color:var(--muted); line-height:1.55}
+  .me-appinfo b{color:var(--ink-2)}
+  .me-confirm{padding:12px; border-radius:13px; background:#FFF6F4; border:1px solid #FAD7D2; display:grid; gap:9px}
+  .me-confirm[hidden]{display:none}
+  .me-confirm p{margin:0; font-size:12.5px; color:#9A2B1E; font-weight:600; line-height:1.5}
+
+  /* ── 친구 불러오기 칩 (찾기 화면) + 친구 추가 버튼 ── */
+  .addrow{display:flex; align-items:center; gap:6px; border-top:1px solid var(--sep)}
+  .addrow .add{border-top:0; flex:1; min-width:0}
+  .addfriend{flex:0 0 auto; display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:0 11px;
+    border:0; border-radius:11px; background:var(--accent-soft); color:var(--accent-ink);
+    font:inherit; font-size:12.5px; font-weight:700; letter-spacing:-.02em; cursor:pointer; white-space:nowrap}
+  .addfriend .ic{width:13px; height:13px}
+  .addfriend:active{background:var(--fill-strong)}
+  .friendpick{display:grid; gap:6px; margin-top:2px; min-width:0}
+  .friendpick[hidden]{display:none}
+  .friendpick-lab{display:flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:var(--muted); padding:0 3px}
+  .friendpick-lab .ic{width:13px; height:13px; color:var(--accent-ink)}
+  .fchips{display:flex; gap:6px; overflow-x:auto; padding:2px 0; scrollbar-width:none; -webkit-overflow-scrolling:touch; min-width:0}
+  .fchips::-webkit-scrollbar{display:none}
+  .fchip{flex:0 0 auto; display:inline-flex; align-items:center; gap:5px; min-height:38px; padding:0 12px;
+    border:1px solid var(--accent-line); border-radius:999px; background:var(--accent-soft); color:var(--accent-ink);
+    font:inherit; font-size:12.5px; font-weight:700; letter-spacing:-.01em; white-space:nowrap; cursor:pointer}
+  .fchip .ic{width:12px; height:12px}
+  .fchip small{font-weight:600; opacity:.78}
+  .fchip[data-added="1"]{background:var(--fill); border-color:var(--sep); color:var(--muted); cursor:default}
+  .fbadge{display:inline-block; margin-right:5px; padding:1px 7px; border-radius:99px; background:var(--brand-soft);
+    color:var(--mint-ink); font-size:12px; font-weight:800; line-height:1.35; vertical-align:1px}
+
+  /* ── 간편 로그인 · 친구 추가 · 초대 시트 ── */
+  .sheet-body{display:grid; gap:12px; min-width:0}
+  .soc-row{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px}
+  .socbtn{min-height:46px; border-radius:12px; border:1px solid var(--sep); background:var(--card);
+    font:inherit; font-size:13px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;
+    letter-spacing:-.02em; padding:0 4px; min-width:0}
+  .socbtn.kakao{background:var(--kakao); border-color:var(--kakao); color:var(--kakao-ink)}
+  .socbtn.naver{background:#03C75A; border-color:#03C75A; color:#fff}
+  .socbtn.google{background:#fff; color:var(--ink)}
+  .socbtn .mk{width:19px; height:19px; border-radius:50%; display:inline-grid; place-items:center;
+    font-size:11px; font-weight:800; letter-spacing:0; background:rgba(0,0,0,.08); flex:0 0 auto}
+  .socbtn.naver .mk{background:rgba(255,255,255,.22)}
+  .socbtn.google .mk{background:#EEF3F8; color:#4285F4}
+  .sheet-honest{margin:0; padding:10px 12px; border-radius:12px; background:var(--warn-bg); border:1px solid var(--warn-line);
+    color:var(--warn-ink); font-size:12px; font-weight:600; line-height:1.55}
+  .sheet-honest[data-hit="1"]{background:var(--accent-soft); border-color:var(--accent-line); color:var(--accent-ink)}
+  .sheet-or{display:flex; align-items:center; gap:10px; color:var(--muted); font-size:12px; font-weight:700}
+  .sheet-or::before, .sheet-or::after{content:''; flex:1; height:1px; background:var(--sep)}
+  .invite-from{display:grid; grid-template-columns:40px minmax(0,1fr); gap:10px; align-items:center;
+    padding:12px; border-radius:14px; background:var(--grad-soft); border:1px solid rgba(77,168,255,.16)}
+  .invite-from b{display:block; font-size:15px; font-weight:800; letter-spacing:-.02em; line-height:1.35}
+  .invite-from .me-facts{margin-top:6px}
 </style>
 </head>
 <body>
@@ -791,6 +963,9 @@
 <symbol id="i-star" viewBox="0 0 24 24"><path fill="url(#eodiGrad)" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4 6.2 20.5l1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></symbol>
 <symbol id="l-pin" viewBox="0 0 24 24"><path d="M12 21.2c-.3-.3-6.9-6.6-6.9-11.4a6.9 6.9 0 1 1 13.8 0c0 4.8-6.6 11.1-6.9 11.4Z"/><circle cx="12" cy="9.8" r="2.7"/></symbol>
 <symbol id="l-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.7"/><path d="M4.6 20.2c.8-3.8 3.7-6 7.4-6s6.6 2.2 7.4 6"/></symbol>
+<symbol id="l-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.1"/><path d="M15.4 15.4 20.4 20.4"/></symbol>
+<symbol id="l-edit" viewBox="0 0 24 24"><path d="M4.6 19.4l4.1-.9 9.5-9.5a1.9 1.9 0 0 0 0-2.7l-.5-.5a1.9 1.9 0 0 0-2.7 0l-9.5 9.5-.9 4.1Z"/><path d="M13.4 6.7l3.9 3.9"/></symbol>
+<symbol id="l-trash" viewBox="0 0 24 24"><path d="M5 7.4h14M9.5 7.4V5h5v2.4M7 7.4l.8 11.4h8.4L17 7.4M10.2 11v4.8M13.8 11v4.8"/></symbol>
 <symbol id="l-chev" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
 <symbol id="l-close" viewBox="0 0 24 24"><path d="M6.4 6.4l11.2 11.2M17.6 6.4 6.4 17.6"/></symbol>
 <symbol id="l-plus" viewBox="0 0 24 24"><path d="M12 5.2v13.6M5.2 12h13.6"/></symbol>
@@ -845,7 +1020,14 @@
       </div>
       <div class="card rows">
         <div class="people" id="people"></div>
-        <button class="add" id="add" type="button"><span class="plusicon" aria-hidden="true"><svg class="ic ln"><use href="#l-plus"/></svg></span>사람 추가</button>
+        <div class="addrow">
+          <button class="add" id="add" type="button"><span class="plusicon" aria-hidden="true"><svg class="ic ln"><use href="#l-plus"/></svg></span>사람 추가</button>
+          <button class="addfriend" id="findFriendAdd" type="button"><svg class="ic ln" aria-hidden="true"><use href="#l-user"/></svg>친구 추가</button>
+        </div>
+      </div>
+      <div class="friendpick" id="friendPick" hidden>
+        <div class="friendpick-lab"><svg class="ic ln" aria-hidden="true"><use href="#l-user"/></svg><span>친구 불러오기 — 탭 한 번으로 약속 인원에 넣기</span></div>
+        <div class="fchips" id="friendChips"></div>
       </div>
       <div class="psug" id="psug" role="listbox" aria-label="출발지 후보" hidden></div>
     </section>
@@ -904,6 +1086,16 @@
     <div class="results" id="results" aria-live="polite"></div>
   </div>
 
+  <div class="pane me" id="paneMe" role="tabpanel" aria-labelledby="tabMe" hidden>
+    <section class="me-card" id="meAccount" aria-label="내 계정"></section>
+    <section class="me-card" id="meOrigin" aria-label="내 기본 출발지"></section>
+    <section class="me-card" id="meFriends" aria-label="내 친구"></section>
+    <section class="me-card" id="meSaves" aria-label="내 약속"></section>
+    <section class="me-card" id="mePrefs" aria-label="기본 설정"></section>
+    <section class="me-card" id="meData" aria-label="데이터 관리와 앱 정보"></section>
+    <input type="file" id="meImport" accept="application/json,.json" hidden>
+  </div>
+
   <footer>
     <p>이동 시간은 <b>낮 약속 기준 예상</b>이고, 앱에 내장한 지하철 노선·환승(환승 5분)으로 계산해요 — 외부 조회 없이 기기 안에서 끝나요. 장소는 <b>카카오맵 장소 검색</b> 결과예요.<br>정확한 시간은 각자 네이버·카카오·티맵 길찾기로 확인하세요.</p>
     <p>입력한 이름·출발지는 이 기기 브라우저에만 저장돼요.<br>기본 위치 검색은 카카오맵에서만 이뤄져요.<br>장소 순서를 정할 때는 역·가게 이름만 카카오맵 장소 검색·블로그 언급 조회로 넘어가고, 좌표는 넘어가지 않아요. 가게 썸네일은 네이버 이미지 검색에서 받아 와요.</p>
@@ -915,12 +1107,16 @@
 <nav class="tabbar" id="tabbar" aria-label="화면 이동">
   <div class="tabbar-in" role="tablist" aria-label="화면 이동">
     <button class="tabbtn" id="tabFind" type="button" role="tab" aria-selected="true" aria-controls="paneFind" data-tab="find">
-      <svg class="ic ln" aria-hidden="true"><use href="#l-user"/></svg>
+      <svg class="ic ln" aria-hidden="true"><use href="#l-search"/></svg>
       <span>찾기</span>
     </button>
     <button class="tabbtn" id="tabResult" type="button" role="tab" aria-selected="false" aria-controls="paneResult" data-tab="result">
       <svg class="ic ln" aria-hidden="true"><use href="#l-pin"/></svg>
       <span>결과</span>
+    </button>
+    <button class="tabbtn" id="tabMe" type="button" role="tab" aria-selected="false" aria-controls="paneMe" data-tab="me">
+      <svg class="ic ln" aria-hidden="true"><use href="#l-user"/></svg>
+      <span>내 정보</span>
     </button>
   </div>
 </nav>
@@ -951,6 +1147,102 @@
     <div class="sheet-actions">
       <button class="btn2 primary" id="sheetcopy" type="button">복사하기</button>
       <button class="btn2" id="sheetclose2" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 간편 로그인 / 프로필 시트 -->
+<div class="sheet" id="meSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="meSheetTitle">
+    <div class="sheet-head">
+      <span class="brandmark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M17.6 19.6h6c7.5 0 6.5 12.4 12.9 12.4" stroke="url(#eodiGrad)" stroke-width="3.6" stroke-linecap="round"/><path d="M17.6 44.4h6c7.5 0 6.5-12.4 12.9-12.4" stroke="url(#eodiGrad)" stroke-width="3.6" stroke-linecap="round"/><circle cx="13.1" cy="19.6" r="3.9" fill="url(#eodiGrad)"/><circle cx="13.1" cy="44.4" r="3.9" fill="url(#eodiGrad)"/><circle cx="46" cy="32" r="13.4" fill="#34D399"/><path d="M46 24.3c-3.3 0-5.9 2.7-5.9 5.9 0 4.6 5.9 10.8 5.9 10.8s5.9-6.2 5.9-10.8c0-3.2-2.6-5.9-5.9-5.9Z" fill="#FFFFFF"/><circle cx="46" cy="30.2" r="2.15" fill="#34D399"/></svg></span>
+      <div class="sheet-titles">
+        <b id="meSheetTitle">간편 로그인 / 프로필 시작</b>
+        <span>이 기기에만 안전하게 저장돼요</span>
+      </div>
+      <button class="xbtn" id="meSheetClose" type="button" aria-label="닫기"><svg class="ic ln"><use href="#l-close"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="soc-row">
+        <button class="socbtn kakao" type="button" data-soc="카카오"><span class="mk" aria-hidden="true">T</span>카카오</button>
+        <button class="socbtn google" type="button" data-soc="구글"><span class="mk" aria-hidden="true">G</span>구글</button>
+        <button class="socbtn naver" type="button" data-soc="네이버"><span class="mk" aria-hidden="true">N</span>네이버</button>
+      </div>
+      <p class="sheet-honest" id="meSocialNote">지금은 0원 정적 웹 앱이라 실제 카카오·구글·네이버 로그인 서버 인증은 다음 단계에서 연결할 예정이에요. 아래 간편 프로필로 시작하면 이 기기에 안전하게 저장돼 바로 쓸 수 있어요.</p>
+      <div class="sheet-or">또는 간편 프로필로 바로 시작</div>
+      <label class="me-field"><span>닉네임</span>
+        <input class="me-in" id="loginName" type="text" maxlength="14" placeholder="예: 종삼" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></label>
+      <label class="me-field"><span>이메일 또는 아이디 (선택)</span>
+        <input class="me-in" id="loginEmail" type="text" maxlength="60" placeholder="예: bnm1347@naver.com 또는 아이디" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></label>
+      <label class="me-field"><span>기본 출발역 / 동네</span>
+        <input class="me-in" id="loginPlace" type="text" maxlength="40" placeholder="예: 창원중앙역, 성수동" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>
+      <div class="me-field"><span>기본 이동수단</span>
+        <div class="me-seg modeseg" id="loginMode" role="group" aria-label="기본 이동수단">
+          <button type="button" data-mode="transit" aria-pressed="true">대중교통</button>
+          <button type="button" data-mode="car" aria-pressed="false">자차</button>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn2 primary" id="loginStart" type="button">이 기기에 저장하고 시작</button>
+        <button class="btn2" id="meSheetClose2" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 친구 추가 시트 (찾기 화면에서 바로 열기) -->
+<div class="sheet" id="friendSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="friendSheetTitle">
+    <div class="sheet-head">
+      <span class="brandmark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M17.6 19.6h6c7.5 0 6.5 12.4 12.9 12.4" stroke="url(#eodiGrad)" stroke-width="3.6" stroke-linecap="round"/><path d="M17.6 44.4h6c7.5 0 6.5-12.4 12.9-12.4" stroke="url(#eodiGrad)" stroke-width="3.6" stroke-linecap="round"/><circle cx="13.1" cy="19.6" r="3.9" fill="url(#eodiGrad)"/><circle cx="13.1" cy="44.4" r="3.9" fill="url(#eodiGrad)"/><circle cx="46" cy="32" r="13.4" fill="#34D399"/><path d="M46 24.3c-3.3 0-5.9 2.7-5.9 5.9 0 4.6 5.9 10.8 5.9 10.8s5.9-6.2 5.9-10.8c0-3.2-2.6-5.9-5.9-5.9Z" fill="#FFFFFF"/><circle cx="46" cy="30.2" r="2.15" fill="#34D399"/></svg></span>
+      <div class="sheet-titles">
+        <b id="friendSheetTitle">친구 추가</b>
+        <span>저장하면 찾기 입력칸에서 바로 불러와요</span>
+      </div>
+      <button class="xbtn" id="friendSheetClose" type="button" aria-label="닫기"><svg class="ic ln"><use href="#l-close"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <label class="me-field"><span>닉네임</span>
+        <input class="me-in" id="fsName" type="text" maxlength="14" placeholder="예: 철수" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></label>
+      <label class="me-field"><span>출발역 / 동네</span>
+        <input class="me-in" id="fsPlace" type="text" maxlength="40" placeholder="예: 부산역, 성수동" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>
+      <div class="me-field"><span>이동수단</span>
+        <div class="me-seg modeseg" id="fsMode" role="group" aria-label="친구 이동수단">
+          <button type="button" data-mode="transit" aria-pressed="true">대중교통</button>
+          <button type="button" data-mode="car" aria-pressed="false">자차</button>
+        </div>
+      </div>
+      <p class="me-notice">저장한 친구는 「찾기」의 이름·출발지 칸에 글자를 치면 자동완성 맨 위에 뜨고, 누르면 이름·출발역·이동수단이 한 번에 채워져요.</p>
+      <div class="sheet-actions">
+        <button class="btn2 primary" id="fsSave" type="button">친구 저장</button>
+        <button class="btn2" id="friendSheetClose2" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 친구 초대 링크로 들어왔을 때 -->
+<div class="sheet" id="inviteSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="inviteTitle">
+    <div class="sheet-head">
+      <span class="brandmark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M17.6 19.6h6c7.5 0 6.5 12.4 12.9 12.4" stroke="url(#eodiGrad)" stroke-width="3.6" stroke-linecap="round"/><path d="M17.6 44.4h6c7.5 0 6.5-12.4 12.9-12.4" stroke="url(#eodiGrad)" stroke-width="3.6" stroke-linecap="round"/><circle cx="13.1" cy="19.6" r="3.9" fill="url(#eodiGrad)"/><circle cx="13.1" cy="44.4" r="3.9" fill="url(#eodiGrad)"/><circle cx="46" cy="32" r="13.4" fill="#34D399"/><path d="M46 24.3c-3.3 0-5.9 2.7-5.9 5.9 0 4.6 5.9 10.8 5.9 10.8s5.9-6.2 5.9-10.8c0-3.2-2.6-5.9-5.9-5.9Z" fill="#FFFFFF"/><circle cx="46" cy="30.2" r="2.15" fill="#34D399"/></svg></span>
+      <div class="sheet-titles">
+        <b id="inviteTitle">친구 초대</b>
+        <span>어디서볼까 — 약속 노선도</span>
+      </div>
+      <button class="xbtn" id="inviteClose" type="button" aria-label="닫기"><svg class="ic ln"><use href="#l-close"/></svg></button>
+    </div>
+    <div class="invite-from">
+      <span class="friend-av" aria-hidden="true"><svg class="ic ln"><use href="#l-user"/></svg></span>
+      <div>
+        <b id="inviteHeadline">친구 초대가 도착했어요</b>
+        <div class="me-facts" id="inviteFacts"></div>
+      </div>
+    </div>
+    <p class="me-notice">지금은 서버 없는 0원 저장이라 <b>링크를 연 쪽 기기에 등록</b>돼요. 서로 한 번씩 공유하면 양쪽에 저장되고, 추후 실시간 양방향 친구 수락은 서버 연결 시 확장 가능해요.</p>
+    <div class="sheet-actions">
+      <button class="btn2 primary" id="inviteRegister" type="button">친구로 등록</button>
+      <button class="btn2" id="inviteClose2" type="button">닫기</button>
     </div>
   </div>
 </div>
@@ -1021,7 +1313,7 @@
     counts: {},
     countsKey: '',
     placesShown: 0,   // 주변 장소를 몇 곳까지 펼쳐 보이는지(0이면 기본 5곳)
-    tab: 'find',      // 하단 메뉴 — 'find' 찾기 / 'result' 결과
+    tab: 'find',      // 하단 메뉴 — 'find' 찾기 / 'result' 결과 / 'me' 내 정보
     lastFocus: null
   };
 
@@ -1032,6 +1324,147 @@
   var FAV_MAX = 10, REC_MAX = 5;
   var FAVS = [], RECENTS = [];
   var WXSEQ = 0;
+
+  /* ══════════ 내 정보 — 프로필 · 설정 · 친구 (0원 · localStorage) ══════════ */
+  var PROFILE_KEY = 'eodiseo.profile.v1', PREFS_KEY = 'eodiseo.prefs.v1', FRIENDS_KEY = 'eodiseo.friends.v1';
+  var APP_VERSION = '1.2.0';
+  var FREQ_MAX = 5, FRIEND_MAX = 30;
+  var PROFILE = { loggedIn: false, name: '', email: '', place: '', mode: 'transit', freq: [], lat: null, lng: null, at: 0 };
+  var PREFS = { basis: 'fair', category: '카페', reduceMotion: false };
+  var FRIENDS = [];
+  var ME_DRAFT = null;
+  var FRIEND_FORM = { open: false, editId: null, name: '', place: '', mode: 'transit' };
+  var LOGIN_MODE = 'transit', FRIEND_SHEET_MODE = 'transit';
+  var PENDING_INVITE = null;
+
+  function normMode(m) { return m === 'car' ? 'car' : 'transit'; }
+  function modeLabel(m) { return m === 'car' ? '자차' : '대중교통'; }
+  function loadProfile() {
+    try {
+      var p = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+      if (p && typeof p === 'object') {
+        PROFILE = {
+          loggedIn: !!p.loggedIn,
+          name: String(p.name || '').trim().slice(0, 14),
+          email: String(p.email || '').trim().slice(0, 60),
+          place: String(p.place || '').trim().slice(0, 40),
+          mode: normMode(p.mode),
+          freq: Array.isArray(p.freq) ? p.freq.map(function (x) { return String(x || '').trim().slice(0, 40); }).filter(Boolean).slice(0, FREQ_MAX) : [],
+          lat: (typeof p.lat === 'number' && isFinite(p.lat)) ? p.lat : null,
+          lng: (typeof p.lng === 'number' && isFinite(p.lng)) ? p.lng : null,
+          at: +p.at || 0
+        };
+      }
+    } catch (e) { /* 기본값 */ }
+  }
+  function saveProfile() {
+    var out = {
+      loggedIn: !!PROFILE.loggedIn, name: PROFILE.name || '', email: PROFILE.email || '',
+      place: PROFILE.place || '', mode: normMode(PROFILE.mode), freq: (PROFILE.freq || []).slice(0, FREQ_MAX),
+      lat: (typeof PROFILE.lat === 'number' && isFinite(PROFILE.lat)) ? PROFILE.lat : null,
+      lng: (typeof PROFILE.lng === 'number' && isFinite(PROFILE.lng)) ? PROFILE.lng : null,
+      at: PROFILE.at || 0
+    };
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(out)); } catch (e) { /* 무해 */ }
+  }
+  /* 기본 출발지의 좌표 — 내장 역 dict · 동네 dict 에서 바로 찾는다(0원). 없으면 null */
+  function placeCoords(place) {
+    var q = String(place || '').trim();
+    if (!q) return null;
+    var st = lookup(q);
+    if (st && isFinite(st.lat) && isFinite(st.lng)) return { lat: st.lat, lng: st.lng };
+    var d = localDongCands(q);
+    if (d && d.length && isFinite(d[0].lat) && isFinite(d[0].lng)) return { lat: d[0].lat, lng: d[0].lng };
+    return null;
+  }
+  function setProfilePlace(place) {
+    PROFILE.place = place;
+    var co = placeCoords(place);
+    PROFILE.lat = co ? co.lat : null;
+    PROFILE.lng = co ? co.lng : null;
+  }
+  function loadPrefs() {
+    try {
+      var p = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
+      if (p && typeof p === 'object') {
+        if (BASES.some(function (b) { return b.key === p.basis; })) PREFS.basis = p.basis;
+        if (CATS.some(function (c) { return c.key === p.category; })) PREFS.category = p.category;
+        PREFS.reduceMotion = !!p.reduceMotion;
+      }
+    } catch (e) { /* 기본값 */ }
+  }
+  function savePrefs() {
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify({ basis: PREFS.basis, category: PREFS.category, reduceMotion: !!PREFS.reduceMotion })); } catch (e) { /* 무해 */ }
+  }
+  function applyReduceMotion() {
+    try { document.documentElement.setAttribute('data-reduce-motion', PREFS.reduceMotion ? '1' : '0'); } catch (e) { /* 무해 */ }
+  }
+  function syncMeDraft() {
+    ME_DRAFT = { name: PROFILE.name || '', place: PROFILE.place || '', mode: normMode(PROFILE.mode) };
+  }
+  function validFriend(x) {
+    return !!(x && String(x.name || '').trim() && String(x.place || '').trim());
+  }
+  function loadFriends() {
+    try {
+      var f = JSON.parse(localStorage.getItem(FRIENDS_KEY) || '[]');
+      FRIENDS = Array.isArray(f) ? f.filter(validFriend).map(function (x, i) {
+        return {
+          id: String(x.id || ('f' + i)), name: String(x.name).trim().slice(0, 14),
+          place: String(x.place).trim().slice(0, 40), mode: normMode(x.mode), at: +x.at || 0
+        };
+      }).slice(0, FRIEND_MAX) : [];
+    } catch (e) { FRIENDS = []; }
+  }
+  function saveFriends() {
+    try { localStorage.setItem(FRIENDS_KEY, JSON.stringify(FRIENDS.slice(0, FRIEND_MAX))); } catch (e) { /* 무해 */ }
+  }
+  function findFriend(id) {
+    for (var i = 0; i < FRIENDS.length; i++) if (FRIENDS[i].id === id) return FRIENDS[i];
+    return null;
+  }
+  function isFriendInPeople(f) {
+    if (!f) return false;
+    return S.people.some(function (p) {
+      return String(p.name || '').trim() === f.name && String(p.place || '').trim() === f.place;
+    });
+  }
+  function addFriend(f, opts) {
+    opts = opts || {};
+    var name = String((f && f.name) || '').trim().slice(0, 14);
+    var place = String((f && f.place) || '').trim().slice(0, 40);
+    var mode = normMode(f && f.mode);
+    if (!name || !place) return { ok: false, reason: 'empty' };
+    var dup = null;
+    for (var i = 0; i < FRIENDS.length; i++) {
+      if (FRIENDS[i].name === name && FRIENDS[i].place === place && FRIENDS[i].id !== opts.updateId) { dup = FRIENDS[i]; break; }
+    }
+    if (dup) return { ok: false, reason: 'dup', friend: dup };
+    if (opts.updateId) {
+      var ed = findFriend(opts.updateId);
+      if (ed) {
+        ed.name = name; ed.place = place; ed.mode = mode;
+        saveFriends(); renderFriendsAll();
+        return { ok: true, friend: ed, updated: true };
+      }
+    }
+    var item = { id: 'f' + Date.now().toString(36) + Math.floor(Math.random() * 1000), name: name, place: place, mode: mode, at: Date.now() };
+    FRIENDS = [item].concat(FRIENDS).slice(0, FRIEND_MAX);
+    saveFriends(); renderFriendsAll();
+    return { ok: true, friend: item };
+  }
+  function removeFriend(id) {
+    var before = FRIENDS.length;
+    FRIENDS = FRIENDS.filter(function (x) { return x.id !== id; });
+    if (FRIENDS.length === before) return;
+    saveFriends(); renderFriendsAll();
+    toast('친구를 삭제했어요');
+  }
+  function renderFriendsAll() {
+    renderFeedPickSafe();
+    if ($('meFriends')) renderMeFriends();
+  }
+  function renderFeedPickSafe() { try { renderFriendPick(); } catch (e) { /* 부팅 전 */ } }
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function dateStr(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
@@ -2518,9 +2951,11 @@
       });
     }
     if (favline) favline.hidden = !FAVS.length;
+    if ($('meSaves')) renderMeSaves();
   }
   function applySave(item, msg) {
     if (!validSaveItem(item)) return;
+    if (S.busy) { toast('계산 중이에요 — 잠시 뒤 다시 불러와 주세요'); return; }
     S.people = item.people.slice(0, MAX).map(function (p, i) { return normPerson(p, i); });
     if (CATS.some(function (c) { return c.key === item.category; })) S.category = item.category;
     S.pin = null;
@@ -2541,6 +2976,13 @@
     saveFavs();
     renderSaves();
     toast('즐겨찾기를 삭제했어요');
+  }
+  function removeRecent(i) {
+    if (i < 0 || i >= RECENTS.length) return;
+    RECENTS.splice(i, 1);
+    saveRecents();
+    renderSaves();
+    toast('최근 약속을 삭제했어요');
   }
   function openFavForm() {
     var ppl = filledPeople();
@@ -3019,24 +3461,27 @@
      숨겨 두었던 화면을 열 때 알약 위치·지도 크기를 다시 맞춘다. */
   function setTab(tab, opts) {
     opts = opts || {};
-    if (tab !== 'result') tab = 'find';
+    if (tab !== 'result' && tab !== 'me') tab = 'find';
     var prev = S.tab || 'find';
     S.tab = tab;
-    var findPane = $('paneFind'), resPane = $('paneResult');
-    var tf = $('tabFind'), tr = $('tabResult');
+    var findPane = $('paneFind'), resPane = $('paneResult'), mePane = $('paneMe');
+    var tf = $('tabFind'), tr = $('tabResult'), tm = $('tabMe');
     if (findPane) findPane.hidden = (tab !== 'find');
     if (resPane) resPane.hidden = (tab !== 'result');
+    if (mePane) mePane.hidden = (tab !== 'me');
     if (tf) tf.setAttribute('aria-selected', String(tab === 'find'));
     if (tr) tr.setAttribute('aria-selected', String(tab === 'result'));
+    if (tm) tm.setAttribute('aria-selected', String(tab === 'me'));
     var row = document.querySelector('.tabbar-in');
-    if (row) placeRowPill(row, tab === 'result' ? tr : tf, 'tabbar');
+    var activeTab = tab === 'result' ? tr : (tab === 'me' ? tm : tf);
+    if (row) placeRowPill(row, activeTab, 'tabbar');
     if (!opts.boot) {
       if (prev !== tab) {
-        var pane = tab === 'result' ? resPane : findPane;
+        var pane = tab === 'result' ? resPane : (tab === 'me' ? mePane : findPane);
         if (pane) {
           pane.classList.remove('pane-in-r', 'pane-in-l');
           void pane.offsetWidth;   // 시작 자리(반대쪽)를 먼저 확정한 뒤 다시 미끄러뜨린다
-          pane.classList.add(tab === 'result' ? 'pane-in-r' : 'pane-in-l');
+          pane.classList.add(tab === 'find' ? 'pane-in-l' : 'pane-in-r');
         }
         try { window.scrollTo(0, 0); } catch (e) {}
       }
@@ -3049,7 +3494,11 @@
           refreshPills($('paneResult'));
           refreshResultMap();
         });
+      } else if (tab === 'me') {
+        renderMe();
+        requestAnimationFrame(function () { refreshPills($('paneMe')); });
       } else {
+        renderFriendPick();
         requestAnimationFrame(function () { refreshPills($('paneFind')); });
       }
     }
@@ -3104,7 +3553,7 @@
   /* ══════════ 5대 모션 — transform·opacity 만 쓰는 GPU 마이크로 인터랙션 ══════════
      ⑤ 동작 줄이기(prefers-reduced-motion) 설정을 읽어 JS 숫자 롤링·알약 이동도 즉시 끈다. */
   var MOTION_MQ = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)')) || null;
-  function reducedMotion() { return !!(MOTION_MQ && MOTION_MQ.matches); }
+  function reducedMotion() { return !!(PREFS && PREFS.reduceMotion) || !!(MOTION_MQ && MOTION_MQ.matches); }
 
   /* ② 숫자 롤링(카운트업) — 0 → 목표값을 0.32초에 걸쳐 굴러가며 안착(단발성 rAF, ease-out).
      같은 노드에 롤링이 겹치면 앞의 것을 취소하고, 최종 글자는 항상 원래 표기와 똑같다. */
@@ -4451,6 +4900,7 @@
         excluded: S.excluded || [],
         pin: S.pin || null,
         tab: S.tab || 'find',
+        example: !!S.example,
         data: (S.data && S.data.ok) ? S.data : null
       };
       sessionStorage.setItem(SES_KEY, JSON.stringify(snap));
@@ -4477,7 +4927,8 @@
           }).map(function (x) { return { name: String(x.name || ''), lat: x.lat, lng: x.lng }; });
         }
         if (s.pin && typeof s.pin.lat === 'number' && typeof s.pin.lng === 'number') S.pin = s.pin;
-        if (s.tab === 'result' || s.tab === 'find') S.tab = s.tab;
+        if (s.tab === 'result' || s.tab === 'find' || s.tab === 'me') S.tab = s.tab;
+        if (typeof s.example === 'boolean') S.example = s.example;
         if (s.data && s.data.ok && s.data.station && Array.isArray(s.data.times) && s.data.fairness) S.data = s.data;
       }
     } catch (e) { /* 기본값 */ }
@@ -4512,6 +4963,11 @@
         S.people[i].name = name.value;
         clearTimeout(name._t);
         name._t = setTimeout(save, 400);
+        nameSugOpen(name, i);
+      });
+      name.addEventListener('focus', function () { nameSugOpen(name, i); });
+      name.addEventListener('blur', function () {
+        setTimeout(function () { if (SUG.input === name) placeSugHide(); }, 140);
       });
 
       var place = document.createElement('input');
@@ -4540,7 +4996,7 @@
         placeSugOpen(place);
       });
       place.addEventListener('focus', function () {
-        if (String(place.value || '').trim()) placeSugOpen(place);
+        if (String(place.value || '').trim() || FRIENDS.length) placeSugOpen(place);
       });
       place.addEventListener('blur', function () {
         setTimeout(function () { if (SUG.input === place) placeSugHide(); }, 140);
@@ -4569,7 +5025,23 @@
         place.blur(); compute({ focusResults: true });
       });
       name.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter') { ev.preventDefault(); place.focus(); }
+        if (ev.key === 'Escape') { placeSugHide(); return; }
+        if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+          if (SUG.input !== name || !SUG.list.length) return;
+          ev.preventDefault();
+          SUG.idx = (SUG.idx + (ev.key === 'ArrowDown' ? 1 : -1) + SUG.list.length) % SUG.list.length;
+          placeSugRender(name);
+          return;
+        }
+        if (ev.key === 'Enter') {
+          if (SUG.input === name && SUG.list.length) {
+            ev.preventDefault();
+            placeSugPick(SUG.idx < 0 ? 0 : SUG.idx);
+            return;
+          }
+          ev.preventDefault();
+          place.focus();
+        }
       });
 
       /* 이동 수단 토글 — 사람마다 대중교통 / 자차 */
@@ -4627,13 +5099,106 @@
     $('count').textContent = S.people.length + '명';
     $('add').hidden = S.people.length >= MAX;
     refreshPills(host);   // ① 사람별 대중교통|자차 알약을 지금 선택된 쪽에 놓는다
+    renderFriendPick();   // 친구 불러오기 칩 — 이미 들어온 친구는 추가됨 표시
   }
 
   /* 입력칸 후보 — 역·줄임말·전국 동네 이름을 한 목록에 담아, 글자를 치는 동안 후보가 뜨게 한다.
      (예전에는 아무 후보도 없어서 ‘성수동’을 쳐도 반응이 없어 보였다)
      같은 이름이 여럿이면(중앙동 34곳) 시·구를 함께 보여 주고, 고른 값은
      「부산 중구 중앙동」처럼 시·구가 붙은 전체 이름으로 넣는다. */
-  var SUG = { list: [], idx: -1, input: null, note: '' };
+  var SUG = { list: [], idx: -1, input: null, note: '', onPick: null, rowIndex: -1 };
+
+  /* 저장한 친구를 자동완성 맨 위에 올린다 — 이름·출발지 부분 일치, 빈 검색어면 모든 친구 */
+  function friendSuggestCands(q) {
+    if (!FRIENDS.length) return [];
+    var k = normKey(q);
+    var out = [];
+    for (var i = 0; i < FRIENDS.length && out.length < 3; i++) {
+      var f = FRIENDS[i];
+      if (!k || normKey(f.name).indexOf(k) >= 0 || normKey(f.place).indexOf(k) >= 0) {
+        out.push({ friend: true, f: f, label: f.name, sub: f.place + ' · ' + modeLabel(f.mode), value: f.place, rank: -1, tier: 0, len: 0 });
+      }
+    }
+    return out;
+  }
+  /* 이름 입력칸 — 친구 이름이 부분 일치하면 그 친구를 추천 */
+  function nameSugOpen(input, idx) {
+    if (!input) return;
+    if (!FRIENDS.length) { if (SUG.input === input) placeSugHide(); return; }
+    var list = friendSuggestCands(input.value).slice(0, 4);
+    if (!list.length) { placeSugHide(); return; }
+    SUG.input = input;
+    SUG.idx = -1;
+    SUG.rowIndex = idx;
+    SUG.onPick = null;
+    SUG.list = list;
+    SUG.note = '';
+    placeSugRender(input);
+  }
+  /* 내 정보·시트의 출발지 입력칸에도 같은 자동완성(역·동네)을 붙인다 */
+  function attachPlaceSuggest(input, onPick) {
+    if (!input) return;
+    input.setAttribute('autocomplete', 'off');
+    input.setAttribute('autocorrect', 'off');
+    input.setAttribute('autocapitalize', 'off');
+    input.spellcheck = false;
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', 'psug');
+    input.setAttribute('aria-expanded', 'false');
+    function open() {
+      SUG.input = input;
+      SUG.idx = -1;
+      SUG.rowIndex = -1;
+      SUG.onPick = onPick || null;
+      var res = placeSugCands(input.value);
+      SUG.list = res.list.filter(function (c) { return !c.friend; });
+      SUG.note = res.note;
+      placeSugRender(input);
+    }
+    input.addEventListener('input', open);
+    input.addEventListener('focus', function () { if (String(input.value || '').trim() || FRIENDS.length) open(); });
+    input.addEventListener('blur', function () {
+      setTimeout(function () { if (SUG.input === input) placeSugHide(); }, 140);
+    });
+    input.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') {
+        if (SUG.input === input) { ev.stopPropagation(); placeSugHide(); }
+        return;
+      }
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+        if (SUG.input !== input || !SUG.list.length) return;
+        ev.preventDefault();
+        SUG.idx = (SUG.idx + (ev.key === 'ArrowDown' ? 1 : -1) + SUG.list.length) % SUG.list.length;
+        placeSugRender(input);
+        return;
+      }
+      if (ev.key === 'Enter' && SUG.input === input && SUG.list.length) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        placeSugPick(SUG.idx < 0 ? 0 : SUG.idx);
+      }
+    });
+  }
+  /* 친구 추천을 고르면 그 행의 이름·출발지·이동수단을 한 번에 채운다 */
+  function fillRowFromFriend(idx, f) {
+    if (!f) return;
+    if (S.busy) { toast('계산 중이에요 — 잠시 뒤 다시 넣어 주세요'); return; }
+    if (!(idx >= 0 && S.people[idx])) {
+      if (S.people.length >= MAX) { toast('사람은 최대 ' + MAX + '명까지 넣을 수 있어요'); return; }
+      S.people.push({ name: f.name, place: f.place, mode: normMode(f.mode) });
+    } else {
+      S.people[idx].name = f.name;
+      S.people[idx].place = f.place;
+      S.people[idx].mode = normMode(f.mode);
+    }
+    S.example = false;
+    dropPin();
+    clearExcluded();
+    updateExhint();
+    renderPeople();
+    save();
+    toast(f.name + ' — ' + f.place + ' · ' + modeLabel(f.mode) + ' 정보를 채웠어요');
+  }
 
   /* 인구·이용이 많은 곳부터 — 서울 → 경기·인천 → 광역시 → 그 밖 */
   var CITY_TIER = { '서울': 0, '경기': 1, '인천': 1, '부산': 2, '대구': 2, '광주': 2, '대전': 2, '울산': 2, '세종': 2 };
@@ -4645,7 +5210,8 @@
   function placeSugCands(q) {
     var raw = String(q || '').trim();
     var k = normKey(raw);
-    if (!k) return { list: [], note: '' };
+    var frs = friendSuggestCands(raw);
+    if (!k) return { list: frs, note: '' };
     var out = [], seen = {};
     function add(label, sub, value, rank, city) {
       var key = normKey(value) + '|' + normKey(sub);
@@ -4701,7 +5267,8 @@
       note = '‘' + raw.split(/\s+/).pop() + '’이 전국에 ' + same.length +
         '곳이에요 — 「부산 중앙동」처럼 시·구를 함께 적으면 바로 잡혀요';
     }
-    return { list: out.slice(0, 6), note: note };
+    var slim = out.slice(0, Math.max(0, 6 - frs.length));
+    return { list: frs.concat(slim), note: note };
   }
 
   function placeSugPos(input) {
@@ -4728,12 +5295,22 @@
       b.setAttribute('role', 'option');
       if (i === SUG.idx) b.setAttribute('aria-selected', 'true');
       var t = document.createElement('b');
-      t.textContent = c.label;
-      b.appendChild(t);
-      if (c.sub) {
-        var s = document.createElement('small');
-        s.textContent = c.sub;
-        b.appendChild(s);
+      if (c.friend) {
+        b.dataset.friend = '1';
+        var badge = document.createElement('span');
+        badge.className = 'fbadge';
+        badge.textContent = '친구';
+        t.appendChild(badge);
+        t.appendChild(document.createTextNode(c.label + ' · ' + c.sub));
+        b.appendChild(t);
+      } else {
+        t.textContent = c.label;
+        b.appendChild(t);
+        if (c.sub) {
+          var s = document.createElement('small');
+          s.textContent = c.sub;
+          b.appendChild(s);
+        }
       }
       b.addEventListener('pointerdown', function (ev) { ev.preventDefault(); placeSugPick(i); });
       b.addEventListener('click', function (ev) { ev.preventDefault(); if (SUG.list.length) placeSugPick(i); });
@@ -4754,6 +5331,8 @@
     if (!input) return;
     SUG.input = input;
     SUG.idx = -1;
+    SUG.onPick = null;
+    SUG.rowIndex = Array.prototype.indexOf.call(document.querySelectorAll('.place-in'), input);
     var res = placeSugCands(input.value);
     SUG.list = res.list;
     SUG.note = res.note;
@@ -4766,6 +5345,8 @@
     SUG.list = [];
     SUG.idx = -1;
     SUG.note = '';
+    SUG.onPick = null;
+    SUG.rowIndex = -1;
     if (box && !box.hidden) box.hidden = true;
   }
 
@@ -4773,6 +5354,24 @@
     var c = SUG.list[i];
     var input = SUG.input;
     if (!c || !input) return;
+    if (c.friend) {
+      var rowIdx = SUG.rowIndex;
+      if (!(rowIdx >= 0)) {
+        rowIdx = Array.prototype.indexOf.call(document.querySelectorAll('.place-in'), input);
+        if (rowIdx < 0) rowIdx = Array.prototype.indexOf.call(document.querySelectorAll('.name-in'), input);
+      }
+      placeSugHide();
+      fillRowFromFriend(rowIdx, c.f);
+      return;
+    }
+    if (SUG.onPick) {
+      var cb = SUG.onPick;
+      input.value = c.value;
+      placeSugHide();
+      try { cb(c, input); } catch (e) { /* 무해 */ }
+      try { input.focus(); } catch (e2) {}
+      return;
+    }
     input.value = c.value;
     var idx = Array.prototype.indexOf.call(document.querySelectorAll('.place-in'), input);
     if (idx >= 0 && S.people[idx]) {
@@ -4857,13 +5456,803 @@
     toast('고정을 풀었어요 — 다시 계산하면 새로 찾아요');
   }
 
+  /* ══════════ 내 정보 — 계정 · 기본 출발지 · 친구 · 내 약속 · 설정 · 데이터 ══════════ */
+  function renderMe() {
+    if (!ME_DRAFT) syncMeDraft();
+    renderMeAccount();
+    renderMeOrigin();
+    renderMeFriends();
+    renderMeSaves();
+    renderMePrefs();
+    renderMeData();
+  }
+
+  function renderMeAccount() {
+    var host = $('meAccount'); if (!host) return;
+    var logged = !!PROFILE.loggedIn;
+    var html = '<div class="me-card-head"><h2><i class="ic-tile" aria-hidden="true"><svg class="ic ln"><use href="#l-user"/></svg></i>내 계정</h2>' +
+      (logged ? '<span class="me-badge on">로그인됨</span>' : '<span class="me-badge guest">게스트로 이용 중</span>') + '</div>';
+    if (!logged) {
+      html += '<div class="me-acc"><div class="me-acc-top"><span class="me-av" aria-hidden="true"><svg class="ic ln"><use href="#l-user"/></svg></span>' +
+        '<div><p class="me-name">게스트로 이용 중</p>' +
+        '<p class="me-id">간편 로그인으로 닉네임·기본 출발지를 정해 두면 「찾기」 첫 번째 칸(나)에 자동으로 채워져요.</p></div></div>' +
+        '<div class="me-actions"><button class="mbtn pri grow" type="button" id="meLoginOpen">간편 로그인 / 프로필 시작</button></div></div>';
+    } else {
+      html += '<div class="me-acc"><div class="me-acc-top"><span class="me-av" aria-hidden="true"><svg class="ic ln"><use href="#l-user"/></svg></span>' +
+        '<div><p class="me-name">' + escapeHtml(PROFILE.name || '나') + '</p>' +
+        '<p class="me-id">' + escapeHtml(PROFILE.email || '이메일 없음 · 이 기기에만 저장') + '</p></div></div>' +
+        '<div class="me-facts">' +
+          (PROFILE.place ? '<span class="me-badge"><svg class="ic ln" aria-hidden="true"><use href="#l-pin"/></svg>기본 출발 · ' + escapeHtml(PROFILE.place) + '</span>'
+                         : '<span class="me-badge">기본 출발 미설정</span>') +
+          '<span class="me-badge ' + (PROFILE.mode === 'car' ? 'car' : 'transit') + '">' + modeLabel(PROFILE.mode) + '</span>' +
+        '</div>' +
+        '<div class="me-actions"><button class="mbtn soft" type="button" id="meEditOpen">프로필 편집</button>' +
+        '<button class="mbtn" type="button" id="meLogout">로그아웃</button></div>' +
+        '<div class="me-confirm" id="meLogoutConfirm" hidden>' +
+          '<p>이 기기에서 로그아웃할까요? 저장한 친구·즐겨찾기는 그대로 남고 프로필만 게스트로 돌아가요.</p>' +
+          '<div class="me-actions"><button class="mbtn danger grow" type="button" id="meLogoutYes">로그아웃</button>' +
+          '<button class="mbtn grow" type="button" id="meLogoutNo">취소</button></div>' +
+        '</div></div>';
+    }
+    host.innerHTML = html;
+    var lo = $('meLoginOpen'); if (lo) lo.addEventListener('click', function () { openLoginSheet('login'); });
+    var eo = $('meEditOpen'); if (eo) eo.addEventListener('click', function () { openLoginSheet('edit'); });
+    var lg = $('meLogout'); if (lg) lg.addEventListener('click', function () { var c = $('meLogoutConfirm'); if (c) c.hidden = false; });
+    var ln = $('meLogoutNo'); if (ln) ln.addEventListener('click', function () { var c = $('meLogoutConfirm'); if (c) c.hidden = true; });
+    var ly = $('meLogoutYes'); if (ly) ly.addEventListener('click', doLogout);
+  }
+
+  function renderMeOrigin() {
+    var host = $('meOrigin'); if (!host) return;
+    var head = '<div class="me-card-head"><h2><i class="ic-tile" aria-hidden="true"><svg class="ic"><use href="#l-pin"/></svg></i>내 기본 출발지</h2>' +
+      (PROFILE.loggedIn ? '<span class="me-badge">찾기 「나」에 적용</span>' : '') + '</div>';
+    if (!PROFILE.loggedIn) {
+      host.innerHTML = head + '<p class="me-sub">간편 로그인을 하면 닉네임·기본 출발역·이동수단을 저장해 「찾기」 첫 번째 칸(나)에 자동으로 채워 드려요. 위의 <b>간편 로그인 / 프로필 시작</b>을 눌러 보세요.</p>';
+      return;
+    }
+    var tags = (PROFILE.freq || []).map(function (t, i) {
+      return '<span class="me-tag"><button class="tgpick" type="button" data-tagpick="' + i + '">' + escapeHtml(t) + '</button>' +
+        '<button class="tgdel" type="button" data-tagdel="' + i + '" aria-label="' + escapeHtml(t) + ' 삭제"><svg class="ic ln" aria-hidden="true"><use href="#l-close"/></svg></button></span>';
+    }).join('');
+    host.innerHTML = head +
+      '<div class="me-form" id="meOriginForm">' +
+        '<label class="me-field"><span>닉네임</span><input class="me-in" id="meName" type="text" maxlength="14" placeholder="예: 종삼" value="' + escapeHtml(ME_DRAFT.name) + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></label>' +
+        '<label class="me-field"><span>기본 출발역 / 동네</span><input class="me-in" id="mePlace" type="text" maxlength="40" placeholder="예: 창원중앙역, 성수동" value="' + escapeHtml(ME_DRAFT.place) + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>' +
+        '<div class="me-field"><span>기본 이동수단</span><div class="me-seg modeseg" id="meMode" role="group" aria-label="기본 이동수단">' +
+          '<button type="button" data-mode="transit" aria-pressed="' + (ME_DRAFT.mode !== 'car') + '">대중교통</button>' +
+          '<button type="button" data-mode="car" aria-pressed="' + (ME_DRAFT.mode === 'car') + '">자차</button>' +
+        '</div></div>' +
+        '<button class="mbtn pri" type="button" id="meOriginSave">찾기 「나」에 적용하고 저장</button>' +
+      '</div>' +
+      '<div class="me-field"><span>자주 쓰는 출발지 (최대 ' + FREQ_MAX + '개)</span>' +
+        '<div class="me-tags" id="meFreqTags">' + (tags || '<span class="me-sub">집·회사·학교처럼 자주 쓰는 출발지를 담아 두면 한 번에 채워요.</span>') + '</div>' +
+        '<div class="me-tag-add"><input class="me-in" id="meFreqIn" type="text" maxlength="40" placeholder="예: 창원중앙역, 성수동" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">' +
+        '<button class="mbtn sm" type="button" id="meFreqAdd">추가</button></div>' +
+      '</div>';
+    var nm = $('meName'), pl = $('mePlace'), seg = $('meMode');
+    if (nm) nm.addEventListener('input', function () { ME_DRAFT.name = nm.value; });
+    if (pl) {
+      pl.addEventListener('input', function () { ME_DRAFT.place = pl.value; });
+      attachPlaceSuggest(pl, function (c) { ME_DRAFT.place = c.value; });
+      pl.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' && !(SUG.input === pl && SUG.list.length)) { ev.preventDefault(); saveMeOrigin(); }
+      });
+    }
+    if (nm) nm.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); if (pl) pl.focus(); }
+    });
+    if (seg) {
+      seg.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('button[data-mode]') : null;
+        if (!b || !seg.contains(b)) return;
+        ME_DRAFT.mode = normMode(b.dataset.mode);
+        Array.prototype.forEach.call(seg.querySelectorAll('button[data-mode]'), function (x) {
+          x.setAttribute('aria-pressed', String(x.dataset.mode === ME_DRAFT.mode));
+        });
+        placeRowPill(seg, b);
+      });
+      refreshPills(seg);
+    }
+    var sv = $('meOriginSave'); if (sv) sv.addEventListener('click', saveMeOrigin);
+    Array.prototype.forEach.call(host.querySelectorAll('[data-tagpick]'), function (b) {
+      b.addEventListener('click', function () {
+        var t = (PROFILE.freq || [])[+b.dataset.tagpick];
+        if (!t) return;
+        ME_DRAFT.place = t;
+        var p2 = $('mePlace');
+        if (p2) { p2.value = t; try { p2.focus(); } catch (e) {} }
+        toast('기본 출발지 칸에 넣었어요 — 저장을 누르세요');
+      });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-tagdel]'), function (b) {
+      b.addEventListener('click', function () {
+        var i = +b.dataset.tagdel;
+        if (!(i >= 0 && i < (PROFILE.freq || []).length)) return;
+        PROFILE.freq.splice(i, 1);
+        saveProfile();
+        renderMeOrigin();
+        toast('자주 쓰는 출발지에서 뺐어요');
+      });
+    });
+    var fi = $('meFreqIn'), fa = $('meFreqAdd');
+    if (fi) {
+      attachPlaceSuggest(fi, function (c) { fi.value = c.value; });
+      fi.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' && !(SUG.input === fi && SUG.list.length)) { ev.preventDefault(); addFreqTag(); }
+      });
+    }
+    if (fa) fa.addEventListener('click', addFreqTag);
+  }
+  function addFreqTag() {
+    if (!PROFILE.loggedIn) { toast('먼저 간편 로그인으로 프로필을 시작해 주세요'); openLoginSheet('login'); return; }
+    var inp = $('meFreqIn');
+    var v = String((inp && inp.value) || '').trim().slice(0, 40);
+    if (!v) { toast('자주 쓰는 출발지를 적어 주세요'); if (inp) inp.focus(); return; }
+    var cur = (PROFILE.freq || []).filter(function (x) { return x !== v; });
+    if (cur.length >= FREQ_MAX) { toast('자주 쓰는 출발지는 최대 ' + FREQ_MAX + '개까지 담을 수 있어요'); return; }
+    PROFILE.freq = [v].concat(cur).slice(0, FREQ_MAX);
+    saveProfile();
+    renderMeOrigin();
+    toast('자주 쓰는 출발지에 담았어요');
+  }
+  function saveMeOrigin() {
+    if (!PROFILE.loggedIn) { toast('먼저 간편 로그인으로 프로필을 시작해 주세요'); openLoginSheet('login'); return; }
+    if (S.busy) { toast('계산 중이에요 — 잠시 뒤 다시 저장해 주세요'); return; }
+    var name = String(ME_DRAFT.name || '').trim().slice(0, 14);
+    var place = String(ME_DRAFT.place || '').trim().slice(0, 40);
+    if (!name) { toast('닉네임을 적어 주세요'); var n = $('meName'); if (n) n.focus(); return; }
+    if (!place) { toast('기본 출발역이나 동네를 적어 주세요'); var p = $('mePlace'); if (p) p.focus(); return; }
+    PROFILE.name = name; setProfilePlace(place); PROFILE.mode = normMode(ME_DRAFT.mode);
+    saveProfile();
+    syncMeDraft();
+    applyProfileToMe(true);
+    renderMe();
+    toast('기본 출발지를 저장했어요 — 「찾기」 나 칸에 적용했어요');
+  }
+  function applyProfileToMe(force) {
+    if (!PROFILE.loggedIn && !force) return false;
+    if (S.busy) return false;
+    var p0 = S.people[0];
+    var nm = PROFILE.name || '나';
+    var md = normMode(PROFILE.mode);
+    if (p0) {
+      p0.name = nm;
+      if (PROFILE.place) p0.place = PROFILE.place;
+      p0.mode = md;
+    } else {
+      S.people.unshift({ name: nm, place: PROFILE.place || '', mode: md });
+    }
+    if (PROFILE.place) S.example = false;
+    dropPin();
+    clearExcluded();
+    updateExhint();
+    updatePin();
+    renderPeople();
+    save();
+    return true;
+  }
+  function doLogout() {
+    PROFILE.loggedIn = false;
+    saveProfile();
+    syncMeDraft();
+    renderMe();
+    toast('로그아웃했어요 — 게스트로 이용할 수 있어요');
+  }
+
+  /* ── 간편 로그인 / 프로필 시트 ── */
+  function openLoginSheet(mode) {
+    var sheet = $('meSheet'); if (!sheet) return;
+    var isEdit = mode === 'edit';
+    var title = $('meSheetTitle'); if (title) title.textContent = isEdit ? '프로필 편집' : '간편 로그인 / 프로필 시작';
+    var n = $('loginName'), e = $('loginEmail'), p = $('loginPlace');
+    if (n) n.value = PROFILE.name || '';
+    if (e) e.value = PROFILE.email || '';
+    if (p) p.value = PROFILE.place || '';
+    LOGIN_MODE = normMode(PROFILE.mode);
+    syncLoginMode();
+    var note = $('meSocialNote');
+    if (note) {
+      note.dataset.hit = '0';
+      note.textContent = '지금은 0원 정적 웹 앱이라 실제 카카오·구글·네이버 로그인 서버 인증은 다음 단계에서 연결할 예정이에요. 아래 간편 프로필로 시작하면 이 기기에 안전하게 저장돼 바로 쓸 수 있어요.';
+    }
+    S.lastFocus = document.activeElement;
+    sheet.hidden = false;
+    setTimeout(function () { try { if (n) n.focus(); } catch (e2) {} }, 30);
+  }
+  function closeLoginSheet() {
+    var s = $('meSheet'); if (s) s.hidden = true;
+    placeSugHide();
+  }
+  function syncLoginMode() {
+    var seg = $('loginMode'); if (!seg) return;
+    Array.prototype.forEach.call(seg.querySelectorAll('button[data-mode]'), function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.mode === LOGIN_MODE));
+    });
+    refreshPills(seg);
+  }
+  function submitLogin() {
+    var name = String((($('loginName') || {}).value) || '').trim().slice(0, 14);
+    var email = String((($('loginEmail') || {}).value) || '').trim().slice(0, 60);
+    var place = String((($('loginPlace') || {}).value) || '').trim().slice(0, 40);
+    if (!name) { toast('닉네임을 적어 주세요'); var n = $('loginName'); if (n) n.focus(); return; }
+    if (!place) { toast('기본 출발역이나 동네를 적어 주세요'); var p = $('loginPlace'); if (p) p.focus(); return; }
+    if (S.busy) { toast('계산 중이에요 — 잠시 뒤 다시 저장해 주세요'); return; }
+    PROFILE.loggedIn = true;
+    PROFILE.name = name; PROFILE.email = email; setProfilePlace(place); PROFILE.mode = normMode(LOGIN_MODE);
+    PROFILE.at = Date.now();
+    saveProfile();
+    syncMeDraft();
+    applyProfileToMe(true);
+    closeLoginSheet();
+    renderMe();
+    toast(name + '님, 프로필을 저장했어요 — 「찾기」 첫 칸에 채워 뒀어요');
+  }
+  function onSocialLogin(label) {
+    var note = $('meSocialNote');
+    if (note) {
+      note.dataset.hit = '1';
+      note.textContent = label + ' 로그인은 아직 실제 서버 인증이 연결되지 않았어요. 0원 정적 웹 앱이라 지금은 아래 간편 프로필로 시작하면 이 기기에 안전하게 저장돼 바로 이용할 수 있어요.';
+      try { note.scrollIntoView({ block: 'nearest' }); } catch (e) { /* 무해 */ }
+    }
+    toast(label + ' 로그인은 서버 인증 연결 후 열려요 — 지금은 간편 프로필로 바로 시작할 수 있어요');
+  }
+
+  /* ── 내 친구 — 목록 · 직접 추가 · 초대 링크 ── */
+  function renderFriendPick() {
+    var box = $('friendPick'), host = $('friendChips');
+    if (!box || !host) return;
+    host.textContent = '';
+    if (!FRIENDS.length) { box.hidden = true; return; }
+    box.hidden = false;
+    FRIENDS.forEach(function (f) {
+      var added = isFriendInPeople(f);
+      var b = el('button', 'fchip');
+      b.type = 'button';
+      b.dataset.added = added ? '1' : '0';
+      b.dataset.friendId = f.id;
+      if (added) b.setAttribute('aria-disabled', 'true');
+      b.innerHTML = (added ? iconHtml('l-check', 12, true) : iconHtml('l-plus', 12, true)) +
+        '<span>' + escapeHtml(f.name) + ' <small>' + escapeHtml(f.place) + ' · ' + modeLabel(f.mode) + '</small></span>';
+      b.setAttribute('aria-label', f.name + ' · ' + f.place + ' · ' + modeLabel(f.mode) + (added ? ' (이미 추가됨)' : ' 약속에 넣기'));
+      b.addEventListener('click', function () { addFriendToPeople(f); });
+      host.appendChild(b);
+    });
+  }
+  function addFriendToPeople(f, opts) {
+    if (!f) return false;
+    if (S.busy) { toast('계산 중이에요 — 잠시 뒤 다시 넣어 주세요'); return false; }
+    if (isFriendInPeople(f)) {
+      toast(f.name + '은(는) 이미 약속에 들어 있어요');
+      if (opts && opts.goFind && S.tab !== 'find') setTab('find');
+      return false;
+    }
+    if (S.people.length >= MAX) { toast('사람은 최대 ' + MAX + '명까지 넣을 수 있어요'); return false; }
+    if (S.example) {
+      /* 예시 인원(지은·민수…)은 비우고 내 칸 + 친구로 시작한다 */
+      var meP = S.people[0] || { name: '나', place: '', mode: 'transit' };
+      var useProf = !!(PROFILE.loggedIn && PROFILE.place);
+      S.people = [ useProf ? { name: PROFILE.name || '나', place: PROFILE.place, mode: normMode(PROFILE.mode) }
+                           : { name: meP.name || '나', place: '', mode: normMode(meP.mode) } ];
+      S.example = false;
+    }
+    S.people.push({ name: f.name, place: f.place, mode: normMode(f.mode) });
+    dropPin();
+    clearExcluded();
+    updateExhint();
+    renderPeople();
+    save();
+    toast(f.name + '을(를) 약속에 넣었어요');
+    if (opts && opts.goFind) {
+      if (S.tab !== 'find') setTab('find');
+      else { try { window.scrollTo(0, 0); } catch (e) { /* 무해 */ } }
+    }
+    return true;
+  }
+  function renderMeFriends() {
+    var host = $('meFriends'); if (!host) return;
+    var html = '<div class="me-card-head"><h2><i class="ic-tile" aria-hidden="true"><svg class="ic ln"><use href="#l-user"/></svg></i>내 친구</h2>' +
+      '<span class="me-badge">' + FRIENDS.length + '명</span></div>' +
+      '<div class="me-actions me-fr-actions">' +
+        '<button class="mbtn pri" type="button" id="friendAddOpen"><svg class="ic ln" aria-hidden="true"><use href="#l-plus"/></svg>친구 추가</button>' +
+        '<button class="mbtn soft" type="button" id="meInviteShare"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>초대 링크 공유</button>' +
+      '</div>';
+    if (FRIEND_FORM.open) {
+      html += '<div class="friend-form" id="friendForm">' +
+        '<p class="friend-form-title">' + (FRIEND_FORM.editId ? '친구 편집' : '친구 직접 추가') + '</p>' +
+        '<label class="me-field"><span>닉네임</span><input class="me-in" id="frName" type="text" maxlength="14" placeholder="예: 철수" value="' + escapeHtml(FRIEND_FORM.name) + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></label>' +
+        '<label class="me-field"><span>출발역 / 동네</span><input class="me-in" id="frPlace" type="text" maxlength="40" placeholder="예: 부산역, 성수동" value="' + escapeHtml(FRIEND_FORM.place) + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>' +
+        '<div class="me-field"><span>이동수단</span><div class="me-seg modeseg" id="frMode" role="group" aria-label="친구 이동수단">' +
+          '<button type="button" data-mode="transit" aria-pressed="' + (FRIEND_FORM.mode !== 'car') + '">대중교통</button>' +
+          '<button type="button" data-mode="car" aria-pressed="' + (FRIEND_FORM.mode === 'car') + '">자차</button>' +
+        '</div></div>' +
+        '<div class="me-actions"><button class="mbtn pri grow" type="button" id="frSave">' + (FRIEND_FORM.editId ? '수정 저장' : '친구 저장') + '</button>' +
+        '<button class="mbtn grow" type="button" id="frCancel">취소</button></div>' +
+        '</div>';
+    }
+    if (!FRIENDS.length) {
+      html += '<div class="friend-empty">아직 등록한 친구가 없어요.<br>위의 <b>친구 추가</b>로 직접 넣거나 <b>초대 링크 공유</b>로 친구를 불러와 보세요.</div>';
+    } else {
+      html += '<div class="friend-list">';
+      FRIENDS.forEach(function (f) {
+        html += '<div class="friend-card" data-fid="' + escapeHtml(f.id) + '">' +
+          '<span class="friend-av" aria-hidden="true"><svg class="ic ln"><use href="#l-user"/></svg></span>' +
+          '<div class="friend-mid"><b class="friend-name">' + escapeHtml(f.name) + '</b>' +
+          '<div class="friend-meta"><span>' + escapeHtml(f.place) + '</span><span class="me-badge ' + (f.mode === 'car' ? 'car' : 'transit') + '">' + modeLabel(f.mode) + '</span></div></div>' +
+          '<div class="friend-ops"><button class="mbtn sm" type="button" data-fedit="' + escapeHtml(f.id) + '" aria-label="' + escapeHtml(f.name) + ' 편집"><svg class="ic ln" aria-hidden="true"><use href="#l-edit"/></svg></button>' +
+          '<button class="mbtn sm danger" type="button" data-fdel="' + escapeHtml(f.id) + '" aria-label="' + escapeHtml(f.name) + ' 삭제"><svg class="ic ln" aria-hidden="true"><use href="#l-trash"/></svg></button></div>' +
+          '<button class="mbtn soft sm friend-add" type="button" data-fadd="' + escapeHtml(f.id) + '">약속에 넣기</button>' +
+          '</div>';
+      });
+      html += '</div>';
+    }
+    html += '<p class="me-notice">지금은 서버 없는 0원 저장이라 <b>링크를 연 쪽 기기에 등록</b>돼요. 서로 한 번씩 공유하면 양쪽에 저장되고, 추후 실시간 양방향 친구 수락은 서버 연결 시 확장 가능해요.</p>';
+    host.innerHTML = html;
+    var addOpen = $('friendAddOpen');
+    if (addOpen) addOpen.addEventListener('click', function () {
+      if (FRIEND_FORM.open && !FRIEND_FORM.editId) {
+        var n0 = $('frName'); if (n0) { try { n0.scrollIntoView({ block: 'center' }); n0.focus(); } catch (e) {} }
+        return;
+      }
+      FRIEND_FORM = { open: true, editId: null, name: '', place: '', mode: 'transit' };
+      renderMeFriends();
+      var n1 = $('frName'); if (n1) { try { n1.scrollIntoView({ block: 'center' }); n1.focus(); } catch (e) {} }
+    });
+    var inv = $('meInviteShare'); if (inv) inv.addEventListener('click', shareInvite);
+    var frName = $('frName'), frPlace = $('frPlace'), frMode = $('frMode');
+    if (frName) {
+      frName.addEventListener('input', function () { FRIEND_FORM.name = frName.value; });
+      frName.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); if (frPlace) frPlace.focus(); }
+      });
+    }
+    if (frPlace) {
+      frPlace.addEventListener('input', function () { FRIEND_FORM.place = frPlace.value; });
+      attachPlaceSuggest(frPlace, function (c) { FRIEND_FORM.place = c.value; });
+      frPlace.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' && !(SUG.input === frPlace && SUG.list.length)) { ev.preventDefault(); saveFriendForm(); }
+      });
+    }
+    if (frMode) {
+      frMode.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('button[data-mode]') : null;
+        if (!b || !frMode.contains(b)) return;
+        FRIEND_FORM.mode = normMode(b.dataset.mode);
+        Array.prototype.forEach.call(frMode.querySelectorAll('button[data-mode]'), function (x) {
+          x.setAttribute('aria-pressed', String(x.dataset.mode === FRIEND_FORM.mode));
+        });
+        placeRowPill(frMode, b);
+      });
+      refreshPills(frMode);
+    }
+    var fs = $('frSave'); if (fs) fs.addEventListener('click', saveFriendForm);
+    var fc = $('frCancel'); if (fc) fc.addEventListener('click', function () {
+      FRIEND_FORM = { open: false, editId: null, name: '', place: '', mode: 'transit' };
+      renderMeFriends();
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-fadd]'), function (b) {
+      b.addEventListener('click', function () { var f = findFriend(b.dataset.fadd); if (f) addFriendToPeople(f, { goFind: true }); });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-fedit]'), function (b) {
+      b.addEventListener('click', function () {
+        var f = findFriend(b.dataset.fedit); if (!f) return;
+        FRIEND_FORM = { open: true, editId: f.id, name: f.name, place: f.place, mode: f.mode };
+        renderMeFriends();
+        var n = $('frName'); if (n) { try { n.scrollIntoView({ block: 'center' }); n.focus(); } catch (e) {} }
+      });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-fdel]'), function (b) {
+      b.addEventListener('click', function () { removeFriend(b.dataset.fdel); });
+    });
+  }
+  function saveFriendForm() {
+    var name = String(FRIEND_FORM.name || '').trim().slice(0, 14);
+    var place = String(FRIEND_FORM.place || '').trim().slice(0, 40);
+    if (!name) { toast('친구 닉네임을 적어 주세요'); var n = $('frName'); if (n) n.focus(); return; }
+    if (!place) { toast('출발역이나 동네를 적어 주세요'); var p = $('frPlace'); if (p) p.focus(); return; }
+    var wasEdit = !!FRIEND_FORM.editId;
+    var res = addFriend({ name: name, place: place, mode: FRIEND_FORM.mode }, wasEdit ? { updateId: FRIEND_FORM.editId } : {});
+    if (!res.ok) {
+      if (res.reason === 'dup') toast('이미 같은 이름·출발역의 친구가 있어요');
+      return;
+    }
+    FRIEND_FORM = { open: false, editId: null, name: '', place: '', mode: 'transit' };
+    renderMeFriends();
+    toast(wasEdit ? '친구 정보를 수정했어요' : name + '을(를) 친구로 추가했어요 — 「찾기」에서 불러올 수 있어요');
+  }
+
+  /* ── 친구 추가 시트 (찾기 화면의 「친구 추가」) ── */
+  function openFriendSheet() {
+    var s = $('friendSheet'); if (!s) return;
+    var n = $('fsName'), p = $('fsPlace');
+    if (n) n.value = '';
+    if (p) p.value = '';
+    FRIEND_SHEET_MODE = 'transit';
+    syncFriendSheetMode();
+    S.lastFocus = document.activeElement;
+    s.hidden = false;
+    setTimeout(function () { try { if (n) n.focus(); } catch (e) {} }, 30);
+  }
+  function closeFriendSheet() {
+    var s = $('friendSheet'); if (s) s.hidden = true;
+    placeSugHide();
+  }
+  function syncFriendSheetMode() {
+    var seg = $('fsMode'); if (!seg) return;
+    Array.prototype.forEach.call(seg.querySelectorAll('button[data-mode]'), function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.mode === FRIEND_SHEET_MODE));
+    });
+    refreshPills(seg);
+  }
+  function saveFriendSheet() {
+    var n = $('fsName'), p = $('fsPlace');
+    var name = String((n && n.value) || '').trim().slice(0, 14);
+    var place = String((p && p.value) || '').trim().slice(0, 40);
+    if (!name) { toast('친구 닉네임을 적어 주세요'); if (n) n.focus(); return; }
+    if (!place) { toast('출발역이나 동네를 적어 주세요'); if (p) p.focus(); return; }
+    var res = addFriend({ name: name, place: place, mode: FRIEND_SHEET_MODE });
+    if (!res.ok) {
+      if (res.reason === 'dup') toast('이미 같은 이름·출발역의 친구가 있어요');
+      return;
+    }
+    closeFriendSheet();
+    toast(name + '을(를) 친구로 추가했어요 — 「찾기」 이름·출발지 칸에 쳐 보세요');
+    if ($('meFriends')) renderMe();
+  }
+
+  /* ── 친구 초대 링크 — 0원 링크 공유 (UTF-8 Base64URL) ── */
+  function b64urlEncode(str) {
+    var bytes = new TextEncoder().encode(String(str));
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64urlDecode(s) {
+    var t = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (t.length % 4) t += '=';
+    var bin = atob(t);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function buildInviteUrl() {
+    if (!PROFILE.loggedIn || !PROFILE.name || !PROFILE.place) return '';
+    var payload = { v: 1, n: PROFILE.name, p: PROFILE.place, m: normMode(PROFILE.mode) };
+    if (typeof PROFILE.lat === 'number' && isFinite(PROFILE.lat) && typeof PROFILE.lng === 'number' && isFinite(PROFILE.lng)) {
+      payload.la = PROFILE.lat; payload.ln = PROFILE.lng;
+    }
+    return SITE_URL + '?invite=' + b64urlEncode(JSON.stringify(payload));
+  }
+  function shareInvite() {
+    if (!PROFILE.loggedIn || !PROFILE.place) {
+      toast('먼저 간편 로그인으로 닉네임과 기본 출발지를 정해 주세요');
+      openLoginSheet('login');
+      return;
+    }
+    var url = buildInviteUrl();
+    if (!url) return;
+    var text = '어디서볼까에서 같이 약속 잡아요! ' + (PROFILE.name || '나') + '의 출발지는 ' + PROFILE.place + ' (' + modeLabel(PROFILE.mode) + ')예요.';
+    if (navigator.share) {
+      try {
+        var p = navigator.share({ title: '어디서볼까 — 친구 초대', text: text, url: url });
+        if (p && p.then) {
+          p.then(function () { toast('친구 초대 링크를 보냈어요'); }, function (err) {
+            if (err && err.name === 'AbortError') return;
+            copyText(url, function (ok) { toast(ok ? '친구 초대 링크를 복사했어요' : '길게 눌러 직접 복사해 주세요'); });
+          });
+          return;
+        }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    copyText(url, function (ok) { toast(ok ? '친구 초대 링크를 복사했어요' : '길게 눌러 직접 복사해 주세요'); });
+  }
+  function parseInviteParam() {
+    var q;
+    try { q = new URLSearchParams(location.search || ''); } catch (e) { return null; }
+    var raw = q.get('invite');
+    if (!raw) return null;
+    try {
+      var j = JSON.parse(b64urlDecode(raw));
+      if (!j || typeof j !== 'object') return null;
+      var name = String(j.n || j.name || '').trim().slice(0, 14);
+      var place = String(j.p || j.place || '').trim().slice(0, 40);
+      if (!name || !place) return null;
+      var out = { name: name, place: place, mode: normMode(j.m || j.mode) };
+      if (typeof j.la === 'number' && isFinite(j.la) && typeof j.ln === 'number' && isFinite(j.ln)) { out.lat = j.la; out.lng = j.ln; }
+      return out;
+    } catch (e) { return null; }
+  }
+  function openInviteSheet(inv) {
+    var sheet = $('inviteSheet'); if (!sheet || !inv) return;
+    PENDING_INVITE = inv;
+    var head = $('inviteHeadline'), facts = $('inviteFacts');
+    if (head) head.textContent = inv.name + '님이 친구 초대를 보냈어요';
+    if (facts) {
+      facts.innerHTML = '<span class="me-badge"><svg class="ic ln" aria-hidden="true"><use href="#l-pin"/></svg>' + escapeHtml(inv.place) + '</span>' +
+        '<span class="me-badge ' + (inv.mode === 'car' ? 'car' : 'transit') + '">' + modeLabel(inv.mode) + '</span>';
+    }
+    S.lastFocus = document.activeElement;
+    sheet.hidden = false;
+  }
+  function closeInviteSheet() {
+    var s = $('inviteSheet'); if (s) s.hidden = true;
+  }
+  function removeInviteParam() {
+    try {
+      var url = new URL(location.href);
+      if (!url.searchParams.has('invite')) return;
+      url.searchParams.delete('invite');
+      var qs = url.searchParams.toString();
+      history.replaceState(null, '', url.pathname + (qs ? '?' + qs : '') + url.hash);
+    } catch (e) { /* 무해 */ }
+  }
+  function registerInvite() {
+    var inv = PENDING_INVITE;
+    removeInviteParam();
+    closeInviteSheet();
+    PENDING_INVITE = null;
+    if (!inv) return;
+    var res = addFriend(inv);
+    if (res.ok) toast(inv.name + '님을 친구로 등록했어요 — 「내 정보 > 내 친구」에서 볼 수 있어요');
+    else if (res.reason === 'dup') toast(inv.name + '님은 이미 친구로 등록되어 있어요');
+    else toast('초대 정보를 읽을 수 없어요');
+    renderFriendPick();
+    if ($('meFriends')) renderMe();
+  }
+
+  /* ── 내 약속 (즐겨찾기 · 최근 약속) ── */
+  function renderMeSaves() {
+    var host = $('meSaves'); if (!host) return;
+    var html = '<div class="me-card-head"><h2><i class="ic-tile" aria-hidden="true"><svg class="ic"><use href="#i-star"/></svg></i>내 약속</h2>' +
+      '<span class="me-badge">' + (FAVS.length + RECENTS.length) + '개</span></div>';
+    if (!FAVS.length && !RECENTS.length) {
+      html += '<div class="msave-empty">즐겨찾기나 최근 약속이 아직 없어요. 「찾기」에서 중간 지점을 찾고 <b>즐겨찾기 저장</b>을 누르면 여기 모여요.</div>';
+    } else {
+      if (FAVS.length) {
+        html += '<div class="msave-group"><div class="me-subhead"><b>즐겨찾기</b><span>' + FAVS.length + '개</span></div><div class="msave-list">';
+        FAVS.forEach(function (item, i) {
+          var label = item.name || deriveLabel(item.people, item.station || '');
+          var names = (item.people || []).map(function (p) { return p.name || ''; }).filter(Boolean).slice(0, 4).join(' · ');
+          var meta = names + (item.station ? ' → ' + item.station : '') + (item.category ? ' · ' + item.category : '');
+          html += '<div class="msave"><div class="msave-mid"><b class="msave-name">' + escapeHtml(label) + '</b>' +
+            '<span class="msave-meta">' + escapeHtml(meta) + '</span></div>' +
+            '<div class="msave-ops"><button class="mbtn soft sm" type="button" data-favload="' + i + '">불러오기</button>' +
+            '<button class="mbtn danger sm" type="button" data-favdel="' + i + '" aria-label="' + escapeHtml(label) + ' 삭제">삭제</button></div></div>';
+        });
+        html += '</div></div>';
+      }
+      if (RECENTS.length) {
+        html += '<div class="msave-group"><div class="me-subhead"><b>최근 약속</b><span>' + RECENTS.length + '개</span></div><div class="msave-list">';
+        RECENTS.forEach(function (item, i) {
+          var label = deriveLabel(item.people, item.station || '');
+          var names = (item.people || []).map(function (p) { return p.name || ''; }).filter(Boolean).slice(0, 4).join(' · ');
+          var meta = names + (item.station ? ' → ' + item.station : '') + (item.category ? ' · ' + item.category : '');
+          html += '<div class="msave"><div class="msave-mid"><b class="msave-name">' + escapeHtml(label) + '</b>' +
+            '<span class="msave-meta">' + escapeHtml(meta) + '</span></div>' +
+            '<div class="msave-ops"><button class="mbtn soft sm" type="button" data-recload="' + i + '">불러오기</button>' +
+            '<button class="mbtn danger sm" type="button" data-recdel="' + i + '" aria-label="' + escapeHtml(label) + ' 삭제">삭제</button></div></div>';
+        });
+        html += '</div></div>';
+      }
+    }
+    host.innerHTML = html;
+    Array.prototype.forEach.call(host.querySelectorAll('[data-favload]'), function (b) {
+      b.addEventListener('click', function () { var it = FAVS[+b.dataset.favload]; if (it) applySave(it, '즐겨찾기를 불러왔어요'); });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-favdel]'), function (b) {
+      b.addEventListener('click', function () { removeFav(+b.dataset.favdel); });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-recload]'), function (b) {
+      b.addEventListener('click', function () { var it = RECENTS[+b.dataset.recload]; if (it) applySave(it, '최근 약속을 불러왔어요'); });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-recdel]'), function (b) {
+      b.addEventListener('click', function () { removeRecent(+b.dataset.recdel); });
+    });
+  }
+
+  /* ── 기본 설정 ── */
+  function renderMePrefs() {
+    var host = $('mePrefs'); if (!host) return;
+    var basisOpts = BASES.map(function (b) {
+      return '<option value="' + b.key + '"' + (PREFS.basis === b.key ? ' selected' : '') + '>' + escapeHtml(b.label) + '</option>';
+    }).join('');
+    var cats = CATS.map(function (c) {
+      return '<button type="button" data-pcat="' + escapeHtml(c.key) + '" aria-pressed="' + (PREFS.category === c.key) + '">' +
+        iconHtml(c.icon, 14) + '<span>' + escapeHtml(c.label) + '</span></button>';
+    }).join('');
+    host.innerHTML = '<div class="me-card-head"><h2><i class="ic-tile" aria-hidden="true"><svg class="ic"><use href="#l-check"/></svg></i>기본 설정</h2>' +
+      '<span class="me-badge">새 약속 기본값</span></div>' +
+      '<div class="pref-row"><div><b>기본 계산 기준</b><small>「찾기」 계산 기준의 처음 값</small></div>' +
+      '<select class="pref-sel" id="prefBasis" aria-label="기본 계산 기준">' + basisOpts + '</select></div>' +
+      '<div class="me-field"><span>기본 장소 카테고리</span><div class="pref-cat" id="prefCat" role="group" aria-label="기본 장소 카테고리">' + cats + '</div></div>' +
+      '<div class="pref-row"><div><b>모션 줄이기</b><small>OS 설정과 별개로 이 앱의 전환·움직임을 끕니다</small></div>' +
+      '<button class="switch" id="prefMotion" type="button" role="switch" aria-checked="' + (PREFS.reduceMotion ? 'true' : 'false') + '" aria-label="모션 줄이기"></button></div>';
+    var pb = $('prefBasis');
+    if (pb) pb.addEventListener('change', function () {
+      var v = pb.value;
+      if (!BASES.some(function (b) { return b.key === v; })) return;
+      if (S.busy) { pb.value = PREFS.basis; toast('계산 중이에요 — 잠시 뒤 다시 골라 주세요'); return; }
+      PREFS.basis = v; savePrefs();
+      var sel = $('basis'); if (sel) sel.value = v;
+      if (S.basis !== v) changeBasis(v); else save();
+      toast('기본 계산 기준을 ' + basisMeta(v).label + '으로 저장했어요');
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-pcat]'), function (b) {
+      b.addEventListener('click', function () {
+        var key = b.dataset.pcat;
+        if (!CATS.some(function (c) { return c.key === key; })) return;
+        if (S.busy) { toast('계산 중이에요 — 잠시 뒤 다시 골라 주세요'); return; }
+        PREFS.category = key; savePrefs();
+        if (S.data && S.data.ok && S.category !== key) switchCategory(key);
+        else { S.category = key; save(); syncChips(); }
+        Array.prototype.forEach.call(host.querySelectorAll('[data-pcat]'), function (x) {
+          x.setAttribute('aria-pressed', String(x.dataset.pcat === key));
+        });
+        toast('기본 카테고리를 ' + key + '로 저장했어요');
+      });
+    });
+    var pm = $('prefMotion');
+    if (pm) pm.addEventListener('click', function () {
+      PREFS.reduceMotion = !PREFS.reduceMotion;
+      savePrefs();
+      applyReduceMotion();
+      pm.setAttribute('aria-checked', String(PREFS.reduceMotion));
+      if (PREFS.reduceMotion) refreshPills(document);
+      toast(PREFS.reduceMotion ? '모션 줄이기를 켰어요' : '모션 줄이기를 껐어요');
+    });
+  }
+
+  /* ── 데이터 관리 & 앱 정보 ── */
+  function exportData() {
+    var out = {
+      app: 'eodiseobolkka', version: 1, exportedAt: new Date().toISOString(),
+      profile: PROFILE, prefs: PREFS, friends: FRIENDS, favorites: FAVS, recents: RECENTS
+    };
+    var blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'eodiseobolkka-backup-' + todayStr() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) { /* 무해 */ } }, 1500);
+    toast('설정 백업 파일을 내려받았어요');
+  }
+  function importDataFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var j = JSON.parse(String(reader.result || ''));
+        if (!j || typeof j !== 'object') throw new Error('shape');
+        if (j.profile && typeof j.profile === 'object') {
+          PROFILE = {
+            loggedIn: !!j.profile.loggedIn,
+            name: String(j.profile.name || '').trim().slice(0, 14),
+            email: String(j.profile.email || '').trim().slice(0, 60),
+            place: String(j.profile.place || '').trim().slice(0, 40),
+            mode: normMode(j.profile.mode),
+            freq: Array.isArray(j.profile.freq) ? j.profile.freq.map(function (x) { return String(x || '').trim().slice(0, 40); }).filter(Boolean).slice(0, FREQ_MAX) : [],
+            lat: (typeof j.profile.lat === 'number' && isFinite(j.profile.lat)) ? j.profile.lat : null,
+            lng: (typeof j.profile.lng === 'number' && isFinite(j.profile.lng)) ? j.profile.lng : null,
+            at: +j.profile.at || Date.now()
+          };
+          saveProfile();
+        }
+        if (j.prefs && typeof j.prefs === 'object') {
+          if (BASES.some(function (b) { return b.key === j.prefs.basis; })) PREFS.basis = j.prefs.basis;
+          if (CATS.some(function (c) { return c.key === j.prefs.category; })) PREFS.category = j.prefs.category;
+          PREFS.reduceMotion = !!j.prefs.reduceMotion;
+          savePrefs(); applyReduceMotion();
+        }
+        if (Array.isArray(j.friends)) {
+          FRIENDS = j.friends.filter(validFriend).map(function (x, i) {
+            return { id: 'f' + Date.now().toString(36) + i, name: String(x.name).trim().slice(0, 14),
+              place: String(x.place).trim().slice(0, 40), mode: normMode(x.mode), at: +x.at || Date.now() };
+          }).slice(0, FRIEND_MAX);
+          saveFriends();
+        }
+        if (Array.isArray(j.favorites)) { FAVS = j.favorites.filter(validSaveItem).slice(0, FAV_MAX); saveFavs(); }
+        if (Array.isArray(j.recents)) { RECENTS = j.recents.filter(validSaveItem).slice(0, REC_MAX); saveRecents(); }
+        syncMeDraft();
+        S.basis = PREFS.basis; S.category = PREFS.category;
+        var bs = $('basis'); if (bs) bs.value = S.basis;
+        syncChips();
+        if (PROFILE.loggedIn && PROFILE.place) applyProfileToMe(true);
+        renderSaves(); renderFriendPick(); renderMe();
+        toast('백업을 복원했어요');
+      } catch (e) {
+        toast('백업 파일을 읽을 수 없어요 — JSON 파일인지 확인해 주세요');
+      }
+    };
+    reader.onerror = function () { toast('파일을 읽지 못했어요'); };
+    reader.readAsText(file);
+  }
+  function resetAllData() {
+    try {
+      [PROFILE_KEY, PREFS_KEY, FRIENDS_KEY, FAV_KEY, REC_KEY].forEach(function (k) { localStorage.removeItem(k); });
+      sessionStorage.removeItem(SES_KEY);
+    } catch (e) { /* 무해 */ }
+    PROFILE = { loggedIn: false, name: '', email: '', place: '', mode: 'transit', freq: [], lat: null, lng: null, at: 0 };
+    PREFS = { basis: 'fair', category: '카페', reduceMotion: false };
+    FRIENDS = []; FAVS = []; RECENTS = [];
+    FRIEND_FORM = { open: false, editId: null, name: '', place: '', mode: 'transit' };
+    PENDING_INVITE = null;
+    syncMeDraft();
+    applyReduceMotion();
+    S.people = [
+      { name: '나', place: '강남역', mode: 'transit' },
+      { name: '지은', place: '홍대입구역', mode: 'transit' },
+      { name: '민수', place: '판교역', mode: 'transit' }
+    ];
+    S.category = PREFS.category; S.basis = PREFS.basis;
+    S.example = true; S.sample = true; S.pin = null; S.excluded = []; S.data = null; S.selected = null; S.placesShown = 0;
+    S.apptDate = todayStr(); S.apptTime = defaultTimeStr();
+    var ad = $('apdate'), at = $('aptime'), bs = $('basis');
+    if (ad) ad.value = S.apptDate; if (at) at.value = S.apptTime; if (bs) bs.value = S.basis;
+    closeLoginSheet(); closeFriendSheet(); closeInviteSheet(); closeFavForm();
+    var lc = $('meLogoutConfirm'); if (lc) lc.hidden = true;
+    updateExhint(); updatePin(); renderPeople(); renderSaves(); renderFriendPick();
+    setTab('find');
+    renderMe();
+    compute({ sample: true });
+    toast('저장된 데이터를 모두 지웠어요');
+  }
+  function renderMeData() {
+    var host = $('meData'); if (!host) return;
+    host.innerHTML = '<div class="me-card-head"><h2><i class="ic-tile" aria-hidden="true"><svg class="ic"><use href="#i-share"/></svg></i>데이터 관리 & 앱 정보</h2></div>' +
+      '<div class="me-actions">' +
+        '<button class="mbtn soft grow" type="button" id="meExport">설정 백업 (JSON 내보내기)</button>' +
+        '<button class="mbtn grow" type="button" id="meImportBtn">복원 (JSON 가져오기)</button>' +
+      '</div>' +
+      '<button class="mbtn danger" type="button" id="meResetOpen">내 저장 데이터 초기화</button>' +
+      '<div class="me-confirm" id="meResetConfirm" hidden>' +
+        '<p>이 기기에 저장된 프로필·친구·즐겨찾기·최근 약속·설정이 모두 지워져요. 되돌릴 수 없어요.</p>' +
+        '<div class="me-actions"><button class="mbtn danger grow" type="button" id="meResetYes">모두 지우기</button>' +
+        '<button class="mbtn grow" type="button" id="meResetNo">취소</button></div>' +
+      '</div>' +
+      '<div class="me-appinfo">' +
+        '<div><b>어디서볼까 v' + APP_VERSION + '</b> · 0원 구조</div>' +
+        '<div>날씨는 <b>Open-Meteo</b> 무료 API를 쓰고, 입력·프로필·친구·설정은 <b>이 기기 localStorage</b>에만 저장돼요. 광고·유료 결제 없음.</div>' +
+        '<div>지하철 시간은 내장 노선 그래프로 기기 안에서 계산해 외부 경로 조회 비용도 0원이에요.</div>' +
+      '</div>';
+    var ex = $('meExport'); if (ex) ex.addEventListener('click', exportData);
+    var ib = $('meImportBtn'); if (ib) ib.addEventListener('click', function () { var inp = $('meImport'); if (inp) inp.click(); });
+    var ro = $('meResetOpen'); if (ro) ro.addEventListener('click', function () { var c = $('meResetConfirm'); if (c) c.hidden = false; });
+    var rn = $('meResetNo'); if (rn) rn.addEventListener('click', function () { var c = $('meResetConfirm'); if (c) c.hidden = true; });
+    var ry = $('meResetYes'); if (ry) ry.addEventListener('click', resetAllData);
+  }
+
+  function topOpenSheet() {
+    var ids = ['meSheet', 'friendSheet', 'inviteSheet', 'sheet'];
+    for (var i = 0; i < ids.length; i++) { var s = $(ids[i]); if (s && !s.hidden) return s; }
+    return null;
+  }
+
   /* ══════════ 시작 ══════════ */
   function boot() {
     BOOTED = true;
     dropLegacyLocal();   // 예전 localStorage 작업 상태는 더 이상 쓰지 않는다
     loadSaves();
+    loadPrefs();
+    applyReduceMotion();
+    loadProfile();
+    loadFriends();
+    S.basis = PREFS.basis;
+    S.category = PREFS.category;
+    syncMeDraft();
     var restored = restore();
-    if (parseShareLink()) restored = true;   // 공유 링크 ?people=... 가 있으면 그 값으로 바로 계산
+    var fromShare = parseShareLink();   // 공유 링크 ?people=... 가 있으면 그 값으로 바로 계산
+    if (fromShare) restored = true;
+    if (!restored && PROFILE.loggedIn && PROFILE.place) {
+      /* 새 세션 — 저장해 둔 프로필을 「찾기」 첫 번째 사람(나) 기본값으로 채운다 */
+      var p0 = S.people[0] || { name: '나', place: '', mode: 'transit' };
+      p0.name = PROFILE.name || '나';
+      p0.place = PROFILE.place;
+      p0.mode = normMode(PROFILE.mode);
+      S.people[0] = p0;
+      S.example = false;
+    }
     var ad = $('apdate'), at = $('aptime'), bs = $('basis');
     if (ad) ad.value = S.apptDate;
     if (at) at.value = S.apptTime;
@@ -4872,7 +6261,9 @@
     updateExhint();
     updatePin();
     renderSaves();
-    setTab(S.tab === 'result' ? 'result' : 'find', { boot: true });   // 첫 화면은 찾기 — 저장된 탭·공유 링크만 결과
+    renderFriendPick();
+    renderMe();
+    setTab(S.tab === 'result' ? 'result' : (S.tab === 'me' ? 'me' : 'find'), { boot: true });   // 첫 화면은 찾기 — 저장된 탭·공유 링크만 결과
 
     if (ad) ad.addEventListener('change', function () { if (ad.value) { S.apptDate = ad.value; onWhenChange(); } });
     if (at) at.addEventListener('change', function () { if (at.value) { S.apptTime = at.value; onWhenChange(); } });
@@ -4899,16 +6290,21 @@
       if (last) last.focus();
     });
     $('go').addEventListener('click', function () { compute({ focusResults: true }); });
-    var tfTab = $('tabFind'), trTab = $('tabResult');
+    var findFriendBtn = $('findFriendAdd');
+    if (findFriendBtn) findFriendBtn.addEventListener('click', openFriendSheet);
+    var tfTab = $('tabFind'), trTab = $('tabResult'), tmTab = $('tabMe');
     if (tfTab) tfTab.addEventListener('click', function () { if (S.tab !== 'find') setTab('find'); });
     if (trTab) trTab.addEventListener('click', function () { if (S.tab !== 'result') setTab('result'); });
+    if (tmTab) tmTab.addEventListener('click', function () { if (S.tab !== 'me') setTab('me'); });
     var tabrow = document.querySelector('.tabbar-in');
     if (tabrow) tabrow.addEventListener('keydown', function (ev) {
       if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
       ev.preventDefault();
-      var next = S.tab === 'result' ? 'find' : 'result';
+      var order = ['find', 'result', 'me'];
+      var cur = order.indexOf(S.tab); if (cur < 0) cur = 0;
+      var next = order[(cur + (ev.key === 'ArrowRight' ? 1 : order.length - 1)) % order.length];
       setTab(next);
-      var nb = next === 'result' ? trTab : tfTab;
+      var nb = next === 'result' ? trTab : (next === 'me' ? tmTab : tfTab);
       if (nb) { try { nb.focus(); } catch (e) {} }
     });
     $('clearplaces').addEventListener('click', clearPlaces);
@@ -4923,12 +6319,82 @@
     $('sheet').addEventListener('click', function (ev) {
       if (ev.target === $('sheet')) closeSheet();
     });
+    /* 간편 로그인 / 프로필 시트 */
+    $('meSheetClose').addEventListener('click', closeLoginSheet);
+    $('meSheetClose2').addEventListener('click', closeLoginSheet);
+    var msh = $('meSheet');
+    if (msh) msh.addEventListener('click', function (ev) { if (ev.target === msh) closeLoginSheet(); });
+    $('loginStart').addEventListener('click', submitLogin);
+    Array.prototype.forEach.call(document.querySelectorAll('#meSheet [data-soc]'), function (b) {
+      b.addEventListener('click', function () { onSocialLogin(b.dataset.soc); });
+    });
+    var lmSeg = $('loginMode');
+    if (lmSeg) lmSeg.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('button[data-mode]') : null;
+      if (!b || !lmSeg.contains(b)) return;
+      LOGIN_MODE = normMode(b.dataset.mode);
+      syncLoginMode();
+    });
+    var lnm = $('loginName'), lem = $('loginEmail'), lpl = $('loginPlace');
+    if (lnm) lnm.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); if (lem) lem.focus(); }
+    });
+    if (lem) lem.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); if (lpl) lpl.focus(); }
+    });
+    if (lpl) {
+      attachPlaceSuggest(lpl, function (c) { lpl.value = c.value; });
+      lpl.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' && !(SUG.input === lpl && SUG.list.length)) { ev.preventDefault(); submitLogin(); }
+      });
+    }
+    /* 친구 추가 시트 */
+    $('friendSheetClose').addEventListener('click', closeFriendSheet);
+    $('friendSheetClose2').addEventListener('click', closeFriendSheet);
+    var fsh = $('friendSheet');
+    if (fsh) fsh.addEventListener('click', function (ev) { if (ev.target === fsh) closeFriendSheet(); });
+    var fsMode = $('fsMode');
+    if (fsMode) fsMode.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('button[data-mode]') : null;
+      if (!b || !fsMode.contains(b)) return;
+      FRIEND_SHEET_MODE = normMode(b.dataset.mode);
+      syncFriendSheetMode();
+    });
+    var fsName = $('fsName'), fsPlace = $('fsPlace');
+    if (fsName) fsName.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); if (fsPlace) fsPlace.focus(); }
+    });
+    if (fsPlace) {
+      attachPlaceSuggest(fsPlace, function (c) { fsPlace.value = c.value; });
+      fsPlace.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' && !(SUG.input === fsPlace && SUG.list.length)) { ev.preventDefault(); saveFriendSheet(); }
+      });
+    }
+    $('fsSave').addEventListener('click', saveFriendSheet);
+    /* 친구 초대 시트 */
+    $('inviteClose').addEventListener('click', closeInviteSheet);
+    $('inviteClose2').addEventListener('click', closeInviteSheet);
+    var ish = $('inviteSheet');
+    if (ish) ish.addEventListener('click', function (ev) { if (ev.target === ish) closeInviteSheet(); });
+    $('inviteRegister').addEventListener('click', registerInvite);
+    /* 설정 백업 파일 가져오기 */
+    var imp = $('meImport');
+    if (imp) imp.addEventListener('change', function () {
+      var f = imp.files && imp.files[0];
+      importDataFile(f);
+      imp.value = '';
+    });
     document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' || ev.key === 'Esc') { closeSheet(); return; }
+      if (ev.key === 'Escape' || ev.key === 'Esc') {
+        if (!$('meSheet').hidden) { closeLoginSheet(); return; }
+        if (!$('friendSheet').hidden) { closeFriendSheet(); return; }
+        if (!$('inviteSheet').hidden) { closeInviteSheet(); return; }
+        closeSheet(); return;
+      }
       if (ev.key !== 'Tab') return;
-      var sheet = $('sheet');
-      if (!sheet || sheet.hidden) return;
-      // 공유 시트가 열려 있으면 Tab 포커스를 시트 안에 가둔다 — 뒤 화면으로 새지 않게
+      var sheet = topOpenSheet();
+      if (!sheet) return;
+      // 시트가 열려 있으면 Tab 포커스를 시트 안에 가둔다 — 뒤 화면으로 새지 않게
       var nodes = sheet.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])');
       var list = [];
       for (var i = 0; i < nodes.length; i++) {
@@ -4961,6 +6427,10 @@
       document.fonts.ready.then(function () { refreshPills(document); });
     }
 
+    /* 친구 초대 링크 ?invite=... 로 들어왔으면 초대 시트를 띄운다 */
+    var inv = parseInviteParam();
+    if (inv) openInviteSheet(inv);
+
     if (restored && S.data && S.data.ok) {
       /* 같은 세션에서 돌아왔다 — 마지막 결과까지 그대로 복원 */
       S.sample = !!S.data.sample;
@@ -4978,6 +6448,10 @@
     resolveOrigin: resolveOrigin, localDongCands: localDongCands, osmResolve: osmResolve,
     shareUrl: buildShareUrl, openAppFirst: openAppFirst, storeUrl: storeUrl, osKind: osKind,
     changeBasis: changeBasis, exclude: excludeCandidate,
+    friends: function () { return FRIENDS.slice(); },
+    profile: function () { return PROFILE; },
+    prefs: function () { return PREFS; },
+    renderMe: renderMe, inviteUrl: buildInviteUrl,
     req: function () { return { reqId: REQ, run: RUN, runningSig: runningSig }; }, inputSig: inputSig };
 })();
 </script>
