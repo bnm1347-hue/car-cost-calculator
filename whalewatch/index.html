@@ -93,8 +93,8 @@ header.top{position:sticky; top:0; z-index:60; background:rgba(11,14,20,.93); ba
 /* compare */
 .cmpcard{margin-bottom:8px; padding:7px 9px}
 .cmpcard .cardhead{margin-bottom:2px}
-.cmpgrid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px}
-@media(min-width:1024px){ .cmpgrid{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.cmpgrid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px}
+@media(min-width:1024px){ .cmpgrid{grid-template-columns:repeat(5,minmax(0,1fr))} }
 .cmpcell{background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:4px 6px; min-width:0}
 .cmp-top{display:flex; align-items:center; gap:5px; font-size:10.5px; font-weight:800; color:var(--sub); white-space:nowrap; line-height:1.25}
 .cmp-top i{width:6px; height:6px; border-radius:50%; background:var(--dim); flex:none}
@@ -406,14 +406,16 @@ header.top{position:sticky; top:0; z-index:60; background:rgba(11,14,20,.93); ba
    WhaleWatch — 0원 공개 API/WebSocket 실시간 고래 관제 + 캔들차트
    ============================================================ */
 const SYMS = [
-  {id:'BTC', ko:'비트코인', upbit:'KRW-BTC', binance:'BTCUSDT', okx:'BTC-USDT', coinbase:'BTC-USD', fut:'BTCUSDT', fokx:'BTC-USDT-SWAP'},
-  {id:'ETH', ko:'이더리움', upbit:'KRW-ETH', binance:'ETHUSDT', okx:'ETH-USDT', coinbase:'ETH-USD', fut:'ETHUSDT', fokx:'ETH-USDT-SWAP'},
-  {id:'SOL', ko:'솔라나',   upbit:'KRW-SOL', binance:'SOLUSDT', okx:'SOL-USDT', coinbase:'SOL-USD', fut:'SOLUSDT', fokx:'SOL-USDT-SWAP'},
-  {id:'XRP', ko:'리플',     upbit:'KRW-XRP', binance:'XRPUSDT', okx:'XRP-USDT', coinbase:'XRP-USD', fut:'XRPUSDT', fokx:'XRP-USDT-SWAP'}
+  {id:'BTC', ko:'비트코인', upbit:'KRW-BTC', bithumb:'KRW-BTC', binance:'BTCUSDT', okx:'BTC-USDT', coinbase:'BTC-USD', fut:'BTCUSDT', fokx:'BTC-USDT-SWAP'},
+  {id:'ETH', ko:'이더리움', upbit:'KRW-ETH', bithumb:'KRW-ETH', binance:'ETHUSDT', okx:'ETH-USDT', coinbase:'ETH-USD', fut:'ETHUSDT', fokx:'ETH-USDT-SWAP'},
+  {id:'SOL', ko:'솔라나',   upbit:'KRW-SOL', bithumb:'KRW-SOL', binance:'SOLUSDT', okx:'SOL-USDT', coinbase:'SOL-USD', fut:'SOLUSDT', fokx:'SOL-USDT-SWAP'},
+  {id:'XRP', ko:'리플',     upbit:'KRW-XRP', bithumb:'KRW-XRP', binance:'XRPUSDT', okx:'XRP-USDT', coinbase:'XRP-USD', fut:'XRPUSDT', fokx:'XRP-USDT-SWAP'}
 ];
 const SYM = Object.fromEntries(SYMS.map(s=>[s.id,s]));
-const SYM_BY = { upbit:{}, binance:{}, okx:{}, coinbase:{} };
-SYMS.forEach(s=>{ SYM_BY.upbit[s.upbit]=s.id; SYM_BY.binance[s.binance]=s.id; SYM_BY.okx[s.okx]=s.id; SYM_BY.coinbase[s.coinbase]=s.id; });
+const SYM_BY = { upbit:{}, bithumb:{}, binance:{}, okx:{}, coinbase:{} };
+SYMS.forEach(s=>{ SYM_BY.upbit[s.upbit]=s.id; SYM_BY.bithumb[s.bithumb]=s.id; SYM_BY.binance[s.binance]=s.id; SYM_BY.okx[s.okx]=s.id; SYM_BY.coinbase[s.coinbase]=s.id; });
+const isKRW = ex => ex==='upbit' || ex==='bithumb';
+const KRW_LABEL = { upbit:'Upbit', bithumb:'Bithumb' }; const KRW_HOST = { upbit:'https://api.upbit.com', bithumb:'https://api.bithumb.com' }; const KRW_WS = { upbit:'wss://api.upbit.com/websocket/v1', bithumb:'wss://ws-api.bithumb.com/websocket/v1' };
 
 const TFS = [['1m',1],['5m',5],['15m',15],['1h',60]];
 const THRS = [
@@ -424,8 +426,8 @@ const THRS = [
   {v:1000000000, label:'10억+', aria:'10억 원 이상'}
 ];
 const SIDES = [['all','전체'],['buy','매수'],['sell','매도'],['liq','청산']];
-const EX_LABEL = { upbit:'Upbit', binance:'Binance', okx:'OKX', coinbase:'Coinbase', futures:'Binance선물' };
-const EX_QUOTE = { upbit:'KRW', binance:'USDT', okx:'USDT', coinbase:'USD', futures:'USDT' };
+const EX_LABEL = { upbit:'Upbit', bithumb:'Bithumb', binance:'Binance', okx:'OKX', coinbase:'Coinbase', futures:'Binance선물' };
+const EX_QUOTE = { upbit:'KRW', bithumb:'KRW', binance:'USDT', okx:'USDT', coinbase:'USD', futures:'USDT' };
 const FALLBACK_RATE = 1360;
 const CLUSTER_MS = 1500;
 const MIN_THR = 10000000;
@@ -492,12 +494,13 @@ const S = {
   demo:false, alertOn:true, soundOn:false,
   rate:FALLBACK_RATE, rateLive:false, rateAt:0,
   candles:[], candleSrc:'', candlesLoading:true, candleToken:0,
-  px:{ upbit:{}, binance:{}, okx:{}, coinbase:{} },
-  wsLast:{ upbit:{}, binance:{}, okx:{}, coinbase:{} },
+  px:{ upbit:{}, bithumb:{}, binance:{}, okx:{}, coinbase:{} },
+  wsLast:{ upbit:{}, bithumb:{}, binance:{}, okx:{}, coinbase:{} },
+  krwVenue:'upbit', upbitRestBackoff:0, rateSrc:'' ,
   ticker:{}, g24:{},
   events:[], evById:new Map(), demoEvents:[], demoTimer:null,
   clusters:{}, seen:new Map(), tradeBuf:[],
-  book:{ upbit:null, binance:null, upbitAt:0, binanceAt:0, upbitBackoff:0, status:{upbit:'idle', binance:'idle'} },
+  book:{ krw:null, binance:null, krwAt:0, binanceAt:0, krwBackoff:0, status:{krw:'idle', binance:'idle'} },
   fut:{ status:'loading', fapiStatus:'checking', at:0, sym:null, funding:null, oi:null, glsr:null, tlsr:null },
   futBlockedUntil:0,
   ws:{},
@@ -561,7 +564,7 @@ function confOf(ev){
 function dispAmt(krw){ return S.unit==='KRW' ? fmtKRWAmt(krw) : fmtUSDAmt(krw/S.rate); }
 function dispPxKRW(krw){ return S.unit==='KRW' ? fmtKRWFull(krw) : fmtUSD(krw/S.rate); }
 function dispPxQuote(ex, pxQuote){
-  if(ex==='upbit') return S.unit==='KRW' ? fmtKRWFull(pxQuote) : fmtUSD(pxQuote/S.rate);
+  if(isKRW(ex)) return S.unit==='KRW' ? fmtKRWFull(pxQuote) : fmtUSD(pxQuote/S.rate);
   return S.unit==='USD' ? fmtUSD(pxQuote) : fmtKRWFull(pxQuote*S.rate);
 }
 
@@ -643,6 +646,11 @@ const STREAMS = {
     sub: ()=>JSON.stringify([{ticket:'whalewatch'},{type:'trade',codes:SYMS.map(s=>s.upbit)}]),
     onmsg: handleUpbitWS
   },
+  bithumb: {
+    label:'Bithumb', urls:['wss://ws-api.bithumb.com/websocket/v1'], binary:true,
+    sub: ()=>JSON.stringify([{ticket:'whalewatch'},{type:'trade',codes:SYMS.map(s=>s.bithumb)}]),
+    onmsg: handleBithumbWS
+  },
   binance: {
     label:'Binance', urls:[
       'wss://data-stream.binance.vision/stream?streams='+binCombined,
@@ -711,17 +719,18 @@ function connectStream(key){
 function onStreamClosed(key){
   const w = S.ws[key];
   w.fails++;
-  if(w.fails<=3){
+  const maxQ = key==='upbit' ? 1 : 3;
+  if(w.fails<=maxQ){
     w.status = 'reconnecting';
     w.timer = setTimeout(()=>{ if(w.fails>=2) w.urlIdx++; connectStream(key); }, Math.min(700*w.fails, 2200));
   }else{
     w.status = 'limited';
-    w.timer = setTimeout(()=>{ connectStream(key); }, 30000);
+    w.timer = setTimeout(()=>{ connectStream(key); }, 120000);
   }
   updateConnUI();
 }
 function streamWatchdog(){
-  for(const key of ['upbit','binance','okx','coinbase']){
+  for(const key of ['upbit','bithumb','binance','okx','coinbase']){
     const w = S.ws[key]; if(!w) continue;
     if(w.status==='live' && w.ws && w.ws.readyState===1 && w.lastMsg && nowMs()-w.lastMsg > 60000){
       try{ w.ws.close(); }catch(e){}
@@ -737,6 +746,13 @@ function handleUpbitWS(msg){
   const sym = SYM_BY.upbit[msg.code]; if(!sym) return;
   const side = msg.ask_bid==='BID' ? 'buy' : 'sell';
   onTrade('upbit', sym, +msg.trade_price, +msg.trade_volume, side, +msg.timestamp, msg.timestamp+':'+msg.trade_volume);
+}
+function handleBithumbWS(msg){
+  if(!msg || msg.type!=='trade') return;
+  const sym = SYM_BY.bithumb[msg.code]; if(!sym) return;
+  const side = msg.ask_bid==='BID' ? 'buy' : 'sell';
+  const ts = +msg.trade_timestamp || +msg.timestamp || nowMs();
+  onTrade('bithumb', sym, +msg.trade_price, +msg.trade_volume, side, ts, ts+':'+msg.trade_volume);
 }
 function handleBinanceWS(msg){
   const d = (msg && msg.data && msg.data.e) ? msg.data : msg;
@@ -790,7 +806,7 @@ function onTrade(ex, sym, px, qty, side, ts, tid, opts){
   const prev = S.px[ex][sym];
   if(!prev || ts>=prev.ts) S.px[ex][sym] = { px, ts, src: opts.seed ? 'rest' : 'ws' };
   if(!opts.seed) S.wsLast[ex][sym] = nowMs();
-  const krw = ex==='upbit' ? px*qty : px*qty*S.rate;
+  const krw = isKRW(ex) ? px*qty : px*qty*S.rate;
   if(!(krw>0)) return;
   pushTradeBuf(ts, krw, side==='buy' ? 1 : -1);
   addToCluster(ex, sym, side, px, qty, krw, ts, !!opts.seed);
@@ -809,9 +825,9 @@ function addToCluster(ex, sym, side, px, qty, krw, ts, seed){
   const bucket = Math.floor(ts/CLUSTER_MS);
   let c = S.clusters[key];
   if(!c || c.bucket!==bucket){
-    c = S.clusters[key] = { bucket, id:'cl:'+ex+':'+sym+':'+side+':'+bucket, ts, sym, ex, side, px, pxk:(ex==='upbit'?px:px*S.rate), qty:0, krw:0, count:0, seed:!!seed };
+    c = S.clusters[key] = { bucket, id:'cl:'+ex+':'+sym+':'+side+':'+bucket, ts, sym, ex, side, px, pxk:(isKRW(ex)?px:px*S.rate), qty:0, krw:0, count:0, seed:!!seed };
   }
-  c.krw += krw; c.qty += qty; c.px = px; c.pxk = ex==='upbit' ? px : px*S.rate; c.count++;
+  c.krw += krw; c.qty += qty; c.px = px; c.pxk = isKRW(ex) ? px : px*S.rate; c.count++;
   if(seed) c.seed = true;
   if(c.krw >= MIN_THR){
     let ev = S.evById.get(c.id);
@@ -842,9 +858,9 @@ function onNewSignal(ev){
 }
 function updateCandleFromTrade(ex, px, krw, ts){
   if(!S.candles.length || S.candlesLoading) return;
-  if(S.candleSrc==='upbit' && ex!=='upbit') return;
-  if(S.candleSrc==='binance' && ex==='upbit') return;
-  const priceKRW = ex==='upbit' ? px : px*S.rate;
+  if(isKRW(S.candleSrc)){ if(ex!==S.candleSrc) return; }
+  else if(S.candleSrc==='binance'){ if(isKRW(ex)) return; }
+  const priceKRW = isKRW(ex) ? px : px*S.rate;
   const bucket = Math.floor(ts/S.tfMs)*S.tfMs;
   const last = S.candles[S.candles.length-1];
   if(bucket===last.t){
@@ -882,17 +898,28 @@ function pruneEvents(){
 }
 
 /* ---------- REST 시드 (최근 체결) ---------- */
-const seededSym = {};
+async function fetchKrwTicks(ex, sym){
+  const s = SYM[sym];
+  const arr = await fetchJSON(KRW_HOST[ex]+'/v1/trades/ticks?market='+s[ex]+'&count=500');
+  if(!Array.isArray(arr) || !arr.length) throw new Error('empty');
+  arr.slice().reverse().forEach(t=>{
+    const ts = +t.timestamp || +t.trade_timestamp;
+    onTrade(ex, sym, +t.trade_price, +t.trade_volume, t.ask_bid==='BID'?'buy':'sell', ts, ts+':'+t.trade_volume, {seed:true});
+  });
+  return arr.length;
+}
 async function loadSeeds(sym){
   const s = SYM[sym];
   if(!s) return;
   const jobs = [];
-  jobs.push(fetchJSON('https://api.upbit.com/v1/trades/ticks?market='+s.upbit+'&count=500').then(arr=>{
-    if(!Array.isArray(arr)) return;
-    arr.slice().reverse().forEach(t=>{
-      onTrade('upbit', sym, +t.trade_price, +t.trade_volume, t.ask_bid==='BID'?'buy':'sell', +t.timestamp, t.timestamp+':'+t.trade_volume, {seed:true});
-    });
-  }).catch(()=>{}));
+  /* KRW 현물 시드: 선호 거래소(Upbit) 실패 시 Bithumb으로 자동 전환 */
+  jobs.push((async ()=>{
+    const order = S.krwVenue==='upbit' ? ['upbit','bithumb'] : ['bithumb','upbit'];
+    for(const ex of order){
+      try{ await fetchKrwTicks(ex, sym); if(ex==='upbit') S.upbitRestBackoff=0; return; }
+      catch(e){ if(ex==='upbit'){ S.upbitRestBackoff = nowMs()+60000; S.krwVenue='bithumb'; } }
+    }
+  })());
   jobs.push(fetchJSON('https://www.okx.com/api/v5/market/trades?instId='+s.okx+'&limit=500').then(r=>{
     const arr = (r && r.data) || [];
     arr.slice().reverse().forEach(t=>{
@@ -912,32 +939,47 @@ async function loadSeeds(sym){
     });
   }).catch(()=>{}));
   await Promise.allSettled(jobs);
-  seededSym[sym] = nowMs();
   scheduleEventsUI(); scheduleChart(); renderMetrics();
 }
 
 /* ============================================================
-   환율 / 티커 / 가격 스냅샷
+   환율 / 티커 / 가격 스냅샷 (Upbit·Bithumb KRW 티커 + 글로벌)
    ============================================================ */
-async function refreshRate(){
-  try{
-    const d = await fetchJSON('https://api.upbit.com/v1/ticker?markets=KRW-USDT');
-    const r = +(d && d[0] && d[0].trade_price);
-    if(r>0){ S.rate = r; S.rateLive = true; S.rateAt = nowMs(); }
-  }catch(e){ S.rateLive = false; }
-  updateDiscSub();
+function applyKrwTicker(arr, ex, setRate){
+  if(!Array.isArray(arr) || !arr.length) return false;
+  let got = false;
+  arr.forEach(t=>{
+    if(t.market==='KRW-USDT'){ const r=+t.trade_price; if(r>0 && setRate){ S.rate=r; S.rateLive=true; S.rateAt=nowMs(); S.rateSrc=KRW_LABEL[ex]; } got=true; return; }
+    const sym = SYM_BY[ex][t.market]; if(!sym) return;
+    const ts = +t.trade_timestamp;
+    if(ex==='upbit' || !S.ticker[sym] || (S.ticker[sym].ex!=='upbit')) S.ticker[sym] = { chg:+t.signed_change_rate, px:+t.trade_price, ts, high:+t.high_price, low:+t.low_price, vol24:+t.acc_trade_price_24h, ex };
+    const cur = S.px[ex][sym];
+    if(!cur || ts>=cur.ts) S.px[ex][sym] = { px:+t.trade_price, ts, src:'rest' };
+    got = true;
+  });
+  return got;
 }
+function ensureUpbitStream(){
+  if(!S.ws.upbit && S.upbitReady) startStream('upbit');
+}
+async function refreshRate(){ await refreshTickers(); }
 async function refreshTickers(){
   const jobs = [];
-  jobs.push(fetchJSON('https://api.upbit.com/v1/ticker?markets='+SYMS.map(s=>s.upbit).join(',')).then(arr=>{
-    if(!Array.isArray(arr)) return;
-    arr.forEach(t=>{
-      const sym = SYM_BY.upbit[t.market]; if(!sym) return;
-      S.ticker[sym] = { chg:+t.signed_change_rate, px:+t.trade_price, ts:+t.trade_timestamp, high:+t.high_price, low:+t.low_price, vol24:+t.acc_trade_price_24h };
-      const cur = S.px.upbit[sym]; const ts = +t.trade_timestamp;
-      if(!cur || ts>=cur.ts) S.px.upbit[sym] = { px:+t.trade_price, ts, src:'rest' };
-    });
+  /* Bithumb: Access-Control-Allow-Origin * · 제한 없음 (KRW 기준 + 환율 대체) */
+  jobs.push(fetchJSON('https://api.bithumb.com/v1/ticker?markets='+SYMS.map(s=>s.bithumb).join(',')+',KRW-USDT').then(arr=>{
+    applyKrwTicker(arr, 'bithumb', S.rateSrc!=='Upbit');
   }).catch(()=>{}));
+  /* Upbit: github.io 같은 외부 Origin에서는 분당 6회 제한 → 실패 시 60초 백오프 */
+  if(!(S.upbitRestBackoff > nowMs())){
+    jobs.push(fetchJSON('https://api.upbit.com/v1/ticker?markets='+SYMS.map(s=>s.upbit).join(',')+',KRW-USDT').then(arr=>{
+      if(applyKrwTicker(arr, 'upbit', true)){
+        S.rateSrc = 'Upbit'; S.upbitRestBackoff = 0;
+        if(!S.upbitReady){ S.upbitReady = true; ensureUpbitStream(); }
+      }else{
+        S.upbitRestBackoff = nowMs()+60000;
+      }
+    }).catch(()=>{ S.upbitRestBackoff = nowMs()+60000; }));
+  }
   jobs.push(fetchJSON('https://data-api.binance.vision/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(SYMS.map(s=>s.binance)))).then(arr=>{
     (Array.isArray(arr)?arr:[arr]).forEach(t=>{
       const sym = SYM_BY.binance[t.symbol]; if(!sym) return;
@@ -959,21 +1001,32 @@ async function refreshTickers(){
     }).catch(()=>{}));
   }
   await Promise.allSettled(jobs);
-  updateHero(); renderSymTabs(); renderCompare();
+  updateHero(); renderSymTabs(); renderCompare(); updateDiscSub();
 }
 
-/* ---------- 캔들 ---------- */
+/* ---------- 캔들 (Upbit KRW → Bithumb KRW → Binance USDT 환산 순) ---------- */
 async function loadCandles(){
   const sym = S.sym, tf = S.tf, token = ++S.candleToken;
   S.candlesLoading = true; S.chartDirty = true; scheduleChart();
   const s = SYM[sym]; const unitMin = tf==='1h' ? 60 : parseInt(tf,10);
   let out = null, src = 'upbit';
   try{
-    try{
-      const arr = await fetchJSON('https://api.upbit.com/v1/candles/minutes/'+unitMin+'?market='+s.upbit+'&count=150');
-      if(!Array.isArray(arr) || !arr.length) throw new Error('empty');
-      out = arr.slice().reverse().map(c=>({ t:Date.parse(c.candle_date_time_utc+'Z'), o:+c.opening_price, h:+c.high_price, l:+c.low_price, c:+c.trade_price, v:+c.candle_acc_trade_price }));
-    }catch(e){
+    let got = false;
+    const order = S.krwVenue==='upbit' ? ['upbit','bithumb'] : ['bithumb','upbit'];
+    for(const ex of order){
+      if(ex==='upbit' && S.upbitRestBackoff > nowMs()) continue;
+      try{
+        const arr = await fetchJSON(KRW_HOST[ex]+'/v1/candles/minutes/'+unitMin+'?market='+s[ex]+'&count=150');
+        if(!Array.isArray(arr) || !arr.length) throw new Error('empty');
+        out = arr.slice().reverse().map(c=>({ t:Date.parse(c.candle_date_time_utc+'Z'), o:+c.opening_price, h:+c.high_price, l:+c.low_price, c:+c.trade_price, v:+c.candle_acc_trade_price }));
+        src = ex; got = true;
+        if(ex==='upbit') S.upbitRestBackoff = 0; else if(S.krwVenue==='upbit') S.krwVenue = 'bithumb';
+        break;
+      }catch(e){
+        if(ex==='upbit'){ S.upbitRestBackoff = nowMs()+60000; S.krwVenue = 'bithumb'; }
+      }
+    }
+    if(!got){
       const k = await fetchJSON('https://data-api.binance.vision/api/v3/klines?symbol='+s.binance+'&interval='+tf+'&limit=150');
       const rate = S.rate;
       out = k.map(r=>({ t:r[0], o:+r[1]*rate, h:+r[2]*rate, l:+r[3]*rate, c:+r[4]*rate, v:+r[7]*rate }));
@@ -996,15 +1049,18 @@ async function loadCandles(){
 async function fetchBook(sym){
   const s = SYM[sym]; if(!s) return;
   const jobs = [];
-  if(!(S.book.upbitBackoff > nowMs())) jobs.push(fetchJSON('https://api.upbit.com/v1/orderbook?markets='+s.upbit).then(arr=>{
+  const venue = S.krwVenue;
+  jobs.push(fetchJSON(KRW_HOST[venue]+'/v1/orderbook?markets='+s[venue]).then(arr=>{
     const ob = arr && arr[0]; if(!ob || !ob.orderbook_units) throw new Error('empty');
     const bids = ob.orderbook_units.map(u=>[+u.bid_price, +u.bid_size, (+u.bid_price)*(+u.bid_size)]);
     const asks = ob.orderbook_units.map(u=>[+u.ask_price, +u.ask_size, (+u.ask_price)*(+u.ask_size)]);
-    S.book.upbit = { bids, asks, at:nowMs(), sym };
-    S.book.upbitAt = nowMs();
-    S.book.status.upbit = 'ok';
-    S.book.upbitBackoff = 0;
-  }).catch(()=>{ S.book.status.upbit = 'fail'; S.book.upbitBackoff = nowMs() + 20000; }));
+    S.book.krw = { venue, bids, asks, at:nowMs(), sym };
+    S.book.krwAt = nowMs();
+    S.book.status.krw = 'ok';
+  }).catch(()=>{
+    S.book.status.krw = 'fail';
+    if(venue==='upbit'){ S.upbitRestBackoff = nowMs()+60000; S.krwVenue = 'bithumb'; }
+  }));
   jobs.push(fetchJSON('https://data-api.binance.vision/api/v3/depth?symbol='+s.binance+'&limit=20').then(r=>{
     if(!r || !r.bids) throw new Error('empty');
     const rate = S.rate;
@@ -1119,12 +1175,12 @@ function createDemoEvent(ts, kind){
     const krw = thr*(1.3 + Math.pow(Math.random(),2)*5);
     return { id:'demo:liq:'+ts+':'+Math.random().toString(36).slice(2,7), kind:'liq', ts, sym:S.sym, ex:'futures', side, px:priceKRW/S.rate, pxk:priceKRW, qty:krw/priceKRW, krw, count:1, seed:false, demo:true, _flash:0 };
   }
-  const exs = ['upbit','upbit','upbit','binance','binance','okx','coinbase'];
+  const exs = ['upbit','upbit','bithumb','bithumb','binance','binance','okx','coinbase'];
   const ex = exs[Math.floor(Math.random()*exs.length)];
   const side = Math.random()<0.52 ? 'buy' : 'sell';
   const krw = thr*(1.25 + Math.pow(Math.random(),2)*7);
   const cnt = 1 + Math.floor(Math.random()*3);
-  return { id:'demo:'+ex+':'+ts+':'+Math.random().toString(36).slice(2,7), kind:'trade', ts, sym:S.sym, ex, side, px:(ex==='upbit'?priceKRW:priceKRW/S.rate), pxk:priceKRW, qty:krw/priceKRW, krw, count:cnt, seed:false, demo:true, _flash:0 };
+  return { id:'demo:'+ex+':'+ts+':'+Math.random().toString(36).slice(2,7), kind:'trade', ts, sym:S.sym, ex, side, px:(isKRW(ex)?priceKRW:priceKRW/S.rate), pxk:priceKRW, qty:krw/priceKRW, krw, count:cnt, seed:false, demo:true, _flash:0 };
 }
 function buildDemoEvents(){
   const now = nowMs(); const tfMs = S.tfMs;
@@ -1156,13 +1212,28 @@ function demoTick(){
    ============================================================ */
 function heroPriceKRW(){
   const sym=S.sym, now=nowMs(), rate=S.rate;
-  const u = S.px.upbit[sym]; if(u && now-u.ts < 10*60e3) return u.px;
+  for(const ex of ['upbit','bithumb']){
+    const p = S.px[ex][sym];
+    if(p && now-p.ts < 10*60e3 && S.wsLast[ex] && S.wsLast[ex][sym] && now-S.wsLast[ex][sym]<25000) return p.px;
+  }
+  for(const ex of ['upbit','bithumb']){ const p=S.px[ex][sym]; if(p && now-p.ts < 10*60e3) return p.px; }
   for(const ex of ['binance','okx','coinbase']){ const p=S.px[ex][sym]; if(p && now-p.ts < 10*60e3) return p.px*rate; }
   return null;
 }
 function heroSnapshot(){
   const sym=S.sym, now=nowMs(), rate=S.rate;
-  const u = S.px.upbit[sym]; const upx = (u && now-u.ts < 10*60e3) ? u.px : null;
+  const kp = {};
+  for(const ex of ['upbit','bithumb']){
+    const p = S.px[ex][sym];
+    if(p && now-p.ts < 10*60e3) kp[ex] = { px:p.px, ts:p.ts, src:p.src, wsFresh: !!(S.wsLast[ex] && S.wsLast[ex][sym] && now-S.wsLast[ex][sym]<25000) };
+  }
+  let kex = null;
+  if(kp.upbit && kp.upbit.wsFresh) kex = 'upbit';
+  else if(kp.bithumb && kp.bithumb.wsFresh) kex = 'bithumb';
+  else if(kp.upbit) kex = 'upbit';
+  else if(kp.bithumb) kex = 'bithumb';
+  const kpx = kex ? kp[kex].px : null;
+  const kw = kex ? kp[kex].wsFresh : false;
   let gp=null;
   {
     const bp = S.px.binance[sym];
@@ -1175,33 +1246,32 @@ function heroSnapshot(){
     }
   }
   const gpx = gp ? gp.px : null;
-  const upWsFresh = !!(S.wsLast.upbit[sym] && now-S.wsLast.upbit[sym]<25000);
   let num, other, srcTxt, srcCls;
   if(S.unit==='KRW'){
-    num = upx!=null ? upx : (gpx!=null ? gpx*rate : null);
-    other = gpx!=null ? gpx : (upx!=null ? upx/rate : null);
-    if(upx!=null){ srcTxt = upWsFresh ? 'Upbit 실시간' : 'Upbit REST'; srcCls = upWsFresh ? '' : 'rest'; }
+    num = kpx!=null ? kpx : (gpx!=null ? gpx*rate : null);
+    other = gpx!=null ? gpx : (kpx!=null ? kpx/rate : null);
+    if(kex){ srcTxt = KRW_LABEL[kex]+(kw ? ' 실시간' : ' REST'); srcCls = kw ? '' : 'rest'; }
     else if(gpx!=null){ srcTxt = gp.lab+' 환산(REST)'; srcCls = 'rest'; }
     else { srcTxt = '연결 대기'; srcCls = 'off'; }
   }else{
-    num = gpx!=null ? gpx : (upx!=null ? upx/rate : null);
-    other = upx!=null ? upx : (gpx!=null ? gpx*rate : null);
+    num = gpx!=null ? gpx : (kpx!=null ? kpx/rate : null);
+    other = kpx!=null ? kpx : (gpx!=null ? gpx*rate : null);
     if(gpx!=null){ srcTxt = gp.lab+(gp.src==='ws'?' 실시간':' REST'); srcCls = gp.src==='ws' ? '' : 'rest'; }
-    else if(upx!=null){ srcTxt = 'Upbit 환산'; srcCls = 'rest'; }
+    else if(kex){ srcTxt = KRW_LABEL[kex]+' 환산'; srcCls = 'rest'; }
     else { srcTxt = '연결 대기'; srcCls = 'off'; }
   }
   const chgKRW = S.ticker[sym] ? S.ticker[sym].chg : null;
   const chgUSD = S.g24[sym] ? S.g24[sym].chg : null;
   const chg = S.unit==='KRW' ? (chgKRW!=null ? chgKRW : chgUSD) : (chgUSD!=null ? chgUSD : chgKRW);
-  const kimchi = (upx!=null && gpx!=null) ? (upx/(gpx*rate)-1)*100 : null;
+  const kimchi = (kpx!=null && gpx!=null) ? (kpx/(gpx*rate)-1)*100 : null;
   const primaryTxt = num==null ? '—' : (S.unit==='KRW' ? fmtKRWFull(num) : fmtUSD(num));
   const otherTxt = other==null ? '—' : (S.unit==='KRW' ? fmtUSD(other) : fmtKRWFull(other));
-  return { num, primaryTxt, otherTxt, chg, kimchi, upx, gpx, gp, srcTxt, srcCls, rate };
+  return { num, primaryTxt, otherTxt, chg, kimchi, upx:kpx, gpx, gp, srcTxt, srcCls, rate, kex, kpx, kw };
 }
 function updateHero(){
   const H = heroSnapshot();
   const s = SYM[S.sym];
-  $('#heroName').textContent = s.ko+' · '+s.id+'/'+(S.unit==='KRW' ? (H.upx!=null ? 'KRW · Upbit' : 'KRW 환산 · 글로벌') : 'USD · 국제 시세');
+  $('#heroName').textContent = s.ko+' · '+s.id+'/'+(S.unit==='KRW' ? (H.kex ? 'KRW · '+KRW_LABEL[H.kex] : 'KRW 환산 · 글로벌') : 'USD · 국제 시세');
   const hEl = $('#heroPrice');
   hEl.textContent = H.primaryTxt;
   if(H.num!=null && S.heroLastNum!=null && S.heroLastUnit===S.unit && H.num!==S.heroLastNum){
@@ -1214,18 +1284,19 @@ function updateHero(){
   if(H.chg!=null){ const up = H.chg>=0; cEl.textContent = '24h '+(up?'+':'')+(H.chg*100).toFixed(2)+'%'; cEl.className = 'chipchg '+(up?'up':'dn'); }
   else { cEl.textContent = '24h —'; cEl.className = 'chipchg'; }
   const kEl = $('#heroKimchi');
-  if(H.kimchi!=null){ const up = H.kimchi>=0; kEl.textContent = '김프 '+(up?'+':'')+H.kimchi.toFixed(2)+'%'; kEl.className = 'chipkim '+(up?'up':'dn'); }
+  if(H.kimchi!=null){ const kv = Math.abs(H.kimchi)<0.005 ? 0 : H.kimchi; const up = kv>0; kEl.textContent = '김프 '+(up?'+':'')+kv.toFixed(2)+'%'; kEl.className = 'chipkim '+(kv>0?'up':kv<0?'dn':''); }
   else { kEl.textContent = '김프 —'; kEl.className = 'chipkim'; }
   const cmp = $('#heroCmp');
-  if(H.upx!=null && H.gpx!=null){
-    const g = H.gp.lab;
+  if(H.kpx!=null && H.gpx!=null){
+    const g = H.gp.lab, lab = KRW_LABEL[H.kex] || 'KRW';
+    const kv = Math.abs(H.kimchi)<0.005 ? 0 : H.kimchi; const ksign = kv>0?'+':'';
     if(S.unit==='KRW'){
-      cmp.textContent = 'Upbit '+fmtKRWFull(H.upx)+' ↔ '+g+' '+fmtUSD(H.gpx)+' · 차이 '+(H.kimchi>=0?'+':'')+H.kimchi.toFixed(2)+'%';
+      cmp.textContent = lab+' '+fmtKRWFull(H.kpx)+' ↔ '+g+' '+fmtUSD(H.gpx)+' · 차이 '+ksign+kv.toFixed(2)+'%';
     }else{
-      cmp.textContent = g+' '+fmtUSD(H.gpx)+' ↔ Upbit '+fmtKRWFull(H.upx)+' · 김프 '+(H.kimchi>=0?'+':'')+H.kimchi.toFixed(2)+'%';
+      cmp.textContent = g+' '+fmtUSD(H.gpx)+' ↔ '+lab+' '+fmtKRWFull(H.kpx)+' · 김프 '+ksign+kv.toFixed(2)+'%';
     }
   }else{
-    cmp.textContent = 'Upbit ↔ 글로벌 가격 비교 데이터를 기다리는 중…';
+    cmp.textContent = 'KRW 현물 ↔ 글로벌 가격 비교 데이터를 기다리는 중…';
   }
   const src = $('#heroSrc'); src.textContent = H.srcTxt; src.className = 'hero-src '+H.srcCls;
 }
@@ -1235,7 +1306,8 @@ function renderSymTabs(){
     const b = wrap.querySelector('[data-sym="'+s.id+'"]'); if(!b) continue;
     b.classList.toggle('active', S.sym===s.id);
     b.setAttribute('aria-selected', String(S.sym===s.id));
-    const u = S.px.upbit[s.id], g = S.px.binance[s.id] || S.px.okx[s.id] || S.px.coinbase[s.id];
+    const kArr = [S.px.upbit[s.id], S.px.bithumb[s.id]].filter(Boolean).sort((a,b)=>b.ts-a.ts);
+    const u = kArr[0]; const g = S.px.binance[s.id] || S.px.okx[s.id] || S.px.coinbase[s.id];
     let pxTxt = '—';
     if(S.unit==='KRW'){
       const krw = u ? u.px : (g ? g.px*S.rate : null);
@@ -1264,8 +1336,9 @@ function exCellStatus(ex, sym){
 }
 function renderCompare(){
   const sym = S.sym, rate = S.rate;
-  const u = S.px.upbit[sym]; const upx = (u && nowMs()-u.ts<10*60e3) ? u.px : null;
-  const rows = [['upbit','Upbit'],['binance','Binance'],['okx','OKX'],['coinbase','Coinbase']];
+  const hs = heroSnapshot();
+  const kpx = hs.kpx; const kex = hs.kex;
+  const rows = [['upbit','Upbit'],['bithumb','Bithumb'],['binance','Binance'],['okx','OKX'],['coinbase','Coinbase']];
   let html = '';
   for(const [ex, label] of rows){
     const p = S.px[ex][sym];
@@ -1273,14 +1346,18 @@ function renderCompare(){
     const st = exCellStatus(ex, sym);
     let priceTxt = '—', sub = '';
     if(fresh){
-      if(ex==='upbit'){
+      if(isKRW(ex)){
         priceTxt = S.unit==='KRW' ? fmtKRWFull(p.px) : fmtUSD(p.px/rate);
-        sub = S.unit==='KRW' ? '국내 원화 기준' : fmtKRWFull(p.px);
+        if(ex===kex){ sub = S.unit==='KRW' ? 'KRW 현물 기준' : fmtKRWFull(p.px); }
+        else if(kpx!=null){
+          const diff = (p.px/kpx - 1)*100;
+          sub = (S.unit==='KRW' ? fmtUSD(p.px/rate) : fmtKRWFull(p.px)) + ' · <span class="'+(diff>=0?'up':'dn')+'">'+(diff>=0?'+':'')+diff.toFixed(2)+'%</span>';
+        }else sub = S.unit==='KRW' ? fmtUSD(p.px/rate) : fmtKRWFull(p.px);
       }else{
         const usd = p.px;
         priceTxt = S.unit==='USD' ? fmtUSD(usd) : fmtKRWFull(usd*rate);
-        if(upx!=null){
-          const diff = ((usd*rate)/upx - 1)*100;
+        if(kpx!=null){
+          const diff = ((usd*rate)/kpx - 1)*100;
           const dcls = diff>=0 ? 'up' : 'dn';
           sub = (S.unit==='USD' ? fmtKRWFull(usd*rate) : fmtUSD(usd)) + ' · <span class="'+dcls+'">'+(diff>=0?'+':'')+diff.toFixed(2)+'%</span>';
         }else{
@@ -1297,11 +1374,12 @@ function renderCompare(){
   }
   const grid = $('#cmpGrid'); if(grid.innerHTML!==html) grid.innerHTML = html;
   const rn = $('#rateNote');
-  if(S.rateLive){ rn.textContent = '환율 ₩'+S.rate.toFixed(2)+' · Upbit KRW-USDT'; rn.style.color = ''; }
-  else { rn.textContent = '환율 ₩'+S.rate.toFixed(0)+' · 폴백(Upbit KRW-USDT 연결 전)'; rn.style.color = 'var(--amber)'; }
+  const rl = (S.rateSrc || 'Upbit')+' KRW-USDT';
+  if(S.rateLive){ rn.textContent = '환율 ₩'+S.rate.toFixed(2)+' · '+rl; rn.style.color = ''; }
+  else { rn.textContent = '환율 ₩'+S.rate.toFixed(0)+' · 폴백(실시간 환율 연결 전)'; rn.style.color = 'var(--amber)'; }
 }
 function updateLivePill(){
-  const keys = ['upbit','binance','okx','coinbase','fstream'];
+  const keys = ['upbit','bithumb','binance','okx','coinbase','fstream'];
   let live = 0, wait = 0;
   for(const k of keys){ const w=S.ws[k]; if(!w) continue; if(w.status==='live') live++; else if(w.status==='connecting'||w.status==='reconnecting') wait++; }
   const pill = $('#livePill'), txt = $('#liveTxt');
@@ -1312,7 +1390,7 @@ function updateLivePill(){
 function updateConnUI(){
   const row = $('#connRow'); if(!row) return;
   const items = [];
-  for(const k of ['upbit','binance','okx','coinbase','fstream']){
+  for(const k of ['upbit','bithumb','binance','okx','coinbase','fstream']){
     const w = S.ws[k] || {status:'idle'}; const def = STREAMS[k];
     items.push({label:def.label, st:w.status});
   }
@@ -1326,7 +1404,7 @@ function renderConn(){ updateConnUI(); }
 function updateDiscSub(){
   const el = $('#discSub'); if(!el) return;
   el.textContent = '0원 공개 API·WebSocket 직접 연결 · 서버 없음 · API 키 없음 · 환율: '+
-    (S.rateLive ? 'Upbit KRW-USDT ₩'+S.rate.toFixed(2)+' (실시간)' : '₩'+S.rate.toFixed(0)+' (폴백 · Upbit KRW-USDT 연결 전)') +
+    (S.rateLive ? (S.rateSrc||'Upbit')+' KRW-USDT ₩'+S.rate.toFixed(2)+' (실시간)' : '₩'+S.rate.toFixed(0)+' (폴백 · 실시간 환율 연결 전)') +
     ' · Binance 선물 REST 제한 시 OKX 공개 데이터로 펀딩비·OI 대체';
 }
 
@@ -1454,7 +1532,7 @@ function bookStats(b){
   return { tb, ta, pctB, maxB, maxA };
 }
 function bookCardHTML(venue, data, status){
-  const label = venue==='upbit' ? 'Upbit · KRW 현물' : 'Binance · USDT (원화 환산)';
+  const label = isKRW(venue) ? KRW_LABEL[venue]+' · KRW 현물' : 'Binance · USDT (원화 환산)';
   if(status==='fail' || !data){
     return '<div class="bkcard"><div class="bk-top"><span>'+label+'</span><span class="st '+(status==='fail'?'lim':'rest')+'">'+(status==='fail'?'제한됨':'불러오는 중')+'</span></div>'+
       '<div class="ls-na">'+(status==='fail' ? '오더북 데이터를 불러오지 못했습니다(차단 또는 일시 오류).' : '공개 depth API에서 오더북을 불러오는 중…')+'</div></div>';
@@ -1464,12 +1542,12 @@ function bookCardHTML(venue, data, status){
   const asks = data.asks.slice().sort((a,b)=>a[0]-b[0]).slice(0,5);
   const maxB = Math.max(...bids.map(x=>x[2]), 1), maxA = Math.max(...asks.map(x=>x[2]), 1);
   const lv = (x, max, cls, isBid) => {
-    const pTxt = (venue==='upbit')
+    const pTxt = isKRW(venue)
       ? (S.unit==='KRW' ? fmtKRWFull(x[0]) : fmtUSD(x[0]/S.rate))
       : (S.unit==='USD' ? fmtUSD(x[0]) : fmtKRWFull(x[0]*S.rate));
     return '<div class="bk-lv '+cls+'"><i style="width:'+Math.round(x[2]/max*100)+'%"></i><span class="p">'+pTxt+'</span><span class="a">'+dispAmt(x[2])+'</span></div>';
   };
-  const wallP = p => venue==='upbit'
+  const wallP = p => isKRW(venue)
     ? (S.unit==='KRW' ? fmtKRWFull(p) : fmtUSD(p/S.rate))
     : (S.unit==='USD' ? fmtUSD(p) : fmtKRWFull(p*S.rate));
   return '<div class="bkcard">'+
@@ -1487,12 +1565,12 @@ function bookCardHTML(venue, data, status){
 }
 function renderBook(){
   const el = $('#panel-book'); if(!el) return;
-  const symOkay = S.book.upbit && S.book.upbit.sym===S.sym;
+  const krwOkay = S.book.krw && S.book.krw.sym===S.sym;
   const bnOkay = S.book.binance && S.book.binance.sym===S.sym;
   el.innerHTML = '<div class="cardhead"><h2>오더북 매수·매도 벽</h2><span class="dim">공개 depth API · 2초 자동 갱신</span></div>'+
-    bookCardHTML('upbit', symOkay ? S.book.upbit : null, symOkay ? 'ok' : (S.book.status.upbit==='fail'?'fail':'idle'))+
+    bookCardHTML(S.krwVenue, krwOkay ? S.book.krw : null, krwOkay ? 'ok' : (S.book.status.krw==='fail'?'fail':'idle'))+
     bookCardHTML('binance', bnOkay ? S.book.binance : null, bnOkay ? 'ok' : (S.book.status.binance==='fail'?'fail':'idle'))+
-    '<div class="fut-note">매수벽/매도벽 금액은 각 거래소 호가창에 표시된 물량 × 가격이며, Binance 금액은 실시간 환율로 원화 환산한 값입니다.</div>';
+    '<div class="fut-note">매수벽/매도벽 금액은 각 거래소 호가창에 표시된 물량 × 가격이며, Binance 금액은 실시간 환율로 원화 환산한 값입니다. KRW 현물은 Upbit가 외부 Origin 제한(분당 6회)에 걸리면 Bithumb 공개 depth로 자동 전환됩니다.</div>';
 }
 function lsCardHTML(title, data, fallbackNote){
   if(!data){
@@ -1569,7 +1647,7 @@ function resizeChart(){
 function updateChartMeta(){
   const el = $('#chartMeta'); if(!el) return;
   const tfLabel = S.tf;
-  const srcLabel = S.candleSrc==='upbit' ? 'Upbit KRW 캔들' : (S.candleSrc==='binance' ? 'Binance USDT 캔들(환산)' : '캔들 없음');
+  const srcLabel = S.candleSrc==='upbit' ? 'Upbit KRW 캔들' : (S.candleSrc==='bithumb' ? 'Bithumb KRW 캔들' : (S.candleSrc==='binance' ? 'Binance USDT 캔들(환산)' : '캔들 없음'));
   el.textContent = S.candles.length ? srcLabel+' · '+tfLabel+' · 최근 '+S.candles.length+'개 · 마커 '+S.markers.length+'개' : '차트 데이터 대기';
 }
 function axisPrice(krw){ return S.unit==='KRW' ? fmtAxisKRW(krw) : fmtUSD(krw/S.rate); }
@@ -1820,7 +1898,7 @@ function renderSheet(){
   const srcTxt = ev.demo ? '데모 시뮬레이션 (가상 체결)' : (ev.seed ? '최근 체결 시드 (REST 스냅샷)' : (ev.kind==='liq' ? '실시간 청산 피드 (Binance Futures WS)' : '실시간 체결 (WebSocket)'));
   const entryKRW = ev.pxk;
   const rows = [
-    ['체결가', (S.unit==='KRW' ? fmtKRWFull(entryKRW) : fmtUSD(entryKRW/S.rate)) + (ev.ex==='upbit' ? '' : ' <span class="dim">('+fmtUSD(ev.px)+')</span>')],
+    ['체결가', (S.unit==='KRW' ? fmtKRWFull(entryKRW) : fmtUSD(entryKRW/S.rate)) + (isKRW(ev.ex) ? '' : ' <span class="dim">('+fmtUSD(ev.px)+')</span>')],
     ['체결 수량', fmtQty(ev.qty)+' '+S.sym],
     ['현재가', curKRW!=null ? (S.unit==='KRW' ? fmtKRWFull(curKRW) : fmtUSD(curKRW/S.rate)) : '—'],
     [dir==='buy' ? '체결가 대비 현재가 (매수 후)' : '체결가 대비 현재가 (매도 후)', '<span class="'+pnlCls+'">'+pnlTxt+'</span>'],
@@ -1937,7 +2015,7 @@ function switchSymbol(sym){
   if(!SYM[sym] || sym===S.sym) return;
   S.sym = sym; S.selectedId = null; S.heroLastNum = null;
   document.querySelectorAll('#symTabs .symtab').forEach(b=>{ const on = b.getAttribute('data-sym')===sym; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
-  S.book.upbit = null; S.book.binance = null; S.book.status = {upbit:'idle', binance:'idle'};
+  S.book.krw = null; S.book.binance = null; S.book.status = {krw:'idle', binance:'idle'};
   S.fut = { status:'loading', fapiStatus:S.fut.fapiStatus, at:0, sym, funding:null, oi:null, glsr:null, tlsr:null };
   S.candles = []; S.candlesLoading = true; S.lastSignal = null;
   if(S.demo) buildDemoEvents(true);
@@ -1997,15 +2075,15 @@ function boot(){
   resizeChart();
   renderAll();
   /* async loads */
-  refreshRate().then(()=>{ updateHero(); renderCompare(); updateDiscSub(); loadCandles(); });
-  refreshTickers();
+  refreshTickers().then(()=>{ updateHero(); renderCompare(); updateDiscSub(); loadCandles(); });
   loadSeeds(S.sym);
   fetchFutures(S.sym);
   fetchBook(S.sym);
-  Object.keys(STREAMS).forEach(startStream);
+  /* Upbit WS는 Upbit REST 성공 확인 후 연결(외부 Origin 제한 환경에서 불필요한 429 연발 방지) */
+  ['bithumb','binance','okx','coinbase','fstream'].forEach(startStream);
   /* timers */
   setInterval(tick1s, 1000);
-  setInterval(()=>{ refreshRate(); refreshTickers(); }, 20000);
+  setInterval(()=>{ refreshTickers(); }, 25000);
   setInterval(()=>{ if(!document.hidden) fetchFutures(S.sym); }, 30000);
   setInterval(()=>{ if(S.tab==='book' && !document.hidden) fetchBook(S.sym); }, 2000);
   setInterval(pruneEvents, 60000);
@@ -2026,10 +2104,11 @@ function boot(){
         sheetOpen: !$('#sheet').hidden && $('#sheet').classList.contains('open'),
         selectedId:S.selectedId,
         ws: Object.fromEntries(Object.keys(S.ws).map(k=>[k, {status:S.ws[k].status, url:S.ws[k].url, lastMsgAge: S.ws[k].lastMsg ? nowMs()-S.ws[k].lastMsg : null}])),
-        px: { upbit:pxInfo('upbit'), binance:pxInfo('binance'), okx:pxInfo('okx'), coinbase:pxInfo('coinbase') },
-        hero: { primaryTxt:H.primaryTxt, otherTxt:H.otherTxt, chg:H.chg, kimchi:H.kimchi, srcTxt:H.srcTxt, heroPriceText: $('#heroPrice').textContent, heroCmp: $('#heroCmp').textContent },
+        px: { upbit:pxInfo('upbit'), bithumb:pxInfo('bithumb'), binance:pxInfo('binance'), okx:pxInfo('okx'), coinbase:pxInfo('coinbase') },
+        krwVenue:S.krwVenue, rateSrc:S.rateSrc, upbitRestBackoff:S.upbitRestBackoff>nowMs(),
+        hero: { primaryTxt:H.primaryTxt, otherTxt:H.otherTxt, chg:H.chg, kimchi:H.kimchi, srcTxt:H.srcTxt, heroPriceText: $('#heroPrice').textContent, heroCmp: $('#heroCmp').textContent, kex:H.kex },
         fut: { status:S.fut.status, fapiStatus:S.fut.fapiStatus, sym:S.fut.sym, funding:S.fut.funding, oi:S.fut.oi, glsr:S.fut.glsr, tlsr:S.fut.tlsr },
-        book: { status:S.book.status, upbitAt:S.book.upbitAt, binanceAt:S.book.binanceAt, upbitBids:S.book.upbit ? S.book.upbit.bids.length : 0, binanceBids:S.book.binance ? S.book.binance.bids.length : 0 },
+        book: { status:S.book.status, venue:S.krwVenue, krwAt:S.book.krwAt, binanceAt:S.book.binanceAt, krwBids:S.book.krw ? S.book.krw.bids.length : 0, binanceBids:S.book.binance ? S.book.binance.bids.length : 0 },
         cvd1m: st, feedRows: document.querySelectorAll('#feedList .feed-row').length,
         panelLen: { flow:$('#panel-flow').innerHTML.length, book:$('#panel-book').innerHTML.length, fut:$('#panel-fut').innerHTML.length, tl:$('#panel-tl').innerHTML.length },
         livePill: $('#liveTxt').textContent
