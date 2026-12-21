@@ -497,7 +497,7 @@ const S = {
   ticker:{}, g24:{},
   events:[], evById:new Map(), demoEvents:[], demoTimer:null,
   clusters:{}, seen:new Map(), tradeBuf:[],
-  book:{ upbit:null, binance:null, upbitAt:0, binanceAt:0, status:{upbit:'idle', binance:'idle'} },
+  book:{ upbit:null, binance:null, upbitAt:0, binanceAt:0, upbitBackoff:0, status:{upbit:'idle', binance:'idle'} },
   fut:{ status:'loading', fapiStatus:'checking', at:0, sym:null, funding:null, oi:null, glsr:null, tlsr:null },
   futBlockedUntil:0,
   ws:{},
@@ -996,14 +996,15 @@ async function loadCandles(){
 async function fetchBook(sym){
   const s = SYM[sym]; if(!s) return;
   const jobs = [];
-  jobs.push(fetchJSON('https://api.upbit.com/v1/orderbook?markets='+s.upbit).then(arr=>{
+  if(!(S.book.upbitBackoff > nowMs())) jobs.push(fetchJSON('https://api.upbit.com/v1/orderbook?markets='+s.upbit).then(arr=>{
     const ob = arr && arr[0]; if(!ob || !ob.orderbook_units) throw new Error('empty');
     const bids = ob.orderbook_units.map(u=>[+u.bid_price, +u.bid_size, (+u.bid_price)*(+u.bid_size)]);
     const asks = ob.orderbook_units.map(u=>[+u.ask_price, +u.ask_size, (+u.ask_price)*(+u.ask_size)]);
     S.book.upbit = { bids, asks, at:nowMs(), sym };
     S.book.upbitAt = nowMs();
     S.book.status.upbit = 'ok';
-  }).catch(()=>{ S.book.status.upbit = 'fail'; }));
+    S.book.upbitBackoff = 0;
+  }).catch(()=>{ S.book.status.upbit = 'fail'; S.book.upbitBackoff = nowMs() + 20000; }));
   jobs.push(fetchJSON('https://data-api.binance.vision/api/v3/depth?symbol='+s.binance+'&limit=20').then(r=>{
     if(!r || !r.bids) throw new Error('empty');
     const rate = S.rate;
@@ -1178,13 +1179,13 @@ function heroSnapshot(){
   let num, other, srcTxt, srcCls;
   if(S.unit==='KRW'){
     num = upx!=null ? upx : (gpx!=null ? gpx*rate : null);
-    other = upx!=null ? (gpx!=null ? gpx : (upx/rate)) : (gpx!=null ? gpx*rate : null);
+    other = gpx!=null ? gpx : (upx!=null ? upx/rate : null);
     if(upx!=null){ srcTxt = upWsFresh ? 'Upbit 실시간' : 'Upbit REST'; srcCls = upWsFresh ? '' : 'rest'; }
-    else if(gpx!=null){ srcTxt = gp.lab+' 환산'; srcCls = 'rest'; }
+    else if(gpx!=null){ srcTxt = gp.lab+' 환산(REST)'; srcCls = 'rest'; }
     else { srcTxt = '연결 대기'; srcCls = 'off'; }
   }else{
     num = gpx!=null ? gpx : (upx!=null ? upx/rate : null);
-    other = gpx!=null ? (upx!=null ? upx : gpx*rate) : (upx!=null ? upx/rate : null);
+    other = upx!=null ? upx : (gpx!=null ? gpx*rate : null);
     if(gpx!=null){ srcTxt = gp.lab+(gp.src==='ws'?' 실시간':' REST'); srcCls = gp.src==='ws' ? '' : 'rest'; }
     else if(upx!=null){ srcTxt = 'Upbit 환산'; srcCls = 'rest'; }
     else { srcTxt = '연결 대기'; srcCls = 'off'; }
@@ -1200,7 +1201,7 @@ function heroSnapshot(){
 function updateHero(){
   const H = heroSnapshot();
   const s = SYM[S.sym];
-  $('#heroName').textContent = s.ko+' · '+s.id+'/'+(S.unit==='KRW'?'KRW · Upbit':'USD · 국제 시세');
+  $('#heroName').textContent = s.ko+' · '+s.id+'/'+(S.unit==='KRW' ? (H.upx!=null ? 'KRW · Upbit' : 'KRW 환산 · 글로벌') : 'USD · 국제 시세');
   const hEl = $('#heroPrice');
   hEl.textContent = H.primaryTxt;
   if(H.num!=null && S.heroLastNum!=null && S.heroLastUnit===S.unit && H.num!==S.heroLastNum){
