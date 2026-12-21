@@ -2373,6 +2373,7 @@
   }
   /* 약속 날짜·시간을 바꿨을 때 — 자차 이용자가 있으면 시간 가산이 바뀌니 다시 계산, 아니면 배지만 갱신 */
   function onWhenChange() {
+    save();
     if (!(S.data && S.data.ok)) return;
     var hasCar = S.people.some(function (p) { return p.mode === 'car'; });
     if (hasCar && !S.busy) {
@@ -2763,6 +2764,7 @@
           };
           requestWeather(S.data.station);
           if (!sample) pushRecent(people, cat.key, main.name);
+          save();
           renderResults();
           /* 보강(썸네일·블로그 인기)은 뒤에서 — 이미 뜬 목록에만 조용히 얹는다 */
           watchEnrich(found.enrich, PLACES_VIEW);
@@ -2808,6 +2810,7 @@
     S.excluded = (S.excluded || []).concat([{ name: st.name, lat: st.lat, lng: st.lng }]);
     if (S.pin && haversine(S.pin.lat, S.pin.lng, st.lat, st.lng) < 0.2) { S.pin = null; updatePin(); }
     OCACHE.picks = null;
+    save();
     toast(st.name + '을(를) 제외했어요');
     compute({ soft: true });
   }
@@ -2816,6 +2819,7 @@
     if (S.busy) { toast('계산 중이에요 — 잠시 뒤 다시 눌러 주세요'); return; }
     var x = S.excluded.splice(i, 1)[0];
     OCACHE.picks = null;
+    save();
     toast(x.name + '을(를) 다시 넣었어요');
     compute({ soft: true });
   }
@@ -2854,7 +2858,7 @@
       return;
     }
     S.basis = key;
-    try { localStorage.setItem('eodiseo.basis.v1', key); } catch (e) {}
+    save();
     S.pin = null;
     updatePin();
     OCACHE.picks = null;   // 후보 순위를 새 기준으로 다시 매긴다
@@ -3686,6 +3690,7 @@
       S.selected = null;
       S.placesShown = 0;   // 새 목록은 5곳부터
       S.counts[key] = list.length;
+      save();
       if (card && card.parentNode) {
         card.parentNode.replaceChild(renderPlaces(d), card);
         refreshMapMarkers();
@@ -4006,9 +4011,13 @@
     if (dd && /^\d{4}-\d{2}-\d{2}$/.test(dd)) S.apptDate = dd;
     var tt = q.get('time');
     if (tt && /^\d{1,2}:\d{2}$/.test(tt)) S.apptTime = tt;
+    /* 공유 링크가 최우선 — 같은 세션에 남은 이전 작업 상태·결과를 덮어쓴다 */
     S.example = false;
     S.sample = false;
     S.pin = null;
+    S.excluded = [];
+    S.data = null;
+    S.wx = null;
     return true;
   }
 
@@ -4147,27 +4156,52 @@
     toastTimer = setTimeout(function () { t.dataset.show = '0'; }, 2400);
   }
 
-  /* ══════════ 입력 ══════════ */
+  /* ══════════ 입력 ══════════
+     임시 작업 상태는 sessionStorage — 앱을 잠가 둔 동안(백그라운드·홈 이동)은 그대로 남고,
+     앱·탭을 완전히 종료하면 자동으로 비워진다. 즐겨찾기·최근 약속만 localStorage 에 영구 보관. */
+  var SES_KEY = 'eodiseo.session.v1';
+  var LEGACY_KEYS = ['eodiseo.people.v1', 'eodiseo.category.v1', 'eodiseo.basis.v1'];
+  function dropLegacyLocal() {
+    try { LEGACY_KEYS.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) { /* 무해 */ }
+  }
   function save() {
     try {
-      localStorage.setItem('eodiseo.people.v1', JSON.stringify(S.people.slice(0, MAX)));
-      localStorage.setItem('eodiseo.category.v1', S.category);
-      localStorage.setItem('eodiseo.basis.v1', S.basis);
+      var snap = {
+        people: S.people.slice(0, MAX),
+        category: S.category,
+        basis: S.basis,
+        apptDate: S.apptDate,
+        apptTime: S.apptTime,
+        excluded: S.excluded || [],
+        pin: S.pin || null,
+        data: (S.data && S.data.ok) ? S.data : null
+      };
+      sessionStorage.setItem(SES_KEY, JSON.stringify(snap));
     } catch (e) { /* 무해 */ }
   }
 
   function restore() {
     var changed = false;
     try {
-      var p = JSON.parse(localStorage.getItem('eodiseo.people.v1') || 'null');
-      if (Array.isArray(p) && p.length >= 2) {
-        S.people = p.slice(0, MAX).map(function (x, i) { return normPerson(x, i); });
-        changed = true;
+      var raw = sessionStorage.getItem(SES_KEY);
+      var s = raw ? JSON.parse(raw) : null;
+      if (s && typeof s === 'object') {
+        if (Array.isArray(s.people) && s.people.length >= 2) {
+          S.people = s.people.slice(0, MAX).map(function (x, i) { return normPerson(x, i); });
+          changed = true;
+        }
+        if (s.category && CATS.some(function (k) { return k.key === s.category; })) S.category = s.category;
+        if (s.basis && BASES.some(function (k) { return k.key === s.basis; })) S.basis = s.basis;
+        if (s.apptDate && /^\d{4}-\d{2}-\d{2}$/.test(s.apptDate)) S.apptDate = s.apptDate;
+        if (s.apptTime && /^\d{1,2}:\d{2}$/.test(s.apptTime)) S.apptTime = s.apptTime;
+        if (Array.isArray(s.excluded)) {
+          S.excluded = s.excluded.filter(function (x) {
+            return x && typeof x.lat === 'number' && typeof x.lng === 'number';
+          }).map(function (x) { return { name: String(x.name || ''), lat: x.lat, lng: x.lng }; });
+        }
+        if (s.pin && typeof s.pin.lat === 'number' && typeof s.pin.lng === 'number') S.pin = s.pin;
+        if (s.data && s.data.ok && s.data.station && Array.isArray(s.data.times) && s.data.fairness) S.data = s.data;
       }
-      var c = localStorage.getItem('eodiseo.category.v1');
-      if (c && CATS.some(function (k) { return k.key === c; })) S.category = c;
-      var b = localStorage.getItem('eodiseo.basis.v1');
-      if (b && BASES.some(function (k) { return k.key === b; })) S.basis = b;
     } catch (e) { /* 기본값 */ }
     return changed;
   }
@@ -4544,6 +4578,7 @@
   /* ══════════ 시작 ══════════ */
   function boot() {
     BOOTED = true;
+    dropLegacyLocal();   // 예전 localStorage 작업 상태는 더 이상 쓰지 않는다
     loadSaves();
     var restored = restore();
     if (parseShareLink()) restored = true;   // 공유 링크 ?people=... 가 있으면 그 값으로 바로 계산
@@ -4621,7 +4656,14 @@
       });
     });
 
-    compute({ sample: !restored, boot: true });
+    if (restored && S.data && S.data.ok) {
+      /* 같은 세션에서 돌아왔다 — 마지막 결과까지 그대로 복원 */
+      S.sample = !!S.data.sample;
+      requestWeather(S.data.station);
+      renderResults();
+    } else {
+      compute({ sample: !restored, boot: true });
+    }
   }
 
   boot();                  // 화면 먼저 (카카오 기다리지 않음)
