@@ -3253,6 +3253,32 @@ html[data-mode="dark"] .calpop-today{background:var(--accent-fill,var(--accent))
 
 /* (진입 스플래시 CSS는 문서 맨 앞 <head>의 작은 스타일로 옮겼습니다 — 서버에서 받는 즉시 그리기 위해) */
 
+/* ---------- 5대 모션: GPU 전용(transform·opacity) 마이크로 인터랙션 ----------
+   디자인·색은 그대로 두고 움직임만. prefers-reduced-motion: reduce 에서는 이 블록 자체가 꺼진다. */
+@media (prefers-reduced-motion: no-preference){
+  /* ① 슬라이딩 알약 — 하단 탭·세그먼트 선택 표시가 툭 바뀌지 않고 미끄러지듯 */
+  .tabbar.has-slide,.seg.has-slide{position:relative}
+  .has-slide > .slide-pill{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:999px;
+    background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);
+    transform:translateZ(0);will-change:transform;
+    transition:transform .24s cubic-bezier(.22,1,.36,1),width .24s cubic-bezier(.22,1,.36,1),height .24s cubic-bezier(.22,1,.36,1),opacity .16s ease}
+  .tabbar.has-slide > .slide-pill{background:var(--press);box-shadow:none}
+  .seg.num.has-slide > .slide-pill{background:var(--accent);box-shadow:none}
+  html[data-mode="dark"] .has-slide > .slide-pill{background:#636366}
+  .tabbar.has-slide > .tab,.seg.has-slide > button{position:relative;z-index:1}
+  .tabbar.has-slide > .tab.is-on{background:transparent !important}
+  .seg.has-slide > button.is-on{background:transparent !important;box-shadow:none !important}
+  /* ③ 쫀득한 프레스 — 누를 땐 빠르게(.08s), 뗄 땐 스프링 cubic-bezier(.22,1,.36,1) .28s 로 복귀 */
+  button:active,.chip:active,.tab:active,.mcard:active,.trow:active,.calsave:active,.sqdone:active,.ghost-btn:active,.mbtn:active,.pbtn:active,.bookbtn:active,.bookweb:active,.pickbtn:active,.qchip:active,.calcell:active,.svbtn:active,.sortopt:active,.cs-card:active{transition-duration:.08s !important}
+  button:not(:active),.chip:not(:active),.tab:not(:active),.mcard:not(:active),.trow:not(:active),.calsave:not(:active),.sqdone:not(:active),.ghost-btn:not(:active),.mbtn:not(:active),.pbtn:not(:active),.bookbtn:not(:active),.bookweb:not(:active),.pickbtn:not(:active),.qchip:not(:active),.calcell:not(:active),.svbtn:not(:active),.sortopt:not(:active),.cs-card:not(:active){transition-timing-function:cubic-bezier(.22,1,.36,1) !important;transition-duration:.28s !important}
+  /* ④ 결과·시트·화면 등장 — translateY(10px) → 0, opacity 0 → 1 (0.24~0.28s) */
+  .ressheet:not([hidden]) .ressheet-panel,.calsheet:not([hidden]) .calsheet-panel,.picksheet:not([hidden]) .picksheet-panel,.lgsheet:not([hidden]) .lgsheet-panel{animation:moRise .26s cubic-bezier(.22,1,.36,1) both}
+  .tabpane.is-in{animation:moRise .24s cubic-bezier(.22,1,.36,1) both}
+  .tabpane.is-in.is-back{animation-name:moFall;animation-duration:.22s}
+  .sheetmask:not([hidden]) .sqpanel,.sheetmask:not([hidden]) .calpop-panel{animation:moRise .24s cubic-bezier(.22,1,.36,1) both}
+  @keyframes moRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes moFall{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+}
 </style>
 
 <header class="site-head">
@@ -6197,6 +6223,99 @@ function calcTrip(input) {
 (function () {
   'use strict';
 
+  /* ---------- 완전 종료 초기화(sessionStorage) ----------
+     잠깐 홈·다른 앱에 다녀온 동안(같은 세션)은 그대로 남고,
+     앱을 완전히 끄거나 탭을 닫으면 자동으로 비워진다.
+     영구 데이터(로그인·테마·일정·절약·가계부·여행 기록·즐겨찾기·설정)는 localStorage 그대로 둔다. */
+  var SESS_STATE_KEY = 'trip.session.v1';
+  function sessOk() { try { return typeof sessionStorage !== 'undefined' && !!sessionStorage; } catch (e) { return false; } }
+  function sessGet(k) { try { if (sessOk()) { return sessionStorage.getItem(k); } } catch (e) {} return null; }
+  function sessSet(k, v) { try { if (sessOk()) { sessionStorage.setItem(k, v); return true; } } catch (e) {} return false; }
+  function sessDel(k) { try { if (sessOk()) { sessionStorage.removeItem(k); } } catch (e) {} }
+  /* 예전 버전이 localStorage에 남긴 임시값 — 더 이상 읽지 않게 한 번 지운다 */
+  var LEGACY_LOCAL_KEYS = ['trip.ui.v1', 'trip.sort.v1', 'trip.booktab.v1', 'trip.recentPlaces.v1', 'trip.recent.v1', 'motta.transit.v1'];
+  function dropLegacyLocal() {
+    try { for (var i = 0; i < LEGACY_LOCAL_KEYS.length; i++) { localStorage.removeItem(LEGACY_LOCAL_KEYS[i]); } } catch (e) {}
+  }
+
+  /* ---------- 5대 모션(공통): GPU 전용 — transform·opacity 만, 무거운 blur 금지 ---------- */
+  var MOTION_REDUCE = null;
+  function motionReduced() {
+    try {
+      if (MOTION_REDUCE === null) {
+        var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+        MOTION_REDUCE = !!(mq && mq.matches);
+        if (mq && mq.addEventListener) { mq.addEventListener('change', function (e) { MOTION_REDUCE = !!e.matches; }); }
+      }
+      return !!MOTION_REDUCE;
+    } catch (e) { return false; }
+  }
+  /* ② 숫자 롤링 — 글자 속 숫자만 0.32초 동안 이전 값에서 새 값으로 굴러가듯 (rAF 한 번, 끝나면 정지) */
+  function rollNum(el, text) {
+    if (!el) { return; }
+    text = String(text == null ? '' : text);
+    if (motionReduced()) { el.textContent = text; el.__rollTarget = null; return; }
+    var m = text.match(/[0-9][0-9,]*(?:\.[0-9]+)?/);
+    if (!m) { el.textContent = text; el.__rollTarget = null; return; }
+    var to = parseFloat(m[0].replace(/,/g, ''));
+    if (!isFinite(to)) { el.textContent = text; return; }
+    var dec = (m[0].split('.')[1] || '').length;
+    var fmt = function (v) {
+      var t = dec > 0 ? v.toFixed(dec) : String(Math.round(v));
+      var pp = t.split('.');
+      pp[0] = pp[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return text.slice(0, m.index) + pp.join('.') + text.slice(m.index + m[0].length);
+    };
+    var from = (typeof el.__rollFrom === 'number' && isFinite(el.__rollFrom)) ? el.__rollFrom : null;
+    if (el.__rollTarget === to) { if (!el.__rollRaf) { el.textContent = text; } return; }   /* 같은 값으로 다시 그릴 땐 건드리지 않는다 */
+    if (el.__rollRaf) { try { cancelAnimationFrame(el.__rollRaf); } catch (e) {} el.__rollRaf = 0; }
+    el.__rollFrom = to; el.__rollTarget = to;
+    if (from === null || from === to) { el.textContent = text; return; }
+    var t0 = 0, DUR = 320;
+    var step = function (ts) {
+      if (!t0) { t0 = ts || 1; }
+      var p = Math.min(1, ((ts || t0) - t0) / DUR);
+      var e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(from + (to - from) * e);
+      if (p < 1) { el.__rollRaf = requestAnimationFrame(step); }
+      else { el.__rollRaf = 0; el.textContent = fmt(to); }
+    };
+    el.__rollRaf = requestAnimationFrame(step);
+  }
+  /* ① 슬라이딩 알약 — 하단 탭·세그먼트 선택 표시가 미끄러지듯 이동 */
+  function setupSlidePill(box) {
+    if (!box || box.__slideInit || box.classList.contains('no-slide')) { return; }
+    box.__slideInit = true;
+    box.classList.add('has-slide');
+    var pill = document.createElement('span');
+    pill.className = 'slide-pill';
+    pill.setAttribute('aria-hidden', 'true');
+    if (box.insertBefore) { box.insertBefore(pill, box.firstChild); }
+    var move = function (animate) {
+      var on = box.querySelector('.is-on');
+      if (!on || on.hidden || !on.offsetWidth) { pill.style.opacity = '0'; return; }
+      pill.style.opacity = '1';
+      if (!animate) { pill.style.transition = 'none'; }
+      pill.style.width = on.offsetWidth + 'px';
+      pill.style.height = on.offsetHeight + 'px';
+      pill.style.transform = 'translate3d(' + on.offsetLeft + 'px,' + on.offsetTop + 'px,0)';
+      if (!animate) { var w0 = pill.offsetWidth; pill.style.transition = ''; }
+    };
+    try {
+      var mo = new MutationObserver(function () { requestAnimationFrame(function () { move(true); }); });
+      mo.observe(box, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+    } catch (e) {}
+    if (typeof ResizeObserver !== 'undefined') {
+      try { new ResizeObserver(function () { move(false); }).observe(box); } catch (e) {}
+    }
+    requestAnimationFrame(function () { move(false); });
+    box.__slideMove = move;
+  }
+  function initSlidePills() {
+    var boxes = document.querySelectorAll('.tabbar, .seg');
+    for (var i = 0; i < boxes.length; i++) { setupSlidePill(boxes[i]); }
+  }
+
   var $ = function (id) { return document.getElementById(id); };
 
   /* ---------- 아이콘 — 인라인 SVG(단색 라인), 외부 이미지 없음 ---------- */
@@ -6778,7 +6897,8 @@ function calcTrip(input) {
     }
   }
 
-  /* ---------- 화면 설정 저장·복원 (앱을 다시 열어도 그대로) ---------- */
+  /* ---------- 화면 설정 저장·복원 (설정은 앱을 다시 열어도 그대로,
+     마지막 구간·결과 화면은 sessionStorage — 완전 종료하면 비운다) ---------- */
   var STATE_KEY = 'trip.state.v4';
   var GEO_SAVED = null;   /* loadState가 읽어 둔 마지막 구간 — boot에서 화면에 되살린다 */
 
@@ -6815,13 +6935,16 @@ function calcTrip(input) {
         taxiRegion: t.taxiRegion, taxiNight: !!t.taxiNight, taxiOut: t.taxiOut || 'auto', taxiFix: t.taxiFix,
         cbusRegion: t.cbusRegion, cbusFix: t.cbusFix, subRegion: t.subRegion, subFix: t.subFix,
         dayType: t.dayType, depTime: t.depTime || 'normal',
-        airAccess: !!t.airAccess, airBag: !!t.airBag,
-        mode: (typeof MODE !== 'undefined' && MODE && MODE.sel) ? MODE.sel : '',
-        geo: { from: calPlaceSnap(GEO.from), via: calPlaceSnap(GEO.via), to: calPlaceSnap(GEO.to), lbl: { from: GEO_LBL.from || '', via: GEO_LBL.via || '', to: GEO_LBL.to || '' } },
-        basisOpen: !!($('basisCard') && (' ' + $('basisCard').className + ' ').indexOf(' is-open ') >= 0)
+        airAccess: !!t.airAccess, airBag: !!t.airBag
       };
       localStorage.setItem(STATE_KEY, JSON.stringify(o));
       markLocalWrite(STATE_KEY);
+      /* 마지막으로 비교하던 구간(출발·경유·도착기)·결과 수단·근거 펼침은 sessionStorage 에 — 완전 종료하면 비운다 */
+      sessSet(SESS_STATE_KEY, JSON.stringify({
+        mode: (typeof MODE !== 'undefined' && MODE && MODE.sel) ? MODE.sel : '',
+        geo: { from: calPlaceSnap(GEO.from), via: calPlaceSnap(GEO.via), to: calPlaceSnap(GEO.to), lbl: { from: GEO_LBL.from || '', via: GEO_LBL.via || '', to: GEO_LBL.to || '' } },
+        basisOpen: !!($('basisCard') && (' ' + $('basisCard').className + ' ').indexOf(' is-open ') >= 0)
+      }));
       /* 차 값은 두 곳(trip.state.v4·trip.tune.v2)에 나뉘어 저장된다 — 한쪽만 옛 값으로 남지 않게 같이 맞춘다 */
       saveTune();
     } catch (e) {}
@@ -6884,13 +7007,23 @@ function calcTrip(input) {
     t.airAccess = !!o.airAccess;
     t.airBag = !!o.airBag;
     if (o.dayType === 'weekend' || o.dayType === 'weekday') { t.dayType = o.dayType; }
-    /* 마지막으로 비교하던 구간(출발·경유·도착)과 결과 수단 — 화면 geom은 boot에서 복원한다 */
+    /* 마지막으로 비교하던 구간·결과 화면은 sessionStorage(같은 세션에서만) — 완전 종료하면 비운다.
+       예전 localStorage 값에 남아 있던 geo·mode·basisOpen 은 더 이상 읽지 않고 지운다. */
     GEO_SAVED = null;
-    if (o.geo && typeof o.geo === 'object') {
-      GEO_SAVED = o.geo;
+    MODE.sel = '';
+    t.basisOpen = false;
+    if ('geo' in o || 'mode' in o || 'basisOpen' in o) {
+      try { delete o.geo; delete o.mode; delete o.basisOpen; localStorage.setItem(STATE_KEY, JSON.stringify(o)); } catch (e) {}
     }
-    if (typeof o.mode === 'string' && o.mode && o.mode !== '') { MODE.sel = o.mode; }
-    t.basisOpen = !!o.basisOpen;
+    try {
+      var sraw = sessGet(SESS_STATE_KEY);
+      var ss = sraw ? JSON.parse(sraw) : null;
+      if (ss && typeof ss === 'object') {
+        if (ss.geo && typeof ss.geo === 'object') { GEO_SAVED = ss.geo; }
+        if (typeof ss.mode === 'string' && ss.mode) { MODE.sel = ss.mode; }
+        t.basisOpen = !!ss.basisOpen;
+      }
+    } catch (e) {}
     return true;
   }
 
@@ -7462,19 +7595,20 @@ function calcTrip(input) {
     return null;
   }
 
+  /* 마지막으로 보던 탭·서브화면·캘린더 선택·스크롤 위치 — sessionStorage(같은 세션에서만).
+     잠깐 다른 앱에 다녀오면 그대로, 앱을 완전히 끄고 다시 열면 '어디로' 첫 화면으로 돌아간다. */
   var UI_STATE_KEY = 'trip.ui.v1';
   var UI_RESTORING = false;
   function loadUiState() {
-    if (!storageOk()) { return null; }
     try {
-      var raw = localStorage.getItem(UI_STATE_KEY);
+      var raw = sessGet(UI_STATE_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch (e) { return null; }
   }
   function saveUiState() {
-    if (UI_RESTORING || !storageOk()) { return; }
+    if (UI_RESTORING) { return; }
     try {
-      localStorage.setItem(UI_STATE_KEY, JSON.stringify({
+      sessSet(UI_STATE_KEY, JSON.stringify({
         tab: (TAB_NOW === 'paneModeDetail' || TAB_NOW === 'paneTransitDetail') ? 'paneChoose' : (TAB_NOW === 'paneBook' || TAB_NOW === 'paneWish' || TAB_NOW === 'paneWishDetail' || TAB_NOW === 'panePlan' || TAB_NOW === 'panePlanDetail' || TAB_NOW === 'paneTravelLog' || TAB_NOW === 'paneBudget') ? 'paneAccount' : (TAB_NOW || 'paneRoute'),
         calY: (typeof CAL !== 'undefined' && CAL.y) ? CAL.y : 0,
         calM: (typeof CAL !== 'undefined' && CAL.m) ? CAL.m : 0,
@@ -11735,16 +11869,14 @@ function calcTrip(input) {
   var BOOK_TABS = { route: '길찾기', ticket: '예매', park: '주차·차량', stay: '숙소' };
 
   function loadBookTab() {
-    if (!storageOk()) { return; }
     try {
-      var v = localStorage.getItem(BOOK_KEY);
+      var v = sessGet(BOOK_KEY);
       if (BOOK_TABS[v]) { BOOK.tab = v; }
     } catch (e) {}
   }
 
   function saveBookTab() {
-    if (!storageOk()) { return; }
-    try { localStorage.setItem(BOOK_KEY, BOOK.tab); } catch (e) {}
+    try { sessSet(BOOK_KEY, BOOK.tab); } catch (e) {}
   }
 
   function syncBookTab() {
@@ -12102,16 +12234,14 @@ function calcTrip(input) {
   var SORT_NAMES = { cheap: '최저가 순', fast: '빠른 순', per: '1인당 순' };
 
   function loadSort() {
-    if (!storageOk()) { return; }
     try {
-      var v = localStorage.getItem(SORT_KEY);
+      var v = sessGet(SORT_KEY);
       if (SORT_NAMES[v]) { SORT.by = v; }
     } catch (e) {}
   }
 
   function saveSort() {
-    if (!storageOk()) { return; }
-    try { localStorage.setItem(SORT_KEY, SORT.by); } catch (e) {}
+    try { sessSet(SORT_KEY, SORT.by); } catch (e) {}
   }
 
   /* 정렬 목록을 펼치고 접는다 (값은 항목을 눌렀을 때만 바뀐다) */
@@ -12402,7 +12532,7 @@ function calcTrip(input) {
   }
   function tdCacheRead(key) {
     try {
-      var raw = localStorage.getItem(TD_STORE);
+      var raw = sessGet(TD_STORE);
       if (!raw) { return null; }
       var o = JSON.parse(raw) || {};
       var e = o[key];
@@ -12414,7 +12544,7 @@ function calcTrip(input) {
   function tdCacheWrite(key, d) {
     try {
       var o = {};
-      try { o = JSON.parse(localStorage.getItem(TD_STORE) || '{}') || {}; } catch (e0) { o = {}; }
+      try { o = JSON.parse(sessGet(TD_STORE) || '{}') || {}; } catch (e0) { o = {}; }
       var now = Date.now(), clean = {}, ks = Object.keys(o), i;
       for (i = 0; i < ks.length; i++) {
         if (o[ks[i]] && o[ks[i]].t && now - o[ks[i]].t < TD_TTL) { clean[ks[i]] = o[ks[i]]; }
@@ -12425,7 +12555,7 @@ function calcTrip(input) {
         all.sort(function (a, b) { return (clean[b].t || 0) - (clean[a].t || 0); });
         for (i = 12; i < all.length; i++) { delete clean[all[i]]; }
       }
-      localStorage.setItem(TD_STORE, JSON.stringify(clean));
+      sessSet(TD_STORE, JSON.stringify(clean));
       TD_SYNC.key = '';   /* 방금 받은 값이 목록·추천에 바로 반영되게 메모를 비운다 */
     } catch (e) {}
   }
@@ -13041,10 +13171,10 @@ function calcTrip(input) {
     }
 
     if (cheap.cost >= 10000) {
-      $('heroOpt').textContent = heroNum(cheap.cost);
+      rollNum($('heroOpt'), heroNum(cheap.cost));
       $('heroUnit').textContent = '만원';
     } else {
-      $('heroOpt').textContent = comma(cheap.cost);
+      rollNum($('heroOpt'), comma(cheap.cost));
       $('heroUnit').textContent = '원';
     }
     $('heroTag').textContent = trip.people + '명 ' + (trip.round ? '왕복' : '편도') + ' · ' + comma(trip.dist) + 'km';
@@ -13628,7 +13758,7 @@ function calcTrip(input) {
         /* 값이 없는 안내 카드는 순위 맨 뒤로 — 싼 순서 사이를 가로막지 않게 */
         if (off) { card.style.order = String(ordered.length + 1); }
         if (o) {
-          setTxt('mcost_' + k, manText1(o.cost));
+          rollNum($('mcost_' + k), manText1(o.cost));
           var perEl = $('mper_' + k);
           if (perEl) {
             perEl.hidden = trip.people < 2;
@@ -13648,7 +13778,7 @@ function calcTrip(input) {
           else if (k === 'taxi' && !near) { tags += '<span class="tbadge">참고용·시외할증 별도</span>'; }
           if ($('mbadge_' + k)) { $('mbadge_' + k).innerHTML = tags; }
         } else if (off) {
-          setTxt('mcost_' + k, '');
+          setTxt('mcost_' + k, ''); if ($('mcost_' + k)) { $('mcost_' + k).__rollFrom = null; $('mcost_' + k).__rollTarget = null; }
           var perEl2 = $('mper_' + k);
           if (perEl2) { perEl2.hidden = true; perEl2.textContent = ''; }
           /* ODsay 실제 노선에 지하철이 닿지 않으면 그 사실과 버스 최단을 같이 알려 준다 */
@@ -14417,7 +14547,7 @@ function calcTrip(input) {
      누른 순간 입력값을 비우고, 정해진 이름은 회색 placeholder로만 남긴다. */
   function geoReadRecentPlaces() {
     try {
-      var raw = localStorage.getItem(GEO_RECENT_KEY);
+      var raw = sessGet(GEO_RECENT_KEY);
       var obj = raw ? JSON.parse(raw) : null;
       return (obj && typeof obj === 'object') ? obj : {};
     } catch (e) { return {}; }
@@ -14434,7 +14564,7 @@ function calcTrip(input) {
     var saved = geoReadRecentPlaces()[w];
     if (saved && typeof saved.length === 'number') { for (i = 0; i < saved.length; i++) { push(saved[i]); } }
     try {
-      var raw = localStorage.getItem('trip.recent.v1');
+      var raw = sessGet('trip.recent.v1');
       var routes = raw ? JSON.parse(raw) : [];
       if (raw && !(routes && typeof routes.length === 'number')) { routes = []; }
       for (i = 0; i < routes.length; i++) {
@@ -14459,7 +14589,7 @@ function calcTrip(input) {
       }
       out.unshift({ name: String(g.name), addr: String(g.addr || ''), lat: Number(g.lat), lng: Number(g.lng) });
       all[w] = out.slice(0, 5);
-      localStorage.setItem(GEO_RECENT_KEY, JSON.stringify(all));
+      sessSet(GEO_RECENT_KEY, JSON.stringify(all));
     } catch (e) {}
   }
   /* 누른 직후: 입력값을 비우고, 정해진 이름을 placeholder로만 남긴다.
@@ -17765,6 +17895,7 @@ function calcTrip(input) {
     loadSort();
     loadBookTab();
     STATE_LOADED = loadState();
+    dropLegacyLocal();   /* 예전 localStorage 에 남은 임시값 정리 — 이제 sessionStorage 만 쓴다 */
     MP.provider = loadMapSel();
     readUrl();
     /* 화면에서 빼 상세 설정 칩의 값은 기본으로 고정 (예전 링크·저장값으로 요금이 달라지지 않게) */
@@ -17813,6 +17944,7 @@ function calcTrip(input) {
     bindCompareUI();
     bindLocalFares();
     mountIcons();
+    initSlidePills();
     bindBookLinks();
     /* 키보드가 올라와 화면이 줄면 열린 추천 목록 높이를 다시 맞춘다.
        iOS에서는 페이지를 스크롤할 때도 visualViewport scroll이 매 프레임 오기 때문에,
@@ -17868,13 +18000,18 @@ function calcTrip(input) {
       });
     }
     /* 앱을 새로 열면 늘 '어디로' 탭에서 시작한다 — 직전에 보던 탭은 되살리지 않는다.
-       캘린더에서 고른 달·날짜와, 어디로 탭에서 보던 스크롤 위치만 이어 쓴다. */
+       같은 세션(잠깐 다른 앱에 다녀온 경우)이면 sessionStorage 에서 캘린더에서 고른 달·날짜와
+       어디로 탭에서 보던 스크롤 위치를 이어 쓰고, 완전히 종료했으면 비어 있어 기본 화면으로 시작한다. */
     var savedUi = loadUiState();
     if (savedUi) {
       UI_RESTORING = true;
       if (savedUi.calY && savedUi.calM) { CAL.y = savedUi.calY; CAL.m = savedUi.calM; }
       if (savedUi.calSel) { CAL.sel = savedUi.calSel; }
-      if (savedUi.tab === 'paneRoute' && savedUi.scrollY > 0 && typeof setTimeout === 'function' && window.scrollTo) {
+      /* 같은 세션이면 보던 탭도 그대로 — 완전히 끄고 다시 열면 savedUi 가 없어 '어디로' 로 시작 */
+      if (savedUi.tab && savedUi.tab !== 'paneRoute' && PANES.indexOf(savedUi.tab) >= 0) {
+        try { showTab(savedUi.tab, true); } catch (e0) {}
+      }
+      if (savedUi.scrollY > 0 && typeof setTimeout === 'function' && window.scrollTo) {
         setTimeout(function () {
           try { window.scrollTo(0, savedUi.scrollY); } catch (e) {}
         }, 60);
@@ -20115,15 +20252,15 @@ function calcTrip(input) {
     var tEl = $('saveTrips'), sEl = $('saveSpend'), rEl = $('saveRate');
     if (st.n > 0) {
       tot.className = 'savehero-num';
-      setTxt('saveTotal', comma(st.save) + '원');
+      rollNum($('saveTotal'), comma(st.save) + '원');
       setTxt('saveSub', '기록된 이동 ' + st.n + '건 · 가장 비싼 대안 ' + comma(st.high) + '원 대신 골라서 아낀 금액');
     } else {
       tot.className = 'savehero-num is-empty';
       setTxt('saveTotal', '아직 기록이 없어요');
       setTxt('saveSub', '이동수단을 비교하고 캘린더에 담거나 공유하면 여기에 쌓여요.');
     }
-    if (tEl) { tEl.className = st.n ? '' : 'is-empty'; tEl.textContent = st.n ? (st.n + '회') : '기록 없음'; }
-    if (sEl) { sEl.className = spend > 0 ? '' : 'is-empty'; sEl.textContent = spend > 0 ? (comma(spend) + '원') : '기록 없음'; }
+    if (tEl) { tEl.className = st.n ? '' : 'is-empty'; rollNum(tEl, st.n ? (st.n + '회') : '기록 없음'); }
+    if (sEl) { sEl.className = spend > 0 ? '' : 'is-empty'; rollNum(sEl, spend > 0 ? (comma(spend) + '원') : '기록 없음'); }
     if (rEl) { rEl.className = st.n ? '' : 'is-empty'; rEl.textContent = st.n ? (st.rate + '%') : '—'; }
   }
   /* 뭐타 탭 — 지금 비교에서 고른 수단이 가장 비싼 대안보다 얼마나 싼지 (구간이 있어야 보인다) */
@@ -20141,7 +20278,7 @@ function calcTrip(input) {
       var mx = savingsMaxOf(trip.options);
       var cost = o ? Math.round(Number(o.cost) || 0) : 0;
       if (!o || cost <= 0 || !mx || mx.cost <= cost) { box.hidden = true; return; }
-      setTxt('chooseSaveAmt', comma(mx.cost - cost) + '원 아껴요');
+      rollNum($('chooseSaveAmt'), comma(mx.cost - cost) + '원 아껴요');
       setTxt('chooseSaveSub', '가장 비싼 대안 ' + mx.name + ' ' + comma(mx.cost) + '원 대비');
       box.hidden = false;
     } catch (e) { box.hidden = true; }
@@ -23393,7 +23530,7 @@ function calcTrip(input) {
     var REC_KEY = 'trip.recent.v1';
     function readRecent() {
       try {
-        var raw = localStorage.getItem(REC_KEY);
+        var raw = sessGet(REC_KEY);
         var arr = raw ? JSON.parse(raw) : [];
         return Array.isArray(arr) ? arr : [];
       } catch (e) { return []; }
@@ -23414,7 +23551,7 @@ function calcTrip(input) {
         var arr = readRecent().filter(function (r) { return !(r.fn === f.name && r.tn === t.name); });
         arr.unshift({ fn: f.name, fla: f.lat, fln: f.lng, tn: t.name, tla: t.lat, tln: t.lng });
         if (arr.length > 5) { arr = arr.slice(0, 5); }
-        localStorage.setItem(REC_KEY, JSON.stringify(arr));
+        sessSet(REC_KEY, JSON.stringify(arr));
         renderRecent();
       } catch (e) {}
     };

@@ -689,6 +689,35 @@
     text-align:center; font-size:12.5px; color:#9AA3AF; letter-spacing:-.01em}
   .splash.off{opacity:0; pointer-events:none}
   @media (prefers-reduced-motion:reduce){ .splash{transition:none} }
+
+  /* ── 5대 모션: GPU 전용(transform·opacity) 마이크로 인터랙션 — 디자인·색은 그대로, 움직임만.
+        모션 줄이기(prefers-reduced-motion: reduce)를 켠 기기에선 이 블록이 통째로 꺼진다. ── */
+  @media (prefers-reduced-motion:no-preference){
+    /* ① 슬라이딩 알약 — 하단 탭 */
+    .tabs.has-slide{position:relative}
+    .tabs.has-slide > .slide-pill{position:absolute; left:0; top:0; z-index:0; pointer-events:none; border-radius:999px;
+      background:#E4F6EF; transform:translateZ(0); will-change:transform;
+      transition:transform .24s cubic-bezier(.22,1,.36,1), width .24s cubic-bezier(.22,1,.36,1), height .24s cubic-bezier(.22,1,.36,1), opacity .16s ease}
+    .tabs.has-slide > .tab{position:relative; z-index:1}
+    .tabs.has-slide > .tab[aria-selected="true"]{background:transparent !important}
+    /* ③ 쫀득한 프레스 — 누를 땐 빠르게(.08s), 뗄 땐 스프링 cubic-bezier(.22,1,.36,1) .28s */
+    button{transition:transform .28s cubic-bezier(.22,1,.36,1), background-color .18s ease, color .15s ease, border-color .15s ease, box-shadow .18s ease}
+    button:active{transform:scale(.97); transition-duration:.08s,.18s,.15s,.15s,.18s}
+    .rev:active,.shop:active,.card:active,.slip:active{transform:scale(.985); transition:transform .28s cubic-bezier(.22,1,.36,1)}
+    /* ④ 결과·시트 등장 — translateY(10px) → 0, opacity 0 → 1 (0.24~0.28s) */
+    .pane:not([hidden]){animation:ckRise .26s cubic-bezier(.22,1,.36,1) both}
+    #viewResult.on{animation:ckRise .26s cubic-bezier(.22,1,.36,1) both}
+    .sheet.on .sheet-in{animation:ckRise .26s cubic-bezier(.22,1,.36,1) both}
+    .rsheetwrap.on .rsheetbox{transition:transform .26s cubic-bezier(.22,1,.36,1)}
+    .rsheetwrap.on .rsheetdim{transition:opacity .2s ease-out}
+    #rows .irow{animation:ckRise .24s cubic-bezier(.22,1,.36,1) both}
+    @keyframes ckRise{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)}}
+  }
+  /* ⑤ 모션 줄이기 설정을 켜면 모든 애니메이션·트랜지션·숫자 롤링을 끈다 */
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none !important; transition:none !important; scroll-behavior:auto !important}
+    button:active,.tab:active,.rev:active,.shop:active,.card:active,.slip:active{transform:none !important}
+  }
 </style>
 <script id="kakaosdk" async src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=db26c28cf20e2d006fe6c569bdb31def&libraries=services&autoload=false"></script>
 </head>
@@ -1497,7 +1526,92 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
   var lastResult = null;
   var negWarned = false;
 
-  var K_CAR = 'mcheck.car', K_HIST = 'mcheck.history', K_USED = 'mcheck.used', K_PART = 'mcheck.partgrade';
+  var K_CAR = 'mcheck.car', K_HIST = 'mcheck.history', K_USED = 'mcheck.used', K_GRADE = 'mcheck.partgrade';
+
+  /* ═══════════ 3.5 완전 종료 초기화(sessionStorage) ═══════════
+     잠깐 다른 앱에 다녀온 동안(같은 세션)은 보던 화면·입력이 그대로 남고,
+     앱·탭을 완전히 끄면 자동으로 비워져 첫 화면(견적 판독)에서 시작한다.
+     저장 기록(판독 내역·후기·예약·내 차·정비 주기)은 localStorage 그대로 둔다.
+     임시값: 마지막 탭, 차급·부품 등급 선택, 입력 중인 견적 항목·칸, 판독 결과 화면, 지역 검색어, 후기 필터. */
+  var SES_KEY = 'mcheck.session.v1';
+  function sessGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+  function sessSet(k,v){ try{ sessionStorage.setItem(k,v); return true; }catch(e){ return false; } }
+  function sessDel(k){ try{ sessionStorage.removeItem(k); }catch(e){} }
+
+  /* ═══════════ 3.6 5대 모션(공통): GPU 전용 — transform·opacity 만, 무거운 blur 금지 ═══════════ */
+  var MOTION_REDUCE = null;
+  function motionReduced(){
+    try{
+      if (MOTION_REDUCE === null){
+        var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+        MOTION_REDUCE = !!(mq && mq.matches);
+        if (mq && mq.addEventListener) mq.addEventListener('change', function(e){ MOTION_REDUCE = !!e.matches; });
+      }
+      return !!MOTION_REDUCE;
+    }catch(e){ return false; }
+  }
+  /* ② 숫자 롤링 — 글자 속 숫자만 0.32초 동안 이전 값 → 새 값으로 (rAF 한 번, 끝나면 정지) */
+  function rollNum(el, text){
+    if (!el) return;
+    text = String(text == null ? '' : text);
+    if (motionReduced()){ el.textContent = text; el.__rollTarget = null; return; }
+    var m = text.match(/[0-9][0-9,]*(?:\.[0-9]+)?/);
+    if (!m){ el.textContent = text; el.__rollTarget = null; return; }
+    var to = parseFloat(m[0].replace(/,/g, ''));
+    if (!isFinite(to)){ el.textContent = text; return; }
+    var dec = (m[0].split('.')[1] || '').length;
+    var fmt = function(v){
+      var t = dec > 0 ? v.toFixed(dec) : String(Math.round(v));
+      var pp = t.split('.');
+      pp[0] = pp[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return text.slice(0, m.index) + pp.join('.') + text.slice(m.index + m[0].length);
+    };
+    var from = (typeof el.__rollFrom === 'number' && isFinite(el.__rollFrom)) ? el.__rollFrom : null;
+    if (el.__rollTarget === to){ if (!el.__rollRaf) el.textContent = text; return; }
+    if (el.__rollRaf){ try{ cancelAnimationFrame(el.__rollRaf); }catch(e){} el.__rollRaf = 0; }
+    el.__rollFrom = to; el.__rollTarget = to;
+    if (from === null || from === to){ el.textContent = text; return; }
+    var t0 = 0, DUR = 320;
+    var step = function(ts){
+      if (!t0) t0 = ts || 1;
+      var p = Math.min(1, ((ts || t0) - t0) / DUR);
+      var e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(from + (to - from) * e);
+      if (p < 1){ el.__rollRaf = requestAnimationFrame(step); }
+      else { el.__rollRaf = 0; el.textContent = fmt(to); }
+    };
+    el.__rollRaf = requestAnimationFrame(step);
+  }
+  /* ① 슬라이딩 알약 — 하단 탭 선택 표시가 미끄러지듯 (aria-selected 가 바뀌면 따라 이동) */
+  function setupSlidePill(box, activeSel){
+    if (!box || box.__slideInit) return;
+    box.__slideInit = true;
+    box.classList.add('has-slide');
+    var pill = document.createElement('span');
+    pill.className = 'slide-pill';
+    pill.setAttribute('aria-hidden', 'true');
+    box.insertBefore(pill, box.firstChild);
+    var move = function(animate){
+      var on = box.querySelector(activeSel);
+      if (!on || !on.offsetWidth){ pill.style.opacity = '0'; return; }
+      pill.style.opacity = '1';
+      if (!animate) pill.style.transition = 'none';
+      pill.style.width = on.offsetWidth + 'px';
+      pill.style.height = on.offsetHeight + 'px';
+      pill.style.transform = 'translate3d(' + on.offsetLeft + 'px,' + on.offsetTop + 'px,0)';
+      if (!animate){ var w0 = pill.offsetWidth; pill.style.transition = ''; }
+    };
+    try{
+      var mo = new MutationObserver(function(){ requestAnimationFrame(function(){ move(true); }); });
+      mo.observe(box, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-selected', 'hidden'] });
+    }catch(e){}
+    if (typeof ResizeObserver !== 'undefined'){ try{ new ResizeObserver(function(){ move(false); }).observe(box); }catch(e){} }
+    requestAnimationFrame(function(){ move(false); });
+  }
+  function initSlidePills(){
+    var tabs = document.querySelectorAll('.tabs');
+    for (var i = 0; i < tabs.length; i++) setupSlidePill(tabs[i], '.tab[aria-selected="true"]');
+  }
 
   /* 부품 등급: 순정을 1로 보고, OEM·호환·사제는 부품값 비중만큼 기준 범위를 낮춘다 */
   var GRADE = [
@@ -1593,7 +1707,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
         renderCars();
         renderChips();
         renderLines();
-        try { localStorage.setItem(K_CAR, c.id); } catch(e){}
+        sessSet(K_CAR, c.id);
       });
       box.appendChild(b);
     });
@@ -1613,7 +1727,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
       b.children[0].textContent = g.label;
       b.addEventListener('click', function(){
         state.grade = g.id;
-        try { localStorage.setItem(K_PART, g.id); } catch(e){}
+        sessSet(K_GRADE, g.id);
         renderGrade(); renderChips(); renderLines();
       });
       box.appendChild(b);
@@ -1780,7 +1894,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
   /* ═══════════ 8. 샘플 불러오기 ═══════════ */
   function loadSample(s){
     state.cls = s.cls;
-    try { localStorage.setItem(K_CAR, s.cls); } catch(e){}
+    sessSet(K_CAR, s.cls);
     state.lines = s.items.map(function(x){
       return { dbId:x[0], name: BYID[x[0]] ? BYID[x[0]].name : x[0], price:x[1] };
     });
@@ -1913,7 +2027,9 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
       $('#saveLabel').textContent = save === 0
         ? '시세 초과 항목 없음 (적정)'
         : (lvl === 'ok' ? '표준 안에서 아낄 수 있는 돈' : '표준 합계 대비 아낄 수 있는 돈');
-      $('#save').innerHTML = won(save) + '<u>원</u>';
+      var sn = $('#saveNum');
+      if (!sn){ $('#save').innerHTML = '<span id="saveNum"></span><u>원</u>'; sn = $('#saveNum'); }
+      rollNum(sn, won(save));
       $('#saveDesc').textContent = save === 0
         ? (unknown
           ? '시세표에 없는 ' + unknown + '개를 빼고 비교한 ' + money(judgedSum) + '는 표준 범위 안이에요.'
@@ -1933,7 +2049,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
       cnote.style.display = 'none';
     }
 
-    $('#sumAsk').textContent = money(sumAsk);
+    rollNum($('#sumAsk'), money(sumAsk));
     $('#sumStd').textContent = sumStdHi ? (man(sumStdLo) + '만~' + money(sumStdHi)) : '—';
     var sl = $('#sumStdLabel');
     if (sl) sl.textContent = '표준 합계 · ' + g.short;
@@ -2006,10 +2122,11 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
       cmpLabel:($('#stamp') ? $('#stamp').textContent : '판정'),
       comparable:comparable, sumStdLo:sumStdLo, sumStdHi:sumStdHi,
       unknown:unknown, unknownSum:unknownSum, salesCount:salesCount };
-    try { localStorage.setItem(K_PART, g.id); } catch(e){}
+    sessSet(K_GRADE, g.id);
 
-    /* 판독 횟수 · 내역 저장 (최근 내역을 다시 연 경우엔 새로 저장하지 않는다) */
-    if (opt.fromHistory){
+    /* 판독 횟수 · 내역 저장 (최근 내역을 다시 연 경우엔 새로 저장하지 않는다)
+       opt.restore: 같은 세션에서 화면만 되살리는 경우 — 새 판독으로 세지 않는다 */
+    if (opt.fromHistory || opt.restore){
       var u0 = 0;
       try { u0 = parseInt(localStorage.getItem(K_USED) || '0', 10) || 0; } catch(e){ u0 = 0; }
       var un0 = $('#usedNote');
@@ -2025,7 +2142,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     $('#viewInput').style.display = 'none';
     $('#viewResult').classList.add('on');
     window.scrollTo(0,0);
-    if (!hadResult) navPush('result');   /* 뒤로 가기로 판독 결과 닫기 */
+    if (!hadResult && !opt.restore) navPush('result');   /* 뒤로 가기로 판독 결과 닫기 */
   }
 
   function stampDate(){
@@ -2162,7 +2279,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
       b.addEventListener('click', function(){
         state.cls = h.cls || 'B';
         state.grade = gradeOf(h.g).id;
-        try { localStorage.setItem(K_CAR, state.cls); localStorage.setItem(K_PART, state.grade); } catch(e){}
+        sessSet(K_CAR, state.cls); sessSet(K_GRADE, state.grade);
         state.lines = (h.items || []).map(function(x){ return { dbId:x.d, name:x.n, price:x.p }; });
         renderCars(); renderGrade(); renderChips(); renderLines();
         analyze({ fromHistory:true });
@@ -4246,7 +4363,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     MYCAR = { name: payload.name, cls: cls, odometer: odo, year: year, odo_at: odo ? todayISO2() : '' };
     if (['A','B','C','D'].indexOf(cls) >= 0){
       state.cls = cls;
-      try { localStorage.setItem(K_CAR, cls); } catch(e){}
+      sessSet(K_CAR, cls);
       renderCars();
     }
     mirrorCar();
@@ -4401,6 +4518,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     else if (top.kind === 'result') closeResult();
     else if (top.kind === 'sheet') closeSheetEl();
     else if (top.kind === 'tab' && top.data && PANE_ID[top.data.pane]) showTab(top.data.pane, { push:false, keepScroll:true });
+    sesQueue();
   });
 
   /* ═══════════ 15. 이벤트 ═══════════ */
@@ -4620,14 +4738,65 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     $('#photoName').textContent = '';
   });
 
+  /* ═══════════ 15.5 세션 스냅샷 — 같은 세션이면 보던 화면·입력을 이어 쓴다 ═══════════ */
+  function sesSnapNow(){
+    try{
+      var cN = $('#cName'), cA = $('#cAmt');
+      var lines = (state.lines || []).slice(0, 80).map(function(l){
+        return { dbId: l.dbId || null, name: String(l.name || ''), price: Number(l.price) || 0 };
+      });
+      sessSet(SES_KEY, JSON.stringify({
+        tab: curTab || 'check',
+        cls: state.cls,
+        grade: state.grade,
+        lines: lines,
+        cName: cN ? String(cN.value || '') : '',
+        cAmt: cA ? String(cA.value || '') : '',
+        result: !!($('#viewResult') && $('#viewResult').classList.contains('on')),
+        region: regionText(),
+        fCar: $('#fCar') ? $('#fCar').value : '',
+        fItem: $('#fItem') ? $('#fItem').value : ''
+      }));
+    }catch(e){}
+  }
+  function sesRestore(){
+    var raw = sessGet(SES_KEY);
+    if (!raw) return null;
+    try{ var o = JSON.parse(raw); return (o && typeof o === 'object') ? o : null; }catch(e){ return null; }
+  }
+  var sesTimer = 0;
+  function sesQueue(){ if (sesTimer) clearTimeout(sesTimer); sesTimer = setTimeout(function(){ sesTimer = 0; sesSnapNow(); }, 120); }
+  function sesFlush(){ if (sesTimer){ clearTimeout(sesTimer); sesTimer = 0; } sesSnapNow(); }
+  document.addEventListener('input', sesQueue);
+  document.addEventListener('change', sesQueue);
+  document.addEventListener('click', sesQueue);
+  window.addEventListener('pagehide', sesFlush);
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') sesFlush(); });
+
   /* ═══════════ 16. 시작 ═══════════ */
+  /* 예전 버전이 localStorage 에 남긴 차급·부품 등급 선택은 이제 sessionStorage 에만 둔다 */
+  try{ localStorage.removeItem(K_CAR); localStorage.removeItem(K_GRADE); localStorage.removeItem('mcheck.partgrade'); localStorage.removeItem('mcheck.part.gen'); localStorage.removeItem('mcheck.part.oem'); localStorage.removeItem('mcheck.part.aft'); }catch(e){}
+  var SESSION = sesRestore();
   try{
-    var savedCar = localStorage.getItem(K_CAR);
-    if (savedCar && ['A','B','C','D'].indexOf(savedCar) >= 0) state.cls = savedCar;
-    var savedGrade = localStorage.getItem(K_PART);
-    if (savedGrade) state.grade = gradeOf(savedGrade).id;
+    if (SESSION){
+      if (SESSION.cls && ['A','B','C','D'].indexOf(SESSION.cls) >= 0) state.cls = SESSION.cls;
+      if (SESSION.grade) state.grade = gradeOf(SESSION.grade).id;
+      if (Array.isArray(SESSION.lines)){
+        state.lines = SESSION.lines.filter(function(l){ return l && (l.name || l.dbId); }).map(function(l){
+          var nm = String(l.name || '');
+          if (!nm && l.dbId && BYID[l.dbId]) nm = BYID[l.dbId].name;
+          return { dbId: l.dbId || null, name: nm, price: Number(l.price) || 0 };
+        });
+      }
+    } else {
+      var savedCar = sessGet(K_CAR);
+      if (savedCar && ['A','B','C','D'].indexOf(savedCar) >= 0) state.cls = savedCar;
+      var savedGrade = sessGet(K_GRADE);
+      if (savedGrade) state.grade = gradeOf(savedGrade).id;
+    }
   }catch(e){}
   readMirror();
+  if (!SESSION && MYCAR && ['A','B','C','D'].indexOf(MYCAR.cls) >= 0){ state.cls = MYCAR.cls; }
   renderCars();
   renderGrade();
   renderSamples();
@@ -4653,12 +4822,36 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
   }
   loadMine();
 
+  /* 같은 세션(잠깐 다른 앱에 다녀온 경우)이면 보던 탭·입력·결과 화면을 이어 쓴다.
+     완전히 끄고 다시 열면 SESSION 이 없어 기본 첫 화면(견적 판독)에서 시작한다. */
+  if (SESSION){
+    try{
+      if ($('#cName')) $('#cName').value = SESSION.cName || '';
+      if ($('#cAmt')) $('#cAmt').value = SESSION.cAmt || '';
+      if (SESSION.region){
+        var br = $('#bRegion'); if (br) br.value = SESSION.region;
+        syncRegionLabel(); setNaverLink();
+      }
+      if (SESSION.fCar && $('#fCar')) $('#fCar').value = SESSION.fCar;
+      if (SESSION.fItem && $('#fItem')) $('#fItem').value = SESSION.fItem;
+      if (SESSION.fCar || SESSION.fItem) renderReviews();
+      if (SESSION.tab && PANE_ID[SESSION.tab] && SESSION.tab !== 'check') showTab(SESSION.tab, { push:false, refresh:false });
+      if (SESSION.result && state.lines.some(function(l){ return l.price > 0; })){
+        analyze({ restore:true });
+      }
+      if (SESSION.tab === 'book' && SESSION.region){
+        setTimeout(function(){ try{ findNearby('search'); }catch(e){} }, 350);
+      }
+    }catch(e){}
+  }
+
   /* 다른 탭에 있다 돌아오면 후기 목록을 새로 받아 온다 */
   document.addEventListener('visibilitychange', function(){
     if (document.visibilityState !== 'visible') return;
     if (curTab === 'reviews') loadFromServer();
     else if (curTab === 'car') loadFromServer().then(function(){ renderHome(); });
   });
+  initSlidePills();
 })();
 </script>
 </body>
