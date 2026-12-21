@@ -1677,32 +1677,38 @@ function layoutMarkers(vis, cx, py, x0, x1, y0, priceBot, n, ctx){
     const ax = cx(idx);
     if(ax < x0+16 || ax > x1-16) continue;
     const ay = dir==='buy' ? py(c.l) : py(c.h);
-    cands.push({ ev, ax, ay, dir });
+    cands.push({ ev, ax, ay, dir, idx });
   }
   cands.sort((a,b)=>b.ev.ts-a.ev.ts);
-  cands = cands.slice(0, 40);
+  cands = cands.slice(0, 44);
   cands.sort((a,b)=>b.ev.krw-a.ev.krw);
   const MAXM = S.cw < 520 ? 6 : 8;
-  cands = cands.slice(0, MAXM);
-  cands.sort((a,b)=>a.ax-b.ax);
+  /* 한 봉에 최대 2개까지만 두고 금액 큰 순으로 선택해 마커가 한쪽에 몰리지 않게 분산 */
+  const picked = [], perIdx = {};
+  for(const c of cands){ if(picked.length>=MAXM) break; if((perIdx[c.idx]||0)>=2) continue; perIdx[c.idx]=(perIdx[c.idx]||0)+1; picked.push(c); }
+  picked.sort((a,b)=>a.ax-b.ax);
   const font = '700 10.5px '+FONT;
   ctx.save(); ctx.font = font;
   const placed = [], out = [];
   const H = 22, gap = 10;
-  for(const c of cands){
+  for(const c of picked){
     const label = markerLabel(c.ev);
     const tw = ctx.measureText(label).width;
     const w = Math.ceil(tw + 26);
     const col = eventColor(c.ev);
     const cx0 = clamp(c.ax, x0 + w/2 + 2, x1 - w/2 - 2);
     let ok = false;
-    for(let k=0;k<4;k++){
-      let top;
-      if(c.dir==='buy'){ top = c.ay + gap + k*(H+4); if(top + H > priceBot - 1) break; }
-      else { top = c.ay - gap - H - k*(H+4); if(top < y0 + 1) break; }
-      const rect = { l:cx0-w/2, r:cx0+w/2, t:top, b:top+H };
-      const hit = placed.some(p => !(rect.r+2 < p.l || rect.l-2 > p.r || rect.b+2 < p.t || rect.t-2 > p.b));
-      if(!hit){ placed.push(rect); out.push({ ev:c.ev, x:cx0, y:top, w, h:H, ax:c.ax, ay:c.ay, dir:c.dir, color:col, label }); ok=true; break; }
+    const tryDirs = c.dir==='buy' ? ['buy','sell'] : ['sell','buy'];
+    for(const d of tryDirs){
+      for(let k=0;k<5;k++){
+        let top;
+        if(d==='buy'){ top = c.ay + gap + k*(H+4); if(top + H > priceBot - 1) break; }
+        else { top = c.ay - gap - H - k*(H+4); if(top < y0 + 1) break; }
+        const rect = { l:cx0-w/2, r:cx0+w/2, t:top, b:top+H };
+        const hit = placed.some(p => !(rect.r+2 < p.l || rect.l-2 > p.r || rect.b+2 < p.t || rect.t-2 > p.b));
+        if(!hit){ placed.push(rect); out.push({ ev:c.ev, x:cx0, y:top, w, h:H, ax:c.ax, ay:c.ay, dir:d, color:col, label }); ok=true; break; }
+      }
+      if(ok) break;
     }
   }
   ctx.restore();
