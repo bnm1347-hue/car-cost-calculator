@@ -3628,7 +3628,9 @@
       /* 아직 아무도 건드리지 않은 목록 — 인기순으로 새로 그리고, 지도 번호만 다시 맞춘다 */
       d.places = rows.slice(0, PLACES_MAX);
       if (!view.card || !view.card.parentNode) return;
-      view.card.parentNode.replaceChild(renderPlaces(d), view.card);
+      var newCard = renderPlaces(d);
+      view.card.parentNode.replaceChild(newCard, view.card);
+      refreshPills(newCard);   // ① 보강 후 다시 그린 장소 카드에도 카테고리 알약을 다시 놓는다
       refreshMapMarkers();
     }, function () { off(); });
   }
