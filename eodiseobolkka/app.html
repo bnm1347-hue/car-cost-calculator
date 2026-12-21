@@ -73,6 +73,7 @@
     --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     --font:'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif;
     --r:18px;
+    --tabbar-h:72px;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html{margin:0; scroll-padding-top:16px; -webkit-text-size-adjust:100%; scroll-behavior:smooth;
@@ -87,7 +88,7 @@
     -webkit-font-smoothing:antialiased;
     touch-action:manipulation; overscroll-behavior-y:contain;
   }
-  body.has-bar{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  body.has-bar .wrap{padding-bottom:calc(156px + env(safe-area-inset-bottom))}
   .mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
   .svg-sprite{position:absolute; width:0; height:0; overflow:hidden}
 
@@ -107,7 +108,7 @@
   .ic-tile.mint{background:var(--brand-soft); border-color:transparent; box-shadow:none}
 
   /* ── 뼈대 ── */
-  .wrap{max-width:1000px; margin:0 auto; padding:calc(10px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));
+  .wrap{max-width:1000px; margin:0 auto; padding:calc(10px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom));
     display:grid; gap:16px; min-width:0}
   .pagehead{padding:8px 2px 0; display:grid; gap:9px}
   .eyebrow{display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:10.5px;
@@ -387,6 +388,11 @@
   .notice{background:var(--card); border:1px solid var(--sep); border-radius:var(--r);
     padding:18px; font-size:15px; font-weight:700; line-height:1.5; text-align:center}
   .notice span{display:block; color:var(--muted); font-weight:400; font-size:13px; margin-top:5px}
+  .notice-go{display:inline-flex; align-items:center; justify-content:center; min-height:46px; margin-top:12px;
+    padding:0 18px; border:1px solid rgba(77,168,255,.24); border-radius:13px; cursor:pointer;
+    background:var(--grad-soft); color:var(--accent-ink); font:inherit; font-size:14px; font-weight:700;
+    letter-spacing:-.02em}
+  .notice-go:active{opacity:.8}
   .warnbar{display:flex; align-items:flex-start; gap:8px; background:var(--warn-bg);
     border:1px solid var(--warn-line);
     color:var(--warn-ink); border-radius:13px; padding:11px 13px; font-size:12.5px; font-weight:600;
@@ -418,11 +424,37 @@
   .skcard{height:92px; border-radius:12px; background:var(--skeleton)}
   @keyframes sh{from{background-position:140% 0} to{background-position:-40% 0}}
 
-  /* 하단 고정 액션 바 — 블러 바 */
-  .actionbar{position:fixed; left:0; right:0; bottom:0; z-index:30;
+  /* ── 화면 2분할 — 찾기 / 결과 (hidden 으로 한 화면씩, 전환은 transform·opacity 만) ── */
+  .pane{min-width:0}
+  .pane[hidden]{display:none}
+  @keyframes paneInR{from{opacity:0; transform:translate3d(18px,0,0)} to{opacity:1; transform:none}}
+  @keyframes paneInL{from{opacity:0; transform:translate3d(-18px,0,0)} to{opacity:1; transform:none}}
+  .pane-in-r{animation:paneInR .28s cubic-bezier(.22,1,.36,1)}
+  .pane-in-l{animation:paneInL .28s cubic-bezier(.22,1,.36,1)}
+
+  /* ── 하단 탭 바 — 찾기 / 결과 (화이트 글래스 + 슬라이딩 알약) ── */
+  .tabbar{position:fixed; left:0; right:0; bottom:0; z-index:34;
     background:var(--bar-glass);
     -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%);
-    border-top:1px solid var(--sep); padding:9px 16px calc(9px + env(safe-area-inset-bottom))}
+    border-top:1px solid var(--sep); padding:6px 14px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar-in{position:relative; max-width:420px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:4px;
+    padding:4px; border-radius:22px; background:var(--fill)}
+  .tabbtn{position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    min-height:52px; padding:0 8px; border:0; border-radius:18px; background:transparent; cursor:pointer;
+    color:var(--muted); font:inherit; font-size:12.5px; font-weight:700; letter-spacing:-.01em}
+  .tabbtn .ic{width:22px; height:22px; stroke-width:1.9; transition:color .16s ease, transform .3s cubic-bezier(.34, 1.56, .64, 1)}
+  .tabbtn[aria-selected="true"]{color:var(--accent-ink)}
+  .tabbtn[data-tab="result"][aria-selected="true"]{color:var(--brand)}
+  .tabbar-in .eo-pill{border-radius:18px; box-shadow:inset 0 0 0 1px rgba(77,168,255,.26);
+    background:linear-gradient(135deg, rgba(77,168,255,.17) 0%, rgba(52,211,153,.17) 100%)}
+  .tabbar-in.has-pill .tabbtn[aria-selected="true"]{background:transparent}
+  .tabbtn:active .ic{transform:scale(.92)}
+
+  /* 하단 고정 액션 바 — 블러 바 (결과 화면에서만, 탭 바 위에) */
+  .actionbar{position:fixed; left:0; right:0; bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom)); z-index:30;
+    background:var(--bar-glass);
+    -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%);
+    border-top:1px solid var(--sep); padding:9px 16px 9px}
   .actionbar[hidden]{display:none}
   .actionbar-in{max-width:520px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1fr); gap:8px}
   .abtn{min-height:48px; border-radius:13px; border:0; background:var(--fill);
@@ -453,13 +485,13 @@
   .mk .mkstar{display:inline-block; width:9px; height:9px; vertical-align:-1px}
 
   /* 토스트 */
-  .toast{position:fixed; left:50%; transform:translate(-50%, 20px); bottom:calc(22px + env(safe-area-inset-bottom));
+  .toast{position:fixed; left:50%; transform:translate(-50%, 20px); bottom:calc(84px + env(safe-area-inset-bottom));
     background:var(--toast-bg); color:var(--toast-ink); font-size:13px; font-weight:600; padding:11px 18px;
     border-radius:99px; box-shadow:var(--shadow-toast); opacity:0; pointer-events:none;
     transition:opacity .18s, transform .18s; z-index:45; max-width:88vw; text-align:center;
     -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
   .toast[data-show="1"]{opacity:1; transform:translate(-50%,0)}
-  body.has-bar .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  body.has-bar .toast{bottom:calc(148px + env(safe-area-inset-bottom))}
 
   /* 공유 시트 — 바텀 시트 */
   .sheet{position:fixed; inset:0; z-index:40; display:flex; align-items:flex-end; justify-content:center;
@@ -531,21 +563,19 @@
 
   @media (min-width:900px){
     html{scroll-padding-top:20px}
-    .wrap{grid-template-columns:372px minmax(0,1fr); align-items:start; gap:32px;
-      padding:calc(30px + env(safe-area-inset-top)) 24px calc(44px + env(safe-area-inset-bottom))}
+    .wrap{max-width:720px; grid-template-columns:minmax(0,1fr); align-items:start; gap:22px;
+      padding:calc(30px + env(safe-area-inset-top)) 24px calc(104px + env(safe-area-inset-bottom))}
+    body.has-bar .wrap{padding-bottom:calc(168px + env(safe-area-inset-bottom))}
     .pagehead{grid-column:1 / -1; padding:0 2px 2px}
     .pagehead h1{font-size:40px}
     .brandmark{width:54px; height:54px; border-radius:16px}
     .brandmark svg{width:38px; height:38px}
-    .left{position:sticky; top:24px}
-    /* 오른쪽 칼럼 상단에 붙는 지도 — 위 24px 틈으로 내용이 비치지 않게 덮는다 */
-    .mapstick{position:sticky; top:0; z-index:6; padding-top:24px; background:#FFFFFF}
+    .mapstick{padding-top:0; background:transparent}
     .mapcard{box-shadow:var(--shadow-map)}
     .mapbox{height:264px}
     .station-name{font-size:30px}
-    footer{grid-column:1 / -1; padding-top:14px}
-    .actionbar-in{max-width:560px; grid-template-columns:minmax(0,1fr); gap:10px}
-    body.has-bar{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+    footer{grid-column:1 / -1; padding-top:10px}
+    .actionbar-in{max-width:688px; grid-template-columns:minmax(0,1fr); gap:10px}
   }
   @media (max-width:360px){
     .pagehead h1{font-size:29px}
@@ -702,8 +732,8 @@
   /* ══════════ 5대 모션 — transform·opacity 만 쓰는 GPU 마이크로 인터랙션 ══════════ */
   /* ① 슬라이딩 세그먼트 알약 — 사람별 대중교통|자차 · 추천 카드 안 카테고리 칩 · 후보 1·2·3순위 카드.
      알약은 한 겹의 span 을 translate3d(필요하면 scaleX)로만 미끄러뜨린다 — cubic-bezier(.22,1,.36,1). */
-  .modeseg, .catpick, .cands{position:relative}
-  .modeseg button, .catpick .catbtn, .cands .cand{position:relative; z-index:1}
+  .modeseg, .catpick, .cands, .tabbar-in{position:relative}
+  .modeseg button, .catpick .catbtn, .cands .cand, .tabbar-in .tabbtn{position:relative; z-index:1}
   .eo-pill{position:absolute; left:0; top:0; z-index:0; width:0; height:0; opacity:0; pointer-events:none;
     transform-origin:0 50%; border-radius:10px; background:var(--card); box-shadow:var(--shadow-seg);
     transition:transform .36s cubic-bezier(.22, 1, .36, 1); will-change:transform}
@@ -736,7 +766,8 @@
 
   /* ⑤ 움직임 줄이기(prefers-reduced-motion) — 등장 애니메이션·알약 이동을 끄고 즉시 최종 상태로 */
   @media (prefers-reduced-motion: reduce){
-    .eo-rise, .sheet:not([hidden]), .sheet:not([hidden]) .sheet-card, #favform:not([hidden]){animation:none !important}
+    .eo-rise, .sheet:not([hidden]), .sheet:not([hidden]) .sheet-card, #favform:not([hidden]),
+    .pane-in-r, .pane-in-l{animation:none !important}
     button, a, .eo-pill, .catbtn, .cand, .place-main, .cta, .modeseg button{transition:none !important}
   }
 </style>
@@ -802,7 +833,7 @@
     <p class="sub">출발역이나 동네만 적으면, 다 같이 공평한 중간 지점과 그 근처 갈 만한 곳을 찾아 드려요.</p>
   </header>
 
-  <div class="left">
+  <div class="left pane" id="paneFind" role="tabpanel" aria-labelledby="tabFind">
     <section class="grp" aria-label="모임 정보 입력">
       <div class="glabel">
         <b>함께하는 사람들</b>
@@ -869,7 +900,9 @@
     </section>
   </div>
 
-  <div class="results" id="results" aria-live="polite"></div>
+  <div class="pane" id="paneResult" role="tabpanel" aria-labelledby="tabResult" hidden>
+    <div class="results" id="results" aria-live="polite"></div>
+  </div>
 
   <footer>
     <p>이동 시간은 <b>낮 약속 기준 예상</b>이고, 앱에 내장한 지하철 노선·환승(환승 5분)으로 계산해요 — 외부 조회 없이 기기 안에서 끝나요. 장소는 <b>카카오맵 장소 검색</b> 결과예요.<br>정확한 시간은 각자 네이버·카카오·티맵 길찾기로 확인하세요.</p>
@@ -879,6 +912,18 @@
   </footer>
 </div>
 
+<nav class="tabbar" id="tabbar" aria-label="화면 이동">
+  <div class="tabbar-in" role="tablist" aria-label="화면 이동">
+    <button class="tabbtn" id="tabFind" type="button" role="tab" aria-selected="true" aria-controls="paneFind" data-tab="find">
+      <svg class="ic ln" aria-hidden="true"><use href="#l-user"/></svg>
+      <span>찾기</span>
+    </button>
+    <button class="tabbtn" id="tabResult" type="button" role="tab" aria-selected="false" aria-controls="paneResult" data-tab="result">
+      <svg class="ic ln" aria-hidden="true"><use href="#l-pin"/></svg>
+      <span>결과</span>
+    </button>
+  </div>
+</nav>
 <div class="actionbar" id="actionbar" hidden>
   <div class="actionbar-in">
     <button class="abtn primary" id="actshare" type="button"><i class="ic-tile glass xs" aria-hidden="true"><svg class="ic"><use href="#i-share"/></svg></i>공유</button>
@@ -976,6 +1021,7 @@
     counts: {},
     countsKey: '',
     placesShown: 0,   // 주변 장소를 몇 곳까지 펼쳐 보이는지(0이면 기본 5곳)
+    tab: 'find',      // 하단 메뉴 — 'find' 찾기 / 'result' 결과
     lastFocus: null
   };
 
@@ -2818,12 +2864,6 @@
           renderResults();
           /* 보강(썸네일·블로그 인기)은 뒤에서 — 이미 뜬 목록에만 조용히 얹는다 */
           watchEnrich(found.enrich, PLACES_VIEW);
-          if (opts.focusResults && window.innerWidth < 900) {
-            var rh = $('results');
-            if (rh && rh.scrollIntoView) {
-              try { rh.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
-            }
-          }
           if (main.kind === 'area') toast(main.name + ' 동네 중심 — 편차 ' + fairness.spread + '분');
           else toast(main.name + ' — 편차 ' + fairness.spread + '분');
         });
@@ -2835,6 +2875,8 @@
     }).then(function () {
       RUN = Math.max(0, RUN - 1);
       if (!RUN) setBusy(false);
+      /* 「공평한 중간 지점 찾기」로 시작한 검색이 끝나면 자동으로 결과 화면으로 전환 */
+      if (opts.focusResults && reqId === REQ && !stale() && S.tab !== 'result') setTab('result');
       if (!kakaoReady()) {
         KAKAO.pendingRefill = true;
       } else if (KAKAO.pendingRefill && reqId === REQ && !stale()) {
@@ -2966,9 +3008,84 @@
   /* 결과가 있을 때만 하단 고정 바를 띄운다 */
   function updateActionBar() {
     var bar = $('actionbar');
-    var ok = !!(S.data && S.data.ok);
+    /* 공유 바는 결과 화면에서만 — 첫 화면(찾기)은 입력칸과 찾기 버튼만 */
+    var ok = !!(S.data && S.data.ok) && S.tab === 'result';
     if (bar) bar.hidden = !ok;
     document.body.classList.toggle('has-bar', ok);
+  }
+
+  /* ══════════ 화면 2분할 — 찾기 / 결과 ══════════
+     하단 탭 하나를 고르면 해당 화면만 보여 준다. 전환은 opacity·transform 슬라이드만 쓰고,
+     숨겨 두었던 화면을 열 때 알약 위치·지도 크기를 다시 맞춘다. */
+  function setTab(tab, opts) {
+    opts = opts || {};
+    if (tab !== 'result') tab = 'find';
+    var prev = S.tab || 'find';
+    S.tab = tab;
+    var findPane = $('paneFind'), resPane = $('paneResult');
+    var tf = $('tabFind'), tr = $('tabResult');
+    if (findPane) findPane.hidden = (tab !== 'find');
+    if (resPane) resPane.hidden = (tab !== 'result');
+    if (tf) tf.setAttribute('aria-selected', String(tab === 'find'));
+    if (tr) tr.setAttribute('aria-selected', String(tab === 'result'));
+    var row = document.querySelector('.tabbar-in');
+    if (row) placeRowPill(row, tab === 'result' ? tr : tf, 'tabbar');
+    if (!opts.boot) {
+      if (prev !== tab) {
+        var pane = tab === 'result' ? resPane : findPane;
+        if (pane) {
+          pane.classList.remove('pane-in-r', 'pane-in-l');
+          void pane.offsetWidth;   // 시작 자리(반대쪽)를 먼저 확정한 뒤 다시 미끄러뜨린다
+          pane.classList.add(tab === 'result' ? 'pane-in-r' : 'pane-in-l');
+        }
+        try { window.scrollTo(0, 0); } catch (e) {}
+      }
+      save();
+    }
+    updateActionBar();
+    if (!opts.boot) {
+      if (tab === 'result') {
+        requestAnimationFrame(function () {
+          refreshPills($('paneResult'));
+          refreshResultMap();
+        });
+      } else {
+        requestAnimationFrame(function () { refreshPills($('paneFind')); });
+      }
+    }
+  }
+
+  /* 숨겨 둔 결과 화면을 열었을 때 지도 크기 다시 맞추기 — 0px 상자에서 그린 지도가 덜 보이는 것 방지.
+     같은 지도 상자가 그대로면 크기만 다시 맞추고, 결과를 새로 그려 상자가 바뀌었으면 새로 그린다. */
+  function refreshResultMap() {
+    if (!(S.data && S.data.ok)) return;
+    var host = $('map');
+    if (!host || !host.offsetWidth) return;
+    var d = S.data;
+    var sameHost = MapView.host === host;
+    try {
+      if (sameHost && MapView.mode === 'kakao' && MapView.map) {
+        if (MapView.map.relayout) MapView.map.relayout();
+        clearMap();
+        drawKakao(d);
+        return;
+      }
+      if (sameHost && MapView.mode === 'leaflet' && MapView.leaflet) {
+        if (MapView.leaflet.invalidateSize) MapView.leaflet.invalidateSize();
+        return;
+      }
+      if (sameHost && MapView.mode === 'iframe' && host.firstChild) return;
+      mountMap();
+    } catch (e) { try { mountMap(); } catch (e2) {} }
+  }
+
+  /* 결과가 아직 없을 때 안내 카드에 붙이는 「찾기 화면으로 가기」 버튼 */
+  function attachFindGo(box) {
+    var b = el('button', 'notice-go', '찾기 화면으로 가기');
+    b.type = 'button';
+    b.addEventListener('click', function () { setTab('find'); });
+    box.appendChild(b);
+    return box;
   }
 
   /* ══════════ 그리기 ══════════ */
@@ -3058,17 +3175,18 @@
     if (!row || !row.classList) return;
     var act;
     if (row.classList.contains('modeseg')) act = row.querySelector('button[data-mode][aria-pressed="true"]');
+    else if (row.classList.contains('tabbar-in')) act = row.querySelector('.tabbtn[aria-selected="true"]');
     else if (row.classList.contains('catpick')) act = row.querySelector('button[data-cat][aria-pressed="true"]');
     else act = row.querySelector('.cand[aria-current="true"]');
-    placeRowPill(row, act, row.classList.contains('cands') ? 'cands' : '');
+    placeRowPill(row, act, row.classList.contains('cands') ? 'cands' : (row.classList.contains('tabbar-in') ? 'tabbar' : ''));
   }
   function refreshPills(root) {
     var scope = root || document;
-    if (scope.classList && (scope.classList.contains('modeseg') || scope.classList.contains('catpick') || scope.classList.contains('cands'))) {
+    if (scope.classList && (scope.classList.contains('modeseg') || scope.classList.contains('catpick') || scope.classList.contains('cands') || scope.classList.contains('tabbar-in'))) {
       refreshPillRow(scope);
       return;
     }
-    var rows = scope.querySelectorAll('.modeseg, .catpick, .cands');
+    var rows = scope.querySelectorAll('.modeseg, .catpick, .cands, .tabbar-in');
     Array.prototype.forEach.call(rows, refreshPillRow);
   }
 
@@ -3874,14 +3992,15 @@
 
     var d = S.data;
     if (!d) {
-      host.appendChild(notice('아직 결과가 없어요.', '위에서 출발지를 채우고 「공평한 중간 지점 찾기」를 눌러 주세요.'));
+      host.appendChild(attachFindGo(notice('아직 결과가 없어요.',
+        '찾기 화면에서 출발지를 채우고 「공평한 중간 지점 찾기」를 눌러 주세요.')));
       syncChips();
       updateActionBar();
       return;
     }
     if (!d.ok) {
-      host.appendChild(notice(d.message || '중간 지점을 찾지 못했어요.',
-        d.sub || (d.unresolved && d.unresolved.length ? '못 찾은 곳: ' + d.unresolved.join(', ') : '')));
+      host.appendChild(attachFindGo(notice(d.message || '중간 지점을 찾지 못했어요.',
+        d.sub || (d.unresolved && d.unresolved.length ? '못 찾은 곳: ' + d.unresolved.join(', ') : ''))));
       var exb0 = renderExcludedBar();
       if (exb0) host.appendChild(exb0);
       syncChips();
@@ -3919,7 +4038,7 @@
   }
 
   /* ══════════ 지도 ══════════ */
-  var MapView = { mode: null, map: null, markers: [], leaflet: null, leafletMarkers: [] };
+  var MapView = { mode: null, map: null, markers: [], leaflet: null, leafletMarkers: [], host: null };
 
   function clearMap() {
     MapView.markers.forEach(function (m) { try { m.setMap(null); } catch (e) {} });
@@ -3929,10 +4048,13 @@
   function mountMap() {
     var host = $('map');
     if (!host || !S.data || !S.data.ok) return;
+    /* 숨겨 둔 결과 화면(0px 상자)에서는 그리지 않는다 — 탭을 열 때 refreshResultMap 이 그린다 */
+    if (!host.offsetWidth) return;
     var d = S.data;
     var st = d.station;
 
     clearMap();
+    MapView.host = host;
 
     if (sdk() && KAKAO.ready && window.kakao.maps.Map) {
       try {
@@ -4171,6 +4293,7 @@
     S.excluded = [];
     S.data = null;
     S.wx = null;
+    S.tab = 'result';   // 공유 링크로 들어오면 결과 화면부터
     return true;
   }
 
@@ -4327,6 +4450,7 @@
         apptTime: S.apptTime,
         excluded: S.excluded || [],
         pin: S.pin || null,
+        tab: S.tab || 'find',
         data: (S.data && S.data.ok) ? S.data : null
       };
       sessionStorage.setItem(SES_KEY, JSON.stringify(snap));
@@ -4353,6 +4477,7 @@
           }).map(function (x) { return { name: String(x.name || ''), lat: x.lat, lng: x.lng }; });
         }
         if (s.pin && typeof s.pin.lat === 'number' && typeof s.pin.lng === 'number') S.pin = s.pin;
+        if (s.tab === 'result' || s.tab === 'find') S.tab = s.tab;
         if (s.data && s.data.ok && s.data.station && Array.isArray(s.data.times) && s.data.fairness) S.data = s.data;
       }
     } catch (e) { /* 기본값 */ }
@@ -4747,6 +4872,7 @@
     updateExhint();
     updatePin();
     renderSaves();
+    setTab(S.tab === 'result' ? 'result' : 'find', { boot: true });   // 첫 화면은 찾기 — 저장된 탭·공유 링크만 결과
 
     if (ad) ad.addEventListener('change', function () { if (ad.value) { S.apptDate = ad.value; onWhenChange(); } });
     if (at) at.addEventListener('change', function () { if (at.value) { S.apptTime = at.value; onWhenChange(); } });
@@ -4773,6 +4899,18 @@
       if (last) last.focus();
     });
     $('go').addEventListener('click', function () { compute({ focusResults: true }); });
+    var tfTab = $('tabFind'), trTab = $('tabResult');
+    if (tfTab) tfTab.addEventListener('click', function () { if (S.tab !== 'find') setTab('find'); });
+    if (trTab) trTab.addEventListener('click', function () { if (S.tab !== 'result') setTab('result'); });
+    var tabrow = document.querySelector('.tabbar-in');
+    if (tabrow) tabrow.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+      ev.preventDefault();
+      var next = S.tab === 'result' ? 'find' : 'result';
+      setTab(next);
+      var nb = next === 'result' ? trTab : tfTab;
+      if (nb) { try { nb.focus(); } catch (e) {} }
+    });
     $('clearplaces').addEventListener('click', clearPlaces);
     $('actshare').addEventListener('click', function () { shareOut($('actshare')); });
     $('pinclear').addEventListener('click', function () {
