@@ -522,7 +522,7 @@
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     *,*::before,*::after{
-      animation-duration:.001ms !important; animation-iteration-count:1 !important;
+      animation-duration:.001ms !important; animation-delay:0s !important; animation-iteration-count:1 !important;
       transition-duration:.001ms !important; transition-delay:0s !important;
       scroll-behavior:auto !important}
     .sk::after{animation:none !important; opacity:0; display:none}
@@ -561,37 +561,46 @@
     .plinks a{font-size:12px; letter-spacing:-.03em}
   }
 
-  /* ── 누르는 맛 — 부드러운 탭 피드백 ──
-     transform/opacity 전환은 「작은 버튼」에만 건다. 장소 카드처럼 큰 판(.place-main)·
-     목록 한 줄(.row)에 scale 을 걸면 레이어가 줄마다 생겨 모바일에서 스크롤이 버벅인다. */
-  button, a, .catbtn, .chip, .cand, .tab, .abtn, .morebtn, .dirchip, .plinks a, .btn2, .xbtn{
+  /* ── ③ 쫀득한 손맛 — 누르면 빠르게 0.97로 움츠러들고, 떼면 스프링으로 살짝 튀어 오르며 복귀 ──
+     transform·opacity 만 쓴다(레이아웃을 다시 그리지 않음). :active 동안에만 scale 을 걸어
+     손을 뗀 뒤에는 레이어가 남지 않는다 — CTA(중간 지점 찾기·공유)·후보 카드·장소 카드·
+     즐겨찾기/최근 칩·이 동네 제외 버튼까지 같은 손맛. */
+  button, a, .catbtn, .chip, .cand, .tab, .abtn, .morebtn, .dirchip, .plinks a, .btn2, .xbtn,
+  .schip, .exbtn, .favopen, .place-main, .cta{
     touch-action:manipulation;
     -webkit-tap-highlight-color:transparent;
-    transition:transform .15s cubic-bezier(.22, 1, .36, 1), opacity .15s ease, background-color .15s ease;
+    transition:transform .38s cubic-bezier(.34, 1.56, .64, 1), opacity .18s ease, background-color .15s ease;
   }
   button:active, a:active, .catbtn:active, .chip:active, .cand:active,
-  .tab:active, .abtn:active, .morebtn:active, .dirchip:active, .plinks a:active, .btn2:active, .xbtn:active{
+  .tab:active, .abtn:active, .morebtn:active, .dirchip:active, .plinks a:active, .btn2:active, .xbtn:active,
+  .schip:active, .exbtn:active, .favopen:active{
     transform:scale(.97); opacity:.88;
+    transition-duration:.09s;
+    transition-timing-function:cubic-bezier(.22, 1, .36, 1);
   }
-  .cta:active{transform:scale(.985); opacity:.94}
-  /* 큰 판은 색만 살짝 — transform 없이 */
-  .place-main{transition:background-color .15s ease}
-  .place-main:active{background:var(--fill)}
+  .cta:active{transform:scale(.97); opacity:.94;
+    transition-duration:.09s;
+    transition-timing-function:cubic-bezier(.22, 1, .36, 1)}
+  /* 장소 카드도 같은 손맛 — 누를 때만 transform(손을 떼면 레이어가 사라진다) */
+  .place-main:active{background:var(--fill); transform:scale(.97); opacity:.94;
+    transition-duration:.09s;
+    transition-timing-function:cubic-bezier(.22, 1, .36, 1)}
   /* 스크롤 영역 — 시트는 뒤 화면으로 새지 않게(부드러운 스크롤은 필요한 곳에서만 JS 로) */
   .cands, .sheet-card, #results{-webkit-overflow-scrolling:touch}
   .sheet-card{overscroll-behavior:contain}
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     .thumb img{transition:none}
-    button, a, .catbtn, .chip, .cand, .tab, .abtn, .morebtn, .dirchip, .plinks a, .btn2, .xbtn{
+    button, a, .catbtn, .chip, .cand, .tab, .abtn, .morebtn, .dirchip, .plinks a, .btn2, .xbtn,
+    .schip, .exbtn, .favopen, .place-main, .cta{
       transition:background-color .15s ease;
     }
     button:active, a:active, .catbtn:active, .chip:active, .cand:active,
-    .tab:active, .abtn:active, .morebtn:active, .dirchip:active, .plinks a:active, .btn2:active, .xbtn:active{
+    .tab:active, .abtn:active, .morebtn:active, .dirchip:active, .plinks a:active, .btn2:active, .xbtn:active,
+    .schip:active, .exbtn:active, .favopen:active, .place-main:active, .cta:active{
       transform:none; opacity:1;
     }
     .catbtn[data-loading="1"] .ic{animation:none}
-    .cta:active{transform:none}
   }
 
   /* ── 약속 일시 (날짜·시간) — 터치 44px ── */
@@ -689,6 +698,47 @@
     display:grid; place-items:center; cursor:pointer; padding:0}
   .exchip .exdel .ic{width:11px; height:11px; stroke-width:2.4}
   .exchip .exdel:active{background:var(--fill-strong); color:var(--ink)}
+
+  /* ══════════ 5대 모션 — transform·opacity 만 쓰는 GPU 마이크로 인터랙션 ══════════ */
+  /* ① 슬라이딩 세그먼트 알약 — 사람별 대중교통|자차 · 추천 카드 안 카테고리 칩 · 후보 1·2·3순위 카드.
+     알약은 한 겹의 span 을 translate3d(필요하면 scaleX)로만 미끄러뜨린다 — cubic-bezier(.22,1,.36,1). */
+  .modeseg, .catpick, .cands{position:relative}
+  .modeseg button, .catpick .catbtn, .cands .cand{position:relative; z-index:1}
+  .eo-pill{position:absolute; left:0; top:0; z-index:0; width:0; height:0; opacity:0; pointer-events:none;
+    transform-origin:0 50%; border-radius:10px; background:var(--card); box-shadow:var(--shadow-seg);
+    transition:transform .36s cubic-bezier(.22, 1, .36, 1); will-change:transform}
+  .modeseg .eo-pill{border-radius:7px}
+  .catpick .eo-pill{border-radius:10px}
+  .cands .eo-pill{border-radius:15px; background:var(--accent-soft); box-shadow:none; border:1px solid var(--accent-line)}
+  .modeseg.has-pill button[aria-pressed="true"]{background:transparent; box-shadow:none}
+  .catpick.has-pill .catbtn[aria-pressed="true"]{background:transparent; box-shadow:none}
+  .cands.has-pill .cand[aria-current="true"]{background:transparent; border-color:transparent}
+  /* 칩 글자색·손맛 전환 */
+  .modeseg button, .catbtn{
+    transition:transform .38s cubic-bezier(.34, 1.56, .64, 1), color .16s ease, background-color .15s ease, box-shadow .15s ease, opacity .18s ease}
+
+  /* ② 숫자 롤링 — 화면에는 굴러가는 숫자, 스크린리더에는 최종값 한 번만 */
+  .eodi-sr{position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden;
+    clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; border:0; font-size:0; line-height:0; opacity:0; pointer-events:none}
+  .stat .eodi-sr, .mins .eodi-sr{position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden;
+    clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; border:0; font-size:0; line-height:0; opacity:0; pointer-events:none}
+
+  /* ④ 카드·결과·시트 부드러운 등장 — 툭 뜨지 않고 translateY(10px)→0 + opacity 0→1 (0.24~0.28s) */
+  @keyframes eoRise{from{opacity:0; transform:translate3d(0,10px,0)} to{opacity:1; transform:none}}
+  @keyframes eoFade{from{opacity:0} to{opacity:1}}
+  @keyframes eoSheetUp{from{opacity:0; transform:translate3d(0,10px,0)} to{opacity:1; transform:none}}
+  .eo-rise{animation:eoRise .26s cubic-bezier(.22, 1, .36, 1) backwards}
+  .eo-rise.d1{animation-delay:.04s}
+  .eo-rise.d2{animation-delay:.08s}
+  .sheet:not([hidden]){animation:eoFade .22s ease backwards}
+  .sheet:not([hidden]) .sheet-card{animation:eoSheetUp .28s cubic-bezier(.22, 1, .36, 1) backwards}
+  #favform:not([hidden]){animation:eoRise .26s cubic-bezier(.22, 1, .36, 1) backwards}
+
+  /* ⑤ 움직임 줄이기(prefers-reduced-motion) — 등장 애니메이션·알약 이동을 끄고 즉시 최종 상태로 */
+  @media (prefers-reduced-motion: reduce){
+    .eo-rise, .sheet:not([hidden]), .sheet:not([hidden]) .sheet-card, #favform:not([hidden]){animation:none !important}
+    button, a, .eo-pill, .catbtn, .cand, .place-main, .cta, .modeseg button{transition:none !important}
+  }
 </style>
 </head>
 <body>
@@ -2830,7 +2880,7 @@
   }
   function renderExcludedBar() {
     if (!S.excluded || !S.excluded.length) return null;
-    var bar = el('div', 'exbar');
+    var bar = el('div', 'exbar eo-rise');
     bar.setAttribute('role', 'status');
     bar.appendChild(el('span', 'exlab', '제외됨'));
     S.excluded.forEach(function (x, i) {
@@ -2934,6 +2984,94 @@
     return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
 
+  /* ══════════ 5대 모션 — transform·opacity 만 쓰는 GPU 마이크로 인터랙션 ══════════
+     ⑤ 동작 줄이기(prefers-reduced-motion) 설정을 읽어 JS 숫자 롤링·알약 이동도 즉시 끈다. */
+  var MOTION_MQ = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)')) || null;
+  function reducedMotion() { return !!(MOTION_MQ && MOTION_MQ.matches); }
+
+  /* ② 숫자 롤링(카운트업) — 0 → 목표값을 0.32초에 걸쳐 굴러가며 안착(단발성 rAF, ease-out).
+     같은 노드에 롤링이 겹치면 앞의 것을 취소하고, 최종 글자는 항상 원래 표기와 똑같다. */
+  var ROLL_MS = 320;
+  function rollNumber(node, to, prefix, suffix) {
+    if (!node) return;
+    var txt = (prefix || '') + fmt(to) + (suffix || '');
+    if (node._eoRoll) { cancelAnimationFrame(node._eoRoll); node._eoRoll = 0; }
+    if (reducedMotion() || !(to > 0)) { node.textContent = txt; return; }
+    var t0 = null;
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var p = Math.min(1, (ts - t0) / ROLL_MS);
+      var e = 1 - Math.pow(1 - p, 3);
+      node.textContent = (prefix || '') + fmt(Math.round(to * e)) + (suffix || '');
+      if (p < 1) { node._eoRoll = requestAnimationFrame(step); }
+      else { node._eoRoll = 0; node.textContent = txt; }
+    }
+    node._eoRoll = requestAnimationFrame(step);
+  }
+
+  /* ① 슬라이딩 세그먼트 알약 — 행(.modeseg/.catpick/.cands)마다 span 하나를 깔고
+     선택된 버튼 자리로 translate3d(가로 이동)·scaleX(폭이 다를 때만)로 미끄러뜨린다.
+     폭이 달라도 width 애니메이션 없이 transform 만으로 옮긴다. */
+  var PILL_MEM = {};   // 다시 그린 뒤에도 이어서 미끄러지도록 키별 이전 알약 좌표 기억
+  function getPill(row) {
+    var kids = row.children;
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].classList && kids[i].classList.contains('eo-pill')) return kids[i];
+    }
+    var pill = document.createElement('span');
+    pill.className = 'eo-pill';
+    pill.setAttribute('aria-hidden', 'true');
+    row.insertBefore(pill, row.firstChild);
+    row.classList.add('has-pill');
+    return pill;
+  }
+  function placeRowPill(row, active, memKey) {
+    if (!row || !active) return;
+    var pill = getPill(row);
+    var x = active.offsetLeft, w = active.offsetWidth, h = active.offsetHeight, y = active.offsetTop;
+    if (!w) return;
+    /* 같은 DOM 안에서 누르면 pill._geom(지금 자리), 결과를 다시 그렸으면 PILL_MEM(이전 자리)에서 이어진다 */
+    var prev = pill._geom || (memKey ? PILL_MEM[memKey] : null);
+    pill.style.width = w + 'px';
+    pill.style.height = h + 'px';
+    pill.style.top = y + 'px';
+    pill.style.opacity = '1';
+    if (reducedMotion() || !prev || (Math.abs(prev.x - x) < 0.5 && Math.abs(prev.w - w) < 0.5)) {
+      /* 처음 자리 잡기·제자리 — 애니메이션 없이 바로 놓는다 */
+      pill.style.transition = 'none';
+      pill.style.transform = 'translate3d(' + x + 'px,0,0)';
+      pill.getBoundingClientRect();
+      pill.style.transition = '';
+    } else {
+      /* 이전 알약 자리에서 새 자리로 미끄러진다 — 폭이 다르면 scaleX 로 시작 폭을 맞춘 뒤 풀어 낸다 */
+      pill.style.transition = 'none';
+      pill.style.transform = 'translate3d(' + prev.x + 'px,0,0)' +
+        (Math.abs(prev.w - w) > 0.5 ? ' scaleX(' + (prev.w / w) + ')' : '');
+      pill.getBoundingClientRect();   // 시작 자리를 먼저 확정(강제 리플로우)한 뒤 이동
+      pill.style.transition = '';
+      pill.style.transform = 'translate3d(' + x + 'px,0,0)';
+    }
+    pill._geom = { x: x, w: w };
+    if (memKey) PILL_MEM[memKey] = { x: x, w: w };
+  }
+  function refreshPillRow(row) {
+    if (!row || !row.classList) return;
+    var act;
+    if (row.classList.contains('modeseg')) act = row.querySelector('button[data-mode][aria-pressed="true"]');
+    else if (row.classList.contains('catpick')) act = row.querySelector('button[data-cat][aria-pressed="true"]');
+    else act = row.querySelector('.cand[aria-current="true"]');
+    placeRowPill(row, act, row.classList.contains('cands') ? 'cands' : '');
+  }
+  function refreshPills(root) {
+    var scope = root || document;
+    if (scope.classList && (scope.classList.contains('modeseg') || scope.classList.contains('catpick') || scope.classList.contains('cands'))) {
+      refreshPillRow(scope);
+      return;
+    }
+    var rows = scope.querySelectorAll('.modeseg, .catpick, .cands');
+    Array.prototype.forEach.call(rows, refreshPillRow);
+  }
+
   function distText(m) {
     if (m === null || m === undefined) return '';
     if (m < 1000) return m + 'm';
@@ -2997,7 +3135,7 @@
   function renderHero(d) {
     var st = d.station || {};
     var rk = d.rank || 1;
-    var card = el('section', 'card hero');
+    var card = el('section', 'card hero eo-rise');
     card.setAttribute('aria-label', rk + '순위 추천 중간 지점');
 
     var top = el('div', 'hero-top');
@@ -3053,16 +3191,22 @@
     var nearEqual = !!(fair && fair.spread <= 3);
     if (fair) {
       var stats = el('div', 'stats');
+      stats.setAttribute('role', 'group');
       stats.setAttribute('aria-label', '최단 ' + fair.min + '분, 최장 ' + fair.max + '분, 차이 ' + fair.spread + '분');
-      var s1 = el('div', 'stat');
-      s1.appendChild(el('b', 'mono', fair.min + '분'));
-      s1.appendChild(el('span', null, '최단'));
-      var s2 = el('div', 'stat');
-      s2.appendChild(el('b', 'mono', fair.max + '분'));
-      s2.appendChild(el('span', null, '최장'));
-      var s3 = el('div', 'stat hi');
-      s3.appendChild(el('b', 'mono', fair.spread + '분'));
-      s3.appendChild(el('span', null, '차이'));
+      /* ② 숫자 롤링 — 최단·최장·차이가 0에서 목표값까지 0.3초에 걸쳐 굴러가며 안착 */
+      var statCell = function (cls, val, label) {
+        var cell = el('div', 'stat' + (cls ? ' ' + cls : ''));
+        var num = el('b', 'mono', '');
+        num.setAttribute('aria-hidden', 'true');
+        cell.appendChild(num);
+        rollNumber(num, val, '', '분');
+        cell.appendChild(el('span', 'eodi-sr', label + ' ' + val + '분'));
+        cell.appendChild(el('span', null, label));
+        return cell;
+      };
+      var s1 = statCell('', fair.min, '최단');
+      var s2 = statCell('', fair.max, '최장');
+      var s3 = statCell('hi', fair.spread, '차이');
       stats.append(s1, s2, s3);
       top.appendChild(stats);
     }
@@ -3104,8 +3248,14 @@
         if (t.method === 'same') {
           mins.appendChild(el('b', null, '여기'));
         } else {
-          mins.appendChild(el('b', null, '≈' + Math.round(t.minutes)));
+          /* ② 숫자 롤링 — 사람마다 ≈OO분도 0에서 목표값까지 굴러가며 안착 */
+          var mval = Math.round(t.minutes);
+          var mb = el('b', null, '');
+          mb.setAttribute('aria-hidden', 'true');
+          mins.appendChild(mb);
+          rollNumber(mb, mval, '≈', '');
           mins.appendChild(el('em', null, '분'));
+          mins.appendChild(el('span', 'eodi-sr', '약 ' + mval + '분'));
           mins.title = (t.method === 'car'
             ? '자차 예상 시간 — 도로 우회·주차 4분 포함(시간대에 따라 달라질 수 있어요)'
             : (t.method === 'graph'
@@ -3163,7 +3313,7 @@
   function renderCandidates(d) {
     var ranks = (d.ranks || []).slice(0, 3);
     if (ranks.length < 2) return null;
-    var card = el('section', 'card');
+    var card = el('section', 'card eo-rise d1');
     var h = el('h2', 'sec');
     var hTile = el('i', 'ic-tile');
     hTile.setAttribute('aria-hidden', 'true');
@@ -3486,7 +3636,7 @@
   function renderPlaces(d) {
     PLACES_VIEW = null;
     var list = d.places || [];
-    var card = el('section', 'card');
+    var card = el('section', 'card eo-rise d2');
     var h = el('h2', 'sec');
     var hTile = el('i', 'ic-tile');
     hTile.setAttribute('aria-hidden', 'true');
@@ -3760,6 +3910,7 @@
     var notes = renderNotes(d);
     if (notes) host.appendChild(notes);
 
+    refreshPills(host);   // ① 후보 카드 알약 — 이전 선택 자리에서 새 선택 자리로 미끄러진다
     syncChips();
     updateActionBar();
     requestAnimationFrame(function () { mountMap(); });
@@ -4312,8 +4463,10 @@
           if (S.busy) { toast('계산 중이에요 — 잠시 뒤 다시 골라 주세요'); return; }
           S.people[i].mode = m[0];
           Array.prototype.forEach.call(seg.children, function (c) {
+            if (!c.dataset || !c.dataset.mode) return;   // 알약 span 은 건너뛴다
             c.setAttribute('aria-pressed', String(c.dataset.mode === m[0]));
           });
+          placeRowPill(seg, mb);   // ① 슬라이딩 알약 — 누른 쪽으로 미끄러진다
           save();
           S.pin = null;
           updatePin();
@@ -4346,6 +4499,7 @@
     });
     $('count').textContent = S.people.length + '명';
     $('add').hidden = S.people.length >= MAX;
+    refreshPills(host);   // ① 사람별 대중교통|자차 알약을 지금 선택된 쪽에 놓는다
   }
 
   /* 입력칸 후보 — 역·줄임말·전국 동네 이름을 한 목록에 담아, 글자를 치는 동안 후보가 뜨게 한다.
@@ -4544,7 +4698,7 @@
     if (first) { try { first.focus(); } catch (e) {} }
   }
 
-  /* 카테고리 칩은 결과 카드 안에 있다(catPick) — 누른 상태만 맞춰 준다 */
+  /* 카테고리 칩은 결과 카드 안에 있다(catPick) — 누른 상태만 맞춰 주고, 알약을 새 칩 자리로 미끄러뜨린다 */
   function syncChips() {
     var rows = document.querySelectorAll('.catpick');
     Array.prototype.forEach.call(rows, function (row) {
@@ -4554,6 +4708,7 @@
         b.setAttribute('aria-pressed', String(key === S.category));
         if (key !== S.category) b.removeAttribute('data-loading');
       });
+      refreshPills(row);   // ① 슬라이딩 카테고리 알약
     });
   }
 
@@ -4655,6 +4810,16 @@
         toast(ok ? '복사했어요 — 붙여넣어 보내세요' : '길게 눌러 직접 복사해 주세요');
       });
     });
+
+    /* ① 글꼴이 늦게 도착하거나 화면 폭이 바뀌면 알약 자리를 새로 맞춘다 */
+    var pillResizeTimer = 0;
+    window.addEventListener('resize', function () {
+      clearTimeout(pillResizeTimer);
+      pillResizeTimer = setTimeout(function () { refreshPills(document); }, 120);
+    });
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(function () { refreshPills(document); });
+    }
 
     if (restored && S.data && S.data.ok) {
       /* 같은 세션에서 돌아왔다 — 마지막 결과까지 그대로 복원 */
