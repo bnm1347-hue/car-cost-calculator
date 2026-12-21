@@ -335,10 +335,32 @@
   .photo .clr{appearance:none; border:0; background:transparent; color:var(--red); font:inherit; font-size:13.5px; font-weight:800; cursor:pointer; padding:10px 8px; display:none; min-height:44px}
   .photo .clr.on{display:inline}
 
-  .ocr{display:flex; align-items:center; gap:8px; border:1.5px dashed var(--line-2); border-radius:9px;
-    padding:10px 11px; background:var(--card); opacity:.85}
-  .ocr b{font-size:13.5px; line-height:1.3}
-  .ocr span{font-size:12px; color:var(--muted); margin-left:auto; text-align:right; line-height:1.35; flex:0 0 auto}
+  /* ── 견적서 OCR (0원 · 폰 안에서만) ── */
+  .ocrCard{border-color:rgba(77,168,255,.35);
+    background:linear-gradient(180deg, rgba(77,168,255,.09) 0%, rgba(52,211,153,.07) 55%, #fff 100%)}
+  .ocrCard .slip-head{background:transparent; border-bottom-color:rgba(77,168,255,.18)}
+  .ocrGo{background:linear-gradient(135deg,#4DA8FF 0%,#34D399 100%); color:#062B3A;
+    box-shadow:0 6px 16px -6px rgba(77,168,255,.55); cursor:pointer}
+  .ocrGo small{background:rgba(255,255,255,.6); padding:2px 7px; border-radius:7px; opacity:.95}
+  .ocrGo.running{pointer-events:none; opacity:.62}
+  .ocrPriv{display:flex; align-items:flex-start; gap:6px; margin:0; font-size:12.5px; color:var(--muted);
+    line-height:1.45; letter-spacing:0; word-break:keep-all}
+  .ocrPriv b{color:var(--green); font-weight:800; flex:0 0 auto}
+  .ocrRun{display:grid; gap:7px; background:var(--card); border:1.5px solid var(--line-2); border-radius:10px; padding:10px 12px}
+  .ocrRun[hidden]{display:none}
+  .ocrRun .top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .ocrRun b{font-size:14px; font-weight:800; color:var(--ink); letter-spacing:0}
+  .ocrCancel{appearance:none; border:1.5px solid var(--line-2); background:var(--card); color:var(--red);
+    font:inherit; font-size:13px; font-weight:800; border-radius:8px; padding:0 12px; min-height:38px; cursor:pointer}
+  .ocrTrack{height:8px; border-radius:5px; background:var(--grey-soft); overflow:hidden}
+  .ocrTrack i{display:block; height:100%; width:0%; border-radius:5px;
+    background:linear-gradient(90deg,#4DA8FF,#34D399); transition:width .22s ease}
+  .photoMeta{display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0}
+  .photoMeta[hidden]{display:none}
+  .photoMeta #photoName{font-family:var(--mono); font-size:12px; color:var(--muted); overflow:hidden;
+    text-overflow:ellipsis; white-space:nowrap; min-width:0}
+  .photoMeta .clr{appearance:none; border:0; background:transparent; color:var(--red); font:inherit; font-size:13.5px;
+    font-weight:800; cursor:pointer; padding:8px 4px; min-height:40px; flex:0 0 auto}
   /* ── 큰 버튼 (뭐타 파스텔 그라데이션) ── */
   .go{
     appearance:none; font-family:var(--sans); font-weight:800; font-size:17px; letter-spacing:-.01em; cursor:pointer;
@@ -451,6 +473,59 @@
   .sheet-in p{margin:0; font-size:13.5px; color:var(--muted); letter-spacing:0; line-height:1.5}
   .sheet-in button{appearance:none; font:inherit; font-weight:800; font-size:16px; padding:13px; border-radius:10px; min-height:50px;
     border:1.5px solid var(--ink); background:var(--card); color:var(--ink); cursor:pointer}
+  /* ── OCR 검수 시트 ── */
+  .ocrsheet{z-index:130}
+  .ocrsheet .sheet-in{display:flex; flex-direction:column; gap:9px; max-height:90vh; max-height:90dvh;
+    overflow:hidden; border-top:3px solid #4DA8FF; padding-top:14px}
+  .ocrHead{display:flex; align-items:center; justify-content:space-between; gap:10px; flex:0 0 auto}
+  .ocrHead h3{font-family:var(--sans); font-size:17px; font-weight:800; letter-spacing:-.01em; margin:0;
+    display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+  .ocrHead h3 em{font-style:normal; font-family:var(--mono); font-size:13px; background:var(--green-soft);
+    color:var(--green); border-radius:999px; padding:2px 9px}
+  .ocrX{appearance:none; border:0; background:var(--paper-2); color:var(--ink); width:36px; height:36px; min-height:0;
+    padding:0; border-radius:999px; font-size:15px; cursor:pointer; flex:0 0 auto}
+  .ocrsheet .sheet-in button.ocrX{border:0; background:var(--paper-2); width:36px; height:36px; min-height:0;
+    padding:0; border-radius:999px; font-size:15px; flex:0 0 auto}
+  .ocrsheet .sheet-in .ocrNote{margin:0; font-size:13.5px; color:var(--muted); line-height:1.5; letter-spacing:0; flex:0 0 auto}
+  .ocrList{flex:1 1 auto; min-height:0; overflow:auto; -webkit-overflow-scrolling:touch;
+    display:grid; gap:8px; align-content:start; padding:1px 1px 4px}
+  .ocrRow{display:grid; grid-template-columns:auto minmax(0,1fr); gap:9px; align-items:start;
+    background:var(--paper-2); border:1.5px solid var(--line); border-radius:11px; padding:9px 10px}
+  .ocrRow.off{opacity:.45}
+  .ocrRow > input[type=checkbox]{width:22px; height:22px; margin:3px 0 0; accent-color:#34D399; flex:0 0 auto}
+  .ocrRow .f{display:grid; gap:6px; min-width:0}
+  .ocrRow .nmIn{width:100%; font:inherit; font-size:14.5px; font-weight:800; color:var(--ink); background:var(--card);
+    border:1.5px solid var(--line-2); border-radius:8px; padding:8px 9px; min-width:0}
+  .ocrRow .amtLine{display:flex; align-items:center; gap:6px}
+  .ocrRow .amtIn{flex:1; min-width:0; font-family:var(--mono); font-size:15px; font-weight:700; text-align:right;
+    color:var(--ink); background:var(--card); border:1.5px solid var(--line-2); border-radius:8px; padding:8px 9px}
+  .ocrRow .amtLine span{font-size:13px; color:var(--muted); font-weight:700; flex:0 0 auto}
+  .ocrRow .hit{font-size:12px; font-weight:800; color:var(--green); letter-spacing:0; line-height:1.4}
+  .ocrRow .hit.miss{color:var(--amber)}
+  .ocrRow .src{font-family:var(--mono); font-size:11.5px; color:var(--muted); line-height:1.45;
+    overflow-wrap:anywhere; word-break:break-word}
+  .ocrsheet .ocrRaw{flex:0 0 auto; font-size:13px; color:var(--ink-2)}
+  .ocrsheet .ocrRaw summary{cursor:pointer; font-weight:800; padding:8px 2px; min-height:40px;
+    display:flex; align-items:center; gap:6px; list-style:none}
+  .ocrsheet .ocrRaw summary::-webkit-details-marker{display:none}
+  .ocrsheet .ocrRaw summary::before{content:'▸'; color:var(--muted)}
+  .ocrsheet .ocrRaw[open] summary::before{content:'▾'}
+  .ocrsheet .ocrRaw pre{margin:6px 0 0; background:var(--paper-2); border:1.5px solid var(--line); border-radius:9px;
+    padding:10px; font-family:var(--mono); font-size:12px; line-height:1.55; white-space:pre-wrap;
+    word-break:break-word; max-height:24vh; overflow:auto; -webkit-user-select:text; user-select:text}
+  .ocrMiss{margin:2px 0 0; font-size:12.5px; color:var(--muted); line-height:1.5}
+  .ocrMiss[hidden]{display:none}
+  .ocrMiss b{color:var(--ink-2)}
+  .ocrMiss ul{margin:4px 0 0; padding-left:16px}
+  .ocrTips{margin:0; padding:10px 12px; background:var(--amber-soft); border-radius:10px; font-size:13px;
+    color:var(--ink-2); line-height:1.55; letter-spacing:0; word-break:keep-all; flex:0 0 auto}
+  .ocrTips b{color:var(--amber)}
+  .ocrTips[hidden]{display:none}
+  .ocrActions{display:grid; gap:7px; flex:0 0 auto}
+  .ocrActions [hidden]{display:none}
+  .ocrsheet .sheet-in button.primary{border:none; background:linear-gradient(135deg,#4DA8FF 0%,#34D399 100%);
+    color:#062B3A; font-weight:800; box-shadow:0 4px 14px -6px rgba(77,168,255,.55)}
+  .ocrsheet .sheet-in button.ghost{font-size:14.5px; min-height:44px; color:var(--ink-2); border-color:var(--line-2)}
   /* ── 토스트 ── */
   #toast{
     position:fixed; left:50%; bottom:calc(104px + env(safe-area-inset-bottom)); transform:translate(-50%, 20px);
@@ -898,6 +973,34 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
   <!-- ══════════ 입력 화면 ══════════ -->
   <div id="viewInput" style="display:grid; gap:14px; min-width:0">
 
+    <!-- 견적서 사진 OCR (0원 · 폰 안에서만) -->
+    <section class="slip ocrCard" id="ocrCard">
+      <div class="slip-head">
+        <h2><i class="ic-tile sm" aria-hidden="true"><svg class="ic"><use href="#i-camera"/></svg></i>견적서 사진 읽기</h2>
+        <div class="slip-no">글자 자동<br>읽기 · 0원</div>
+      </div>
+      <div class="pad" style="display:grid; gap:10px">
+        <label class="go ocrGo" for="photoIn" id="ocrBtn">
+          <svg class="ic" style="width:20px;height:20px" aria-hidden="true"><use href="#i-camera"/></svg>
+          <span id="ocrBtnTxt">견적서 사진으로 불러오기</span><small>카메라·앨범</small>
+        </label>
+        <p class="ocrPriv"><b>✓</b><span>사진은 외부 서버로 보내지 않고 이 기기 안에서만 글자를 읽어요. 유료 API 없이 0원으로 동작해요.</span></p>
+        <div class="ocrRun" id="ocrRun" hidden>
+          <div class="top">
+            <b id="ocrStatus" role="status" aria-live="polite">글자 인식 준비 중…</b>
+            <button class="ocrCancel" id="ocrCancel" type="button">취소</button>
+          </div>
+          <div class="ocrTrack"><i id="ocrFill"></i></div>
+        </div>
+        <img class="thumb" id="thumb" alt="첨부한 견적서 미리보기">
+        <div class="photoMeta" id="photoMeta" hidden>
+          <span id="photoName"></span>
+          <button class="clr" id="photoClr" type="button">사진 지우기</button>
+        </div>
+        <input type="file" id="photoIn" accept="image/*" class="sr">
+      </div>
+    </section>
+
     <!-- 샘플 먼저 체험하기 -->
     <section class="slip" style="border-color:rgba(14,116,132,.25); background:var(--paper-2)">
       <div class="slip-head" style="background:var(--brand-grad); color:var(--brand-grad-ink); border-bottom:none">
@@ -950,18 +1053,6 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
           <p class="grp" style="flex-wrap:wrap">정비소가 덤으로 권하는 항목 <em>영업성</em></p>
           <div class="chips" id="chipsSales"></div>
           <p class="terms" style="margin-top:0">여기 보이는 금액도 <b>부품값과 공임을 합친 금액(부가세 포함)</b> 기준이에요.</p>
-        </div>
-
-        <div class="photo">
-          <div class="row">
-            <label class="btn-mini" for="photoIn"><svg class="ic" style="width:17px;height:17px" aria-hidden="true"><use href="#i-camera"/></svg>견적서 사진</label>
-            <button class="clr" id="photoClr" type="button">지우기</button>
-            <span style="font-family:var(--mono); font-size:12px; color:var(--muted)" id="photoName"></span>
-          </div>
-          <img class="thumb" id="thumb" alt="첨부한 견적서 미리보기">
-          <p>사진은 폰 안에서 미리보기로만 열려요. 지금은 금액을 위 칸에 직접 넣어 주세요.</p>
-          <div class="ocr"><i class="ic-tile mint xs" aria-hidden="true"><svg class="ic"><use href="#i-search"/></svg></i><b>사진에서 항목·금액 자동 읽기</b><span>업데이트<br>준비 중</span></div>
-          <input type="file" id="photoIn" accept="image/*" class="sr">
         </div>
 
         <button class="go" id="analyze" type="button">판독하기 <small>3초</small></button>
@@ -1240,6 +1331,34 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     <button type="button" id="sheetClose">닫기</button>
   </div>
 </div>
+
+<!-- ════════ OCR 검수 시트 (사진에서 찾은 항목 확인·수정) ════════ -->
+<div class="sheet ocrsheet" id="ocrSheet" role="dialog" aria-modal="true" aria-labelledby="ocrSheetTitle">
+  <div class="sheet-in">
+    <div class="ocrHead">
+      <h3 id="ocrSheetTitle">사진에서 찾은 항목</h3>
+      <button class="ocrX" id="ocrSheetX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="ocrNote" id="ocrSheetNote"></p>
+    <div class="ocrTips" id="ocrTips" hidden>
+      <b>견적서에서 항목을 찾지 못했어요.</b><br>
+      밝은 곳에서 그림자 없이, 견적서 전체가 화면에 평평하게 들어오게 다시 찍어 주세요. 글자가 또렷한 종이 견적서나 캡처 파일이 제일 잘 읽혀요.
+    </div>
+    <div class="ocrList" id="ocrList"></div>
+    <details class="ocrRaw" id="ocrRawWrap">
+      <summary>인식된 원문 보기</summary>
+      <div class="ocrMiss" id="ocrMiss" hidden></div>
+      <pre id="ocrRaw"></pre>
+    </details>
+    <div class="ocrActions">
+      <button class="primary" id="ocrApply" type="button">적용해서 판독하기</button>
+      <button class="primary" id="ocrRetry" type="button" hidden>다시 찍기</button>
+      <button class="ghost" id="ocrClose" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
+<datalist id="ocrItemList"></datalist>
 
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -4508,6 +4627,7 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
   window.addEventListener('popstate', function(){
     var top = NAV.pop();
     if (!top){                       /* 우리가 쌓은 기록이 아닌 곳으로 갔을 때 */
+      if (closeOcrSheet()) return;
       if (regionSheetOpen()){ closeRegionSheet(true); return; }
       if (closeSheetEl()) return;
       if (closeResult()) return;
@@ -4517,6 +4637,10 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     if (top.kind === 'region') closeRegionSheet(true);
     else if (top.kind === 'result') closeResult();
     else if (top.kind === 'sheet') closeSheetEl();
+    else if (top.kind === 'ocr'){
+      closeOcrSheet();
+      if (ocr && ocr.pendingApply){ ocr.pendingApply = false; analyze(); }
+    }
     else if (top.kind === 'tab' && top.data && PANE_ID[top.data.pane]) showTab(top.data.pane, { push:false, keepScroll:true });
     sesQueue();
   });
@@ -4537,9 +4661,15 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     if (e.key === 'Escape' && $('#sheet').classList.contains('on')){
       if (!navBack('sheet')) closeSheetEl();
     }
+    if (e.key === 'Escape' && $('#ocrSheet').classList.contains('on')){
+      if (!navBack('ocr')) closeOcrSheet();
+    }
   });
   $('#sheet').addEventListener('click', function(e){
     if (e.target === this){ if (!navBack('sheet')) closeSheetEl(); }
+  });
+  $('#ocrSheet').addEventListener('click', function(e){
+    if (e.target === this){ if (!navBack('ocr')) closeOcrSheet(); }
   });
   $('#copyAll').addEventListener('click', function(){
     if (!lastResult) return;
@@ -4716,6 +4846,463 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     }).catch(function(err){ toast(err.message || '저장하지 못했어요'); });
   });
 
+  /* ═══════════ 14.8 견적서 OCR — 0원 · 폰 안에서만 글자 읽기 ═══════════
+     · 처음 사진을 고를 때만 Tesseract.js(kor+eng)를 CDN에서 동적으로 불러온다 (초기 로딩 0).
+     · 사진은 외부로 보내지 않고 <canvas>로 크기·명암만 다듬은 뒤 이 기기 안에서 읽는다.
+     · 결과는 바로 덮어쓰지 않고 검수 시트에서 항목명·금액을 고치거나 체크 해제한 뒤 적용한다. */
+  var OCR_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  var ocr = { running:false, cancelled:false, seq:0, worker:null, scriptP:null, ui:[], pendingApply:false };
+
+  /* 현장·견적서 표기 → 시세표 27개 항목 */
+  var OCR_SYN = {
+    engine_oil:   ['엔진오일','오일교환','오일필터','엔진오일교환','오일류','모터오일','오일'],
+    air_filter:   ['에어크리너','흡기필터','에어필터','에어크리너필터'],
+    cabin_filter: ['에어컨필터','캐빈필터','히터필터','실내필터','에어컨캐빈필터','캐빈에어필터','항균필터','활성탄필터'],
+    brake_pad_f:  ['앞브레이크패드','앞패드','전패드','프론트패드','앞브레이크','브레이크패드앞','브레이크패드','패드'],
+    brake_pad_r:  ['뒤브레이크패드','뒤패드','뒷패드','후패드','뒤브레이크','리어패드','브레이크패드뒤'],
+    brake_disc:   ['브레이크디스크','디스크','브레이크디스크교환'],
+    brake_fluid:  ['브레이크오일','브레이크액','브레이크플루이드'],
+    mission_drain:['미션오일','미션오일교환','미션드레인','드레인','오토미션오일','변속기오일','미션'],
+    mission_cycle:['미션오일순환식','미션순환식','순환식','미션플러싱','미션오일순환','순환교환','미션오일플러싱'],
+    coolant:      ['부동액','냉각수','부동액교환','냉각수교환','라디에이터'],
+    battery:      ['배터리','밧데리','배터리교체','밧데리교체','축전지'],
+    spark_plug:   ['점화플러그','플러그','스파크플러그','플러그교환'],
+    ignition_coil:['점화코일','코일','이그니션코일'],
+    tire_rot:     ['타이어위치교환','위치교환','로테이션','타이어로테이션','타이어위치'],
+    align:        ['얼라인먼트','차륜정렬','4륜정렬','휠얼라인먼트','얼라인','타이어정렬'],
+    tire_1:       ['타이어1본','타이어한본','타이어1개','타이어교체1본','타이어단품'],
+    tire_4:       ['타이어4본','타이어교체','타이어4개','타이어4짝','타이어세트','타이어사본','타이어'],
+    ac_gas:       ['에어컨가스','에어컨가스충전','가스충전','냉매충전','냉매','r134a'],
+    ac_gas_new:   ['에어컨가스신냉매','신냉매가스','신냉매','r1234yf','1234yf'],
+    fuel_filter:  ['연료필터','디젤필터','연료필터교환','수분필터'],
+    wiper:        ['와이퍼블레이드','와이퍼교환','와이퍼'],
+    stab_link:    ['활대링크','스테빌라이저링크','스테빌라이저','스테빌링크','스테빌'],
+    engine_flush: ['엔진플러싱','엔진내부세척','엔진내부세정','슬러지세척','엔진세척','속때세척','플러싱','내부세척','속때'],
+    fuel_add:     ['연료첨가제','첨가제','인젝터세척','인젝터클리너'],
+    engine_coat:  ['엔진코팅','엔진코트'],
+    undercoat:    ['하체코팅','하부코팅','하체방청','방청코팅','언더코팅','방청'],
+    ac_clean:     ['에어컨증발기세척','에어컨증발기','증발기세척','에어컨세척','증발기']
+  };
+
+  var OCR_KEYS = (function(){
+    var arr = [], seen = {};
+    function add(k, id){
+      var nk = normTerm(k);
+      if (!nk || seen[nk] || !BYID[id]) return;
+      seen[nk] = true;
+      arr.push({ k:nk, id:id });
+    }
+    DB.forEach(function(it){
+      add(it.name, it.id); add(it.chip, it.id);
+      if (it.alias) String(it.alias).split('·').forEach(function(a){ add(a, it.id); });
+    });
+    Object.keys(OCR_SYN).forEach(function(id){
+      OCR_SYN[id].forEach(function(k){ add(k, id); });
+    });
+    arr.sort(function(a, b){ return b.k.length - a.k.length; });
+    return arr;
+  })();
+
+  function matchOcrItem(raw){
+    var s = normTerm(raw);
+    if (!s) return null;
+    if (ALIAS[s] && BYID[ALIAS[s]]) return BYID[ALIAS[s]];
+    if (/엔진/.test(s) && /플러싱|내부세척|내부세정|슬러지|속때|엔진세척/.test(s)) return BYID.engine_flush;
+    if (/순환/.test(s) && /미션|변속|오토/.test(s) && !/엔진/.test(s)) return BYID.mission_cycle;
+    if (/패드/.test(s)){
+      if (/뒤|뒷|후|리어/.test(s)) return BYID.brake_pad_r;
+      if (/앞|전|프론트/.test(s)) return BYID.brake_pad_f;
+    }
+    if (/타이어/.test(s) && /위치|로테이션/.test(s)) return BYID.tire_rot;
+    if (/타이어/.test(s) && /1본|한본|1개|낱개/.test(s)) return BYID.tire_1;
+    if (/신냉매|1234yf/.test(s)) return BYID.ac_gas_new;
+    for (var i = 0; i < OCR_KEYS.length; i++){
+      if (s.indexOf(OCR_KEYS[i].k) >= 0) return BYID[OCR_KEYS[i].id];
+    }
+    return null;
+  }
+
+  function _ocrBlank(m){ return m.replace(/./g, ' '); }
+
+  /* 한 줄에서 금액(45,000 · 45,000원 · 12만원 · 12.5만 · 1만5천원)만 골라낸다.
+     날짜·전화번호·품번(26300-35505)·5W-30·연도(2026년)·수량(4본)은 뺀다. */
+  function extractAmounts(line){
+    var s = String(line || '');
+    for (var k = 0; k < 2; k++) s = s.replace(/(\d)\s*,\s*(\d{3})/g, '$1,$2');
+    s = s.replace(/(\d)\s+(만|천|백)(\s*원)?/g, function(m, a, b, c){ return a + b + (c || ''); });
+    var masked = s
+      .replace(/\d{4}\s*[-./]\s*\d{1,2}\s*[-./]\s*\d{1,2}/g, _ocrBlank)
+      .replace(/\d{2,4}\s*-\s*\d{3,4}\s*-\s*\d{4}/g, _ocrBlank)
+      .replace(/\d{2,3}\s*[가-힣]\s*\d{4}/g, _ocrBlank)
+      .replace(/[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+/g, _ocrBlank);
+    var re = /(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(만|천|백)?\s*(원)?/g;
+    var out = [], m;
+    while ((m = re.exec(masked)) !== null){
+      var rawNum = m[1], unit = m[2] || '', wonTxt = m[3] || '';
+      var idx = m.index, end = re.lastIndex;
+      var num = parseFloat(rawNum.replace(/,/g, ''));
+      if (!isFinite(num)) continue;
+      var v = num;
+      if (unit === '만'){
+        var tm = /^\s*(\d+(?:\.\d+)?)\s*(천|백)/.exec(masked.slice(end));
+        if (tm){ v = num * 10000 + parseFloat(tm[1]) * (tm[2] === '천' ? 1000 : 100); end += tm[0].length; re.lastIndex = end; }
+        else v = num * 10000;
+      } else if (unit === '천'){ v = num * 1000; }
+      else if (unit === '백'){ v = num * 100; }
+      var hasComma = rawNum.indexOf(',') >= 0, hasDot = rawNum.indexOf('.') >= 0;
+      var explicit = !!unit || !!wonTxt || hasComma;
+      if (!explicit){
+        if (hasDot || rawNum.length < 4 || num < 1000) continue;
+      }
+      if (v < 500 || v > 100000000) continue;
+      var before = masked.slice(0, idx), after = masked.slice(end);
+      if (/[-/~]$/.test(before) || /^\s*[-/~]/.test(after)) continue;
+      if (/^\s*(년|월|일|시|분|초|km|KM|mm|cm|cc|%|개|본|회|번|호|기통|리터|L|ℓ|Ah|rpm|kg)/.test(after)) continue;
+      if (/(?:^|[\s(])(?:수량|qty|QTY|×|x|\*)\s*:?\s*$/.test(before)) continue;
+      if (/(?:번호|no\.?|차량|접수|전화|fax)\s*:?\s*$/i.test(before)) continue;
+      out.push({ val: Math.round(v), raw: m[0].trim(), idx: idx, end: end });
+    }
+    return out;
+  }
+
+  /* 한 줄에 금액이 여러 개면: 합계가 보이면 합계, 부품·공임이 나란하면 합산,
+     2개면 부품+공임으로 합산(표에 합계 열이 있으면 오른쪽 합계, 부가세 10%처럼 보이면 큰 값),
+     3개 이상은 합계 열로 보이는 큰 값. */
+  function pickAmount(lineText, amts, hasTotalCol){
+    var vals = amts.map(function(a){ return a.val; }).filter(function(v){ return v > 0; });
+    if (!vals.length) return 0;
+    if (vals.length === 1) return vals[0];
+    var sum = vals.reduce(function(a, b){ return a + b; }, 0);
+    var max = Math.max.apply(null, vals);
+    var L = String(lineText || '');
+    if (/합계|총액|소계|합산/.test(L)) return max;
+    if (/부품|공임/.test(L)) return Math.max(sum, max);
+    if (vals.length === 2){
+      var a = Math.min(vals[0], vals[1]), b = Math.max(vals[0], vals[1]);
+      if (a === b) return b;
+      if (Math.abs(a - b * 0.1) <= 500) return b;
+      if (hasTotalCol && vals[1] >= vals[0] * 0.8) return vals[1];   /* 표에 합계 열 → 오른쪽이 합계 */
+      return vals[0] + vals[1];
+    }
+    var others = sum - max;
+    if (max > 0 && Math.abs(others - max) <= Math.max(1000, max * 0.05)) return max;
+    return max;
+  }
+
+  /* OCR 원문 → 찾은 항목 목록 + 못 찾은 줄 + 원문 */
+  function parseQuoteText(text){
+    var rawText = String(text == null ? '' : text).replace(/\r/g, '');
+    var lines = rawText.split('\n').map(function(l){ return l.replace(/[ \t]+/g, ' ').trim(); })
+      .filter(function(l){ return l.length > 0; });
+    var info = lines.map(function(L){ return { L:L, amts: extractAmounts(L), it: matchOcrItem(L) }; });
+    var hasTotalCol = info.some(function(P){ return /합계|총액|금액|소계/.test(P.L) && /부품|공임/.test(P.L); });
+    var claimed = {}, used = {}, rows = [];
+    info.forEach(function(P, i){
+      if (!P.it) return;
+      var amts = P.amts, src = P.L;
+      if (!amts.length){
+        if (i + 1 < info.length && !info[i+1].it && !claimed[i+1] && info[i+1].amts.length){
+          amts = info[i+1].amts; claimed[i+1] = true; src = P.L + ' ' + info[i+1].L;
+        } else if (i > 0 && !info[i-1].it && !used[i-1] && !claimed[i-1] && info[i-1].amts.length){
+          amts = info[i-1].amts; used[i-1] = true; src = info[i-1].L + ' ' + P.L;
+        }
+      }
+      if (!amts.length) return;
+      var price = pickAmount(P.L, amts, hasTotalCol);
+      if (!(price > 0)) return;
+      rows.push({ id:P.it.id, it:P.it, price:price, src:src });
+    });
+    /* 같은 시세표 항목이 여러 줄이면(예: 오일·오일필터, 부품·공임 분리) 합산. 같은 줄이 두 번 잡히면 한 번만 */
+    var merged = [], byId = {};
+    rows.forEach(function(r){
+      if (byId[r.id]){
+        var ex = byId[r.id];
+        if (normTerm(ex.src) !== normTerm(r.src)){ ex.price += r.price; ex.src += ' + ' + r.src; }
+        return;
+      }
+      var row = { id:r.id, name:r.it.name, price:r.price, src:r.src };
+      byId[r.id] = row; merged.push(row);
+    });
+    var misses = [];
+    info.forEach(function(P, i){
+      if (P.it || !P.amts.length || claimed[i] || used[i]) return;
+      if (/합계|총액|소계|부가세|공급가|합산|총\s*금액/.test(P.L)) return;
+      misses.push(P.L);
+    });
+    return { items: merged, misses: misses, raw: rawText, lines: lines };
+  }
+
+  /* ── 화면 상태 ── */
+  function ocrSetProgress(status, pct){
+    var st = $('#ocrStatus'), fill = $('#ocrFill');
+    if (st) st.textContent = status;
+    if (fill) fill.style.width = Math.max(0, Math.min(100, Math.round(pct))) + '%';
+  }
+  function ocrShowRun(on){
+    var r = $('#ocrRun');
+    if (r) r.hidden = !on;
+  }
+  function ocrResetUI(){
+    ocr.running = false;
+    ocrShowRun(false);
+    var btn = $('#ocrBtn'); if (btn) btn.classList.remove('running');
+    var txt = $('#ocrBtnTxt'); if (txt) txt.textContent = '견적서 사진으로 불러오기';
+  }
+  function closeOcrSheet(){
+    var s = $('#ocrSheet');
+    if (!s || !s.classList.contains('on')) return false;
+    s.classList.remove('on');
+    return true;
+  }
+
+  function loadTesseract(){
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (ocr.scriptP) return ocr.scriptP;
+    ocr.scriptP = new Promise(function(res, rej){
+      var s = document.createElement('script');
+      s.src = OCR_CDN; s.async = true;
+      s.onload = function(){ window.Tesseract ? res(window.Tesseract) : rej(new Error('tesseract load')); };
+      s.onerror = function(){ ocr.scriptP = null; rej(new Error('tesseract load')); };
+      document.head.appendChild(s);
+    });
+    return ocr.scriptP;
+  }
+
+  /* 사진 → 캔버스: 크기 조절 + 그레이스케일 + 명암 자동 보정(2~98% 분위) */
+  function ocrPrepareCanvas(file){
+    return new Promise(function(res, rej){
+      var url = null;
+      try { url = URL.createObjectURL(file); } catch(e){ rej(e); return; }
+      var img = new Image();
+      img.onload = function(){
+        try{
+          var w = img.naturalWidth || img.width || 1, h = img.naturalHeight || img.height || 1;
+          var longSide = Math.max(w, h), scale = 1;
+          if (longSide > 1800) scale = 1800 / longSide;
+          else if (longSide < 1000) scale = Math.min(2, 1400 / longSide);
+          var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+          var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+          var ctx = c.getContext('2d', { willReadFrequently:true });
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var id = ctx.getImageData(0, 0, cw, ch), d = id.data, n = d.length / 4;
+          var hist = new Uint32Array(256), i, g;
+          for (i = 0; i < n; i++){
+            g = (d[i*4]*0.299 + d[i*4+1]*0.587 + d[i*4+2]*0.114) | 0;
+            d[i*4] = g; hist[g]++;
+          }
+          var lo = 0, hi = 255, acc = 0;
+          for (i = 0; i < 256; i++){ acc += hist[i]; if (acc >= n * 0.02){ lo = i; break; } }
+          acc = 0;
+          for (i = 0; i < 256; i++){ acc += hist[i]; if (acc >= n * 0.98){ hi = i; break; } }
+          if (hi - lo < 40){ lo = 0; hi = 255; }
+          var span = hi - lo;
+          for (i = 0; i < n; i++){
+            g = ((d[i*4] - lo) * 255 / span) | 0;
+            if (g < 0) g = 0; if (g > 255) g = 255;
+            d[i*4] = d[i*4+1] = d[i*4+2] = g; d[i*4+3] = 255;
+          }
+          ctx.putImageData(id, 0, 0);
+          res(c);
+        }catch(e){ rej(e); }
+        try{ URL.revokeObjectURL(url); }catch(e){}
+      };
+      img.onerror = function(){
+        try{ URL.revokeObjectURL(url); }catch(e){}
+        rej(new Error('image'));
+      };
+      img.src = url;
+    });
+  }
+
+  function startOcr(file){
+    if (!file || ocr.running) return;
+    if (!/^image\//.test(file.type || '') && !/\.(png|jpe?g|webp|bmp|heic|heif)$/i.test(file.name || '')){
+      toast('사진 파일(JPG·PNG)만 불러올 수 있어요'); return;
+    }
+    ocr.running = true; ocr.cancelled = false;
+    var seq = ++ocr.seq;
+    ocrShowRun(true);
+    ocrSetProgress('글자 인식 준비 중…', 4);
+    var btn = $('#ocrBtn'); if (btn) btn.classList.add('running');
+
+    ocrPrepareCanvas(file).then(function(canvas){
+      if (seq !== ocr.seq || ocr.cancelled) return Promise.reject({ cancelled:true });
+      ocrSetProgress('한글 인식 준비 중…', 8);
+      return loadTesseract().then(function(T){
+        if (seq !== ocr.seq || ocr.cancelled) return Promise.reject({ cancelled:true });
+        return T.createWorker('kor+eng', 1, {
+          logger: function(m){
+            if (seq !== ocr.seq || !m) return;
+            var p = (typeof m.progress === 'number') ? m.progress : 0;
+            if (m.status === 'recognizing text'){
+              ocrSetProgress('글자 읽는 중… ' + Math.round(p * 100) + '%', 12 + p * 86);
+            } else if (m.status === 'loading language traineddata'){
+              ocrSetProgress('한글 인식 준비 중… ' + Math.round(p * 100) + '%', 4 + p * 6);
+            } else {
+              ocrSetProgress('글자 인식 준비 중…', 10);
+            }
+          }
+        });
+      }).then(function(worker){
+        if (seq !== ocr.seq || ocr.cancelled){ try{ worker.terminate(); }catch(e){} return Promise.reject({ cancelled:true }); }
+        ocr.worker = worker;
+        return worker.recognize(canvas).then(function(ret){
+          try{ worker.terminate(); }catch(e){}
+          if (ocr.worker === worker) ocr.worker = null;
+          if (seq !== ocr.seq || ocr.cancelled) return Promise.reject({ cancelled:true });
+          return ret;
+        }, function(err){
+          if (ocr.worker === worker) ocr.worker = null;
+          throw err;
+        });
+      });
+    }).then(function(ret){
+      if (seq !== ocr.seq || ocr.cancelled) return;
+      ocrSetProgress('글자 읽기 완료', 100);
+      ocrResetUI();
+      var text = (ret && ret.data && ret.data.text) || '';
+      openOcrSheet(parseQuoteText(text));
+    }).catch(function(err){
+      if (err && err.cancelled) return;
+      if (seq !== ocr.seq) return;
+      ocrResetUI();
+      ocrSetProgress('읽지 못했어요', 0);
+      toast('사진을 읽지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요');
+    });
+  }
+
+  function cancelOcr(){
+    if (!ocr.running) return;
+    ocr.cancelled = true;
+    ocr.seq++;
+    var w = ocr.worker; ocr.worker = null;
+    try{ if (w) w.terminate(); }catch(e){}
+    ocrResetUI();
+    ocrSetProgress('', 0);
+    toast('사진 읽기를 취소했어요');
+  }
+
+  /* OCR 결과 → 수동 검수 시트 */
+  function openOcrSheet(parsed){
+    var items = (parsed && parsed.items) || [];
+    var list = $('#ocrList'); list.innerHTML = '';
+    ocr.ui = [];
+    var title = $('#ocrSheetTitle');
+    title.innerHTML = '';
+    title.appendChild(document.createTextNode(items.length ? '사진에서 찾은 항목 ' : '사진에서 찾은 항목 '));
+    var em = document.createElement('em'); em.textContent = items.length + '개';
+    title.appendChild(em);
+    var note = $('#ocrSheetNote'), tips = $('#ocrTips');
+    var applyBtn = $('#ocrApply'), retryBtn = $('#ocrRetry'), closeBtn = $('#ocrClose');
+    if (!items.length){
+      note.hidden = true; tips.hidden = false;
+      applyBtn.hidden = true; retryBtn.hidden = false; closeBtn.textContent = '닫기';
+    } else {
+      note.hidden = false; tips.hidden = true;
+      note.textContent = '사진에서 읽은 내용이에요. 항목명·금액이 맞는지 확인하고, 틀린 칸은 눌러서 고쳐 주세요. 체크한 항목만 판독으로 넘어가요.';
+      applyBtn.hidden = false; retryBtn.hidden = true; closeBtn.textContent = '취소';
+    }
+    items.forEach(function(it){
+      var row = document.createElement('div');
+      row.className = 'ocrRow';
+      row.innerHTML =
+        '<input type="checkbox" checked aria-label="이 항목 판독에 넣기">' +
+        '<div class="f">' +
+          '<input class="nmIn" type="text" list="ocrItemList" autocomplete="off" placeholder="항목 이름" aria-label="항목 이름">' +
+          '<div class="amtLine"><input class="amtIn mono" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="합계 금액"><span>원</span></div>' +
+          '<div class="hit"></div>' +
+          '<div class="src"></div>' +
+        '</div>';
+      var cb = row.querySelector('input[type=checkbox]');
+      var nm = row.querySelector('.nmIn');
+      var am = row.querySelector('.amtIn');
+      var hit = row.querySelector('.hit');
+      var src = row.querySelector('.src');
+      nm.value = it.name;
+      am.value = won(it.price);
+      var srcTxt = String(it.src || '').replace(/\s+/g, ' ').trim();
+      if (srcTxt.length > 90) srcTxt = srcTxt.slice(0, 88) + '…';
+      src.textContent = '원문 · ' + srcTxt;
+      var ui = { checked:true, cb:cb, nameInput:nm, amtInput:am, hit:hit };
+      function paintHit(){
+        var m = matchOcrItem(nm.value);
+        hit.textContent = m ? '시세표 항목 · ' + m.name : '시세표에 없어 참고용으로만 판독돼요';
+        hit.className = 'hit' + (m ? '' : ' miss');
+      }
+      paintHit();
+      nm.addEventListener('input', paintHit);
+      am.addEventListener('blur', function(){
+        var v = parseMoney(am.value);
+        am.value = (v && v > 0) ? won(v) : '';
+      });
+      cb.addEventListener('change', function(){
+        ui.checked = cb.checked;
+        row.classList.toggle('off', !cb.checked);
+        nm.disabled = !cb.checked; am.disabled = !cb.checked;
+      });
+      ocr.ui.push(ui);
+      list.appendChild(row);
+    });
+    var pre = $('#ocrRaw'), missBox = $('#ocrMiss');
+    var rawTxt = (parsed && parsed.raw) ? parsed.raw.trim() : '';
+    pre.textContent = rawTxt || '(인식된 글자가 없어요)';
+    missBox.innerHTML = '';
+    if (parsed && parsed.misses && parsed.misses.length){
+      missBox.hidden = false;
+      var b = document.createElement('b');
+      b.textContent = '금액은 있는데 항목을 못 찾은 줄 ' + parsed.misses.length + '개';
+      var ul = document.createElement('ul');
+      parsed.misses.forEach(function(m){ var li = document.createElement('li'); li.textContent = m; ul.appendChild(li); });
+      missBox.appendChild(b); missBox.appendChild(ul);
+    } else {
+      missBox.hidden = true;
+    }
+    $('#ocrRawWrap').open = false;
+    if (!items.length) toast('견적서 글자를 찾지 못했어요. 밝은 곳에서 다시 찍어 주세요');
+    else toast('항목 ' + items.length + '개를 찾았어요. 확인하고 적용해 주세요');
+    if (!$('#ocrSheet').classList.contains('on')) navPush('ocr');
+    $('#ocrSheet').classList.add('on');
+    list.scrollTop = 0;
+  }
+
+  function applyOcr(){
+    var lines = [];
+    (ocr.ui || []).forEach(function(r){
+      if (!r.checked) return;
+      var nm = String(r.nameInput.value || '').trim();
+      if (!nm) return;
+      var pr = parseMoney(r.amtInput.value);
+      var it = matchOcrItem(nm);
+      lines.push({ dbId: it ? it.id : null, name: it ? it.name : nm, price: (pr && pr > 0) ? Math.round(pr) : 0 });
+    });
+    if (!lines.length){ toast('적용할 항목을 하나 이상 체크해 주세요'); return; }
+    if (!lines.some(function(l){ return l.price > 0; })){ toast('금액을 한 칸 이상 넣어 주세요'); return; }
+    state.lines = lines;
+    renderChips(); renderLines();
+    $('#viewInput').style.display = '';
+    ocr.pendingApply = true;
+    if (!navBack('ocr')){
+      ocr.pendingApply = false;
+      closeOcrSheet();
+      analyze();
+    }
+  }
+
+  /* OCR 항목명 자동완성 목록 */
+  (function(){
+    var dl = $('#ocrItemList');
+    if (!dl) return;
+    var seen = {};
+    function opt(v){ v = String(v || '').trim(); if (!v || seen[v]) return; seen[v] = true; var o = document.createElement('option'); o.value = v; dl.appendChild(o); }
+    DB.forEach(function(it){
+      opt(it.name); opt(it.chip);
+      if (it.alias) String(it.alias).split('·').forEach(opt);
+    });
+  })();
+
+  window.CarCheckOcr = { parse: parseQuoteText, match: matchOcrItem, amounts: extractAmounts };
+
   $('#photoIn').addEventListener('change', function(){
     var f = this.files && this.files[0];
     if (!f) return;
@@ -4723,19 +5310,31 @@ window.DONG_DICT={"강원":[377555,1288928,"강릉시\t0\t0|고성군\t6279\t-48
     rd.onload = function(){
       $('#thumb').src = rd.result;
       $('#thumb').classList.add('on');
-      $('#photoClr').classList.add('on');
+      var meta = $('#photoMeta'); if (meta) meta.hidden = false;
       var fn = f.name || '사진';
       if (fn.length > 20) fn = fn.slice(0, 20) + '…';
       $('#photoName').textContent = fn + ' · ' + Math.max(1, Math.round(f.size/1024)) + 'KB';
     };
     rd.readAsDataURL(f);
+    startOcr(f);
   });
   $('#photoClr').addEventListener('click', function(){
+    if (ocr.running) cancelOcr();
     $('#thumb').removeAttribute('src');
     $('#thumb').classList.remove('on');
-    this.classList.remove('on');
+    var meta = $('#photoMeta'); if (meta) meta.hidden = true;
     $('#photoIn').value = '';
     $('#photoName').textContent = '';
+  });
+  $('#ocrCancel').addEventListener('click', cancelOcr);
+  $('#ocrApply').addEventListener('click', applyOcr);
+  $('#ocrSheetX').addEventListener('click', function(){ if (!navBack('ocr')) closeOcrSheet(); });
+  $('#ocrClose').addEventListener('click', function(){ if (!navBack('ocr')) closeOcrSheet(); });
+  $('#ocrRetry').addEventListener('click', function(){
+    closeOcrSheet();
+    navBack('ocr');
+    var inp = $('#photoIn');
+    if (inp){ inp.value = ''; inp.click(); }
   });
 
   /* ═══════════ 15.5 세션 스냅샷 — 같은 세션이면 보던 화면·입력을 이어 쓴다 ═══════════ */
