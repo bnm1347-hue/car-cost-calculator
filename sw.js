@@ -4,7 +4,7 @@
  * 캐시를 갱신합니다(다음 실행부터 최신). 캐시가 없을 때만 네트워크를 기다립니다.
  * 배포하면 아래 VERSION을 올리면 이전 캐시가 지워지고 새 셸이 설치됩니다.
  */
-const VERSION = '2026-12-21-233';
+const VERSION = '2026-12-22-234';
 const CACHE = 'yeoga-shell-' + VERSION;
 const SHELL = [
   './',
@@ -14,19 +14,19 @@ const SHELL = [
   './auth.js',
   './cloud.js',
   /* index.html 에서 분리한 스타일·스크립트 — index.html 의 ?v= 와 같은 버전을 씁니다 */
-  './assets/mwota-splash.css?v=2026-12-21-233',
-  './assets/mwota-search.css?v=2026-12-21-233',
-  './assets/mwota-main.css?v=2026-12-21-233',
-  './assets/mwota-theme.css?v=2026-12-21-233',
-  './assets/mwota-ledger.css?v=2026-12-21-233',
-  './assets/mwota-motion.css?v=2026-12-21-233',
-  './assets/mwota-sharecard.css?v=2026-12-21-233',
-  './assets/mwota-ui-v2.css?v=2026-12-21-233',
-  './assets/mwota-recent-routes.css?v=2026-12-21-233',
-  './assets/mwota-boot-theme.js?v=2026-12-21-233',
-  './assets/mwota-dong-dict.js?v=2026-12-21-233',
-  './assets/mwota-engine.js?v=2026-12-21-233',
-  './assets/mwota-app.js?v=2026-12-21-233',
+  './assets/mwota-splash.css?v=2026-12-22-234',
+  './assets/mwota-search.css?v=2026-12-22-234',
+  './assets/mwota-main.css?v=2026-12-22-234',
+  './assets/mwota-theme.css?v=2026-12-22-234',
+  './assets/mwota-ledger.css?v=2026-12-22-234',
+  './assets/mwota-motion.css?v=2026-12-22-234',
+  './assets/mwota-sharecard.css?v=2026-12-22-234',
+  './assets/mwota-ui-v2.css?v=2026-12-22-234',
+  './assets/mwota-recent-routes.css?v=2026-12-22-234',
+  './assets/mwota-boot-theme.js?v=2026-12-22-234',
+  './assets/mwota-dong-dict.js?v=2026-12-22-234',
+  './assets/mwota-engine.js?v=2026-12-22-234',
+  './assets/mwota-app.js?v=2026-12-22-234',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',

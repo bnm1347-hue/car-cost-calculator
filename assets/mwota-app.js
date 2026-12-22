@@ -3602,18 +3602,10 @@
   function shareInvite() {
     var url = 'https://bnm1347-hue.github.io/car-cost-calculator/';
     var text = '내 차·택시·버스·지하철 vs KTX·SRT·고속버스·항공, 총비용과 시간을 한 번에 비교하는 뭐타';
-    if (navigator.share) {
-      navigator.share({ title: '뭐타 — 이동 비용 비교', text: text, url: url }).catch(function () {});
-      return;
-    }
-    var full = text + '\n' + url;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(full).then(function () { toast('초대 링크를 복사했어요'); })
-        .catch(function () { fallbackCopy(full); toast('초대 링크를 복사했어요'); });
-      return;
-    }
-    fallbackCopy(full);
-    toast('초대 링크를 복사했어요');
+    mwotaShare({ title: '뭐타 — 이동 비용 비교', text: text, url: url, dialogTitle: '친구에게 공유' }).then(function (r) {
+      if (r.cancelled) { return; }
+      if (r.method === 'clipboard') { toast(r.ok ? '초대 링크를 복사했어요' : '초대 링크를 복사하지 못했어요'); }
+    });
   }
 
   /* ---------- 내 정보 수정 시트 ---------- */
@@ -8156,6 +8148,99 @@
     return { title: shareHead(), text: shareSummary(), url: shareUrl() };
   }
 
+  /* ---------- 공유 공통 헬퍼 (v1.4) ----------
+     안드로이드 앱(Capacitor WebView)에는 navigator.share 가 없어서 복사로만 떨어지던 문제를 고친다.
+     ① Capacitor 네이티브 Share(@capacitor/share, 시스템 공유 시트) → ② Web Share API(navigator.share)
+     → ③ 클립보드 복사 순서. 사용자가 시트를 닫은 취소는 토스트 없이 조용히 무시한다.
+     opts: { title, text, url, copy(클립보드에 넣을 문자열, 기본 text+url), dialogTitle }
+     반환: Promise<{ ok, cancelled, method }> — method: 'capacitor' | 'share' | 'clipboard' */
+  function mwotaShareCancel(err) {
+    if (!err) { return false; }
+    var s = String((err && err.name) || '') + ' ' + String((err && err.message) || err || '');
+    return /abort|cancel|dismiss/i.test(s);
+  }
+  function mwotaExecCopy(str) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = str;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = !!(document.execCommand && document.execCommand('copy'));
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function mwotaWriteClipboard(str) {
+    return new Promise(function (resolve) {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(str).then(function () { resolve(true); }, function () { resolve(mwotaExecCopy(str)); });
+        return;
+      }
+      resolve(mwotaExecCopy(str));
+    });
+  }
+  function mwotaShare(opts) {
+    opts = opts || {};
+    var title = opts.title ? String(opts.title) : '';
+    var text = opts.text ? String(opts.text) : '';
+    var url = opts.url ? String(opts.url) : '';
+    var copyStr = (opts.copy != null) ? String(opts.copy) : (text + (url ? (text ? '\n' : '') + url : ''));
+    var dialogTitle = opts.dialogTitle || '친구에게 공유';
+
+    function copyFallback() {
+      return mwotaWriteClipboard(copyStr).then(function (ok) {
+        return { ok: !!ok, cancelled: false, method: 'clipboard' };
+      });
+    }
+    function webPayload() {
+      var o = {};
+      if (title) { o.title = title; }
+      if (text) { o.text = text; }
+      if (url) { o.url = url; }
+      return o;
+    }
+    function webShare() {
+      if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') { return copyFallback(); }
+      try {
+        var ret = navigator.share(webPayload());
+        if (ret && typeof ret.then === 'function') {
+          return ret.then(function () { return { ok: true, cancelled: false, method: 'share' }; }, function (err) {
+            if (mwotaShareCancel(err)) { return { ok: false, cancelled: true, method: 'share' }; }
+            return copyFallback();
+          });
+        }
+        return Promise.resolve({ ok: true, cancelled: false, method: 'share' });
+      } catch (err) {
+        if (mwotaShareCancel(err)) { return Promise.resolve({ ok: false, cancelled: true, method: 'share' }); }
+        return copyFallback();
+      }
+    }
+
+    /* ① 안드로이드 앱 — @capacitor/share 네이티브 공유 시트 (카톡·문자·인스타 등) */
+    try {
+      var cap = (typeof window !== 'undefined') ? window.Capacitor : null;
+      var native = !!(cap && ((typeof cap.isNativePlatform === 'function') ? cap.isNativePlatform() : !!cap.isNative));
+      var sp = (native && cap.Plugins) ? cap.Plugins.Share : null;
+      if (sp && typeof sp.share === 'function') {
+        var capData = webPayload();
+        capData.dialogTitle = dialogTitle;
+        var p = sp.share(capData);
+        if (p && typeof p.then === 'function') {
+          return p.then(function () { return { ok: true, cancelled: false, method: 'capacitor' }; }, function (err) {
+            if (mwotaShareCancel(err)) { return { ok: false, cancelled: true, method: 'capacitor' }; }
+            return webShare();
+          });
+        }
+        return Promise.resolve({ ok: true, cancelled: false, method: 'capacitor' });
+      }
+    } catch (err) {}
+
+    return webShare();
+  }
+
   function copyShare() {
     var p = sharePayload();
     var full = p.text + (p.url ? '\n' + p.url : '');
@@ -8166,27 +8251,16 @@
     }
   }
 
-  /* 친구에게 공유 — Web Share API가 있으면 공유창, 없거나 실패하면 복사 */
+  /* 친구에게 공유 — 앱은 Capacitor 네이티브 공유 시트, 웹은 Web Share API, 없거나 실패하면 복사 */
   function shareToFriend() {
     var p = sharePayload();
-    var nav = (typeof navigator !== 'undefined') ? navigator : null;
-    if (nav && typeof nav.share === 'function') {
-      try {
-        var ret = nav.share({ title: p.title, text: p.text, url: p.url });
-        if (ret && typeof ret.then === 'function') {
-          ret.then(function () { savingsRecordNow(); }, function (err) {
-            if (err && err.name === 'AbortError') { return; }
-            copyShare();
-          });
-        }
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') { return; }
-        copyShare();
-        return;
+    mwotaShare({ title: p.title, text: p.text, url: p.url, dialogTitle: '친구에게 공유' }).then(function (r) {
+      if (r.cancelled) { return; }
+      if (r.ok) { savingsRecordNow(); }
+      if (r.method === 'clipboard') {
+        toast(r.ok ? '링크와 요약을 복사했어요!' : '주소창의 링크를 복사해 주세요');
       }
-    }
-    copyShare();
+    });
   }
 
   /* 메뉴의 '현재 비교 링크 복사' — 같은 요약을 그대로 복사 */
@@ -13880,19 +13954,10 @@
     var ev = calFind(id);
     var text = calShareSummaryText(ev);
     if (!text) { toast('공유할 일정을 찾지 못했어요'); return; }
-    if (typeof navigator !== 'undefined' && navigator.share) {
-      navigator.share({ title: (ev.title || '뭐타 여행 일정'), text: text }).catch(function () {});
-      return;
-    }
-    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () {
-        toast('일정 요약 카드를 복사했어요');
-      }).catch(function () {
-        toast('복사하지 못했어요');
-      });
-      return;
-    }
-    toast('일정 요약을 준비했어요');
+    mwotaShare({ title: (ev.title || '뭐타 여행 일정'), text: text, copy: text, dialogTitle: '친구에게 공유' }).then(function (r) {
+      if (r.cancelled) { return; }
+      if (r.method === 'clipboard') { toast(r.ok ? '일정 요약 카드를 복사했어요' : '복사하지 못했어요'); }
+    });
   }
 
   /* ================= 절약 기록 (trip.savings.v1) =================
@@ -14983,13 +15048,10 @@
     msgParts.push('※ 금액과 소요시간은 평균 기준 추정치라 실제와 오차가 있을 수 있어요.');
     var msg = msgParts.join('\n');
     var url = (typeof location !== 'undefined') ? location.href.split('#')[0] : '';
-    if (typeof navigator !== 'undefined' && navigator.share) {
-      navigator.share({ title: title, text: msg, url: url }).catch(function () {});
-    } else if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(msg).then(function () { toast('N빵 정산 내역을 복사했어요'); }).catch(function () {});
-    } else {
-      toast('N빵 정산 내역을 확인해 주세요');
-    }
+    mwotaShare({ title: title, text: msg, url: url, copy: msg, dialogTitle: '친구에게 공유' }).then(function (r) {
+      if (r.cancelled) { return; }
+      if (r.method === 'clipboard') { toast(r.ok ? 'N빵 정산 내역을 복사했어요' : 'N빵 정산 내역을 확인해 주세요'); }
+    });
   }
 
   /* ---------- 여행 준비물 체크리스트 (달력에서 고른 날짜별) ---------- */
