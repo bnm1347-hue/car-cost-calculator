@@ -2978,6 +2978,20 @@
     });
   }
 
+  /* 인기 점수 — 블로그 언급(로그) 0.45 · 거리 0.30 · 정확도 0.13 · tieScore 0.12.
+     Worker 는 2027-01-25 이후 total 이 200 에서 잘리므로, total 이 같은 가게끼리는 Worker 가 준
+     tieScore(고유 블로거·최근 글·상호명 일치·비광고·local)와 거리·정확도가 순서를 가른다.
+     total 이 큰 쪽이 앞서는 대분류는 그대로다. */
+  function popularScore(p, lo, hi) {
+    var eff = (Number(p.blog) || 0) + (typeof p.tieScore === 'number' ? p.tieScore : 0);
+    var lg = Math.log10(eff + 1);
+    var pop = hi > lo ? (lg - lo) / (hi - lo) : 0.5;
+    var near = Math.max(0, 1 - Math.min(p.distance, 1500) / 1500);
+    var rel = Math.max(0, 1 - Math.min(p.rel, 20) / 20);
+    var tie = (typeof p.tieScore === 'number') ? Math.max(0, Math.min(1, p.tieScore)) : 0.5;
+    return pop * 0.45 + near * 0.30 + rel * 0.13 + tie * 0.12;
+  }
+
   function enrichPopular(list, cand, cat) {
     if (!list.length) return Promise.resolve(list);
     var payload = {
@@ -2997,20 +3011,19 @@
       list.forEach(function (p) {
         var r = by[String(p.id || p.name)];
         p.blog = (r && isFinite(r.total)) ? Math.max(0, Number(r.total)) : 0;
+        p.capped = !!(r && r.capped);
+        p.tieScore = (r && typeof r.tieScore === 'number' && isFinite(r.tieScore))
+          ? Math.max(0, Math.min(1, r.tieScore)) : null;
         if (r && r.img) p.img = r.img;      /* 가게 사진(없으면 카테고리 아이콘으로) */
-        var lg = Math.log10(p.blog + 1);
+        var lg = Math.log10(p.blog + (p.tieScore || 0) + 1);
         if (lg < lo) lo = lg;
         if (lg > hi) hi = lg;
       });
       list.forEach(function (p) {
-        var lg = Math.log10(p.blog + 1);
-        var pop = hi > lo ? (lg - lo) / (hi - lo) : 0.5;
-        var near = Math.max(0, 1 - Math.min(p.distance, 1500) / 1500);
-        var rel = Math.max(0, 1 - Math.min(p.rel, 20) / 20);
-        p.score = pop * 0.50 + near * 0.34 + rel * 0.16;
+        p.score = popularScore(p, lo, hi);
         p.blogKnown = true;   // 블로그 언급이 실제로 반영됐다는 표시(부제에 쓴다)
       });
-      list.sort(function (a, b) { return b.score - a.score; });
+      list.sort(function (a, b) { return (b.score - a.score) || (a.distance - b.distance); });
       return list;
     }).catch(function () { return list; });
   }

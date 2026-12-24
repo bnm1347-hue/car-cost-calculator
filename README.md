@@ -136,16 +136,16 @@
 - **무엇을 하나**: 여행 탭 > 맛집·카페 카드는 카카오 `categorySearch`로 도착지 **반경 5km**의 맛집(FD6)·카페(CE7) 후보를 받고(15곳 × 3페이지 = 최대 45곳), 각 가게를 **네이버 블로그 검색 결과 수**로 정렬해 상위 15곳에 1·2·3… 순위를 붙여 보여 줍니다. 카카오는 평점·리뷰 수를 주지 않아서, 사람들이 실제로 쓴 글 수를 대신 씁니다.
 - **검색어**: `도착지 동네 + 가게 이름` (예: `사하구 착한분식`). 같은 이름의 다른 동네 가게가 섞이지 않게 도착지 이름(짧으면) 또는 주소의 구·동을 앞에 붙입니다. 블로그 본문은 복제·표시하지 않고 **결과 수(숫자)만** 씁니다.
 - **중계(프록시)**: 네이버 검색 API는 브라우저에서 직접 부를 수 없습니다(CORS 헤더 없음, `OPTIONS` 404). 그래서 Cloudflare Worker가 키를 들고 대신 부릅니다.
-  - 주소: `https://motta-blog.bnm1347-hue.workers.dev/blogcount?q=<검색어>` → `{ q, total, items[] }`
+  - 주소: `https://motta-blog.bnm1347-hue.workers.dev/blogcount?q=<검색어>` → `{ q, total, capped, tieScore, rankScore, items[] }`
   - 계정: Cloudflare 무료 플랜 `bnm1347@naver.com` (계정 ID `d671b49c4122260520024c993918b46f`, workers.dev 서브도메인 `bnm1347-hue`)
   - 네이버 키: NAVER API HUB Application `motta`의 `블로그(Search Blog)`·`이미지(Search Image)` API. 키는 Worker secret `NAVER_HUB_CLIENT_ID` / `NAVER_HUB_CLIENT_SECRET`에만 있고 저장소·사이트 코드에는 없습니다.
   - CORS: `https://bnm1347-hue.github.io`(과 개발용 `http://localhost`)에서 온 요청에만 `Access-Control-Allow-Origin`을 붙입니다.
-- **캐시(쿼터 아끼기)**: Worker는 같은 검색어를 Cache API에 12시간, 앱은 `localStorage['trip.blogrank.v1']`에 도착지+종류 단위로 24시간 저장합니다. 그래서 같은 도착지를 다시 열거나 정렬을 바꿔도 다시 세지 않습니다(새로고침 뒤 재방문 재호출 0회 확인).
-- **쿼터**: 네이버 한도는 당일 25,000회 / 월 775,000회(API 키당 50 RPS). 한 도착지·종류를 처음 열 때 45회를 쓰므로 **하루 약 550회(맛집+카페) 조회 = 서로 다른 도착지 약 277곳**까지입니다. Worker는 isolate 안에서 초당 약 8회로 늦추고(50 RPS 한도에 여유), 앱은 3개씩 동시에 보냅니다.
+- **캐시(쿼터 아끼기, 2026-12-24 보강)**: Worker는 `/blogcount` 7일 · `/places-enrich` 묶음 3일 · **가게(검색어) 단위 7일**(`naverBlog`·`naverImage` 안의 Cache API — 같은 검색어가 다른 묶음·다른 앱으로 다시 들어와도 NAVER 호출 0건), 앱은 `localStorage['trip.blogrank.v1']`에 도착지+종류 단위로 72시간 저장합니다. 응답 헤더 `X-Cache`(HIT|MISS)·`X-Upstream-Calls`(이번 요청이 NAVER 를 실제로 부른 횟수)·`X-Blog-Cache`·`X-Img-Cache`로 적중을 바로 볼 수 있습니다.
+- **쿼터(2027-01-25 NAVER API HUB 변경 대응)**: 2027-01-25 부터 일 호출 한도 **5,000건**, 초당 **20건**, `display` 최대 20, `start` 최대 181, `sort=date` 없음, `total` 최대 **200** 반환입니다. Worker 는 모든 호출을 `display=10`(이미지 20)·`start=1`·`sort=sim` 만 쓰고 `sort=date` 는 쓰지 않습니다. 한 도착지·종류를 처음 열 때 45곳이면 블로그 45회를 쓰므로 **하루 5,000건 ÷ (맛집+카페 90회) ≈ 서로 다른 도착지 55곳**이 한도입니다(같은 도착지 재방문·다른 묶음 중복 가게는 캐시로 0회). Worker 는 isolate 안에서 블로그 줄·이미지 줄 각각 120ms 간격(줄마다 초당 약 8회 → 합쳐도 20 RPS 아래)으로 늦추고, 429 를 받으면 재시도하지 않고 3초 쉽니다. 앱은 3개씩 동시에 보냅니다.
 - **중계가 죽으면**: 배지 없이 조용히 카카오 가까운 순으로 떨어지고, 목록 아래 안내가 `지금은 블로그 통계를 못 받아 가까운 순으로 보여 드려요`로 바뀝니다. 에러 표시는 하지 않습니다.
 - **운영(배포·수정)**: Worker 소스는 `worker/motta-blog/`(index.js, wrangler.toml)에 있습니다. 수정 뒤에는 API로 올립니다(wrangler 없이):
   `curl -X PUT "https://api.cloudflare.com/client/v4/accounts/<계정ID>/workers/scripts/motta-blog" -H "Authorization: Bearer <API 토큰>" -F 'metadata={"main_module":"index.js","compatibility_date":"2026-12-01"};type=application/json' -F 'index.js=@worker/motta-blog/index.js;type=application/javascript+module'`
-  키를 바꿀 때는 `PUT /accounts/<계정ID>/workers/scripts/motta-blog/secrets` 에 `{name,text,type:"secret_text"}`.
+  키를 바꿀 때는 `PUT /accounts/<계정ID>/workers/scripts/motta-blog/secrets` 에 `{name,text,type:"secret_text"}`. 단위 테스트(외부 네트워크 없음): `node worker/motta-blog/test.mjs`.
 - **한계**: 카카오가 그냥 `카페`로 분류하는 보드게임카페(예: 레드버튼)는 상호로 거르고 있어, 상호에 표시가 없는 업종은 걸러지지 않을 수 있습니다. 블로그 결과 수는 그 가게를 다룬 글이 아니라 **가게 이름과 동네가 함께 나온 글**의 수라 참고용 통계입니다.
 
 ## 대중교통 실제 노선·환승 — ODsay
@@ -168,10 +168,10 @@
 - **종류 칩**: `전체 · 한식 · 일식 · 중식 · 양식 · 기타`(카페는 `전체 · 커피/로스터리 · 디저트/베이커리 · 브런치/뷰`) 칩을 누르면 **받아 둔 카카오 목록을 그 자리에서 거릅니다**(추가 조회 없음). 지도 마커도 같은 목록을 쓰므로 함께 줄어듭니다. 분류는 카카오 `category_name`의 둘째 칸(카페는 `카페 >` 다음 칸과 상호의 베이커리·디저트·뷰 낱말)로 정합니다. `음식점 > 한식 > 육류,고기`처럼 카카오가 한식으로 묶는 고기·해산물은 `한식`에 둡니다.
 - **프랜차이즈 제외**(기본 켜짐): 스타벅스·메가커피·파리바게뜨·맥도날드·교촌·BBQ 같은 전국 체인을 목록에서 뺍니다(상호가 브랜드로 시작하거나, 긴 브랜드는 동네 이름 뒤에 붙은 경우도). 칩을 끄면 다시 나옵니다. 거른 결과가 비면 그 이유를 목록 아래에 적습니다.
 - **카드 한 줄 평**: 각 가게 카드에 `AI` 배지가 붙은 한 줄 평(`물회·전복죽 유명 · 바다뷰 · 웨이팅`)과 대표 태그 2~3개가 붙습니다. AI가 없을 때는 네이버 블로그 **제목·요약 스니펫에서 두 글 이상에 나온 낱말**을 뽑아 `블로그 키워드` 태그로 보여 줍니다(가게 이름·동네 이름·'역/점/동' 꼬리는 뺍니다). 근거가 없으면 아무것도 붙이지 않습니다 — 지어내지 않습니다.
-- **순위 보정**: 블로그 건수가 기본이고, 광고·체험단 글 비중(`ad`)이 높으면 최대 40%까지 내리고 내돈내산·재방문 후기가 많으면(`local`) 최대 20%까지 올립니다(±20% 안쪽, `blogScore`).
+- **순위 보정**: 블로그 건수가 기본이고, 광고·체험단 글 비중(`ad`)이 높으면 최대 40%까지 내리고 내돈내산·재방문 후기가 많으면(`local`) 최대 20%까지 올립니다(±20% 안쪽, `blogScore`). 2027-01-25 이후 `total` 이 200 에서 잘리면 상위 가게가 모두 200 동점이 되므로, Worker 가 무료 메타 신호(고유 블로거 비율 0.30 · 최근 180일 글 0.20 · 상호명 일치 0.20 · local 0.18 · 비광고 0.12)로 만든 `tieScore`(0~1)를 `blogScore` 에 최대 +15%(`×(0.85~1.0)`)로 더합니다. `rankScore = total + tieScore×0.999`(항상 `[total, total+1)`)라 total 이 큰 가게가 항상 앞서고(대분류 유지), total 동점일 때만 tieScore 가 순서를 가릅니다. total 필드 자체의 의미는 바꾸지 않았습니다. 「어디서볼까」의 `popularScore` 도 같은 `tieScore` 를 12% 반영합니다.
 - **한 번에 받기**: 예전에는 가게 15곳을 `/blogcount`로 15번 불렀는데, 지금은 `/places-enrich` **한 번**(POST, 가게 15곳)으로 건수·스니펫·한 줄 평을 함께 받습니다. 이 통로가 막히면 조용히 예전 `/blogcount` 방식(건수만)으로 돌아갑니다.
 - **Worker 엔드포인트**:
-  - `POST /places-enrich` body `{area, kind:'food'|'cafe', places:[{id,name,cat}], includeImage?:true}` → `{area, kind, ai:'gemini'|'snippet', model, imgs?, results:[{id,total,summary,tags,local,ad,src, img?}]}`. 가게마다 네이버 블로그 `display=5`를 돌려 건수·스니펫을 모으고, `GEMINI_API_KEY`가 있으면 **15곳을 JSON 배열 1회 호출**로 요약·광고/로컬 점수까지 받습니다(무료 티어 RPM/RPD 절약). 24시간 Cache API 캐시(`ENRICH_VER`·`IMG_VER`를 올리면 무효).
+  - `POST /places-enrich` body `{area, kind:'food'|'cafe', places:[{id,name,cat}], includeImage?:true}` → `{area, kind, ai:'gemini'|'snippet', model, imgs?, results:[{id,total,summary,tags,local,ad,src, capped,tieScore,rankScore,meta:{uniq,recent,nameHit}, img?}]}`. 가게마다 네이버 블로그 `display=10`을 돌려 건수·스니펫을 모으고(스니펫 폴백 키워드·광고/로컬 판정에 10개 사용, Gemini 프롬프트는 기존처럼 앞 5개만), `GEMINI_API_KEY`가 있으면 **15곳을 JSON 배열 1회 호출**로 요약·광고/로컬 점수까지 받습니다(무료 티어 RPM/RPD 절약). 묶음 Cache API 캐시 3일(`ENRICH_VER`·`IMG_VER`를 올리면 무효), 가게(검색어) 단위 캐시 7일(`QUERY_VER`). `capped` = `total >= 200`.
   - **`includeImage:true`(2026-12-13 추가)**: 앞 10곳만 네이버 **이미지** 검색(`search/v1/image`, `display=20&filter=all`)으로 가게 사진 1장을 골라 `results[].img`(HTTPS 썸네일 URL)로 함께 줍니다. 상호 핵심 이름이 제목에 든 것만, 출처는 네이버 플레이스(`ldb-phinf`·`pup-post-phinf`)·네이버 블로그(`blogfiles`·`postfiles`)만 쓰고 뉴스·쇼핑몰·위키·여행사 사진은 버립니다. 배너 비율(2.2:1 초과)·너무 작은 이미지도 버립니다. 넣지 않은 호출은 **응답 모양이 예전 그대로**입니다(「뭐타」 무영향). 사진을 못 고르면 `img` 키가 없습니다.
   - `GET /health` → `{ok, ai:true|false, model}` — 키가 들어갔는지 확인용.
   - `GET /blogcount?q=` 는 그대로 남아 있습니다(하위 호환·폴백).

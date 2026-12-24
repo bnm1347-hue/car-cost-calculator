@@ -4733,13 +4733,16 @@
    * 몇 건 언급됐는지 세서 순서를 다시 매긴다. 중계가 없거나 실패하면 조용히 카카오 순서. */
   var BLOG_KEY = 'trip.blogrank.v1';   /* { '<도착지>|<종류>': { at, n:{ placeId: 건수 } } } */
   var BLOG_API = 'https://motta-blog.bnm1347-hue.workers.dev/blogcount';
-  var BLOG_TTL = 24 * 3600 * 1000;     /* 같은 도착지·종류는 하루 동안 재사용 */
+  var BLOG_TTL = 72 * 3600 * 1000;     /* 같은 도착지·종류는 3일 동안 재사용 (Worker 가게별 캐시 7일과 맞물려 한도 보호) */
   var BLOG_MIN = 3;                    /* 이보다 적게 언급된 곳은 '블로그 많은 순'에서 뺀다 */
   var BLOG_KEEP = 3;                   /* 그래도 최소 이만큼은 남긴다 */
   var BLOG_PAR = 3;                    /* 동시에 보내는 요청 수 — Worker가 알아서 초당 8회 아래로 늦춘다 */
   var BLOG_MAX_ENT = 16;               /* 기기에 들고 다니는 도착지 기록 수 */
   /* 가게 묶음 한 번에 받기 — 건수 + 한 줄 평(블로그 스니펫 / Gemini). 실패하면 예전 /blogcount로 */
   var ENRICH_API = 'https://motta-blog.bnm1347-hue.workers.dev/places-enrich';
+  /* 저장해 둔 한 줄 평 항목의 모양 버전 — tie·cap·rk(동점 보정) 필드가 생긴 2 로 올린다.
+     예전 버전으로 저장된 항목(v 없음)은 다음에 한 번 새로 받아 온다(Worker 캐시 적중이면 NAVER 호출 0건). */
+  var ENRICH_VER_C = 2;
   var BLOG = { map: {} };
 
   /* 카테고리 이름('음식점 > 한식 > 국밥')에서 둘째 칸만. 카페는 '카페' 다음 칸(커피전문점 등) */
@@ -5020,7 +5023,7 @@
       if (!it || !it.id || seen[it.id]) { continue; }
       /* 건수(또는 '조회했는데 없음' 표시)와 한 줄 평이 이미 있으면 이번엔 안 부른다.
          종류 칩으로 새 가게가 드러나면 그 가게만 따로 더 부른다. */
-      if (!force && typeof st.n[it.id] === 'number' && st.s && st.s[it.id]) { continue; }
+      if (!force && typeof st.n[it.id] === 'number' && st.s && st.s[it.id] && st.s[it.id].v === ENRICH_VER_C) { continue; }
       seen[it.id] = 1;
       todo.push({ id: it.id, name: String(it.name || '').slice(0, 40), cat: String(it.cat || '').slice(0, 24) });
       if (todo.length >= 45) { break; }
@@ -5051,7 +5054,12 @@
           tags: (r2.tags && r2.tags.length ? r2.tags : []).slice(0, 3).map(function (t) { return String(t).slice(0, 12); }),
           local: (typeof r2.local === 'number') ? r2.local : null,
           ad: (typeof r2.ad === 'number') ? r2.ad : null,
-          src: (r2.src === 'ai') ? 'ai' : 'snippet'
+          src: (r2.src === 'ai') ? 'ai' : 'snippet',
+          v: ENRICH_VER_C,
+          /* 2027-01-25 이후 total 200 상한 동점 보정 — Worker 가 주는 무료 메타 점수 */
+          tie: (typeof r2.tieScore === 'number') ? r2.tieScore : null,
+          cap: r2.capped ? 1 : 0,
+          rk: (typeof r2.rankScore === 'number') ? r2.rankScore : null
         };
         applied++;
       }
@@ -5149,12 +5157,19 @@
   }
 
   /* 순위 점수 — 블로그 건수가 기본이고, 광고·체험단 글 비중이 높으면 조금 내리고
-     내돈내산·재방문 같은 실제 후기가 많으면 조금 올린다(가중치는 ±20% 안쪽) */
+     내돈내산·재방문 같은 실제 후기가 많으면 조금 올린다(가중치는 ±20% 안쪽).
+     Worker 가 주는 tieScore(0~1)가 있으면 ×(0.85~1.0)를 더해, total 이 같은(특히 200 상한으로
+     모두 200이 된) 가게끼리 고유 블로거·최근 글·상호명 일치·비광고·local 이 높은 쪽이 위로 온다.
+     total 이 큰 가게가 작은 가게를 앞서는 대분류는 유지된다(tieScore 는 1 미만이라 최대 +15%). */
   function blogScore(it) {
     var b = (typeof it.blogs === 'number') ? it.blogs : 0;
     var lo = (typeof it.local === 'number') ? it.local : 0.5;
     var ad = (typeof it.ad === 'number') ? it.ad : 0;
-    return b * (0.7 + 0.4 * lo) * (1 - 0.4 * ad);
+    var s = b * (0.7 + 0.4 * lo) * (1 - 0.4 * ad);
+    if (typeof it.tieScore === 'number' && isFinite(it.tieScore)) {
+      s *= (0.85 + 0.15 * Math.max(0, Math.min(1, it.tieScore)));
+    }
+    return s;
   }
 
   /* '블로그 많은 순' — 언급이 많은 곳을 앞에, 그래도 15곳을 채운다.
@@ -5166,7 +5181,11 @@
       if (typeof items[i].blogs === 'number' && items[i].blogs >= 0) { rated.push(items[i]); }
       else { unk.push(items[i]); }
     }
-    rated.sort(function (a, b) { return (blogScore(b) - blogScore(a)) || (a.m - b.m); });
+    rated.sort(function (a, b) {
+      var ra = (typeof a.rankScore === 'number') ? a.rankScore : a.blogs;
+      var rb = (typeof b.rankScore === 'number') ? b.rankScore : b.blogs;
+      return (blogScore(b) - blogScore(a)) || (rb - ra) || (a.m - b.m);
+    });
     unk.sort(function (a, b) { return a.m - b.m; });
     for (i = 0; i < rated.length; i++) {
       if (rated[i].blogs >= BLOG_MIN) { keep.push(rated[i]); used[rated[i].id] = 1; }
@@ -5400,7 +5419,7 @@
       FOOD.byId[it.id] = it;
     }
     /* 블로그 언급 수·한 줄 평 — 받아 둔 게 있으면 붙이고, 없거나 하루 지났으면 뒤에서 조회를 시작한다 */
-    var bs = blogSetOf(wxKeyOf(p), FOOD.kind), known = 0, sumCount = 0, bi;
+    var bs = blogSetOf(wxKeyOf(p), FOOD.kind), known = 0, sumCount = 0, bi, stale = 0;
     for (i = 0; i < all.length; i++) {
       all[i].blogs = (typeof bs.n[all[i].id] === 'number' && bs.n[all[i].id] >= 0) ? bs.n[all[i].id] : null;
       if (all[i].blogs !== null) { known++; }
@@ -5410,6 +5429,10 @@
       all[i].local = (bi && typeof bi.local === 'number') ? bi.local : null;
       all[i].ad = (bi && typeof bi.ad === 'number') ? bi.ad : null;
       all[i].src = (bi && bi.src) ? bi.src : '';
+      all[i].tieScore = (bi && typeof bi.tie === 'number') ? bi.tie : null;
+      all[i].capped = !!(bi && bi.cap);
+      all[i].rankScore = (bi && typeof bi.rk === 'number') ? bi.rk : null;
+      if (!bi || bi.v !== ENRICH_VER_C) { stale++; }   /* 예전 모양으로 저장된 항목 — 한 번 새로 받는다 */
       if (bi && bi.sum) { sumCount++; }
       /* 카페는 동네 상호가 '카페'뿐이라 카테고리로는 디저트·브런치를 가를 수 없다.
          블로그 키워드에 디저트·브런치 낱말이 있으면 그쪽으로 옮겨 준다(카카오 분류가 '카페'뿐일 때만). */
@@ -5454,7 +5477,7 @@
        정렬을 바꾸면 후보가 달라지므로, 건수를 못 받은 후보가 있으면 그때도 채운다 */
     var miss = 0;
     for (i = 0; i < all.length; i++) { if (all[i].blogs === null) { miss++; } }
-    if (!bs.loading && (!bs.at || (Date.now() - bs.at) > BLOG_TTL || miss > 0)) { blogGo(p, all, bs, false); }
+    if (!bs.loading && (!bs.at || (Date.now() - bs.at) > BLOG_TTL || miss > 0 || stale > 0)) { blogGo(p, all, bs, false); }
     foodSortBtns();
   }
 
